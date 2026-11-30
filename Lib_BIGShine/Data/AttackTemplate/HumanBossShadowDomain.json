@@ -23,9 +23,9 @@
     {
       "enabled": true,
       "effectType": 0,
-      "particlePath": "EnemyShadowLandingBurst",
-      "meshVfxPath": "EnemyShadowShockwave",
-      "lifeTime": 0.95,
+      "particlePath": "HumanBossShadowDomainSmoke",
+      "meshVfxPath": "",
+      "lifeTime": 1.15,
       "localOffset": [
         0,
         0,
@@ -40,17 +40,56 @@
       "hitShapes": [
         {
           "enabled": true,
-          "hitBoxName": "HumanBossShadowDomainHit",
-          "shape": 1,
+          "hitBoxName": "HumanBossShadowDomainOuterHit",
+          "shape": 5,
+          "localOffset": [
+            0,
+            0.1,
+            0
+          ],
+          "radius": 39.6,
+          "activeStartTime": 0.78,
+          "activeEndTime": 0.97,
+          "allowMultiHit": false,
+          "range": 39.6,
+          "minRange": 26.4,
+          "angle": 360.0,
+          "halfHeight": 0.6
+        },
+        {
+          "enabled": true,
+          "hitBoxName": "HumanBossShadowDomainMiddleHit",
+          "shape": 5,
+          "localOffset": [
+            0,
+            0.1,
+            0
+          ],
+          "radius": 26.4,
+          "activeStartTime": 0.55,
+          "activeEndTime": 0.72,
+          "allowMultiHit": false,
+          "range": 26.4,
+          "minRange": 13.2,
+          "angle": 360.0,
+          "halfHeight": 0.6
+        },
+        {
+          "enabled": true,
+          "hitBoxName": "HumanBossShadowDomainInnerHit",
+          "shape": 5,
           "localOffset": [
             0,
             0.1,
             0
           ],
           "radius": 13.2,
-          "activeStartTime": 0,
-          "activeEndTime": 0.25,
-          "allowMultiHit": false
+          "activeStartTime": 0.24,
+          "activeEndTime": 0.4,
+          "allowMultiHit": false,
+          "range": 13.2,
+          "angle": 360.0,
+          "halfHeight": 0.6
         }
       ]
     }

@@ -370,12 +370,12 @@ bool MotionWarpComponent::PlayForTarget(const std::string& presetName_,
     const std::shared_ptr<GameObject>& target_, const DirectX::XMFLOAT3& plannedRootMotion_,
     float stopDistance_, float startNormalizedTime_, float endNormalizedTime_, const DirectX::XMFLOAT3* fixedTargetPosition_,
     std::function<bool(const DirectX::XMFLOAT3&, const DirectX::XMFLOAT3&)> pathValidator_,
-    float priorRotationCorrectionDegrees_, const DirectX::XMFLOAT3* fixedPathStart_)
+    float priorRotationCorrectionDegrees_, const DirectX::XMFLOAT3* fixedPathStart_, const MotionWarpPreset* runtimePreset_)
 {
     BS_PROFILE_SCOPE("MotionWarpComponent::PlayForTarget");
     Stop();
     const auto owner_ = GetGameObject();
-    const auto preset_ = FindPreset(presetName_);
+    const auto preset_ = runtimePreset_ ? runtimePreset_ : FindPreset(presetName_);
     if (!IsEnabled() || !preset_ || !owner_ || !owner_->transform || !target_ || !target_->transform)
     {
         return false;
@@ -1083,7 +1083,7 @@ void MotionWarpComponent::UnregisterActions()
 void MotionWarpComponent::DrawComparisonGui()
 {
     ImGui::PushID(this);
-    ImGui::Checkbox("MotionWarp ON (A/B Comparison)", &warpEnabled);
+    ImGui::Checkbox(IM_U8("モーションワープを有効化（比較用）###MotionWarp ON (A/B Comparison)"), &warpEnabled);
     ImGui::Text("Warp: %s / Preset: %s", warpEnabled ? "ON" : "OFF", request.presetName.c_str());
     ImGui::Text("Request: %s", request.active ? "ACTIVE" : "INACTIVE");
     ImGui::Text("Original movement: %.4f, %.4f, %.4f", debugOriginalDelta.x, debugOriginalDelta.y, debugOriginalDelta.z);
@@ -1113,44 +1113,44 @@ void MotionWarpComponent::Gui()
     ImGui::Text("Normalized Time: %.3f", request.normalizedTime);
 
     ImGui::SeparatorText("Presets");
-    ImGui::InputText("Default Preset", &defaultPresetName);
+    ImGui::InputText(IM_U8("既定のプリセット###Default Preset"), &defaultPresetName);
     for (MotionWarpPreset& preset_ : presets)
     {
         if (!ImGui::TreeNode(preset_.presetName.c_str()))
         {
             continue;
         }
-        ImGui::InputText("Preset Name", &preset_.presetName);
+        ImGui::InputText(IM_U8("プリセット名###Preset Name"), &preset_.presetName);
         ImGui::Text("Target Mode: %s", ToString(preset_.targetMode));
         ImGui::Text("Position Mode: %s", ToString(preset_.positionMode));
         ImGui::Text("Rotation Mode: %s", ToString(preset_.rotationMode));
-        ImGui::SliderFloat("Start Time", &preset_.startNormalizedTime, 0.0f, 1.0f);
-        ImGui::SliderFloat("End Time", &preset_.endNormalizedTime, 0.0f, 1.0f);
-        ImGui::DragFloat("Target Distance", &preset_.targetDistance, 0.01f, 0.0f, 10.0f);
-        ImGui::SliderFloat("Position Strength", &preset_.positionStrength, 0.0f, 1.0f);
-        ImGui::SliderFloat("Rotation Strength", &preset_.rotationStrength, 0.0f, 1.0f);
-        ImGui::DragFloat("Min Position Scale", &preset_.minimumPositionScale, 0.01f, 0.0f, 5.0f);
-        ImGui::DragFloat("Max Position Scale", &preset_.maximumPositionScale, 0.01f, 0.0f, 5.0f);
-        ImGui::DragFloat("Max Correction Per Frame", &preset_.maximumPositionCorrectionPerFrame, 0.01f, 0.0f, 5.0f);
-        ImGui::DragFloat("Max Total Position Correction", &preset_.maximumTotalPositionCorrection, 0.01f, 0.0f, 20.0f);
-        ImGui::DragFloat("Max Rotation", &preset_.maximumRotationDegrees, 0.1f, 0.0f, 180.0f);
-        ImGui::DragFloat("Max Rotation Per Second", &preset_.maximumRotationDegreesPerSecond, 1.0f, 0.0f, 1080.0f);
-        ImGui::Checkbox("Warp Position", &preset_.warpPosition);
-        ImGui::Checkbox("Warp Rotation", &preset_.warpRotation);
-        ImGui::Checkbox("Horizontal Only", &preset_.horizontalOnly);
-        ImGui::Checkbox("Lock Target On Start", &preset_.lockTargetOnStart);
-        ImGui::Checkbox("Stop When Target Invalid", &preset_.stopWhenTargetInvalid);
-        ImGui::Checkbox("Continue Across Combo", &preset_.continueAcrossCombo);
-        ImGui::Checkbox("Use Unscaled Time", &preset_.useUnscaledTime);
-        ImGui::DragFloat("MaximumPositionCorrectionPerSecond", &preset_.maximumPositionCorrectionPerSecond, 0.01f, 0.0f, 180.0f);
-        ImGui::Checkbox("Discard Unapplied Correction", &preset_.discardUnappliedCorrection);
-        ImGui::DragFloat("LockTargetNormalizedTime", &preset_.lockTargetNormalizedTime, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("MaximumTargetTravelDistance", &preset_.maximumTargetTravelDistance, 0.01f, 0.0f, 180.0f);
-        ImGui::DragFloat("MaximumTargetTravelAngleDegrees", &preset_.maximumTargetTravelAngleDegrees, 0.01f, 0.0f, 180.0f);
-        ImGui::DragFloat("RotationStartNormalizedTime", &preset_.rotationStartNormalizedTime, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("RotationFullStrengthEndNormalizedTime", &preset_.rotationFullStrengthEndNormalizedTime, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("RotationEndNormalizedTime", &preset_.rotationEndNormalizedTime, 0.01f, 0.0f, 1.0f);
-        ImGui::InputText("Position Correction Curve", &preset_.positionCorrectionCurveName);
+        ImGui::SliderFloat(IM_U8("開始時刻###Start Time"), &preset_.startNormalizedTime, 0.0f, 1.0f);
+        ImGui::SliderFloat(IM_U8("終了時刻###End Time"), &preset_.endNormalizedTime, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("対象の手前で止まる距離###Target Distance"), &preset_.targetDistance, 0.01f, 0.0f, 10.0f);
+        ImGui::SliderFloat(IM_U8("位置補正の強さ###Position Strength"), &preset_.positionStrength, 0.0f, 1.0f);
+        ImGui::SliderFloat(IM_U8("回転補正の強さ###Rotation Strength"), &preset_.rotationStrength, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("位置補正倍率の下限###Min Position Scale"), &preset_.minimumPositionScale, 0.01f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("位置補正倍率の上限###Max Position Scale"), &preset_.maximumPositionScale, 0.01f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("1フレームあたりの補正上限###Max Correction Per Frame"), &preset_.maximumPositionCorrectionPerFrame, 0.01f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("位置補正量の上限###Max Total Position Correction"), &preset_.maximumTotalPositionCorrection, 0.01f, 0.0f, 20.0f);
+        ImGui::DragFloat(IM_U8("回転補正の上限###Max Rotation"), &preset_.maximumRotationDegrees, 0.1f, 0.0f, 180.0f);
+        ImGui::DragFloat(IM_U8("1秒あたりの回転補正上限###Max Rotation Per Second"), &preset_.maximumRotationDegreesPerSecond, 1.0f, 0.0f, 1080.0f);
+        ImGui::Checkbox(IM_U8("位置を補正###Warp Position"), &preset_.warpPosition);
+        ImGui::Checkbox(IM_U8("回転を補正###Warp Rotation"), &preset_.warpRotation);
+        ImGui::Checkbox(IM_U8("水平方向だけ補正###Horizontal Only"), &preset_.horizontalOnly);
+        ImGui::Checkbox(IM_U8("開始時に対象を固定###Lock Target On Start"), &preset_.lockTargetOnStart);
+        ImGui::Checkbox(IM_U8("対象が無効になったら停止###Stop When Target Invalid"), &preset_.stopWhenTargetInvalid);
+        ImGui::Checkbox(IM_U8("コンボ中も補正を維持###Continue Across Combo"), &preset_.continueAcrossCombo);
+        ImGui::Checkbox(IM_U8("時間倍率の影響を受けない###Use Unscaled Time"), &preset_.useUnscaledTime);
+        ImGui::DragFloat(IM_U8("1秒あたりの位置補正上限###MaximumPositionCorrectionPerSecond"), &preset_.maximumPositionCorrectionPerSecond, 0.01f, 0.0f, 180.0f);
+        ImGui::Checkbox(IM_U8("未適用の補正を破棄###Discard Unapplied Correction"), &preset_.discardUnappliedCorrection);
+        ImGui::DragFloat(IM_U8("対象を固定する再生位置###LockTargetNormalizedTime"), &preset_.lockTargetNormalizedTime, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("対象の移動を許容する距離###MaximumTargetTravelDistance"), &preset_.maximumTargetTravelDistance, 0.01f, 0.0f, 180.0f);
+        ImGui::DragFloat(IM_U8("対象の移動を許容する角度###MaximumTargetTravelAngleDegrees"), &preset_.maximumTargetTravelAngleDegrees, 0.01f, 0.0f, 180.0f);
+        ImGui::DragFloat(IM_U8("回転補正の開始位置###RotationStartNormalizedTime"), &preset_.rotationStartNormalizedTime, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("回転補正を最大に保つ終了位置###RotationFullStrengthEndNormalizedTime"), &preset_.rotationFullStrengthEndNormalizedTime, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("回転補正の終了位置###RotationEndNormalizedTime"), &preset_.rotationEndNormalizedTime, 0.01f, 0.0f, 1.0f);
+        ImGui::InputText(IM_U8("位置補正カーブ###Position Correction Curve"), &preset_.positionCorrectionCurveName);
         ImGui::TreePop();
     }
 }

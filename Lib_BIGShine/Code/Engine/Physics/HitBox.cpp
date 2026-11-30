@@ -113,9 +113,10 @@ void HitBox::ClearHitTargets()
     hitTargetCounts.clear();
 }
 
-void HitBox::SetAttackSector(float range_, float angle_, float halfHeight_)
+void HitBox::SetAttackSector(float range_, float angle_, float halfHeight_, float minRange_)
 {
     sectorRange = (std::max)(0.0f, range_);
+    sectorMinRange = std::clamp(minRange_, 0.0f, sectorRange);
     sectorAngle = std::clamp(angle_, 0.1f, 360.0f);
     sectorHalfHeight = (std::max)(0.0f, halfHeight_);
 }
@@ -150,7 +151,7 @@ bool HitBox::IsWithinAttackSector(GameObject* target_) const
     const float dx_ = position_.x - center_.x;
     const float dz_ = position_.z - center_.z;
     const float distance_ = std::sqrt(dx_ * dx_ + dz_ * dz_);
-    if (distance_ > sectorRange || std::abs(position_.y - center_.y) > sectorHalfHeight)
+    if (distance_ < sectorMinRange || distance_ > sectorRange || std::abs(position_.y - center_.y) > sectorHalfHeight)
     {
         return false;
     }
@@ -351,15 +352,18 @@ void HitBox::Gui()
     CapsuleCollider::Gui();
     ImGui::SeparatorText("Attack");
     ImGui::DragFloat("Sector Range (0 = disabled)", &sectorRange, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Sector Angle", &sectorAngle, 0.5f, 0.1f, 360.0f);
-    ImGui::DragFloat("Sector Half Height", &sectorHalfHeight, 0.1f, 0.0f, 10.0f);
-    ImGui::DragFloat("Legacy Damage", &damage, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Damage Rate", &damageRate, 0.01f, 0.0f, 100.0f);
-    ImGui::DragFloat("Fixed Damage", &fixedDamage, 0.1f, -99999.0f, 99999.0f);
+    sectorRange = (std::max)(0.0f, sectorRange);
+    ImGui::DragFloat(IM_U8("扇形の最小距離###Sector Min Range"), &sectorMinRange, 0.1f, 0.0f, sectorRange);
+    sectorMinRange = std::clamp(sectorMinRange, 0.0f, sectorRange);
+    ImGui::DragFloat(IM_U8("扇形の角度###Sector Angle"), &sectorAngle, 0.5f, 0.1f, 360.0f);
+    ImGui::DragFloat(IM_U8("扇形の半分の高さ###Sector Half Height"), &sectorHalfHeight, 0.1f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("旧形式のダメージ###Legacy Damage"), &damage, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("ダメージ倍率###Damage Rate"), &damageRate, 0.01f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("固定ダメージ###Fixed Damage"), &fixedDamage, 0.1f, -99999.0f, 99999.0f);
     const char* damageApplyTypeNames_[] = { "Single Hit", "Multi Hit", "Damage Over Time" };
     int damageApplyTypeIndex_ = static_cast<int>(damageApplyType);
     if (ImGui::Combo(
-        "Damage Apply Type",
+        IM_U8("ダメージの適用方式###Damage Apply Type"),
         &damageApplyTypeIndex_,
         damageApplyTypeNames_,
         IM_ARRAYSIZE(damageApplyTypeNames_)))
@@ -367,25 +371,25 @@ void HitBox::Gui()
         damageApplyType = static_cast<DAMAGE_APPLY_TYPE>(
             (std::clamp)(damageApplyTypeIndex_, 0, 2));
     }
-    ImGui::DragFloat("Damage Hit Interval", &damageHitInterval, 0.01f, 0.0f, 99999.0f);
-    ImGui::DragInt("Max Hit Count", &maxHitCount, 1.0f, 0, 9999);
-    ImGui::DragFloat("Hit Stop Duration", &hitStopDuration, 0.001f, 0.0f, 10.0f, "%.3f s");
-    ImGui::DragFloat("Hit Stop Scale", &hitStopScale, 0.01f, 0.0f, 1.0f, "%.2fx");
-    ImGui::InputScalar("Hit Stop Layer Mask", ImGuiDataType_U32, &hitStopLayerMask);
-    ImGui::InputScalar("Attack Instance ID", ImGuiDataType_U32, &attackInstanceId);
-    ImGui::InputScalar("Hit Group ID", ImGuiDataType_U32, &hitGroupId);
-    ImGui::Checkbox("Allow Multi Hit", &allowMultiHit);
-    ImGui::Checkbox("Can Hit Owner", &canHitOwner);
-    ImGui::Checkbox("Guard Break", &guardBreak);
-    ImGui::Checkbox("Can Be Guarded", &canBeGuarded);
+    ImGui::DragFloat(IM_U8("再ヒット間隔###Damage Hit Interval"), &damageHitInterval, 0.01f, 0.0f, 99999.0f);
+    ImGui::DragInt(IM_U8("最大ヒット数###Max Hit Count"), &maxHitCount, 1.0f, 0, 9999);
+    ImGui::DragFloat(IM_U8("ヒットストップ時間###Hit Stop Duration"), &hitStopDuration, 0.001f, 0.0f, 10.0f, "%.3f s");
+    ImGui::DragFloat(IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"), &hitStopScale, 0.01f, 0.0f, 1.0f, "%.2fx");
+    ImGui::InputScalar(IM_U8("ヒットストップ対象レイヤー###Hit Stop Layer Mask"), ImGuiDataType_U32, &hitStopLayerMask);
+    ImGui::InputScalar(IM_U8("攻撃インスタンスID###Attack Instance ID"), ImGuiDataType_U32, &attackInstanceId);
+    ImGui::InputScalar(IM_U8("ヒットグループID###Hit Group ID"), ImGuiDataType_U32, &hitGroupId);
+    ImGui::Checkbox(IM_U8("多段ヒットを許可###Allow Multi Hit"), &allowMultiHit);
+    ImGui::Checkbox(IM_U8("攻撃の所有者にも当たる###Can Hit Owner"), &canHitOwner);
+    ImGui::Checkbox(IM_U8("ガードを崩す###Guard Break"), &guardBreak);
+    ImGui::Checkbox(IM_U8("ガード可能###Can Be Guarded"), &canBeGuarded);
     ImGui::Text("Hit Targets: %zu", alreadyHitTargets.size());
     ImGui::Text("Owner: %s", ownerObject ? ownerObject->GetName().c_str() : "(Self)");
-    ImGui::DragFloat("Impact Power", &impactPower, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Knock Back Power", &knockBackPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("衝撃値###Impact Power"), &impactPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &knockBackPower, 0.1f, 0.0f, 99999.0f);
     const char* attackSourceTypeNames_[] = { "Melee", "Projectile", "Remote" };
     int attackSourceTypeIndex_ = static_cast<int>(attackSourceType);
     if (ImGui::Combo(
-        "Attack Source Type",
+        IM_U8("攻撃元の種類###Attack Source Type"),
         &attackSourceTypeIndex_,
         attackSourceTypeNames_,
         IM_ARRAYSIZE(attackSourceTypeNames_)))
@@ -393,9 +397,9 @@ void HitBox::Gui()
         attackSourceType = static_cast<ATTACK_SOURCE_TYPE>(
             (std::clamp)(attackSourceTypeIndex_, 0, 2));
     }
-    ImGui::DragFloat("Target Air Lift Power", &targetAirLiftPower, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Attacker Air Lift Power", &attackerAirLiftPower, 0.1f, 0.0f, 99999.0f);
-    ImGui::Checkbox("Hit Once Per Activation", &hitOncePerActivation);
+    ImGui::DragFloat(IM_U8("対象を打ち上げる力###Target Air Lift Power"), &targetAirLiftPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("攻撃者を浮かせる力###Attacker Air Lift Power"), &attackerAirLiftPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::Checkbox(IM_U8("有効化ごとに1回だけ命中###Hit Once Per Activation"), &hitOncePerActivation);
     ImGui::TextColored(
         enabled ? ImVec4(0.2f, 1.0f, 0.3f, 1.0f) : ImVec4(1.0f, 0.3f, 0.2f, 1.0f),
         enabled ? "HitBox: ACTIVE" : "HitBox: INACTIVE");
@@ -410,13 +414,13 @@ void HitBox::Gui()
     }
     char attackTagBuffer_[64];
     strncpy_s(attackTagBuffer_, attackTag.c_str(), sizeof(attackTagBuffer_));
-    if (ImGui::InputText("Attack Tag", attackTagBuffer_, sizeof(attackTagBuffer_)))
+    if (ImGui::InputText(IM_U8("攻撃タグ###Attack Tag"), attackTagBuffer_, sizeof(attackTagBuffer_)))
     {
         attackTag = attackTagBuffer_;
     }
     char justGuardedActionBuffer_[128];
     strncpy_s(justGuardedActionBuffer_, justGuardedActionName.c_str(), sizeof(justGuardedActionBuffer_));
-    if (ImGui::InputText("Just Guarded Action", justGuardedActionBuffer_, sizeof(justGuardedActionBuffer_)))
+    if (ImGui::InputText(IM_U8("ジャストガードされたときのアクション###Just Guarded Action"), justGuardedActionBuffer_, sizeof(justGuardedActionBuffer_)))
     {
         justGuardedActionName = justGuardedActionBuffer_;
     }
@@ -424,41 +428,41 @@ void HitBox::Gui()
     ImGui::SeparatorText("Hit Particle");
     char particleAssetBuffer_[256];
     strncpy_s(particleAssetBuffer_, hitParticleAssetPath.c_str(), sizeof(particleAssetBuffer_));
-    if (ImGui::InputText("Particle Asset", particleAssetBuffer_, sizeof(particleAssetBuffer_)))
+    if (ImGui::InputText(IM_U8("パーティクルアセット###Particle Asset"), particleAssetBuffer_, sizeof(particleAssetBuffer_)))
     {
         hitParticleAssetPath = particleAssetBuffer_;
     }
     char particleEmitterBuffer_[128];
     strncpy_s(particleEmitterBuffer_, hitParticleEmitterName.c_str(), sizeof(particleEmitterBuffer_));
-    if (ImGui::InputText("Particle Emitter", particleEmitterBuffer_, sizeof(particleEmitterBuffer_)))
+    if (ImGui::InputText(IM_U8("パーティクルのエミッター###Particle Emitter"), particleEmitterBuffer_, sizeof(particleEmitterBuffer_)))
     {
         hitParticleEmitterName = particleEmitterBuffer_;
     }
-    ImGui::DragFloat("Particle Life Time", &hitParticleLifeTime, 0.01f, 0.0f, 30.0f);
-    ImGui::DragFloat("Particle Normal Offset", &hitParticleNormalOffset, 0.01f, -10.0f, 10.0f);
-    ImGui::Checkbox("Use Particle Impact Axis", &hitParticleUseImpactAxis);
+    ImGui::DragFloat(IM_U8("パーティクルの寿命###Particle Life Time"), &hitParticleLifeTime, 0.01f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("パーティクルの法線方向オフセット###Particle Normal Offset"), &hitParticleNormalOffset, 0.01f, -10.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("衝突方向にパーティクルを向ける###Use Particle Impact Axis"), &hitParticleUseImpactAxis);
     ImGui::BeginDisabled(!hitParticleUseImpactAxis);
-    ImGui::SliderFloat("Axis To Attacker Blend", &hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("攻撃者方向への補正率###Axis To Attacker Blend"), &hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
     ImGui::EndDisabled();
-    ImGui::Checkbox("Use Particle Target Pull", &hitParticleUseTargetAttraction);
+    ImGui::Checkbox(IM_U8("パーティクルを対象へ引き寄せる###Use Particle Target Pull"), &hitParticleUseTargetAttraction);
     ImGui::BeginDisabled(!hitParticleUseTargetAttraction);
-    ImGui::DragFloat("Target Pull Strength", &hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
-    ImGui::DragFloat("Target Pull Range", &hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
-    ImGui::DragFloat("Target Pull Falloff", &hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの強さ###Target Pull Strength"), &hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの範囲###Target Pull Range"), &hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Pull Falloff"), &hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
     ImGui::EndDisabled();
 
     ImGui::SeparatorText("Hit MeshVFX");
     char meshVFXAssetBuffer_[256];
     strncpy_s(meshVFXAssetBuffer_, hitMeshVFXAssetPath.c_str(), sizeof(meshVFXAssetBuffer_));
-    if (ImGui::InputText("MeshVFX Asset", meshVFXAssetBuffer_, sizeof(meshVFXAssetBuffer_)))
+    if (ImGui::InputText(IM_U8("メッシュVFXアセット###MeshVFX Asset"), meshVFXAssetBuffer_, sizeof(meshVFXAssetBuffer_)))
     {
         hitMeshVFXAssetPath = meshVFXAssetBuffer_;
     }
-    ImGui::DragFloat("MeshVFX Life Time", &hitMeshVFXLifeTime, 0.01f, 0.0f, 30.0f);
-    ImGui::DragFloat("MeshVFX Normal Offset", &hitMeshVFXNormalOffset, 0.01f, -10.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("メッシュVFXの寿命###MeshVFX Life Time"), &hitMeshVFXLifeTime, 0.01f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("メッシュVFXの法線方向オフセット###MeshVFX Normal Offset"), &hitMeshVFXNormalOffset, 0.01f, -10.0f, 10.0f);
     char impactEffectAssetBuffer_[256];
     strncpy_s(impactEffectAssetBuffer_, hitImpactEffectAssetPath.c_str(), sizeof(impactEffectAssetBuffer_));
-    if (ImGui::InputText("Impact Effect Asset", impactEffectAssetBuffer_, sizeof(impactEffectAssetBuffer_)))
+    if (ImGui::InputText(IM_U8("命中エフェクトアセット###Impact Effect Asset"), impactEffectAssetBuffer_, sizeof(impactEffectAssetBuffer_)))
     {
         hitImpactEffectAssetPath = impactEffectAssetBuffer_;
     }
@@ -466,27 +470,27 @@ void HitBox::Gui()
     ImGui::SeparatorText("Hit Sound");
     char hitSoundPathBuffer_[256];
     strncpy_s(hitSoundPathBuffer_, hitSoundPath.c_str(), sizeof(hitSoundPathBuffer_));
-    if (ImGui::InputText("Hit Sound Path", hitSoundPathBuffer_, sizeof(hitSoundPathBuffer_)))
+    if (ImGui::InputText(IM_U8("命中音のパス###Hit Sound Path"), hitSoundPathBuffer_, sizeof(hitSoundPathBuffer_)))
     {
         hitSoundPath = hitSoundPathBuffer_;
     }
-    ImGui::DragFloat("Hit Sound Volume", &hitSoundVolume, 0.01f, 0.0f, 1.0f);
-    ImGui::Checkbox("Hit Sound Muffled", &hitSoundMuffled);
-    ImGui::DragFloat("Hit Sound Cutoff", &hitSoundMuffledCutoff, 10.0f, 10.0f, 22000.0f);
+    ImGui::DragFloat(IM_U8("命中音の音量###Hit Sound Volume"), &hitSoundVolume, 0.01f, 0.0f, 1.0f);
+    ImGui::Checkbox(IM_U8("命中音をこもらせる###Hit Sound Muffled"), &hitSoundMuffled);
+    ImGui::DragFloat(IM_U8("命中音のカットオフ###Hit Sound Cutoff"), &hitSoundMuffledCutoff, 10.0f, 10.0f, 22000.0f);
 
     ImGui::SeparatorText("Camera Shake");
-    ImGui::Checkbox("Camera Shake Enabled", &cameraShakeEnabled);
-    ImGui::DragFloat("Receive Duration", &cameraShakeReceiveDuration, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Receive Position Strength", &cameraShakeReceivePositionStrength, 0.001f, 0.0f, 2.0f);
-    ImGui::DragFloat("Receive Rotation Strength", &cameraShakeReceiveRotationStrength, 0.01f, 0.0f, 20.0f);
-    ImGui::DragFloat("Attack Scale", &cameraShakeAttackScale, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Frequency##CameraShake", &cameraShakeFrequency, 0.1f, 0.0f, 120.0f);
-    ImGui::DragInt("Priority##CameraShake", &cameraShakePriority);
+    ImGui::Checkbox(IM_U8("カメラシェイクを有効化###Camera Shake Enabled"), &cameraShakeEnabled);
+    ImGui::DragFloat(IM_U8("被弾時の揺れ時間###Receive Duration"), &cameraShakeReceiveDuration, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("被弾時の位置の揺れ###Receive Position Strength"), &cameraShakeReceivePositionStrength, 0.001f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("被弾時の回転の揺れ###Receive Rotation Strength"), &cameraShakeReceiveRotationStrength, 0.01f, 0.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("攻撃側の揺れ倍率###Attack Scale"), &cameraShakeAttackScale, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("周波数###Frequency##CameraShake"), &cameraShakeFrequency, 0.1f, 0.0f, 120.0f);
+    ImGui::DragInt(IM_U8("優先度###Priority##CameraShake"), &cameraShakePriority);
 
     ImGui::SeparatorText("Actions");
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
-    if (ImGui::InputText("Action Prefix", actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
+    if (ImGui::InputText(IM_U8("アクション名の接頭辞###Action Prefix"), actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
     {
         actionPrefix = actionPrefixBuffer_;
     }
@@ -504,43 +508,43 @@ void HitBox::Gui()
     ImGui::SeparatorText("Blackboard Input");
     char categoryBuffer_[64];
     strncpy_s(categoryBuffer_, blackboardCategory.c_str(), sizeof(categoryBuffer_));
-    if (ImGui::InputText("Category", categoryBuffer_, sizeof(categoryBuffer_)))
+    if (ImGui::InputText(IM_U8("カテゴリ###Category"), categoryBuffer_, sizeof(categoryBuffer_)))
     {
         blackboardCategory = categoryBuffer_;
     }
     char damageKeyBuffer_[64];
     strncpy_s(damageKeyBuffer_, damageKey.c_str(), sizeof(damageKeyBuffer_));
-    if (ImGui::InputText("Damage Key", damageKeyBuffer_, sizeof(damageKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージのキー###Damage Key"), damageKeyBuffer_, sizeof(damageKeyBuffer_)))
     {
         damageKey = damageKeyBuffer_;
     }
     char damageRateKeyBuffer_[64];
     strncpy_s(damageRateKeyBuffer_, damageRateKey.c_str(), sizeof(damageRateKeyBuffer_));
-    if (ImGui::InputText("Damage Rate Key", damageRateKeyBuffer_, sizeof(damageRateKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージ倍率のキー###Damage Rate Key"), damageRateKeyBuffer_, sizeof(damageRateKeyBuffer_)))
     {
         damageRateKey = damageRateKeyBuffer_;
     }
     char fixedDamageKeyBuffer_[64];
     strncpy_s(fixedDamageKeyBuffer_, fixedDamageKey.c_str(), sizeof(fixedDamageKeyBuffer_));
-    if (ImGui::InputText("Fixed Damage Key", fixedDamageKeyBuffer_, sizeof(fixedDamageKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("固定ダメージのキー###Fixed Damage Key"), fixedDamageKeyBuffer_, sizeof(fixedDamageKeyBuffer_)))
     {
         fixedDamageKey = fixedDamageKeyBuffer_;
     }
     char hitStopKeyBuffer_[64];
     strncpy_s(hitStopKeyBuffer_, hitStopDurationKey.c_str(), sizeof(hitStopKeyBuffer_));
-    if (ImGui::InputText("Hit Stop Duration Key", hitStopKeyBuffer_, sizeof(hitStopKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ヒットストップ時間のキー###Hit Stop Duration Key"), hitStopKeyBuffer_, sizeof(hitStopKeyBuffer_)))
     {
         hitStopDurationKey = hitStopKeyBuffer_;
     }
     char knockBackKeyBuffer_[64];
     strncpy_s(knockBackKeyBuffer_, knockBackPowerKey.c_str(), sizeof(knockBackKeyBuffer_));
-    if (ImGui::InputText("Knock Back Key", knockBackKeyBuffer_, sizeof(knockBackKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ノックバックのキー###Knock Back Key"), knockBackKeyBuffer_, sizeof(knockBackKeyBuffer_)))
     {
         knockBackPowerKey = knockBackKeyBuffer_;
     }
     char hitSoundKeyBuffer_[64];
     strncpy_s(hitSoundKeyBuffer_, hitSoundPathKey.c_str(), sizeof(hitSoundKeyBuffer_));
-    if (ImGui::InputText("Hit Sound Path Key", hitSoundKeyBuffer_, sizeof(hitSoundKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("命中音パスのキー###Hit Sound Path Key"), hitSoundKeyBuffer_, sizeof(hitSoundKeyBuffer_)))
     {
         hitSoundPathKey = hitSoundKeyBuffer_;
     }
@@ -564,6 +568,10 @@ void HitBox::Serialize(nlohmann::json& j_) const
     j_["HitGroupId"] = hitGroupId;
     j_["AllowMultiHit"] = allowMultiHit;
     j_["SectorRange"] = sectorRange;
+    if (sectorMinRange > 0.0f)
+    {
+        j_["SectorMinRange"] = sectorMinRange;
+    }
     j_["SectorAngle"] = sectorAngle;
     j_["SectorHalfHeight"] = sectorHalfHeight;
     j_["CanHitOwner"] = canHitOwner;
@@ -635,7 +643,8 @@ void HitBox::Deserialize(const nlohmann::json& j_)
     attackInstanceId = j_.value("AttackInstanceId", 0u);
     hitGroupId = j_.value("HitGroupId", 0u);
     allowMultiHit = j_.value("AllowMultiHit", false);
-    SetAttackSector(j_.value("SectorRange", 0.0f), j_.value("SectorAngle", 360.0f), j_.value("SectorHalfHeight", 1.0f));
+    SetAttackSector(j_.value("SectorRange", 0.0f), j_.value("SectorAngle", 360.0f),
+        j_.value("SectorHalfHeight", 1.0f), j_.value("SectorMinRange", 0.0f));
     canHitOwner = j_.value("CanHitOwner", false);
     guardBreak = j_.value("GuardBreak", false);
     canBeGuarded = j_.value("CanBeGuarded", true);

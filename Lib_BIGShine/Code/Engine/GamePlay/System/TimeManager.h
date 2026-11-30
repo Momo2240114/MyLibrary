@@ -205,6 +205,11 @@ public:
         uint32_t layerMask_ = static_cast<uint32_t>(TarGetLayerType::All),
         bool resetConfiguredDefaults_ = false);
     void TriggerHitStop(uint32_t layerMask_, float duration_, float scale_ = 0.0f);
+
+    bool IsGlobalHitStopActive() const
+    {
+        return defaultState.hitStopTimer > 0.0f;
+    }
     // GameObjectManagerがFrame中に高速参照できるよう、LayerごとのScaleを配列へ確定する。
     void PrepareCache();
     float GetCachedScale(uint32_t layerMask) const;

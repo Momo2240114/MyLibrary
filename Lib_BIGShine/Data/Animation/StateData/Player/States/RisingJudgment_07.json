@@ -71,6 +71,7 @@
         "sequencer": "",
         "speed": 1.8,
         "speedCurveName": "RisingJudgment.DiveSpeed",
+        "playbackSpeedParamName": "RisingJudgmentDiveRate",
         "type": 0
     },
     "PrototypeClipName": "Attack_Air_to_Floor_01_Start_Seq",

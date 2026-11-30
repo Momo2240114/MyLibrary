@@ -16,7 +16,7 @@
                 ],
                 "EndNodeName": "",
                 "GravityScale": 1.0,
-                "HalfHeight": 1.149999976158142,
+                "HalfHeight": 4.0,
                 "HurtTag": "Body",
                 "InvincibilityDuration": 0.07999999821186066,
                 "IsStatic": false,
@@ -26,11 +26,11 @@
                 "NodeSegmentScale": 1.0,
                 "Offset": [
                     0.0,
-                    0.0,
+                    1.5,
                     0.0
                 ],
                 "PhysicsControlsTransform": false,
-                "Radius": 1.6299999952316284,
+                "Radius": 3.0,
                 "RotateVelocityThreshold": 0.0010000000474974513,
                 "ShapeRenderFlg": true,
                 "StartNodeName": "",
@@ -45,6 +45,50 @@
             "LateUpdatePriority": 0,
             "RequiredForSceneStart": false,
             "TypeName": "HurtBox",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "CanBeCharacterGround": true,
+                "ColliderName": "",
+                "CollisionOwnerObjectName": "",
+                "CollisionRole": 0,
+                "ContainmentMode": 0,
+                "DebugPrimitiveColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "EndNodeName": "",
+                "GravityScale": 1.0,
+                "HalfHeight": 5.0,
+                "IsStatic": false,
+                "IsTrigger": false,
+                "Mass": 0.0,
+                "NodeModelObjectName": "",
+                "NodeSegmentScale": 1.0,
+                "Offset": [
+                    0.0,
+                    1.5,
+                    0.0
+                ],
+                "PhysicsControlsTransform": false,
+                "Radius": 3.0,
+                "RotateVelocityThreshold": 0.0010000000474974513,
+                "ShapeRenderFlg": true,
+                "StartNodeName": "",
+                "UseGravity": false,
+                "UsePhysicsResponse": true,
+                "VelocityRotationMode": 0,
+                "shapeSizeScale": 1.0
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "CapsuleCollider",
             "UpdateEnabled": true,
             "UpdatePriority": 0
         }

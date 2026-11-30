@@ -3110,7 +3110,7 @@
                                 {
                                     "Animation": "SS_Idle",
                                     "End": "DURATION",
-                                    "Duration": 0.8,
+                                    "Duration": 0.95,
                                     "MaximumDuration": 5,
                                     "BlendDuration": 0.04,
                                     "Sequence": "",

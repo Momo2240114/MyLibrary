@@ -44,6 +44,8 @@ public:
     // sceneSRVへBloom/ColorFilterを通した後、有効なPostEffectだけをPing-PongでつないでfinalRTVへ出力する。
     void Execute(const RenderContext& rc, ID3D11ShaderResourceView* sceneSRV, ID3D11RenderTargetView* finalRTV);
 
+    void ApplyScreenSplit(const RenderContext& rc_, ID3D11RenderTargetView* finalRTV_, float strength_);
+
     void ExecuteLayerEffects(const RenderContext& rc_, ID3D11RenderTargetView* finalRTV_,
         const std::vector<LayerPostEffectSettings>& effects_,
         const DirectX::XMFLOAT4X4* previousViewProjection_,
@@ -170,5 +172,6 @@ private:
     OutputCopy debugVignette;
     OutputCopy debugFxaa;
     OutputCopy layerMotionSource;
+    OutputCopy screenSplitSource;
     bool debugCaptureEnabled = false;
 };

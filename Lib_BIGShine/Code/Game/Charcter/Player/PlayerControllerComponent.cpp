@@ -56,6 +56,8 @@ namespace
     inline constexpr int RUSH_COMBO_COUNT = 4;
 
     // KeyConfigへ登録するPlayer用Action名。JSONやEditor設定と接続するため文字列は変更しない。
+    constexpr int MAX_GROUND_DODGE_CHAIN = 3;
+
     namespace PlayerInputAction
     {
         inline constexpr const char* MOVE_X = "Player.MoveX";
@@ -382,6 +384,11 @@ void PlayerControllerComponent::Update(float dt_)
 
     // State更新後に、キャンセル受付・空中状態・Blackboard・移動反映をまとめて後処理する。
     UpdateSkillCooldowns(dt_);
+    if (GetCurrentAction() == PLAYER_ACTION::DODGE && actionRuntime.actionEnded &&
+        actionRuntime.bufferedAction == PLAYER_ACTION::DODGE && !ConsumeBufferedAction())
+    {
+        NotifyActionEnd();
+    }
     stateMachine.Update(dt_);
     TryDodgeCancelInput();
     UpdateAirborneActionContext();
@@ -1011,6 +1018,12 @@ bool PlayerControllerComponent::RequestAction(PLAYER_ACTION nextAction_)
             }
             return false;
         }
+        if (currentAction_ == PLAYER_ACTION::DODGE)
+        {
+            actionRuntime.bufferedAction = PLAYER_ACTION::DODGE;
+            actionRuntime.bufferedComboIndex = 0;
+            return true;
+        }
         // 同じ弱攻撃入力は即時遷移せず、コンボ段の予約として保持する。
         const bool canQueueCombo_ =
             (currentAction_ == PLAYER_ACTION::WEAK_ATTACK ||
@@ -1525,6 +1538,11 @@ void PlayerControllerComponent::NotifyActionEnd()
         actionRuntime.bufferedComboIndex = 0;
     }
 
+    // 回避の先頭へ戻す処理は、アニメーションの終了イベントを抜けてから行う。
+    if (currentAction_ == PLAYER_ACTION::DODGE && actionRuntime.bufferedAction == PLAYER_ACTION::DODGE)
+    {
+        return;
+    }
     if (ConsumeBufferedAction())
     {
         return;
@@ -1803,11 +1821,28 @@ bool PlayerControllerComponent::ConsumeBufferedAction()
         return false;
     }
 
+    std::shared_ptr<AnimationControllerComponent> chainAnimation_;
+    if (nextAction_ == PLAYER_ACTION::DODGE && GetCurrentAction() == PLAYER_ACTION::DODGE)
+    {
+        const auto owner_ = GetGameObject();
+        chainAnimation_ = owner_ ? owner_->GetComponent<AnimationControllerComponent>() : nullptr;
+        if (IsAirborneForAction() || !chainAnimation_ || chainAnimation_->IsSkillControlled() || !chainAnimation_->GetStates().count("SS_Dodge"))
+        {
+            actionRuntime.bufferedAction = PLAYER_ACTION::NONE;
+            actionRuntime.bufferedComboIndex = 0;
+            return false;
+        }
+    }
+
     pendingComboIndex = actionRuntime.bufferedComboIndex;
     actionRuntime.bufferedAction = PLAYER_ACTION::NONE;
     actionRuntime.bufferedComboIndex = 0;
-
     stateMachine.ChangeState(nextAction_);
+    if (chainAnimation_)
+    {
+        // 同じ行動へ戻る場合はグラフの遷移が起きないため、回避の判定イベントも先頭から再生する。
+        chainAnimation_->ChangeState("SS_Dodge", 0.06f, true);
+    }
 
     return true;
 }
@@ -1840,6 +1875,11 @@ void PlayerControllerComponent::EnterAction(PLAYER_ACTION action_)
         action_ != PLAYER_ACTION::DODGE)
     {
         StartGroundDodgeCooldown();
+        groundDodgeChainCount = 0;
+    }
+    if (action_ == PLAYER_ACTION::DODGE)
+    {
+        ++groundDodgeChainCount;
     }
     if (action_ == PLAYER_ACTION::AIR_DODGE)
     {
@@ -2096,7 +2136,7 @@ bool PlayerControllerComponent::CanStartDodgeAction(PLAYER_ACTION action_) const
 {
     if (action_ == PLAYER_ACTION::DODGE)
     {
-        return groundDodgeCooldownTimer <= 0.0f;
+        return groundDodgeCooldownTimer <= 0.0f && groundDodgeChainCount < MAX_GROUND_DODGE_CHAIN;
     }
 
     if (action_ == PLAYER_ACTION::AIR_DODGE)
@@ -2388,6 +2428,30 @@ void PlayerControllerComponent::RegisterPlayerAnimationActions()
         }
         actor_->ExecuteAction("Weapon_Trail_Stop");
         actor_->ExecuteAction("AfterimageStop");
+    });
+    owner_->RegisterAction("SkillEffect", "SkillEffect.RisingJudgmentCharge", [this]()
+    {
+        if (blackboard)
+        {
+            blackboard->SetFloat(PlayerBlackboardCategory::ANIM, "RisingJudgmentDiveRate", 5.0f);
+        }
+    });
+    owner_->RegisterAction("SkillEffect", "SkillEffect.StartBreakthroughGuard", [this, weakOwner_]()
+    {
+        if (const auto actor_ = weakOwner_.lock())
+        {
+            actor_->ExecuteAction("AfterimageStop");
+            StopGuardVisual();
+            StartGuardVisual(true);
+        }
+    });
+    owner_->RegisterAction("SkillEffect", "SkillEffect.StopBreakthroughGuard", [this, weakOwner_]()
+    {
+        StopGuardVisual();
+        if (const auto actor_ = weakOwner_.lock())
+        {
+            actor_->ExecuteAction("SkillEffect.StopTrails");
+        }
     });
     // Shield子Objectへ登録された攻撃停止Actionを、SkillのExitから呼べるようにする。
     owner_->RegisterAction("SkillEffect", "SkillEffect.StopShieldAttack", [weakOwner_]()
@@ -3515,22 +3579,22 @@ void PlayerControllerComponent::Gui()
     ImGui::SeparatorText("Params");
 
     ImGui::TextUnformatted("Input: KeyConfig Player.* actions / axes");
-    ImGui::DragFloat("Move Speed", &moveSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("移動速度###Move Speed"), &moveSpeed, 0.1f, 0.0f, 100.0f);
     // 地上移動の応答とグラフのブレンド時間を同じInspectorで調整する。
-    ImGui::DragFloat("Ground Acceleration (units/s^2)", &groundAcceleration, 1.0f, 0.01f, 2000.00f);
-    ImGui::DragFloat("Reversal Brake (units/s^2)", &groundReversalDeceleration, 1.0f, 0.01f, 4000.00f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Direction Turn Speed (deg/s)", &groundDirectionTurnSpeed, 1.0f, 0.01f, 7200.00f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Full-Speed Turn Multiplier", &groundFullSpeedTurnMultiplier, 0.01f, 0.05f, 1.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Max Turn Bank (deg)", &groundTurnBankAngle, 0.1f, 0.0f, 25.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Stop Speed (units/s)", &groundStopSpeedThreshold, 0.001f, 0.001f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Ground Deceleration (units/s^2)", &groundDeceleration, 0.01f, 0.01f, 2000.00f);
-    ImGui::DragFloat("Facing Turn Speed (deg/s)", &groundTurnSpeed, 0.01f, 0.01f, 7200.00f);
-    ImGui::DragFloat("Ground Input Start Threshold", &groundInputStartThreshold, 0.01f, 0.01f, 1.00f);
-    ImGui::DragFloat("Ground Input Release Threshold", &groundInputReleaseThreshold, 0.01f, 0.00f, 1.00f);
-    ImGui::DragFloat("Ground Animation Reference Speed", &groundAnimationReferenceSpeed, 0.01f, 0.01f, 1000.00f);
-    ImGui::DragFloat("Ground Start Blend Time", &groundStartBlendTime, 0.01f, 0.00f, 1.00f);
-    ImGui::DragFloat("Ground Loop Blend Time", &groundLoopBlendTime, 0.01f, 0.00f, 1.00f);
-    ImGui::DragFloat("Ground Stop Blend Time", &groundStopBlendTime, 0.01f, 0.00f, 1.00f);
+    ImGui::DragFloat(IM_U8("地上加速度###Ground Acceleration (units/s^2)"), &groundAcceleration, 1.0f, 0.01f, 2000.00f);
+    ImGui::DragFloat(IM_U8("方向転換時の減速度###Reversal Brake (units/s^2)"), &groundReversalDeceleration, 1.0f, 0.01f, 4000.00f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("移動方向の旋回速度（度/秒）###Direction Turn Speed (deg/s)"), &groundDirectionTurnSpeed, 1.0f, 0.01f, 7200.00f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("全速時の旋回倍率###Full-Speed Turn Multiplier"), &groundFullSpeedTurnMultiplier, 0.01f, 0.05f, 1.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("旋回時の最大傾斜（度）###Max Turn Bank (deg)"), &groundTurnBankAngle, 0.1f, 0.0f, 25.0f, "%.1f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("停止判定速度###Stop Speed (units/s)"), &groundStopSpeedThreshold, 0.001f, 0.001f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("地上減速度###Ground Deceleration (units/s^2)"), &groundDeceleration, 0.01f, 0.01f, 2000.00f);
+    ImGui::DragFloat(IM_U8("向きを変える速度（度/秒）###Facing Turn Speed (deg/s)"), &groundTurnSpeed, 0.01f, 0.01f, 7200.00f);
+    ImGui::DragFloat(IM_U8("地上移動を始める入力しきい値###Ground Input Start Threshold"), &groundInputStartThreshold, 0.01f, 0.01f, 1.00f);
+    ImGui::DragFloat(IM_U8("地上移動を止める入力しきい値###Ground Input Release Threshold"), &groundInputReleaseThreshold, 0.01f, 0.00f, 1.00f);
+    ImGui::DragFloat(IM_U8("地上アニメーションの基準速度###Ground Animation Reference Speed"), &groundAnimationReferenceSpeed, 0.01f, 0.01f, 1000.00f);
+    ImGui::DragFloat(IM_U8("移動開始のブレンド時間###Ground Start Blend Time"), &groundStartBlendTime, 0.01f, 0.00f, 1.00f);
+    ImGui::DragFloat(IM_U8("移動ループのブレンド時間###Ground Loop Blend Time"), &groundLoopBlendTime, 0.01f, 0.00f, 1.00f);
+    ImGui::DragFloat(IM_U8("停止時のブレンド時間###Ground Stop Blend Time"), &groundStopBlendTime, 0.01f, 0.00f, 1.00f);
     groundInputReleaseThreshold = (std::min)(groundInputReleaseThreshold, groundInputStartThreshold);
     const float actualGroundSpeed_ = std::sqrt(groundActualVelocity.x * groundActualVelocity.x + groundActualVelocity.z * groundActualVelocity.z);
     const char* groundPhaseName_ = groundMovePhase == PLAYER_LOCOMOTION_PHASE::RUN_START ? "Start"
@@ -3541,19 +3605,19 @@ void PlayerControllerComponent::Gui()
     ImGui::Text("Target %.2f / current %.2f / actual previous %.2f (units/s)%s", groundTargetSpeed, groundMoveSpeed, actualGroundSpeed_, groundHasActualVelocity ? "" : " (no sample)");
     ImGui::Text("Current XZ: %.2f %.2f / actual XZ: %.2f %.2f", groundCurrentVelocity.x, groundCurrentVelocity.z, groundActualVelocity.x, groundActualVelocity.z);
 
-    ImGui::DragFloat("Guard Move Speed", &guardMoveSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("ガード中の移動速度###Guard Move Speed"), &guardMoveSpeed, 0.1f, 0.0f, 100.0f);
     if (ImGui::TreeNode("Normal Guard / Effects"))
     {
-        ImGui::DragFloat("Guard Release Blend Time", &guardSettings.releaseBlendTime, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Guard Hit Cancel Time", &guardSettings.hitCancelTime, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Guard Break Recovery Time", &guardSettings.breakRecoveryTime, 0.01f, 0.0f, 10.0f);
-        ImGui::DragFloat("Guard Reaction Maximum Time", &guardSettings.reactionMaximumTime, 0.05f, 0.05f, 20.0f);
-        ImGui::InputText("Guard Hit Animation", &guardSettings.hitAnimation);
-        ImGui::InputText("Guard Break Animation", &guardSettings.breakAnimation);
-        ImGui::InputText("Shield Object Name", &guardSettings.shieldObjectName);
-        ImGui::InputText("Guard MeshVFX Asset", &guardSettings.meshVFXAsset);
+        ImGui::DragFloat(IM_U8("ガード解除のブレンド時間###Guard Release Blend Time"), &guardSettings.releaseBlendTime, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("ガード反応のキャンセル受付時間###Guard Hit Cancel Time"), &guardSettings.hitCancelTime, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("ガード崩れからの復帰時間###Guard Break Recovery Time"), &guardSettings.breakRecoveryTime, 0.01f, 0.0f, 10.0f);
+        ImGui::DragFloat(IM_U8("ガード反応の最大時間###Guard Reaction Maximum Time"), &guardSettings.reactionMaximumTime, 0.05f, 0.05f, 20.0f);
+        ImGui::InputText(IM_U8("ガード成功時のアニメーション###Guard Hit Animation"), &guardSettings.hitAnimation);
+        ImGui::InputText(IM_U8("ガード崩れのアニメーション###Guard Break Animation"), &guardSettings.breakAnimation);
+        ImGui::InputText(IM_U8("盾オブジェクト名###Shield Object Name"), &guardSettings.shieldObjectName);
+        ImGui::InputText(IM_U8("ガードのメッシュVFX###Guard MeshVFX Asset"), &guardSettings.meshVFXAsset);
         const auto owner_ = GetGameObject();
-        if (owner_ && owner_->manager && ImGui::BeginCombo("Select Guard MeshVFX", guardSettings.meshVFXAsset.c_str()))
+        if (owner_ && owner_->manager && ImGui::BeginCombo(IM_U8("ガードのメッシュVFXを選択###Select Guard MeshVFX"), guardSettings.meshVFXAsset.c_str()))
         {
             for (const auto& path_ : owner_->GetManager().GetEffectManager().GetMeshVFXAssetPaths())
             {
@@ -3564,37 +3628,37 @@ void PlayerControllerComponent::Gui()
             }
             ImGui::EndCombo();
         }
-        ImGui::DragFloat3("Guard MeshVFX Offset", &guardSettings.meshVFXOffset.x, 0.01f);
-        ImGui::DragFloat3("Guard MeshVFX Rotation", &guardSettings.meshVFXRotation.x, 0.5f);
-        ImGui::DragFloat3("Guard MeshVFX Scale", &guardSettings.meshVFXScale.x, 0.01f, 0.01f, 100.0f);
-        ImGui::InputText("Guard Spark Particle Asset", &guardSettings.sparkParticleAsset);
-        ImGui::DragFloat("Guard Spark Life Time", &guardSettings.sparkLifeTime, 0.01f, 0.01f, 5.0f);
+        ImGui::DragFloat3(IM_U8("ガードVFXの位置補正###Guard MeshVFX Offset"), &guardSettings.meshVFXOffset.x, 0.01f);
+        ImGui::DragFloat3(IM_U8("ガードVFXの回転###Guard MeshVFX Rotation"), &guardSettings.meshVFXRotation.x, 0.5f);
+        ImGui::DragFloat3(IM_U8("ガードVFXの拡大率###Guard MeshVFX Scale"), &guardSettings.meshVFXScale.x, 0.01f, 0.01f, 100.0f);
+        ImGui::InputText(IM_U8("ガード火花のパーティクル###Guard Spark Particle Asset"), &guardSettings.sparkParticleAsset);
+        ImGui::DragFloat(IM_U8("ガード火花の表示時間###Guard Spark Life Time"), &guardSettings.sparkLifeTime, 0.01f, 0.01f, 5.0f);
         ImGui::Text("Reaction: %s / Break: %s / Rearm required: %s", guardReactionActive ? "ON" : "OFF", guardBroken ? "ON" : "OFF", guardRearmRequired ? "YES" : "NO");
         ImGui::TreePop();
     }
 
-    ImGui::DragFloat("Just Dodge Success Invincibility", &justDodgeInvincibilityDuration, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Jump Impulse", &jumpImpulse, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Double Jump Impulse", &doubleJumpImpulse, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Air Control Rate", &airControlRate, 0.01f, 0.0f, 2.0f, "%.2f");
-    ImGui::DragFloat("Air Control Accel", &airControlAcceleration, 0.1f, 0.0f, 60.0f, "%.2f");
-    ImGui::DragFloat("Air Deceleration", &airDeceleration, 0.1f, 0.0f, 60.0f, "%.2f");
-    ImGui::DragFloat("Strong Hold Threshold", &strongAttackHoldThreshold, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::DragFloat("Strong Charge Speed", &strongChargeAttackSpeed, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Start Animation Duration (s)", &runStartDuration, 0.01f, 0.01f, 5.0f, "%.2f");
-    ImGui::DragFloat("Stop Animation Duration (s)", &runEndDuration, 0.01f, 0.01f, 5.0f, "%.2f");
-    ImGui::DragFloat("Jump End Duration", &jumpEndDuration, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::DragFloat("Jump Impulse Fallback", &jumpImpulseFallbackDuration, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::DragFloat("Timeline Action Fallback", &timelineActionFallbackDuration, 0.01f, 0.0f, 10.0f, "%.2f");
-    ImGui::DragFloat("Ground Dodge Cooldown", &groundDodgeCooldownDuration, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::Checkbox("Just Success Presentation", &justSuccessPresentationEnabled);
-    ImGui::DragFloat("Just Success Time Scale", &justSuccessTimeScale, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("Just Guard Time Scale", &justGuardTimeScale, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("Just Success Hold", &justSuccessHoldDuration, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Just Success Return", &justSuccessReturnDuration, 0.01f, 0.01f, 2.0f);
-    ImGui::DragFloat("Just Success Muffle Cutoff", &justSuccessMuffleCutoff, 10.0f, 100.0f, 22000.0f);
-    ImGui::DragFloat("Counter Tag Duration", &counterTagDuration, 0.01f, 0.0f, 10.0f, "%.2f");
-    if (ImGui::DragFloat("Base Armor", &armor, 0.1f, 0.0f, 99999.0f))
+    ImGui::DragFloat(IM_U8("ジャスト回避成功後の無敵時間###Just Dodge Success Invincibility"), &justDodgeInvincibilityDuration, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("ジャンプの上昇力###Jump Impulse"), &jumpImpulse, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("二段ジャンプの上昇力###Double Jump Impulse"), &doubleJumpImpulse, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("空中操作の倍率###Air Control Rate"), &airControlRate, 0.01f, 0.0f, 2.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("空中移動の加速度###Air Control Accel"), &airControlAcceleration, 0.1f, 0.0f, 60.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("空中移動の減速度###Air Deceleration"), &airDeceleration, 0.1f, 0.0f, 60.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("強攻撃の長押し判定時間###Strong Hold Threshold"), &strongAttackHoldThreshold, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("溜め強攻撃の速度###Strong Charge Speed"), &strongChargeAttackSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("移動開始アニメーションの時間（秒）###Start Animation Duration (s)"), &runStartDuration, 0.01f, 0.01f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("停止アニメーションの時間（秒）###Stop Animation Duration (s)"), &runEndDuration, 0.01f, 0.01f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("ジャンプ終了時間###Jump End Duration"), &jumpEndDuration, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("ジャンプ上昇の予備発動時間###Jump Impulse Fallback"), &jumpImpulseFallbackDuration, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("タイムライン通知待ちの上限時間###Timeline Action Fallback"), &timelineActionFallbackDuration, 0.01f, 0.0f, 10.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("地上回避のクールダウン###Ground Dodge Cooldown"), &groundDodgeCooldownDuration, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::Checkbox(IM_U8("ジャスト成功演出###Just Success Presentation"), &justSuccessPresentationEnabled);
+    ImGui::DragFloat(IM_U8("ジャスト成功時の時間倍率###Just Success Time Scale"), &justSuccessTimeScale, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("ジャストガード時の時間倍率###Just Guard Time Scale"), &justGuardTimeScale, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("ジャスト成功演出の維持時間###Just Success Hold"), &justSuccessHoldDuration, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("通常速度へ戻す時間###Just Success Return"), &justSuccessReturnDuration, 0.01f, 0.01f, 2.0f);
+    ImGui::DragFloat(IM_U8("ジャスト成功時の音のカットオフ###Just Success Muffle Cutoff"), &justSuccessMuffleCutoff, 10.0f, 100.0f, 22000.0f);
+    ImGui::DragFloat(IM_U8("カウンター受付時間###Counter Tag Duration"), &counterTagDuration, 0.01f, 0.0f, 10.0f, "%.2f");
+    if (ImGui::DragFloat(IM_U8("基礎アーマー###Base Armor"), &armor, 0.1f, 0.0f, 99999.0f))
     {
         if (!runtimeArmorOverrideActive)
         {
@@ -3623,9 +3687,9 @@ void PlayerControllerComponent::Gui()
     {
         ResetRuntimeArmor();
     }
-    if (ImGui::DragFloat("Hit Medium Impact", &hitMediumImpactThreshold, 0.1f, 0.0f, 99999.0f) ||
-        ImGui::DragFloat("Hit Heavy Impact", &hitHeavyImpactThreshold, 0.1f, 0.0f, 99999.0f) ||
-        ImGui::DragFloat("Air Hit Knockdown Impact", &airHitKnockdownImpactThreshold, 0.1f, 0.0f, 99999.0f))
+    if (ImGui::DragFloat(IM_U8("中ひるみの衝撃値###Hit Medium Impact"), &hitMediumImpactThreshold, 0.1f, 0.0f, 99999.0f) ||
+        ImGui::DragFloat(IM_U8("大ひるみの衝撃値###Hit Heavy Impact"), &hitHeavyImpactThreshold, 0.1f, 0.0f, 99999.0f) ||
+        ImGui::DragFloat(IM_U8("空中ダウンの衝撃値###Air Hit Knockdown Impact"), &airHitKnockdownImpactThreshold, 0.1f, 0.0f, 99999.0f))
     {
         if (const std::shared_ptr<GameObject> owner_ = GetGameObject())
         {
@@ -3641,31 +3705,31 @@ void PlayerControllerComponent::Gui()
     }
 
     ImGui::SeparatorText("Attack Facing Assist");
-    ImGui::Checkbox("Enabled##AttackFacingAssist", &attackAssistSettings.enabled);
-    ImGui::SliderFloat("Assist Strength", &attackAssistSettings.strength, 0.0f, 1.0f, "%.2f");
-    ImGui::DragFloat("Assist Turn Speed", &attackAssistSettings.turnSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
-    ImGui::DragFloat("Assist Search Distance", &attackAssistSettings.searchDistance, 0.1f, 0.0f, 100.0f, "%.2f");
-    ImGui::SliderFloat("Camera Center Angle", &attackAssistSettings.cameraCenterAngle, 0.0f, 180.0f, "%.1f deg");
-    ImGui::Checkbox("Lock Target On Enter", &attackAssistSettings.lockTargetOnAttackEnter);
-    ImGui::Checkbox("Allow Retarget During Attack", &attackAssistSettings.allowRetargetDuringAttack);
-    ImGui::Checkbox("Nearest Fallback When Non Lock-On", &attackAssistSettings.nonLockOnUseNearestFallback);
-    ImGui::SliderFloat("Non Lock-On Max Angle", &attackAssistSettings.nonLockOnMaximumTargetAngleDegrees, 0.0f, 180.0f, "%.1f deg");
-    ImGui::SliderFloat("Lock-On Max Angle", &attackAssistSettings.lockOnMaximumTargetAngleDegrees, 0.0f, 180.0f, "%.1f deg");
-    ImGui::SliderFloat("Max Total Rotation", &attackAssistSettings.maximumTotalRotationDegrees, 0.0f, 180.0f, "%.1f deg");
-    ImGui::SliderFloat("Facing Start Time", &attackAssistSettings.facingAssistStartNormalizedTime, 0.0f, 1.0f, "%.2f");
-    ImGui::SliderFloat("Facing Full End Time", &attackAssistSettings.facingAssistFullStrengthEndNormalizedTime, 0.0f, 1.0f, "%.2f");
-    ImGui::SliderFloat("Facing End Time", &attackAssistSettings.facingAssistEndNormalizedTime, 0.0f, 1.0f, "%.2f");
-    ImGui::DragFloat("Minimum Input Magnitude", &attackAssistSettings.minimumInputMagnitude, 0.01f, 0.0f, 1.0f, "%.2f");
-    ImGui::Checkbox("Prefer Move Input Direction", &attackAssistSettings.preferMoveInputDirection);
-    ImGui::Checkbox("Prefer Camera Forward Direction", &attackAssistSettings.preferCameraForwardDirection);
-    ImGui::Checkbox("Preserve Target Across Combo", &attackAssistSettings.preserveTargetAcrossCombo);
-    ImGui::Checkbox("Stop Assist When Target Invalid", &attackAssistSettings.stopAssistWhenTargetInvalid);
+    ImGui::Checkbox(IM_U8("有効###Enabled##AttackFacingAssist"), &attackAssistSettings.enabled);
+    ImGui::SliderFloat(IM_U8("補正の強さ###Assist Strength"), &attackAssistSettings.strength, 0.0f, 1.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("向き補正の速度###Assist Turn Speed"), &attackAssistSettings.turnSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("補正対象の探索距離###Assist Search Distance"), &attackAssistSettings.searchDistance, 0.1f, 0.0f, 100.0f, "%.2f");
+    ImGui::SliderFloat(IM_U8("カメラ中央の探索角度###Camera Center Angle"), &attackAssistSettings.cameraCenterAngle, 0.0f, 180.0f, "%.1f deg");
+    ImGui::Checkbox(IM_U8("攻撃開始時に対象を固定###Lock Target On Enter"), &attackAssistSettings.lockTargetOnAttackEnter);
+    ImGui::Checkbox(IM_U8("攻撃中に対象を切り替える###Allow Retarget During Attack"), &attackAssistSettings.allowRetargetDuringAttack);
+    ImGui::Checkbox(IM_U8("ロックオンなしで最寄りの敵を補正対象にする###Nearest Fallback When Non Lock-On"), &attackAssistSettings.nonLockOnUseNearestFallback);
+    ImGui::SliderFloat(IM_U8("ロックオンなしの補正上限角度###Non Lock-On Max Angle"), &attackAssistSettings.nonLockOnMaximumTargetAngleDegrees, 0.0f, 180.0f, "%.1f deg");
+    ImGui::SliderFloat(IM_U8("ロックオン中の補正上限角度###Lock-On Max Angle"), &attackAssistSettings.lockOnMaximumTargetAngleDegrees, 0.0f, 180.0f, "%.1f deg");
+    ImGui::SliderFloat(IM_U8("補正の総回転上限###Max Total Rotation"), &attackAssistSettings.maximumTotalRotationDegrees, 0.0f, 180.0f, "%.1f deg");
+    ImGui::SliderFloat(IM_U8("向き補正の開始位置###Facing Start Time"), &attackAssistSettings.facingAssistStartNormalizedTime, 0.0f, 1.0f, "%.2f");
+    ImGui::SliderFloat(IM_U8("向き補正を最大に保つ終了位置###Facing Full End Time"), &attackAssistSettings.facingAssistFullStrengthEndNormalizedTime, 0.0f, 1.0f, "%.2f");
+    ImGui::SliderFloat(IM_U8("向き補正の終了位置###Facing End Time"), &attackAssistSettings.facingAssistEndNormalizedTime, 0.0f, 1.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("入力の最小強度###Minimum Input Magnitude"), &attackAssistSettings.minimumInputMagnitude, 0.01f, 0.0f, 1.0f, "%.2f");
+    ImGui::Checkbox(IM_U8("移動入力の方向を優先###Prefer Move Input Direction"), &attackAssistSettings.preferMoveInputDirection);
+    ImGui::Checkbox(IM_U8("カメラの正面方向を優先###Prefer Camera Forward Direction"), &attackAssistSettings.preferCameraForwardDirection);
+    ImGui::Checkbox(IM_U8("コンボ中は補正対象を維持###Preserve Target Across Combo"), &attackAssistSettings.preserveTargetAcrossCombo);
+    ImGui::Checkbox(IM_U8("対象が無効になったら補正を止める###Stop Assist When Target Invalid"), &attackAssistSettings.stopAssistWhenTargetInvalid);
 
     ImGui::SeparatorText("Attack Position Assist");
-    ImGui::SliderFloat("Position Strength", &attackAssistSettings.positionStrength, 0.0f, 1.0f, "%.2f");
-    ImGui::DragFloat("Position Speed", &attackAssistSettings.positionSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
-    ImGui::DragFloat("Max Position Correction", &attackAssistSettings.maxPositionCorrection, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::DragFloat("Target Stop Distance", &attackAssistSettings.targetStopDistance, 0.01f, 0.0f, 10.0f, "%.2f");
+    ImGui::SliderFloat(IM_U8("位置補正の強さ###Position Strength"), &attackAssistSettings.positionStrength, 0.0f, 1.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("位置補正の速度###Position Speed"), &attackAssistSettings.positionSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("位置補正量の上限###Max Position Correction"), &attackAssistSettings.maxPositionCorrection, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("対象の手前で止まる距離###Target Stop Distance"), &attackAssistSettings.targetStopDistance, 0.01f, 0.0f, 10.0f, "%.2f");
 
     ImGui::TextDisabled("Priority: Lock-On > Move Input > Camera Forward > Player Forward");
 }
@@ -4644,7 +4708,7 @@ void PlayerControllerComponent::FinishGuardReaction()
 }
 
 // ガード開始時だけPoolから一つ生成し、既存の盾AttachmentのTransformへ追従させる。
-void PlayerControllerComponent::StartGuardVisual()
+void PlayerControllerComponent::StartGuardVisual(bool shieldRush_)
 {
     BS_PROFILE_SCOPE("PlayerControllerComponent::StartGuardVisual");
     if (const auto visual_ = guardVisual.lock())
@@ -4655,7 +4719,7 @@ void PlayerControllerComponent::StartGuardVisual()
         }
     }
     guardVisual.reset();
-    if (guardSettings.meshVFXAsset.empty())
+    if (!shieldRush_ && guardSettings.meshVFXAsset.empty())
     {
         return;
     }
@@ -4685,8 +4749,19 @@ void PlayerControllerComponent::StartGuardVisual()
     {
         attachment_->SyncAttachment();
     }
+    constexpr float SHIELD_RUSH_SCALE = 2.0f;
+    if (shieldRush_)
+    {
+        // 大きくするのは盾の攻撃判定だけ。ガード判定は元の形状を使う。
+        if (const auto hitBox_ = shield_->GetComponent<HitBox>())
+        {
+            shieldRushHitBox = hitBox_;
+            previousShieldHitBoxScale = hitBox_->shapeSizeScale;
+            hitBox_->shapeSizeScale *= SHIELD_RUSH_SCALE;
+        }
+    }
     MeshVFXSpawnRequest request_{};
-    request_.assetPath = guardSettings.meshVFXAsset;
+    request_.assetPath = shieldRush_ ? "Data/VFX/BreakthroughShieldAura.json" : guardSettings.meshVFXAsset;
     request_.lifetimeOwner = owner_->GetComponent<PlayerControllerComponent>();
     const auto visual_ = owner_->GetManager().GetEffectManager().SpawnMeshVFX(request_);
     if (!visual_ || !visual_->transform)
@@ -4694,9 +4769,16 @@ void PlayerControllerComponent::StartGuardVisual()
         return;
     }
     visual_->transform->SetParent(shield_->transform);
-    visual_->transform->localPosition = guardSettings.meshVFXOffset;
-    visual_->transform->localRotation = guardSettings.meshVFXRotation;
-    visual_->transform->localScale = guardSettings.meshVFXScale;
+    if (shieldRush_)
+    {
+        visual_->transform->localScale = { SHIELD_RUSH_SCALE, SHIELD_RUSH_SCALE, SHIELD_RUSH_SCALE };
+    }
+    else
+    {
+        visual_->transform->localPosition = guardSettings.meshVFXOffset;
+        visual_->transform->localRotation = guardSettings.meshVFXRotation;
+        visual_->transform->localScale = guardSettings.meshVFXScale;
+    }
     visual_->transform->MarkDirty();
     visual_->UpdateTransform();
     guardVisual = visual_;
@@ -4705,6 +4787,11 @@ void PlayerControllerComponent::StartGuardVisual()
 // 明示終了をManagerへ渡し、ガードの出入りでPoolのインスタンスを増殖させない。
 void PlayerControllerComponent::StopGuardVisual()
 {
+    if (const auto hitBox_ = shieldRushHitBox.lock())
+    {
+        hitBox_->shapeSizeScale = previousShieldHitBoxScale;
+    }
+    shieldRushHitBox.reset();
     const auto visual_ = guardVisual.lock();
     guardVisual.reset();
     if (!visual_ || !visual_->manager)

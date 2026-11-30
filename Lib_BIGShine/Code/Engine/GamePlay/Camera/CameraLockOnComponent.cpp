@@ -16,6 +16,8 @@
 #include "Engine/GamePlay/Serialize/ActionRegistry.h"
 #include "Engine/GamePlay/Serialize/ComponentRegistry.h"
 #include "Engine/GamePlay/Transform/Transform.h"
+#include "Game/AI/Dragon/DragonBodyPartHurtBoxComponent.h"
+#include "Game/Charcter/Player/PlayerControllerComponent.h"
 
 #include <algorithm>
 #include <cmath>
@@ -277,9 +279,26 @@ void CameraLockOnComponent::LateUpdate(float deltaTime_)
         ? AddFloat3(player_->transform->GetWorldPosition(), thirdPerson_->GetTargetOffset())
         : distanceInfo_.playerPosition;
     collisionAnchor = playerCenter_;
-    const float tpsDistance_ = thirdPerson_ ? thirdPerson_->GetBaseDistance() : baseDistance;
+    float dragonHeadLift_ = 0.0f;
+    float dragonFramingDistance_ = 0.0f;
+    if (enemy_->GetComponent<DragonBodyPartManagerComponent>())
+    {
+        const auto playerController_ = player_->GetComponent<PlayerControllerComponent>();
+        if (playerController_ && playerController_->GetCurrentAction() != PLAYER_ACTION::JUST_DODGE_RUSH)
+        {
+            dragonFramingDistance_ = 1.8f;
+            const auto head_ = enemy_->GetManager().Find("HeadPart");
+            const auto part_ = head_ && !head_->IsPendingDestroy() ? head_->GetComponent<DragonBodyPartHurtBoxComponent>() : nullptr;
+            if (part_ && head_->transform && part_->GetCombatOwner() == enemy_)
+            {
+                dragonHeadLift_ = std::clamp(
+                    (head_->transform->GetWorldPosition().y - playerCenter_.y) * 0.30f, 0.0f, 1.7f);
+            }
+        }
+    }
+    const float tpsDistance_ = (thirdPerson_ ? thirdPerson_->GetBaseDistance() : baseDistance) + dragonFramingDistance_;
     const auto orbitDirection_ = NormalizeFloat3(AddFloat3(
-        { backDirection_.x * tpsDistance_, cameraHeight, backDirection_.z * tpsDistance_ },
+        { backDirection_.x * tpsDistance_, cameraHeight + dragonHeadLift_ * 0.35f, backDirection_.z * tpsDistance_ },
         ScaleFloat3(sideDirection_, sideOffset * currentSide)));
     const auto desiredPosition_ = AddFloat3(playerCenter_, ScaleFloat3(orbitDirection_, tpsDistance_));
 
@@ -295,6 +314,11 @@ void CameraLockOnComponent::LateUpdate(float deltaTime_)
         focusShift_ = ScaleFloat3(focusShift_, maxFocusShift_ / focusShiftLength_);
     }
     auto desiredLookAt_ = AddFloat3(playerCenter_, focusShift_);
+    // 足元にある本体の注視点に引かれても、通常のドラゴン戦では頭の高さを構図へ含める。
+    if (dragonFramingDistance_ > 0.0f)
+    {
+        desiredLookAt_.y = (std::max)(desiredLookAt_.y, playerCenter_.y + dragonHeadLift_);
+    }
     currentBaseCameraPosition = desiredPosition_;
     currentBaseLookAtPosition = desiredLookAt_;
     const float compositionWeight_ = compositionCorrection.weight;
@@ -1508,11 +1532,11 @@ void CameraLockOnComponent::DrawLockOnDebugGui()
 void CameraLockOnComponent::Gui()
 {
     // ロックオン挙動の主要パラメータをInspectorから調整できるようにする。
-    ImGui::Checkbox("Lock On Enabled", &lockOnEnabled);
+    ImGui::Checkbox(IM_U8("ロックオンを有効化###Lock On Enabled"), &lockOnEnabled);
 
     char playerBuffer_[128]{};
     strcpy_s(playerBuffer_, playerTargetName.c_str());
-    if (ImGui::InputText("Player Target", playerBuffer_, sizeof(playerBuffer_)))
+    if (ImGui::InputText(IM_U8("プレイヤー対象###Player Target"), playerBuffer_, sizeof(playerBuffer_)))
     {
         playerTargetName = playerBuffer_;
         playerTarget.reset();
@@ -1521,7 +1545,7 @@ void CameraLockOnComponent::Gui()
     }
     char targetBuffer_[128]{};
     strcpy_s(targetBuffer_, lockOnTargetName.c_str());
-    if (ImGui::InputText("Combat Owner", targetBuffer_, sizeof(targetBuffer_)))
+    if (ImGui::InputText(IM_U8("戦闘上の所有オブジェクト###Combat Owner"), targetBuffer_, sizeof(targetBuffer_)))
     {
         lockOnTargetName = targetBuffer_;
         lockOnTarget.reset();
@@ -1530,26 +1554,26 @@ void CameraLockOnComponent::Gui()
     }
     char focusTargetBuffer_[128]{};
     strcpy_s(focusTargetBuffer_, lockOnFocusTargetName.c_str());
-    if (ImGui::InputText("Focus Target", focusTargetBuffer_, sizeof(focusTargetBuffer_)))
+    if (ImGui::InputText(IM_U8("注目する対象###Focus Target"), focusTargetBuffer_, sizeof(focusTargetBuffer_)))
     {
         lockOnFocusTargetName = focusTargetBuffer_;
         lockOnFocusTarget.reset();
         ResolveReferences();
     }
 
-    ImGui::DragFloat3("Player Offset", &playerOffset.x, 0.05f);
-    ImGui::DragFloat3("Target Offset", &targetOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("プレイヤー位置の補正###Player Offset"), &playerOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("対象位置の補正###Target Offset"), &targetOffset.x, 0.05f);
 
     DrawLockOnDebugGui();
 
 
-    ImGui::DragFloat("Max Distance", &maxDistance, 0.1f, 0.1f, 200.0f);
-    ImGui::Checkbox("Close Range Distance Guard", &enableCloseRangeDistanceGuard);
-    ImGui::DragFloat("Close Range Direction Hold Distance", &closeRangeDirectionHoldDistance, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Close Range Orbit Turn Speed", &closeRangeOrbitTurnSpeed, 1.0f, 0.0f, 360.0f);
-    ImGui::DragFloat("Fallback Distance", &baseDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Camera Height", &cameraHeight, 0.05f, -20.0f, 50.0f);
-    ImGui::DragFloat("Side Offset", &sideOffset, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("最大距離###Max Distance"), &maxDistance, 0.1f, 0.1f, 200.0f);
+    ImGui::Checkbox(IM_U8("近距離での距離制限###Close Range Distance Guard"), &enableCloseRangeDistanceGuard);
+    ImGui::DragFloat(IM_U8("近距離で向きを維持する距離###Close Range Direction Hold Distance"), &closeRangeDirectionHoldDistance, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("近距離での周回速度###Close Range Orbit Turn Speed"), &closeRangeOrbitTurnSpeed, 1.0f, 0.0f, 360.0f);
+    ImGui::DragFloat(IM_U8("予備のカメラ距離###Fallback Distance"), &baseDistance, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("カメラの高さ###Camera Height"), &cameraHeight, 0.05f, -20.0f, 50.0f);
+    ImGui::DragFloat(IM_U8("左右位置の補正###Side Offset"), &sideOffset, 0.05f, 0.0f, 20.0f);
     if (ImGui::RadioButton("Right Shoulder", currentSide > 0.0f))
     {
         currentSide = 1.0f;
@@ -1559,21 +1583,21 @@ void CameraLockOnComponent::Gui()
     {
         currentSide = -1.0f;
     }
-    ImGui::DragFloat("Close Distance", &closeDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Close Focus Bias", &closeFocusBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Far Focus Bias", &farFocusBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Position Speed", &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("LookAt Speed", &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("近距離判定の距離###Close Distance"), &closeDistance, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("近距離の注視位置の偏り###Close Focus Bias"), &closeFocusBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("遠距離の注視位置の偏り###Far Focus Bias"), &farFocusBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("位置補正の速度###Position Speed"), &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("注視点の追従速度###LookAt Speed"), &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::SeparatorText("LockOn Target Switch");
-    ImGui::DragFloat("Stick Switch Threshold", &switchStickThreshold, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Stick Release Threshold", &switchStickReleaseThreshold, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Mouse Switch Threshold", &mouseSwitchThreshold, 1.0f, 1.0f, 500.0f);
-    ImGui::DragFloat("Mouse Accumulation Reset Time", &mouseAccumulationResetTime, 0.01f, 0.01f, 1.0f);
-    ImGui::DragFloat("Switch Cooldown", &switchCooldown, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Directional Dot Threshold", &directionalDotThreshold, 0.01f, -1.0f, 1.0f);
-    ImGui::DragFloat("Screen Distance Weight", &screenDistanceWeight, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Center Distance Weight", &centerDistanceWeight, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Priority Weight", &priorityWeight, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("スティックで切り替えるしきい値###Stick Switch Threshold"), &switchStickThreshold, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("スティックを戻したとみなすしきい値###Stick Release Threshold"), &switchStickReleaseThreshold, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("マウスで切り替えるしきい値###Mouse Switch Threshold"), &mouseSwitchThreshold, 1.0f, 1.0f, 500.0f);
+    ImGui::DragFloat(IM_U8("マウス移動量のリセット時間###Mouse Accumulation Reset Time"), &mouseAccumulationResetTime, 0.01f, 0.01f, 1.0f);
+    ImGui::DragFloat(IM_U8("対象切り替えの待ち時間###Switch Cooldown"), &switchCooldown, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("方向の内積しきい値###Directional Dot Threshold"), &directionalDotThreshold, 0.01f, -1.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("画面上の距離の重み###Screen Distance Weight"), &screenDistanceWeight, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("画面中央からの距離の重み###Center Distance Weight"), &centerDistanceWeight, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("優先度の重み###Priority Weight"), &priorityWeight, 0.01f, 0.0f, 10.0f);
     ImGui::Text("Current Combat Owner: %s", lockOnTargetName.c_str());
     ImGui::Text("Current Focus Target: %s", lockOnFocusTargetName.c_str());
     ImGui::Text("Candidate Count: %d", debugCandidateCount);

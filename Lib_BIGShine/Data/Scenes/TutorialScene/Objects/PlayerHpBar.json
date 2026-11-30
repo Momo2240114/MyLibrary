@@ -52,16 +52,16 @@
                 "CropFillUV": true,
                 "CurrentRate": 1.0,
                 "CurrentWidgetId": "PlayerHpCurrent",
-                "DamageDelayDuration": 0.30000001192092896,
+                "DamageDelayDuration": 0.44999998807907104,
                 "DamageDelayRate": 1.0,
                 "DamageDelayWidgetId": "PlayerHpDamageDelay",
                 "DamageFlashColor": [
                     1.0,
                     0.18000000715255737,
                     0.07999999821186066,
-                    0.6499999761581421
+                    0.949999988079071
                 ],
-                "DecreaseDelaySpeed": 0.44999998807907104,
+                "DecreaseDelaySpeed": 0.36000001430511475,
                 "EdgeHighlightBaseAlpha": 0.6000000238418579,
                 "EdgeHighlightColor": [
                     1.0,
@@ -71,7 +71,7 @@
                 ],
                 "EdgeHighlightWidgetId": "PlayerHpEdgeHighlight",
                 "EdgeHighlightWidth": 6.0,
-                "FlashDuration": 0.25,
+                "FlashDuration": 0.3799999952316284,
                 "FlashTimer": 0.0,
                 "FlashWidgetId": "PlayerHpFlash",
                 "HealDelayRate": 1.0,

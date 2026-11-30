@@ -27,7 +27,7 @@
             "localOffset": [
                 0,
                 1.0,
-                1.1
+                1.65
             ],
             "localRotation": [
                 0,
@@ -51,8 +51,8 @@
             "hitShapes": [
                 {
                     "enabled": true,
-                    "hitBoxName": "SkillEffectHit",
-                    "shape": "SPHERE",
+                    "hitBoxName": "PhantomRushFinisherHit",
+                    "shape": "CAPSULE",
                     "localOffset": [
                         0,
                         0,
@@ -61,17 +61,17 @@
                     "localRotation": [
                         0,
                         0,
-                        0
+                        35
                     ],
                     "localScale": [
                         1,
                         1,
                         1
                     ],
-                    "radius": 1.0,
-                    "halfHeight": 0.0,
-                    "activeStartTime": 0.025,
-                    "activeEndTime": 0.18,
+                    "radius": 2.5,
+                    "halfHeight": 1.2,
+                    "activeStartTime": 0.0,
+                    "activeEndTime": 0.20,
                     "hitInterval": 0.0,
                     "destroyOnHit": false,
                     "allowMultiHit": false,
@@ -129,5 +129,5 @@
         "radius": 26.0,
         "startNodeName": "TrailStart"
     },
-    "EditorNotes": "武器HitBoxと同じ攻撃Instance/Groupを使う斬撃Effect。単一Hitとし、判定は短時間だけ有効。"
+    "EditorNotes": "最終剣撃。かまいたちと同じ位置に短い範囲判定を出し、武器判定と合わせて1回だけ命中する。"
 }

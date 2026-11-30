@@ -469,6 +469,7 @@
                             1.0,
                             1.0
                         ],
+                        "ScaleTransitionDuration": 0.0,
                         "SilhouetteEdgePower": 3.0,
                         "SilhouetteEdgeStrength": 0.0,
                         "TrailNewAlpha": 1.0,

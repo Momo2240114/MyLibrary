@@ -10,6 +10,50 @@
 #include "Engine/GamePlay/Scene/SceneManager.h"
 #include "Engine/GamePlay/Serialize/ActionRegistry.h"
 #include "Engine/Platform/WindowsDialogHelper.h"
+#include <utility>
+
+namespace
+{
+    const char* GetEditorDisplayName(const std::string& name_)
+    {
+        const std::pair<const char*, const char*> LABELS[] =
+        {
+            { "Scene Editor", IM_U8("シーン編集") },
+            { "Core", IM_U8("基本") },
+            { "Workspace", IM_U8("ワークスペース") },
+            { "Input", IM_U8("入力") },
+            { "Animation", IM_U8("アニメーション") },
+            { "Assets", IM_U8("アセット") },
+            { "Rendering", IM_U8("描画") },
+            { "Debug", IM_U8("デバッグ") },
+            { "Tools", IM_U8("ツール") },
+            { "Hierarchy", IM_U8("階層") },
+            { "InspectorWindow", IM_U8("インスペクター") },
+            { "Animation Editor", IM_U8("アニメーション編集") },
+            { "Attack Template Editor", IM_U8("攻撃テンプレート編集") },
+            { "Input Editor", IM_U8("入力設定") },
+            { "Post Effect", IM_U8("ポストエフェクト") },
+            { "AI Behavior Graph", IM_U8("AI行動グラフ") },
+            { "Attack Workspace", IM_U8("攻撃ワークスペース") },
+            { "Audio Workspace", IM_U8("音声ワークスペース") },
+            { "Cinematic Editor", IM_U8("演出編集") },
+            { "VFX Editor", IM_U8("エフェクト編集") },
+            { "Player State Graph", IM_U8("プレイヤー状態グラフ") },
+            { "Prefab Workspace", IM_U8("プレハブ編集") },
+            { "Skill Workspace", IM_U8("スキルワークスペース") },
+            { "UI Widget Workspace", IM_U8("UIワークスペース") },
+        };
+        for (const auto& [nameKey_, label_] : LABELS)
+        {
+            if (name_ == nameKey_)
+            {
+                return label_;
+            }
+        }
+        return name_.c_str();
+    }
+}
+
 
 #include <algorithm>
 #include <string>
@@ -345,7 +389,7 @@ void EditorWindowManager::DrawMenuBar()
     DrawGameExport();
     bool requestTitle_ = false;
     if (ImGui::BeginMainMenuBar()) {
-        if (ImGui::BeginMenu("Scene")) {
+        if (ImGui::BeginMenu(IM_U8("シーン"))) {
             // 状態を直接書き換える
             if (ImGui::MenuItem("Save Scene"))
             {
@@ -369,7 +413,7 @@ void EditorWindowManager::DrawMenuBar()
             }
             ImGui::EndMenu();
         }
-        if (ImGui::BeginMenu("Window")) {
+        if (ImGui::BeginMenu(IM_U8("ウィンドウ"))) {
             bool keepAllOnTop = true;
             for (auto& window : windows) {
                 keepAllOnTop = keepAllOnTop && window->IsKeepOnTop();
@@ -422,7 +466,7 @@ void EditorWindowManager::DrawMenuBar()
                     continue;
                 }
 
-                if (ImGui::BeginMenu(category_)) {
+                if (ImGui::BeginMenu(GetEditorDisplayName(category_))) {
                     for (auto& window_ : windows) {
                         if (!window_->ShouldShowInWindowMenu())
                         {
@@ -434,7 +478,7 @@ void EditorWindowManager::DrawMenuBar()
                         }
 
                         bool visible_ = window_->IsVisible();
-                        if (ImGui::MenuItem(window_->GetName().c_str(), nullptr, &visible_)) {
+                        if (ImGui::MenuItem(GetEditorDisplayName(window_->GetName()), nullptr, &visible_)) {
                             window_->SetVisible(visible_);
                         }
                     }
@@ -508,9 +552,9 @@ void EditorWindowManager::DrawWorkspaceSelectorBar()
         ImGui::SetNextItemWidth((std::min)(360.0f, viewport->WorkSize.x - 120.0f));
 
         const std::string activeName_ = GetActiveWorkspaceName();
-        if (ImGui::BeginCombo("##WorkspaceSelect", activeName_.c_str()))
+        if (ImGui::BeginCombo("##WorkspaceSelect", GetEditorDisplayName(activeName_)))
         {
-            if (ImGui::Selectable("Scene Editor", activeWorkspaceIndex < 0))
+            if (ImGui::Selectable(IM_U8("シーン編集"), activeWorkspaceIndex < 0))
             {
                 SetActiveWorkspace(-1);
             }
@@ -524,7 +568,7 @@ void EditorWindowManager::DrawWorkspaceSelectorBar()
                 }
 
                 const bool selected_ = activeWorkspaceIndex == index_;
-                if (ImGui::Selectable(window_->GetName().c_str(), selected_))
+                if (ImGui::Selectable(GetEditorDisplayName(window_->GetName()), selected_))
                 {
                     SetActiveWorkspace(index_);
                 }

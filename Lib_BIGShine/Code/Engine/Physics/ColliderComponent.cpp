@@ -1561,7 +1561,7 @@ void ColliderComponent::Gui()
 
     char colliderNameBuffer_[128];
     strncpy_s(colliderNameBuffer_, colliderName.c_str(), sizeof(colliderNameBuffer_));
-    if (ImGui::InputText("Collider Name", colliderNameBuffer_, sizeof(colliderNameBuffer_)))
+    if (ImGui::InputText(IM_U8("コライダー名###Collider Name"), colliderNameBuffer_, sizeof(colliderNameBuffer_)))
     {
         colliderName = colliderNameBuffer_;
     }
@@ -1581,7 +1581,7 @@ void ColliderComponent::Gui()
     {
         ImGui::Text("Purpose: %s (Fixed)", roleNames_[roleIndex_]);
     }
-    else if (ImGui::Combo("Purpose", &roleIndex_, roleNames_, IM_ARRAYSIZE(roleNames_)))
+    else if (ImGui::Combo(IM_U8("用途###Purpose"), &roleIndex_, roleNames_, IM_ARRAYSIZE(roleNames_)))
     {
         collisionRole = static_cast<CollisionRole>(roleIndex_);
         ApplyRoleDefaults();
@@ -1601,7 +1601,7 @@ void ColliderComponent::Gui()
 
     int containmentModeIndex_ = static_cast<int>(containmentMode);
     if (ImGui::Combo(
-        "Containment Mode",
+        IM_U8("内包判定の方式###Containment Mode"),
         &containmentModeIndex_,
         containmentModeNames_,
         IM_ARRAYSIZE(containmentModeNames_)))
@@ -1621,7 +1621,7 @@ void ColliderComponent::Gui()
 
     int velocityRotationModeIndex_ = static_cast<int>(velocityRotationMode);
     if (ImGui::Combo(
-        "Velocity Rotation",
+        IM_U8("移動方向に合わせる回転方式###Velocity Rotation"),
         &velocityRotationModeIndex_,
         velocityRotationModeNames_,
         IM_ARRAYSIZE(velocityRotationModeNames_)))
@@ -1635,7 +1635,7 @@ void ColliderComponent::Gui()
     if (velocityRotationMode != VelocityRotationMode::NONE)
     {
         ImGui::DragFloat(
-            "Velocity Rotate Threshold",
+            IM_U8("移動方向へ向く速度のしきい値###Velocity Rotate Threshold"),
             &rotateVelocityThreshold,
             0.001f,
             0.0f,
@@ -1649,32 +1649,32 @@ void ColliderComponent::Gui()
     }
     else
     {
-        ImGui::Checkbox("Physical Response", &usePhysicsResponse);
+        ImGui::Checkbox(IM_U8("物理反応###Physical Response"), &usePhysicsResponse);
         ImGui::TextDisabled("OFF: overlap events only; objects are never pushed.");
-        ImGui::Checkbox("Physics Controls Transform", &physicsControlsTransform);
+        ImGui::Checkbox(IM_U8("物理からTransformを更新###Physics Controls Transform"), &physicsControlsTransform);
         ImGui::TextDisabled("ON: PhysX moves it. Inspector/script edits teleport the PhysX actor.");
-        ImGui::Checkbox("Static Body", &isStatic);
-        ImGui::Checkbox("Trigger Shape", &isTrigger);
+        ImGui::Checkbox(IM_U8("静的ボディ###Static Body"), &isStatic);
+        ImGui::Checkbox(IM_U8("トリガー形状###Trigger Shape"), &isTrigger);
         ImGui::Separator();
-        ImGui::Checkbox("Use Gravity", &useGravity);
+        ImGui::Checkbox(IM_U8("重力を適用###Use Gravity"), &useGravity);
         ImGui::TextDisabled("Gravity defaults to OFF.");
     }
 
-    ImGui::Checkbox("Debug Shape", &shapeRenderEnabled);
-    ImGui::Checkbox("Character Ground", &canBeCharacterGround);
+    ImGui::Checkbox(IM_U8("判定形状を表示###Debug Shape"), &shapeRenderEnabled);
+    ImGui::Checkbox(IM_U8("キャラクターが乗れる###Character Ground"), &canBeCharacterGround);
     ImGui::Text("Touching: %s", m_IsHitFlag ? "Yes" : "No");
 
     if (useGravity) {
-        ImGui::DragFloat("Gravity Scale", &gravityScale, 0.1f, 0.0f, 10.0f);
+        ImGui::DragFloat(IM_U8("重力倍率###Gravity Scale"), &gravityScale, 0.1f, 0.0f, 10.0f);
     }
     ImGui::Separator();
-    ImGui::DragFloat3("Offset", &offset.x, 0.01f);
-    ImGui::DragFloat("mass", &mass, 0.01f);
-    if (ImGui::DragFloat("Shape Size Scale", &shapeSizeScale, 0.01f, 0.01f, 100.0f))
+    ImGui::DragFloat3(IM_U8("位置補正###Offset"), &offset.x, 0.01f);
+    ImGui::DragFloat(IM_U8("質量###mass"), &mass, 0.01f);
+    if (ImGui::DragFloat(IM_U8("判定形状の倍率###Shape Size Scale"), &shapeSizeScale, 0.01f, 0.01f, 100.0f))
     {
         UpdatePhysXShape();
     }
-    ImGui::ColorEdit4("PrimitiveColor", &debugPrimitiveColor.x);
+    ImGui::ColorEdit4(IM_U8("判定形状の色###PrimitiveColor"), &debugPrimitiveColor.x);
 
     if (previousStatic_ != isStatic || previousTrigger_ != isTrigger
         || previousPhysicsControlsTransform_ != physicsControlsTransform)

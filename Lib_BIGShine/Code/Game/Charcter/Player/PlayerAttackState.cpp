@@ -39,6 +39,17 @@ namespace
     constexpr float DEGREES_TO_RADIANS = DirectX::XM_PI / 180.0f;
     constexpr float ATTACK_ASSIST_VERTICAL_DISTANCE_SCALE = 4.0f;
 
+    MotionWarpPreset BuildHumanBossWeakWarpPreset(const MotionWarpPreset& preset_)
+    {
+        auto result_ = preset_;
+        result_.maximumTotalPositionCorrection *= 1.75f;
+        result_.maximumPositionCorrectionPerSecond *= 1.65f;
+        result_.maximumRotationDegrees = (std::min)(150.0f, result_.maximumRotationDegrees + 35.0f);
+        result_.maximumRotationDegreesPerSecond *= 1.35f;
+        result_.maximumWarpTargetDistance *= 1.25f;
+        return result_;
+    }
+
     // 部位HurtBoxも確認し、受け側のない表示専用Objectや明示無敵の敵へ吸着しない。
     bool HasActiveAttackReceiver(const std::shared_ptr<GameObject>& object_)
     {
@@ -478,8 +489,6 @@ std::shared_ptr<GameObject> PlayerAttackState::FindAssistTarget()
     }
 
     const float searchDistance_ = settings_.searchDistance;
-    const float maximumDistanceSquared_ = searchDistance_ * searchDistance_;
-
     const auto isValidTarget_ = [&](const std::shared_ptr<GameObject>& target_)
     {
         if (!target_ || target_.get() == owner_.get() || !target_->transform)
@@ -501,8 +510,8 @@ std::shared_ptr<GameObject> PlayerAttackState::FindAssistTarget()
         const float horizontalDistanceSquared_ = differenceX_ * differenceX_ + differenceZ_ * differenceZ_;
         const float assistDistanceSquared_ =
             CalculateAttackAssistDistanceSquared(ownerPosition_, targetPosition_);
-        return
-            assistDistanceSquared_ <= maximumDistanceSquared_ &&
+        const float targetSearchDistance_ = target_->GetName() == "HumanBoss" ? searchDistance_ * 1.25f : searchDistance_;
+        return assistDistanceSquared_ <= targetSearchDistance_ * targetSearchDistance_ &&
             horizontalDistanceSquared_ > MINIMUM_HORIZONTAL_LENGTH_SQUARED;
     };
 
@@ -590,7 +599,10 @@ std::shared_ptr<GameObject> PlayerAttackState::FindAssistTarget()
         }
 
         const float primaryDot_ = DotHorizontal(targetDirection_, primaryDirection_);
-        if (primaryDot_ < targetThreshold_)
+        const float candidateThreshold_ = candidate_->GetName() == "HumanBoss"
+            ? std::cos((std::min)(180.0f, maximumAngleDegrees_ + 30.0f) * DEGREES_TO_RADIANS)
+            : targetThreshold_;
+        if (primaryDot_ < candidateThreshold_)
         {
             continue;
         }
@@ -814,8 +826,9 @@ void PlayerAttackState::ApplyAttackFacingAssist(
     }
 
     const float normalizedTime_ = GetAttackNormalizedTime();
-    const float assistWeight_ =
-        CalculateFacingAssistWeight(normalizedTime_, settings_) * settings_.strength;
+    const bool humanBoss_ = target_->GetName() == "HumanBoss";
+    const float assistWeight_ = CalculateFacingAssistWeight(normalizedTime_, settings_) *
+        (humanBoss_ ? (std::min)(1.0f, settings_.strength * 1.65f) : settings_.strength);
     if (assistWeight_ <= 0.0f)
     {
         return;
@@ -869,7 +882,7 @@ void PlayerAttackState::ApplyAttackFacingAssist(
 
     // 往復する補正も絶対角度で累積し、長い攻撃で追従が無制限に続くことを防ぐ。
     const float remainingTotalDegrees_ =
-        (std::max)(settings_.maximumTotalRotationDegrees, 0.0f) -
+        (std::max)(settings_.maximumTotalRotationDegrees, 0.0f) * (humanBoss_ ? 1.4f : 1.0f) -
         accumulatedFacingCorrectionDegrees;
     if (remainingTotalDegrees_ <= 0.0f)
     {
@@ -956,13 +969,14 @@ void PlayerAttackState::ApplyAttackPositionAssist(
     toTarget_.z *= inverseDistance_;
 
     const float availableDistance_ = distance_ - stopDistance_;
-    const float maxCorrectionSpeed_ = (std::max)(settings_.maxPositionCorrection, 0.0f);
+    const bool humanBoss_ = target_->GetName() == "HumanBoss";
+    const float maxCorrectionSpeed_ = (std::max)(settings_.maxPositionCorrection, 0.0f) * (humanBoss_ ? 2.2f : 1.0f);
 
-    // 近づきすぎない停止距離を残しつつ、届きにくい攻撃だけを軽く吸い付かせる。
+    // 人型ボスへ強く踏み込む場合も、既存の停止距離と移動側の衝突処理を使う。
     float assistSpeed_ =
         (std::min)(availableDistance_, maxCorrectionSpeed_) *
         settings_.positionSpeed *
-        settings_.positionStrength;
+        settings_.positionStrength * (humanBoss_ ? 2.6f : 1.0f);
     if (elapsedTime_ > 0.000001f)
     {
         assistSpeed_ = (std::min)(assistSpeed_, availableDistance_ / elapsedTime_);
@@ -1383,8 +1397,11 @@ bool PlayerAttackState::IsWeakComboTargetValid(const std::shared_ptr<GameObject>
     const auto targetPosition_ = target_->transform->GetWorldPosition();
     DirectX::XMFLOAT3 direction_{ targetPosition_.x - position_.x, 0.0f, targetPosition_.z - position_.z };
     const float distance_ = std::sqrt(direction_.x * direction_.x + direction_.z * direction_.z);
+    const bool humanBoss_ = target_->GetName() == "HumanBoss";
+    const auto reachPreset_ = humanBoss_ ? BuildHumanBossWeakWarpPreset(*preset_) : *preset_;
+    const float searchDistance_ = player_->GetAttackAssistSettings().searchDistance * (humanBoss_ ? 1.25f : 1.0f);
     if (std::abs(targetPosition_.y - position_.y) > 3.0f ||
-        distance_ > (std::min)(preset_->maximumWarpTargetDistance, player_->GetAttackAssistSettings().searchDistance))
+        distance_ > (std::min)(reachPreset_.maximumWarpTargetDistance, searchDistance_))
     {
         return false;
     }
@@ -1395,7 +1412,7 @@ bool PlayerAttackState::IsWeakComboTargetValid(const std::shared_ptr<GameObject>
     NormalizeHorizontal(direction_);
     const float stopDistance_ = (std::max)(preset_->targetDistance, GetWorldCapsuleRadius(owner_) + GetWorldCapsuleRadius(target_) + 0.10f);
     const float plannedApproach_ = (std::max)(0.0f, weakPlannedRootMotion.x * direction_.x + weakPlannedRootMotion.z * direction_.z);
-    if (distance_ > stopDistance_ + plannedApproach_ + preset_->maximumTotalPositionCorrection)
+    if (distance_ > stopDistance_ + plannedApproach_ + reachPreset_.maximumTotalPositionCorrection)
     {
         return false;
     }
@@ -1408,7 +1425,7 @@ bool PlayerAttackState::IsWeakComboTargetValid(const std::shared_ptr<GameObject>
         {
             return false;
         }
-        if (DotHorizontal(direction_, forward_) < std::cos(preset_->maximumRotationDegrees * DEGREES_TO_RADIANS))
+        if (DotHorizontal(direction_, forward_) < std::cos(reachPreset_.maximumRotationDegrees * DEGREES_TO_RADIANS))
         {
             return false;
         }
@@ -1439,6 +1456,8 @@ void PlayerAttackState::StartWeakComboMotionWarp()
     weakStopDistance = (std::max)(preset_->targetDistance, GetWorldCapsuleRadius(owner_) + GetWorldCapsuleRadius(target_) + 0.10f);
     const std::weak_ptr<GameObject> weakOwner_ = owner_;
     const std::weak_ptr<GameObject> weakTarget_ = target_;
+    const bool humanBoss_ = target_->GetName() == "HumanBoss";
+    const auto reachPreset_ = humanBoss_ ? BuildHumanBossWeakWarpPreset(*preset_) : *preset_;
     warp_->PlayForTarget(weakMotionWarpPresetName, target_, weakPlannedRootMotion, weakStopDistance,
         preset_->startNormalizedTime, weakWarpEndNormalizedTime, nullptr,
         [weakOwner_, weakTarget_](const DirectX::XMFLOAT3& start_, const DirectX::XMFLOAT3& end_)
@@ -1461,7 +1480,7 @@ void PlayerAttackState::StartWeakComboMotionWarp()
             return false;
         }
         return IsAttackPathClear(owner_, target_, start_, end_);
-        });
+        }, 0.0f, nullptr, humanBoss_ ? &reachPreset_ : nullptr);
 }
 
 // 反撃だけに使う広い補正Presetを開始し、このStateが停止すべきWarpとして記録する。

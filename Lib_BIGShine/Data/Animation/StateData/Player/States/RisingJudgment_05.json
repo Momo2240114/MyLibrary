@@ -147,9 +147,9 @@
                     -40.0
                 ],
                 "localScale": [
-                    1.0,
-                    1.0,
-                    1.0
+                    1.25,
+                    1.25,
+                    1.25
                 ],
                 "meshVFXAssetPath": "PlayerSwordArc_Aqua",
                 "meshVFXLifeTime": 0.25,

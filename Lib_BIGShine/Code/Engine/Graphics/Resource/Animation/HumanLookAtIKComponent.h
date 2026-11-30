@@ -90,7 +90,7 @@ private:
         IKMapComponent::IKChain& chain_,
         LookRuntimeState& state_,
         const DirectX::XMFLOAT3& targetPosition_,
-        float deltaTime_,
+        float facingWeight_,
         LOOK_MODE lookMode_);
 
     void DrawDebugShapes(

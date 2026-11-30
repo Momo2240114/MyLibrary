@@ -127,6 +127,7 @@ void PostRenderSystem::Shutdown() {
     debugVignette = {};
     debugFxaa = {};
     layerMotionSource = {};
+    screenSplitSource = {};
     debugCaptureEnabled = false;
 
     for (PostBuffer& buffer_ : workBuffers)
@@ -593,6 +594,45 @@ void PostRenderSystem::ExecuteLayerEffects(const RenderContext& rc_, ID3D11Rende
     }
     dc_->OMSetRenderTargets(1, &finalRTV_, nullptr);
     dc_->RSSetViewports(1, &outputViewport_);
+}
+
+void PostRenderSystem::ApplyScreenSplit(const RenderContext& rc_, ID3D11RenderTargetView* finalRTV_, float strength_)
+{
+    BS_PROFILE_SCOPE("PostRenderSystem::ApplyScreenSplit");
+    screenSplitSource.valid = false;
+    CopyRenderOutput(rc_, finalRTV_, screenSplitSource);
+    if (!screenSplitSource.valid)
+    {
+        return;
+    }
+
+    D3D11_TEXTURE2D_DESC desc_{};
+    screenSplitSource.texture->GetDesc(&desc_);
+    const UINT shift_ = static_cast<UINT>(desc_.Height * 0.065f * strength_);
+    const UINT gap_ = static_cast<UINT>(desc_.Width * 0.012f * strength_);
+    if (shift_ == 0 && gap_ == 0)
+    {
+        return;
+    }
+
+    const UINT middle_ = desc_.Width / 2;
+    const D3D11_BOX left_{ gap_, shift_, 0, middle_, desc_.Height, 1 };
+    const D3D11_BOX right_{ middle_, 0, 0, desc_.Width - gap_, desc_.Height - shift_, 1 };
+    Microsoft::WRL::ComPtr<ID3D11Resource> target_;
+    finalRTV_->GetResource(target_.GetAddressOf());
+    auto* context_ = rc_.deviceContext;
+    Microsoft::WRL::ComPtr<ID3D11RenderTargetView> previousRTV_;
+    Microsoft::WRL::ComPtr<ID3D11DepthStencilView> previousDSV_;
+    context_->OMGetRenderTargets(1, previousRTV_.GetAddressOf(), previousDSV_.GetAddressOf());
+    context_->OMSetRenderTargets(0, nullptr, nullptr);
+
+    constexpr float CUT_COLOR[]{ 0.012f, 0.047f, 0.054f, 1.0f };
+    context_->ClearRenderTargetView(finalRTV_, CUT_COLOR);
+    // HUD合成前の画像を中央で縦に切り、左を上へ、右を下へずらす。
+    context_->CopySubresourceRegion(target_.Get(), 0, 0, 0, 0, screenSplitSource.texture.Get(), 0, &left_);
+    context_->CopySubresourceRegion(target_.Get(), 0, middle_ + gap_, shift_, 0, screenSplitSource.texture.Get(), 0, &right_);
+    auto* renderTarget_ = previousRTV_.Get();
+    context_->OMSetRenderTargets(1, &renderTarget_, previousDSV_.Get());
 }
 
 void PostRenderSystem::CopyRenderOutput(const RenderContext& rc_, ID3D11RenderTargetView* outputRTV_, OutputCopy& buffer_)

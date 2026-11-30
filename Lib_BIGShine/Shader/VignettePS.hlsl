@@ -29,6 +29,15 @@ struct VS_OUT
 float4 main(VS_OUT input_) : SV_TARGET
 {
     float4 sceneColor_ = SceneTexture.Sample(LinearClampSampler, input_.texcoord);
+    const float2 radial_ = input_.texcoord - 0.5f;
+    const float edgeStrength_ = smoothstep(0.30f, 0.62f, length(radial_));
+    const float separation_ = edgeStrength_ * ((enabled != 0 ? saturate(opacity) : 0.0f) + damageOpacity * 5.5f);
+    if (separation_ > 0.001f)
+    {
+        const float2 offset_ = radial_ * separation_ * 0.003f;
+        sceneColor_.r = SceneTexture.Sample(LinearClampSampler, input_.texcoord + offset_).r;
+        sceneColor_.b = SceneTexture.Sample(LinearClampSampler, input_.texcoord - offset_).b;
+    }
     if (enabled != 0 && opacity > 0.0f)
     {
         float2 distance_ = abs(input_.texcoord - center) * intensity;

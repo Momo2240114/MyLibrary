@@ -357,7 +357,7 @@ void HumanBossAIComponent::SelectIntent()
     BS_PROFILE_SCOPE("HumanBossAIComponent::SelectIntent");
     const float repeats_ = std::clamp(static_cast<float>(sameActionRepeatCount - 1) / 4.0f, 0.0f, 1.0f);
     std::vector<HumanBossIntent> candidates_{ HumanBossIntent::OBSERVE };
-    std::vector<float> weights_{ waitTimer > 0.0f ? 2.0f : 0.5f };
+    std::vector<float> weights_{ waitTimer > 0.0f ? 2.0f : 0.1f };
     const auto addCandidate_ = [&candidates_, &weights_](HumanBossIntent intent_, float weight_)
     {
         if (weight_ > 0.0f)

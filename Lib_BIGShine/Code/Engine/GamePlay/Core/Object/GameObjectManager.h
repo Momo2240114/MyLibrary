@@ -592,6 +592,9 @@ private:
     float cinematicTime = 0.0f;
     float cinematicReplayTarget = -1.0f;
     float cinematicRate = 1.0f;
+    static constexpr float SCREEN_SPLIT_DURATION = 0.32f;
+    float screenSplitTime = 0.0f;
+    bool screenSplitWaitingForHitStop = false;
     float cinematicRemainder = 0.0f;
     std::string requestedCinematicOwner;
     int requestedCinematicSequence = -1;

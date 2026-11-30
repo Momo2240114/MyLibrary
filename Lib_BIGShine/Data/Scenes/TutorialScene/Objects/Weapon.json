@@ -413,6 +413,7 @@
                             1.0,
                             1.0
                         ],
+                        "ScaleTransitionDuration": 0.0,
                         "SilhouetteEdgePower": 4.0,
                         "SilhouetteEdgeStrength": 0.699999988079071,
                         "TrailNewAlpha": 1.0,
@@ -726,6 +727,7 @@
                             1.0,
                             1.0
                         ],
+                        "ScaleTransitionDuration": 0.0,
                         "SilhouetteEdgePower": 3.0,
                         "SilhouetteEdgeStrength": 0.9800000190734863,
                         "TrailNewAlpha": 1.0,

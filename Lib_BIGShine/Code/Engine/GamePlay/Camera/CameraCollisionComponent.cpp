@@ -643,7 +643,7 @@ void CameraCollisionComponent::Gui()
 {
     char targetBuffer_[128]{};
     strcpy_s(targetBuffer_, ignoreTargetName.c_str());
-    if (ImGui::InputText("Ignore Target", targetBuffer_, sizeof(targetBuffer_)))
+    if (ImGui::InputText(IM_U8("衝突を無視する対象###Ignore Target"), targetBuffer_, sizeof(targetBuffer_)))
     {
         ignoreTargetName = targetBuffer_;
         ignoreTarget.reset();
@@ -651,51 +651,51 @@ void CameraCollisionComponent::Gui()
     }
     char lockOnTargetBuffer_[128]{};
     strcpy_s(lockOnTargetBuffer_, ignoreLockOnTargetName.c_str());
-    if (ImGui::InputText("Ignore LockOn Target", lockOnTargetBuffer_, sizeof(lockOnTargetBuffer_)))
+    if (ImGui::InputText(IM_U8("衝突を無視するロックオン対象###Ignore LockOn Target"), lockOnTargetBuffer_, sizeof(lockOnTargetBuffer_)))
     {
         ignoreLockOnTargetName = lockOnTargetBuffer_;
         ignoreLockOnTarget.reset();
         ResolveReferences();
     }
 
-    ImGui::DragFloat("Collision Offset", &collisionOffset, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("衝突時の位置補正###Collision Offset"), &collisionOffset, 0.01f, 0.0f, 5.0f);
     ImGui::DragFloat(
-        "Minimum Camera Distance",
+        IM_U8("カメラの最小距離###Minimum Camera Distance"),
         &minimumCameraDistance,
         0.01f,
         0.001f,
         5.0f);
-    ImGui::DragFloat("Probe Radius", &probeRadius, 0.01f, 0.0f, 5.0f);
-    ImGui::Checkbox("Include Dynamic Colliders", &includeDynamicColliders);
-    ImGui::Checkbox("Collision Suppressed", &collisionSuppressed);
+    ImGui::DragFloat(IM_U8("障害物検出の半径###Probe Radius"), &probeRadius, 0.01f, 0.0f, 5.0f);
+    ImGui::Checkbox(IM_U8("動くコライダーも検出###Include Dynamic Colliders"), &includeDynamicColliders);
+    ImGui::Checkbox(IM_U8("衝突補正を停止###Collision Suppressed"), &collisionSuppressed);
     DrawCollisionLayerMaskGui();
     ImGui::SeparatorText("Special Attack Camera Lift");
     ImGui::Checkbox(
-        "Enable Special Attack Camera Lift",
+        IM_U8("特殊攻撃時のカメラ上昇を有効化###Enable Special Attack Camera Lift"),
         &enableLockOnCollisionLift);
     ImGui::Checkbox(
-        "Reduce Lift When Arena Wall Camera Active",
+        IM_U8("壁際カメラ中は上昇量を抑える###Reduce Lift When Arena Wall Camera Active"),
         &reduceCollisionLiftWhenArenaWallCameraActive);
     ImGui::DragFloat(
-        "Max Collision Lift Height",
+        IM_U8("カメラ上昇の最大高さ###Max Collision Lift Height"),
         &maxCollisionLiftHeight,
         0.05f,
         0.0f,
         10.0f);
     ImGui::DragFloat(
-        "Collision Lift Start Rate",
+        IM_U8("カメラ上昇を始める割合###Collision Lift Start Rate"),
         &collisionLiftStartRate,
         0.01f,
         0.0f,
         0.95f);
     ImGui::DragFloat(
-        "Collision Lift Up Speed",
+        IM_U8("カメラの上昇速度###Collision Lift Up Speed"),
         &collisionLiftUpSpeed,
         0.1f,
         0.1f,
         100.0f);
     ImGui::DragFloat(
-        "Collision Lift Down Speed",
+        IM_U8("カメラの下降速度###Collision Lift Down Speed"),
         &collisionLiftDownSpeed,
         0.1f,
         0.1f,

@@ -99,9 +99,9 @@
                     -40
                 ],
                 "localScale": [
-                    1,
-                    1,
-                    1
+                    1.25,
+                    1.25,
+                    1.25
                 ],
                 "attachToOwner": true
             },

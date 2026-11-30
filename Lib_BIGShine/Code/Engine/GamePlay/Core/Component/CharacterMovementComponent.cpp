@@ -302,10 +302,10 @@ void CharacterMovementComponent::ClearFrameRequests()
 void CharacterMovementComponent::Gui()
 {
     // 移動反映方式と現在の速度状態を確認するDebug UI。
-    ImGui::Checkbox("Use Physics Velocity", &usePhysicsVelocity);
-    ImGui::Checkbox("Vertical Movement Locked", &verticalMovementLocked);
-    ImGui::DragFloat("Facing Turn Speed", &facingTurnSpeed, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Impulse Damping", &impulseDamping, 0.1f, 0.0f, 100.0f);
+    ImGui::Checkbox(IM_U8("物理速度を使用###Use Physics Velocity"), &usePhysicsVelocity);
+    ImGui::Checkbox(IM_U8("上下移動を固定###Vertical Movement Locked"), &verticalMovementLocked);
+    ImGui::DragFloat(IM_U8("向きを変える速度###Facing Turn Speed"), &facingTurnSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("外力の減衰###Impulse Damping"), &impulseDamping, 0.1f, 0.0f, 100.0f);
     ImGui::Text(
         "Desired Horizontal: %.3f, %.3f",
         desiredHorizontalVelocity.x,

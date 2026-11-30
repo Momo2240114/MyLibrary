@@ -310,19 +310,19 @@ void CameraShakeComponent::Gui()
         {
             char nameBuffer_[128]{};
             strcpy_s(nameBuffer_, preset_.actionName.c_str());
-            if (ImGui::InputText("Action Name", nameBuffer_, sizeof(nameBuffer_)))
+            if (ImGui::InputText(IM_U8("アクション名###Action Name"), nameBuffer_, sizeof(nameBuffer_)))
             {
                 preset_.actionName = nameBuffer_;
                 RegisterActions();
             }
-            ImGui::DragFloat("Duration", &preset_.duration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Position Strength", &preset_.positionStrength, 0.005f, 0.0f, 2.0f);
-            ImGui::DragFloat("Rotation Strength", &preset_.rotationStrength, 0.01f, 0.0f, 20.0f);
-            ImGui::DragFloat("Frequency", &preset_.frequency, 0.1f, 0.0f, 120.0f);
-            ImGui::DragFloat("Fade In Rate", &preset_.fadeInRate, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Fade Out Rate", &preset_.fadeOutRate, 0.01f, 0.0f, 1.0f);
-            ImGui::DragInt("Priority", &preset_.priority);
-            ImGui::Checkbox("Use Unscaled Time", &preset_.useUnscaledTime);
+            ImGui::DragFloat(IM_U8("時間###Duration"), &preset_.duration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("位置補正の強さ###Position Strength"), &preset_.positionStrength, 0.005f, 0.0f, 2.0f);
+            ImGui::DragFloat(IM_U8("回転の強さ###Rotation Strength"), &preset_.rotationStrength, 0.01f, 0.0f, 20.0f);
+            ImGui::DragFloat(IM_U8("周波数###Frequency"), &preset_.frequency, 0.1f, 0.0f, 120.0f);
+            ImGui::DragFloat(IM_U8("フェードインの割合###Fade In Rate"), &preset_.fadeInRate, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("フェードアウトの割合###Fade Out Rate"), &preset_.fadeOutRate, 0.01f, 0.0f, 1.0f);
+            ImGui::DragInt(IM_U8("優先度###Priority"), &preset_.priority);
+            ImGui::Checkbox(IM_U8("時間倍率の影響を受けない###Use Unscaled Time"), &preset_.useUnscaledTime);
             if (ImGui::Button("Play Preview"))
             {
                 PlayShakeByIndex(index_);

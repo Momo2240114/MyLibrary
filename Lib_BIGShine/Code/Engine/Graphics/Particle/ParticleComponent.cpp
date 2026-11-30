@@ -140,19 +140,19 @@ void ParticleComponent::Gui()
     // Particle Asset全体、Emitter単体、各EmitterパラメータをこのGUIで編集する。
     RefreshAssetList();
 
-    ImGui::Checkbox("Scale Emission By Health", &scaleEmissionByHealth);
+    ImGui::Checkbox(IM_U8("HPに応じて放出数を変える###Scale Emission By Health"), &scaleEmissionByHealth);
     if (scaleEmissionByHealth)
     {
         ImGui::InputText("Health Owner (empty = self)", &healthOwnerName);
-        ImGui::DragFloat("Full HP Emission Multiplier", &healthyEmissionMultiplier, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Low HP Emission Multiplier", &lowHealthEmissionMultiplier, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat(IM_U8("満タン時の放出倍率###Full HP Emission Multiplier"), &healthyEmissionMultiplier, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat(IM_U8("低HP時の放出倍率###Low HP Emission Multiplier"), &lowHealthEmissionMultiplier, 0.05f, 0.0f, 10.0f);
     }
-    ImGui::InputText("Mesh Source Object", &meshSourceObjectName);
-    ImGui::InputText("Attraction Target Object", &attractionTargetName);
+    ImGui::InputText(IM_U8("放出元のメッシュ###Mesh Source Object"), &meshSourceObjectName);
+    ImGui::InputText(IM_U8("引き寄せ先###Attraction Target Object"), &attractionTargetName);
     ImGui::Checkbox("Emit Near Dissolve Direction Boundary", &emitDissolveBoundary);
     ImGui::DragFloat("Boundary Band", &dissolveBoundaryBand, 0.01f, 0.01f, 1.0f);
     ImGui::SeparatorText("Particle Asset");
-    ImGui::InputText("Asset Name", assetNameBuffer, IM_ARRAYSIZE(assetNameBuffer));
+    ImGui::InputText(IM_U8("アセット名###Asset Name"), assetNameBuffer, IM_ARRAYSIZE(assetNameBuffer));
     ImGui::Text("Current: %s", assetPath.empty() ? "Unsaved" : assetPath.c_str());
 
     std::string selectedAssetPath_ = assetPath;
@@ -334,7 +334,7 @@ void ParticleComponent::Gui()
     auto& track = tracks[selectedEmitterIndex];
     auto& s = track.settings;
 
-    if (ImGui::InputText("Emitter Name", &track.name))
+    if (ImGui::InputText(IM_U8("エミッター名###Emitter Name"), &track.name))
     {
         track.nameId = StringIdUtility::Hash(track.name);
         RefreshEmitterNameIndex();
@@ -374,23 +374,23 @@ void ParticleComponent::Gui()
         {
             // 発生数・寿命・初速など、Particleがいつ何個生まれるかを調整する。
             int maxCount = static_cast<int>(s.maxParticleCount);
-            if (ImGui::DragInt("Max Count", &maxCount, 1, 2000000))
+            if (ImGui::DragInt(IM_U8("最大粒子数###Max Count"), &maxCount, 1, 2000000))
             {
                 s.maxParticleCount = static_cast<uint32_t>(maxCount);
             }
-            ImGui::DragFloat("Delay", &track.delay, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat2("Life Min/Max", &s.lifespan.x, 0.05f, 0.01f, 60.0f);
-            ImGui::DragFloat2("Initial Speed Min/Max", &s.emissionSpeed.x, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("放出までの待ち時間###Delay"), &track.delay, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat2(IM_U8("寿命の最小・最大###Life Min/Max"), &s.lifespan.x, 0.05f, 0.01f, 60.0f);
+            ImGui::DragFloat2(IM_U8("初速の最小・最大###Initial Speed Min/Max"), &s.emissionSpeed.x, 0.05f, 0.0f, 100.0f);
 
             const char* modes[] = { "Continuous", "Burst" };
-            ImGui::Combo("Mode", reinterpret_cast<int*>(&s.emissionMode), modes, IM_ARRAYSIZE(modes));
+            ImGui::Combo(IM_U8("方式###Mode"), reinterpret_cast<int*>(&s.emissionMode), modes, IM_ARRAYSIZE(modes));
             if (s.emissionMode == 0)
             {
-                ImGui::DragInt("Spawn Rate", reinterpret_cast<int*>(&s.burstCount), 1, 0, 20000);
+                ImGui::DragInt(IM_U8("放出頻度###Spawn Rate"), reinterpret_cast<int*>(&s.burstCount), 1, 0, 20000);
             }
             else
             {
-                ImGui::DragInt("Burst Count", reinterpret_cast<int*>(&s.burstCount), 1, 0, static_cast<int>(s.maxParticleCount));
+                ImGui::DragInt(IM_U8("一度に放出する数###Burst Count"), reinterpret_cast<int*>(&s.burstCount), 1, 0, static_cast<int>(s.maxParticleCount));
                 if (ImGui::Button("Fire Burst"))
                 {
                     s.burstTrigger = 1.0f;
@@ -402,11 +402,11 @@ void ParticleComponent::Gui()
         if (ImGui::BeginTabItem("Physics"))
         {
             // 生成後の移動、Noise、中心方向の速度など、軌道の性格を調整する。
-            ImGui::DragFloat("Gravity / Acceleration Y", &s.gravity, 0.01f, -100.0f, 100.0f);
-            ImGui::DragFloat3("Additional Acceleration XYZ", &s.windVelocity.x, 0.01f, -100.0f, 100.0f);
-            ImGui::DragFloat("Drag", &s.drag, 0.01f, 0.0f, 20.0f);
-            ImGui::DragFloat2("Direction Cone Angle", &s.emissionConeAngle.x, 0.01f, 0.0f, 6.28f);
-            ImGui::DragFloat2("Angular Velocity", &s.emissionAngularSpeed.x, 0.01f, -50.0f, 50.0f);
+            ImGui::DragFloat(IM_U8("重力・Y方向加速度###Gravity / Acceleration Y"), &s.gravity, 0.01f, -100.0f, 100.0f);
+            ImGui::DragFloat3(IM_U8("追加加速度（XYZ）###Additional Acceleration XYZ"), &s.windVelocity.x, 0.01f, -100.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("空気抵抗###Drag"), &s.drag, 0.01f, 0.0f, 20.0f);
+            ImGui::DragFloat2(IM_U8("放出方向の広がり角###Direction Cone Angle"), &s.emissionConeAngle.x, 0.01f, 0.0f, 6.28f);
+            ImGui::DragFloat2(IM_U8("角速度###Angular Velocity"), &s.emissionAngularSpeed.x, 0.01f, -50.0f, 50.0f);
 
             const char* spawnDirectionModes_[] =
             {
@@ -416,39 +416,39 @@ void ParticleComponent::Gui()
                 "Axis Direction"
             };
             int spawnDirectionMode_ = static_cast<int>(s.spawnDirectionMode);
-            if (ImGui::Combo("Initial Direction", &spawnDirectionMode_, spawnDirectionModes_, IM_ARRAYSIZE(spawnDirectionModes_)))
+            if (ImGui::Combo(IM_U8("初期方向###Initial Direction"), &spawnDirectionMode_, spawnDirectionModes_, IM_ARRAYSIZE(spawnDirectionModes_)))
             {
                 s.spawnDirectionMode = static_cast<uint32_t>(
                     std::clamp(spawnDirectionMode_, 0, IM_ARRAYSIZE(spawnDirectionModes_) - 1));
             }
             ImGui::BeginDisabled(
                 s.spawnDirectionMode != static_cast<uint32_t>(PARTICLE_SPAWN_DIRECTION_MODE::AXIS));
-            ImGui::DragFloat3("Direction Axis", &s.emissionAxis.x, 0.01f, -1.0f, 1.0f);
+            ImGui::DragFloat3(IM_U8("放出方向の軸###Direction Axis"), &s.emissionAxis.x, 0.01f, -1.0f, 1.0f);
             ImGui::EndDisabled();
             ImGui::TextDisabled("Axis uses Initial Speed and Cone Angle around Direction Axis.");
 
             ImGui::SeparatorText("Target Pull");
             bool useTargetAttraction_ = s.useTargetAttraction != 0u;
-            if (ImGui::Checkbox("Use Target Pull", &useTargetAttraction_))
+            if (ImGui::Checkbox(IM_U8("対象に引き寄せる###Use Target Pull"), &useTargetAttraction_))
             {
                 s.useTargetAttraction = useTargetAttraction_ ? 1u : 0u;
             }
             ImGui::BeginDisabled(s.useTargetAttraction == 0);
-            ImGui::DragFloat3("Target Position", &s.targetPosition.x, 0.01f);
-            ImGui::DragFloat("Target Strength", &s.targetAttractionStrength, 0.01f, -100.0f, 100.0f);
-            ImGui::DragFloat("Target Range", &s.targetAttractionRange, 0.01f, 0.0f, 100.0f);
-            ImGui::DragFloat("Target Falloff", &s.targetAttractionFalloff, 0.01f, 0.001f, 8.0f);
+            ImGui::DragFloat3(IM_U8("対象の位置###Target Position"), &s.targetPosition.x, 0.01f);
+            ImGui::DragFloat(IM_U8("引き寄せの強さ###Target Strength"), &s.targetAttractionStrength, 0.01f, -100.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("引き寄せの範囲###Target Range"), &s.targetAttractionRange, 0.01f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Falloff"), &s.targetAttractionFalloff, 0.01f, 0.001f, 8.0f);
             ImGui::EndDisabled();
 
             ImGui::SeparatorText("Turbulence / Noise");
-            ImGui::DragFloat("Noise Strength", &s.noiseStrength, 0.01f, 0.0f, 100.0f);
-            ImGui::DragFloat("Noise Frequency", &s.noiseFrequency, 0.01f, 0.01f, 20.0f);
-            ImGui::DragFloat("Noise Speed", &s.noiseSpeed, 0.01f, -20.0f, 20.0f);
+            ImGui::DragFloat(IM_U8("ノイズの強さ###Noise Strength"), &s.noiseStrength, 0.01f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("ノイズの周波数###Noise Frequency"), &s.noiseFrequency, 0.01f, 0.01f, 20.0f);
+            ImGui::DragFloat(IM_U8("ノイズの速度###Noise Speed"), &s.noiseSpeed, 0.01f, -20.0f, 20.0f);
             s.noiseScale = s.noiseStrength;
 
             ImGui::SeparatorText("Velocity Modules");
-            ImGui::DragFloat("Radial Velocity", &s.radialVelocity, 0.01f, -100.0f, 100.0f);
-            ImGui::DragFloat("Orbit Velocity", &s.orbitVelocity, 0.01f, -100.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("放射方向の速度###Radial Velocity"), &s.radialVelocity, 0.01f, -100.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("周回方向の速度###Orbit Velocity"), &s.orbitVelocity, 0.01f, -100.0f, 100.0f);
             ImGui::TextDisabled("Default: Initial Speed 0, Gravity -9.8, Angular Velocity 0, Noise 0.");
             ImGui::EndTabItem();
         }
@@ -457,28 +457,28 @@ void ParticleComponent::Gui()
         {
             // 発生位置の形状を調整する。見た目の広がりはここ、飛ぶ方向はPhysics側で分けて扱う。
             const char* shapes[] = { "Point", "Box", "Circle", "Sphere", "Line", "Mesh Vertices" };
-            ImGui::Combo("Spawn Shape", reinterpret_cast<int*>(&s.spawnShape), shapes, IM_ARRAYSIZE(shapes));
+            ImGui::Combo(IM_U8("放出形状###Spawn Shape"), reinterpret_cast<int*>(&s.spawnShape), shapes, IM_ARRAYSIZE(shapes));
             const char* spawnSpaces_[] = { "Owner Relative", "World" };
             int spawnSpace_ = static_cast<int>(track.spawnSpace);
-            if (ImGui::Combo("Position Space", &spawnSpace_, spawnSpaces_, IM_ARRAYSIZE(spawnSpaces_)))
+            if (ImGui::Combo(IM_U8("座標空間###Position Space"), &spawnSpace_, spawnSpaces_, IM_ARRAYSIZE(spawnSpaces_)))
             {
                 track.spawnSpace = static_cast<ParticleSpawnSpace>(spawnSpace_);
             }
             ImGui::DragFloat3(
                 track.spawnSpace == ParticleSpawnSpace::WORLD ? "World Position" : "Emitter Offset",
                 &s.emissionPosition.x, 0.05f);
-            ImGui::DragFloat3("Shape Size", &s.shapeSize.x, 0.05f, 0.0f, 100.0f);
-            ImGui::DragFloat("Vertical Spawn Range", &s.verticalSpawnRange, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat3(IM_U8("放出形状の大きさ###Shape Size"), &s.shapeSize.x, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("上下の放出範囲###Vertical Spawn Range"), &s.verticalSpawnRange, 0.05f, 0.0f, 100.0f);
             ImGui::TextDisabled("Adds random Y spread for Point, Circle and Mesh Vertices.");
             if (s.spawnShape == 4)
             {
-                ImGui::DragFloat3("Line Start", &s.shapeStart.x, 0.05f);
-                ImGui::DragFloat3("Line End", &s.shapeEnd.x, 0.05f);
+                ImGui::DragFloat3(IM_U8("線の始点###Line Start"), &s.shapeStart.x, 0.05f);
+                ImGui::DragFloat3(IM_U8("線の終点###Line End"), &s.shapeEnd.x, 0.05f);
             }
             else if (s.spawnShape == 5)
             {
                 int meshSampleCount_ = static_cast<int>(track.meshVertexSampleCount);
-                if (ImGui::SliderInt("Mesh Vertex Samples", &meshSampleCount_, 1, 20000))
+                if (ImGui::SliderInt(IM_U8("メッシュ頂点のサンプル数###Mesh Vertex Samples"), &meshSampleCount_, 1, 20000))
                 {
                     track.meshVertexSampleCount = static_cast<uint32_t>(meshSampleCount_);
                 }
@@ -488,7 +488,7 @@ void ParticleComponent::Gui()
                     hasSourceModel_ ? ImVec4(0.25f, 1.0f, 0.40f, 1.0f) : ImVec4(1.0f, 0.45f, 0.25f, 1.0f),
                     hasSourceModel_ ? "Source: GltfModel on this GameObject" : "Add GltfModel to this GameObject");
             }
-            ImGui::DragFloat2("Legacy Radius Min/Max", &s.emissionOffset.x, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat2(IM_U8("旧形式の半径の最小・最大###Legacy Radius Min/Max"), &s.emissionOffset.x, 0.05f, 0.0f, 100.0f);
             ImGui::EndTabItem();
         }
 
@@ -496,7 +496,7 @@ void ParticleComponent::Gui()
         {
             // 色、サイズ、フェードなど、Particle 1枚ごとの見た目を調整する。
             bool useColorOverLife_ = s.useColorOverLife != 0;
-            if (ImGui::Checkbox("Color Over Life", &useColorOverLife_))
+            if (ImGui::Checkbox(IM_U8("時間経過で色を変更###Color Over Life"), &useColorOverLife_))
             {
                 s.useColorOverLife = useColorOverLife_ ? 1u : 0u;
                 if (s.useColorOverLife != 0)
@@ -507,7 +507,7 @@ void ParticleComponent::Gui()
             }
 
             bool useRandomColor_ = s.useRandomColor != 0;
-            if (ImGui::Checkbox("Random Color", &useRandomColor_))
+            if (ImGui::Checkbox(IM_U8("色をランダム化###Random Color"), &useRandomColor_))
             {
                 s.useRandomColor = useRandomColor_ ? 1u : 0u;
             }
@@ -539,8 +539,8 @@ void ParticleComponent::Gui()
                     : "R, G, B and Alpha vary independently between A and B.");
             }
 
-            ImGui::DragFloat2("Size Start/End", &s.emissionSize.x, 0.02f, 0.01f, 100.0f);
-            ImGui::DragFloat("Size Transition (sec)", &s.sizeTransitionDuration, 0.001f, 0.0f, 10.0f, "%.3f");
+            ImGui::DragFloat2(IM_U8("開始時・終了時の大きさ###Size Start/End"), &s.emissionSize.x, 0.02f, 0.01f, 100.0f);
+            ImGui::DragFloat(IM_U8("大きさの変化時間（秒）###Size Transition (sec)"), &s.sizeTransitionDuration, 0.001f, 0.0f, 10.0f, "%.3f");
             bool randomizeBurstRotation_ = s.randomizeBurstRotation != 0;
             if (ImGui::Checkbox("Randomize Burst Rotation", &randomizeBurstRotation_))
             {
@@ -564,7 +564,7 @@ void ParticleComponent::Gui()
                     std::swap(s.sizeRandomEnd.x, s.sizeRandomEnd.y);
                 }
             }
-            ImGui::DragFloat2("Fade In/Out", &s.fadeDuration.x, 0.01f, 0.0f, 10.0f);
+            ImGui::DragFloat2(IM_U8("フェードイン・フェードアウト###Fade In/Out"), &s.fadeDuration.x, 0.01f, 0.0f, 10.0f);
             ImGui::EndTabItem();
         }
 
@@ -713,11 +713,11 @@ void ParticleComponent::Gui()
             bool useMask = s.useMaskTexture != 0;
             bool useGradient = s.useGradientTexture != 0;
             bool useShadeGradient_ = s.useShadeGradientTexture != 0;
-            if (ImGui::Checkbox("Use Mask", &useMask))
+            if (ImGui::Checkbox(IM_U8("マスクを使用###Use Mask"), &useMask))
             {
                 s.useMaskTexture = useMask ? 1u : 0u;
             }
-            if (ImGui::Checkbox("Use Gradient Texture", &useGradient))
+            if (ImGui::Checkbox(IM_U8("グラデーションテクスチャを使用###Use Gradient Texture"), &useGradient))
             {
                 s.useGradientTexture = useGradient ? 1u : 0u;
             }
@@ -726,19 +726,19 @@ void ParticleComponent::Gui()
                 ImGui::TextDisabled("GradientTexture enabled: Particle RGB color is ignored. Alpha is still used.");
                 int sampleMode_ = static_cast<int>(s.gradientSampleMode);
                 const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
-                if (ImGui::Combo("Gradient Sample Mode", &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
+                if (ImGui::Combo(IM_U8("グラデーションのサンプル方式###Gradient Sample Mode"), &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
                 {
                     s.gradientSampleMode = static_cast<uint32_t>(sampleMode_);
                 }
                 int direction_ = static_cast<int>(s.gradientDirection);
                 const char* directionNames_[] = { "Forward", "Reverse" };
-                if (ImGui::Combo("Gradient Direction", &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
+                if (ImGui::Combo(IM_U8("グラデーションの方向###Gradient Direction"), &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
                 {
                     s.gradientDirection = static_cast<uint32_t>(direction_);
                 }
-                ImGui::SliderFloat("Gradient Fixed UV", &s.gradientFixedUv, 0.0f, 1.0f);
-                ImGui::SliderFloat("Gradient Start UV", &s.gradientStartUv, 0.0f, 1.0f);
-                ImGui::SliderFloat("Gradient End UV", &s.gradientEndUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("グラデーションの固定UV###Gradient Fixed UV"), &s.gradientFixedUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("グラデーションの開始UV###Gradient Start UV"), &s.gradientStartUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("グラデーションの終了UV###Gradient End UV"), &s.gradientEndUv, 0.0f, 1.0f);
             }
             if (ImGui::Checkbox("Use Shade Gradient Texture", &useShadeGradient_))
             {
@@ -792,7 +792,7 @@ void ParticleComponent::Gui()
                     s.spriteAnimationStartIndex = static_cast<uint32_t>((std::clamp)(animationRange_[0], 0, static_cast<int>(totalCells_) - 1));
                     s.spriteAnimationEndIndex = static_cast<uint32_t>((std::clamp)(animationRange_[1], 0, static_cast<int>(totalCells_) - 1));
                 }
-                ImGui::DragFloat("Frames Per Second", &s.spriteAnimationFps, 0.1f, 0.0f, 120.0f, "%.1f");
+                ImGui::DragFloat(IM_U8("毎秒のフレーム数###Frames Per Second"), &s.spriteAnimationFps, 0.1f, 0.0f, 120.0f, "%.1f");
                 bool spriteAnimationLoop_ = s.spriteAnimationLoop != 0;
                 if (ImGui::Checkbox("Loop Sprite Animation", &spriteAnimationLoop_))
                 {
@@ -807,7 +807,7 @@ void ParticleComponent::Gui()
         {
             // Billboardの種類や合成方法など、描画時の扱いを決める。
             const char* renderTypes[] = { "Billboard", "Stretched" };
-            ImGui::Combo("Render Type", reinterpret_cast<int*>(&s.type), renderTypes, IM_ARRAYSIZE(renderTypes));
+            ImGui::Combo(IM_U8("描画方式###Render Type"), reinterpret_cast<int*>(&s.type), renderTypes, IM_ARRAYSIZE(renderTypes));
             if (s.type == 1)
             {
                 ImGui::DragFloat("Stretch Scale", &s.stretchScale, 0.001f, 0.0f, 2.0f, "%.3f");
@@ -816,20 +816,20 @@ void ParticleComponent::Gui()
 
             const char* blendModes_[] = { "Alpha", "Additive" };
             int blendMode_ = static_cast<int>(track.blendMode);
-            if (ImGui::Combo("Blend Mode", &blendMode_, blendModes_, IM_ARRAYSIZE(blendModes_)))
+            if (ImGui::Combo(IM_U8("ブレンド方式###Blend Mode"), &blendMode_, blendModes_, IM_ARRAYSIZE(blendModes_)))
             {
                 track.blendMode = static_cast<ParticleBlendMode>(blendMode_);
             }
 
             bool useFresnel_ = s.useFresnel != 0;
-            if (ImGui::Checkbox("Use Fresnel", &useFresnel_))
+            if (ImGui::Checkbox(IM_U8("フレネル効果を使用###Use Fresnel"), &useFresnel_))
             {
                 s.useFresnel = useFresnel_ ? 1u : 0u;
             }
             if (s.useFresnel != 0)
             {
-                ImGui::DragFloat("Fresnel Power", &s.fresnelPower, 0.01f, 0.1f, 10.0f);
-                ImGui::DragFloat("Fresnel Strength", &s.fresnelStrength, 0.01f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("フレネルの減衰###Fresnel Power"), &s.fresnelPower, 0.01f, 0.1f, 10.0f);
+                ImGui::DragFloat(IM_U8("フレネルの強さ###Fresnel Strength"), &s.fresnelStrength, 0.01f, 0.0f, 10.0f);
             }
             ImGui::EndTabItem();
         }

@@ -818,7 +818,7 @@ void GraphicsDeviceManager::RenderSkyBox(const RenderContext& rc)
 
 namespace
 {
-    constexpr uint64_t DAMAGE_VIGNETTE_DURATION_MS = 240;
+    constexpr uint64_t DAMAGE_VIGNETTE_DURATION_MS = 320;
 }
 
 void GraphicsDeviceManager::PlayDamageVignette()
@@ -834,7 +834,7 @@ float GraphicsDeviceManager::GetDamageVignetteOpacity() const
         return 0.0f;
     }
     const float remaining_ = static_cast<float>(damageVignetteEndTime - now_) / DAMAGE_VIGNETTE_DURATION_MS;
-    return 0.28f * remaining_ * remaining_;
+    return 0.44f * remaining_ * remaining_;
 }
 
 void GraphicsDeviceManager::ResetFilter()

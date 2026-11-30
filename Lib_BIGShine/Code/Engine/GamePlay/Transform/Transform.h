@@ -77,15 +77,15 @@ public:
     void Gui()
     {
         // 値が変わったらバージョンを上げる
-        if (ImGui::DragFloat3("Position", &localPosition.x, 0.1f))
+        if (ImGui::DragFloat3(IM_U8("位置###Position"), &localPosition.x, 0.1f))
         {
             MarkDirty();
         }
-        if (ImGui::DragFloat3("Rotation", &localRotation.x, 0.5f))
+        if (ImGui::DragFloat3(IM_U8("回転###Rotation"), &localRotation.x, 0.5f))
         {
             MarkDirty();
         }
-        if (ImGui::DragFloat3("Scale", &localScale.x, 0.01f))
+        if (ImGui::DragFloat3(IM_U8("拡大率###Scale"), &localScale.x, 0.01f))
         {
             MarkDirty();
         }

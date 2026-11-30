@@ -52,16 +52,16 @@
                 "CropFillUV": true,
                 "CurrentRate": 0.0,
                 "CurrentWidgetId": "BossHealthCurrent",
-                "DamageDelayDuration": 0.30000001192092896,
+                "DamageDelayDuration": 0.45,
                 "DamageDelayRate": 0.0,
                 "DamageDelayWidgetId": "BossHealthDamageDelay",
                 "DamageFlashColor": [
                     1.0,
                     0.18000000715255737,
                     0.07999999821186066,
-                    0.7799999713897705
+                    0.95
                 ],
-                "DecreaseDelaySpeed": 0.44999998807907104,
+                "DecreaseDelaySpeed": 0.36,
                 "EdgeHighlightBaseAlpha": 0.699999988079071,
                 "EdgeHighlightColor": [
                     1.0,
@@ -71,7 +71,7 @@
                 ],
                 "EdgeHighlightWidgetId": "BossHealthEdgeHighlight",
                 "EdgeHighlightWidth": 10.0,
-                "FlashDuration": 0.2800000011920929,
+                "FlashDuration": 0.38,
                 "FlashTimer": 0.0,
                 "FlashWidgetId": "BossHealthFlash",
                 "HealDelayRate": 0.0,

@@ -75,6 +75,7 @@ struct AttackEffectHitShapeTemplate
     float radius = 0.5f;
     float halfHeight = 1.0f;
     float range = 5.0f;
+    float minRange = 0.0f;
     float angle = 45.0f;
 
     // エフェクト再生時間内で、この判定が有効になる区間。

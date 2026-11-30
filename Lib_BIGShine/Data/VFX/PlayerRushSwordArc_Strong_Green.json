@@ -179,20 +179,20 @@
           0.0
         ],
         "Scale": [
-          3.575,
-          1.3,
-          1.3
+          10.725,
+          3.445,
+          3.445
         ],
         "ScaleCurveName": "",
         "ScaleEnd": [
-          3.575,
-          1.3,
-          1.3
+          10.725,
+          3.445,
+          3.445
         ],
         "ScaleStart": [
-          2.0735,
-          0.754,
-          0.754
+          7.982975,
+          2.6013,
+          2.6013
         ],
         "SilhouetteEdgePower": 3.0,
         "SilhouetteEdgeStrength": 0.0,
@@ -227,7 +227,7 @@
         "VertexNoiseTexturePath": "",
         "VertexNoiseVerticalScale": 1.0,
         "VertexNoiseVerticalStrength": 0.10000000149011612,
-        "ScaleTransitionDuration": 0.006
+        "ScaleTransitionDuration": 0.065
       },
       {
         "Alpha": 0.47999998927116394,
@@ -404,20 +404,20 @@
           0.0
         ],
         "Scale": [
-          4.03,
-          1.469,
-          1.3
+          12.09,
+          3.89285,
+          3.445
         ],
         "ScaleCurveName": "",
         "ScaleEnd": [
-          4.03,
-          1.469,
-          1.3
+          12.09,
+          3.89285,
+          3.445
         ],
         "ScaleStart": [
-          2.3374,
-          0.85202,
-          0.754
+          8.99899,
+          2.939469,
+          2.6013
         ],
         "SilhouetteEdgePower": 3.0,
         "SilhouetteEdgeStrength": 0.0,
@@ -452,7 +452,7 @@
         "VertexNoiseTexturePath": "",
         "VertexNoiseVerticalScale": 1.0,
         "VertexNoiseVerticalStrength": 0.10000000149011612,
-        "ScaleTransitionDuration": 0.006
+        "ScaleTransitionDuration": 0.065
       },
       {
         "Alpha": 1.0,
@@ -627,20 +627,20 @@
           0.0
         ],
         "Scale": [
-          3.185,
-          1.066,
-          1.3
+          9.555,
+          2.8249,
+          3.445
         ],
         "ScaleCurveName": "",
         "ScaleEnd": [
-          3.185,
-          1.066,
-          1.3
+          9.555,
+          2.8249,
+          3.445
         ],
         "ScaleStart": [
-          1.8473,
-          0.61828,
-          0.754
+          7.112105,
+          2.133066,
+          2.6013
         ],
         "SilhouetteEdgePower": 3.0,
         "SilhouetteEdgeStrength": 0.0,
@@ -675,7 +675,7 @@
         "VertexNoiseTexturePath": "",
         "VertexNoiseVerticalScale": 1.0,
         "VertexNoiseVerticalStrength": 0.10000000149011612,
-        "ScaleTransitionDuration": 0.006
+        "ScaleTransitionDuration": 0.065
       }
     ],
     "PlaybackSpeed": 0.18000000715255737

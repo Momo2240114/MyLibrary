@@ -1647,7 +1647,7 @@ void MeshVFXComponent::Gui()
         RefreshAssetLists();
     }
     ImGui::Text("Time: %.2f", time);
-    ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &playbackSpeed, 0.01f, 0.0f, 10.0f);
     const std::vector<std::string> curveNames_ = GetCurveTrackNames();
 
     std::string selectedAssetPath_ = assetPath;
@@ -1724,7 +1724,7 @@ void MeshVFXComponent::Gui()
                 }
             }
 
-            ImGui::Checkbox("Render Part", &part_.renderEnabled);
+            ImGui::Checkbox(IM_U8("このパーツを描画###Render Part"), &part_.renderEnabled);
             if (!part_.renderEnabled)
             {
                 ImGui::SameLine();
@@ -1827,7 +1827,7 @@ void MeshVFXComponent::Gui()
                         slashPresetPreview_ = "Danger Box";
                     }
 
-                    if (ImGui::BeginCombo("Internal Slash Mesh", slashPresetPreview_))
+                    if (ImGui::BeginCombo(IM_U8("内蔵の斬撃メッシュ###Internal Slash Mesh"), slashPresetPreview_))
             {
                 struct SlashPresetEntry
                 {
@@ -1890,7 +1890,7 @@ void MeshVFXComponent::Gui()
                     meshPreview_ = std::to_string(part_.meshIndex) + ": " + nodeName_ + " / " + materialName_;
                 }
 
-                if (ImGui::BeginCombo("Mesh", meshPreview_.c_str()))
+                if (ImGui::BeginCombo(IM_U8("メッシュ###Mesh"), meshPreview_.c_str()))
                 {
                     if (ImGui::Selectable("All Meshes", part_.meshIndex == -1))
                             {
@@ -2020,7 +2020,7 @@ void MeshVFXComponent::Gui()
                 runtimePart_ ? runtimePart_->baseTexture.Get() : nullptr,
                 "Data/Texture");
 
-            ImGui::Checkbox("Use Material Base Texture", &part_.useMaterialBaseTexture);
+            ImGui::Checkbox(IM_U8("マテリアルのベーステクスチャを使用###Use Material Base Texture"), &part_.useMaterialBaseTexture);
 
             // Normal texture selection
             bool normalTextureChanged_ = AssetSlotGui::Draw(
@@ -2030,7 +2030,7 @@ void MeshVFXComponent::Gui()
                 runtimePart_ ? runtimePart_->normalTexture.Get() : nullptr,
                 "Data/Texture");
 
-            ImGui::Checkbox("Use Material Normal Texture", &part_.useMaterialNormalTexture);
+            ImGui::Checkbox(IM_U8("マテリアルの法線テクスチャを使用###Use Material Normal Texture"), &part_.useMaterialNormalTexture);
 
             bool layeredTextureChanged_ = false;
             if (ImGui::TreeNode("Mask Texture Layers"))
@@ -2053,11 +2053,11 @@ void MeshVFXComponent::Gui()
                         "Mask Texture Asset", AssetSlotType::TEXTURE, layer_.path, previewTexture_, "Data/Texture");
                     const char* blendItems_[] = { "Multiply / Narrow", "Union / Expand" };
                     int blendMode_ = static_cast<int>(layer_.blendMode);
-                    if (ImGui::Combo("Blend", &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
+                    if (ImGui::Combo(IM_U8("ブレンド方式###Blend"), &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
                     {
                         layer_.blendMode = static_cast<MeshVFXMaskBlendMode>(blendMode_);
                     }
-                    ImGui::Checkbox("Invert", &layer_.invert);
+                    ImGui::Checkbox(IM_U8("反転###Invert"), &layer_.invert);
                     if (ImGui::Button("Remove Mask Layer"))
                             {
                                 removeLayerIndex_ = layerIndex_;
@@ -2159,14 +2159,14 @@ void MeshVFXComponent::Gui()
                     part_.gradientTexturePath,
                     runtimePart_ ? runtimePart_->gradientTexture.Get() : nullptr,
                     "Data/Texture");
-                ImGui::Checkbox("Use Gradient Texture", &part_.useGradientTexture);
+                ImGui::Checkbox(IM_U8("グラデーションテクスチャを使用###Use Gradient Texture"), &part_.useGradientTexture);
                 if (part_.useGradientTexture)
                 {
                     ImGui::TextDisabled("Gradient enabled: Base RGB is ignored. Base Alpha is still used.");
                     const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
                     int sampleMode_ = static_cast<int>(part_.gradientSampleMode);
                     if (ImGui::Combo(
-                        "Gradient Sample Mode",
+                        IM_U8("グラデーションのサンプル方式###Gradient Sample Mode"),
                         &sampleMode_,
                         sampleModeNames_,
                         IM_ARRAYSIZE(sampleModeNames_)))
@@ -2178,7 +2178,7 @@ void MeshVFXComponent::Gui()
                     const char* directionNames_[] = { "Forward", "Reverse" };
                     int direction_ = static_cast<int>(part_.gradientDirection);
                     if (ImGui::Combo(
-                        "Gradient Direction",
+                        IM_U8("グラデーションの方向###Gradient Direction"),
                         &direction_,
                         directionNames_,
                         IM_ARRAYSIZE(directionNames_)))
@@ -2186,9 +2186,9 @@ void MeshVFXComponent::Gui()
                         part_.gradientDirection =
                             static_cast<MESH_VFX_GRADIENT_DIRECTION>(direction_);
                     }
-                    ImGui::SliderFloat("Gradient Fixed UV", &part_.gradientFixedUv, 0.0f, 1.0f);
-                    ImGui::SliderFloat("Gradient Start UV", &part_.gradientStartUv, 0.0f, 1.0f);
-                    ImGui::SliderFloat("Gradient End UV", &part_.gradientEndUv, 0.0f, 1.0f);
+                    ImGui::SliderFloat(IM_U8("グラデーションの固定UV###Gradient Fixed UV"), &part_.gradientFixedUv, 0.0f, 1.0f);
+                    ImGui::SliderFloat(IM_U8("グラデーションの開始UV###Gradient Start UV"), &part_.gradientStartUv, 0.0f, 1.0f);
+                    ImGui::SliderFloat(IM_U8("グラデーションの終了UV###Gradient End UV"), &part_.gradientEndUv, 0.0f, 1.0f);
                 }
                 ImGui::TreePop();
             }
@@ -2204,9 +2204,9 @@ void MeshVFXComponent::Gui()
                 if (ImGui::BeginTabItem("Shape"))
                 {
 
-            ImGui::DragFloat3("Position", &part_.position.x, 0.01f);
-            ImGui::DragFloat3("Rotation", &part_.rotation.x, 0.5f);
-            ImGui::DragFloat3("Scale", &part_.scale.x, 0.01f);
+            ImGui::DragFloat3(IM_U8("位置###Position"), &part_.position.x, 0.01f);
+            ImGui::DragFloat3(IM_U8("回転###Rotation"), &part_.rotation.x, 0.5f);
+            ImGui::DragFloat3(IM_U8("拡大率###Scale"), &part_.scale.x, 0.01f);
             if (part_.modelPath == INTERNAL_MESH_CYLINDER_MODEL_PATH ||
                 part_.modelPath == INTERNAL_MESH_CONE_MODEL_PATH ||
                 part_.modelPath == INTERNAL_MESH_CAPSULE_MODEL_PATH ||
@@ -2255,19 +2255,19 @@ void MeshVFXComponent::Gui()
                 bool shapeChanged_ = false;
                 if (part_.modelPath != INTERNAL_MESH_BREATH_BEAM_MODEL_PATH)
                 {
-                    shapeChanged_ |= ImGui::SliderInt("Segments", &settings_.segments, 3, 256);
+                    shapeChanged_ |= ImGui::SliderInt(IM_U8("分割数###Segments"), &settings_.segments, 3, 256);
                 }
 
                 if (part_.modelPath == INTERNAL_MESH_CONE_MODEL_PATH)
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Tip Radius Rate",
+                        IM_U8("先端半径の比率###Tip Radius Rate"),
                         &settings_.coneTipRadiusRate,
                         0.005f,
                         0.0f,
                         1.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Length",
+                        IM_U8("長さ###Length"),
                         &settings_.coneLength,
                         0.01f,
                         0.001f,
@@ -2276,7 +2276,7 @@ void MeshVFXComponent::Gui()
                 else if (part_.modelPath == INTERNAL_MESH_CAPSULE_MODEL_PATH)
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Capsule Length",
+                        IM_U8("カプセルの長さ###Capsule Length"),
                         &settings_.capsuleLength,
                         0.01f,
                         0.001f,
@@ -2285,7 +2285,7 @@ void MeshVFXComponent::Gui()
                 else if (part_.modelPath == INTERNAL_MESH_DANGER_AREA_MODEL_PATH || part_.modelPath == INTERNAL_MESH_DANGER_BOX_MODEL_PATH)
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Danger Area Length",
+                        IM_U8("危険範囲の長さ###Danger Area Length"),
                         &settings_.capsuleLength,
                         0.01f,
                         0.0f,
@@ -2294,7 +2294,7 @@ void MeshVFXComponent::Gui()
                 else if (part_.modelPath == INTERNAL_MESH_DANGER_FAN_MODEL_PATH)
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Danger Fan Angle",
+                        IM_U8("危険範囲の扇形角度###Danger Fan Angle"),
                         &settings_.endAngleDegrees,
                         0.5f,
                         0.1f,
@@ -2303,31 +2303,31 @@ void MeshVFXComponent::Gui()
                 else if (part_.modelPath == INTERNAL_MESH_BREATH_BEAM_MODEL_PATH)
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Beam Length",
+                        IM_U8("ビームの長さ###Beam Length"),
                         &settings_.beamLength,
                         0.01f,
                         0.001f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Beam Half Height",
+                        IM_U8("ビームの半分の高さ###Beam Half Height"),
                         &settings_.beamHalfHeight,
                         0.01f,
                         0.001f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Beam Half Width",
+                        IM_U8("ビームの半分の幅###Beam Half Width"),
                         &settings_.beamHalfWidth,
                         0.005f,
                         0.001f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Beam Depth Thickness",
+                        IM_U8("ビームの奥行き###Beam Depth Thickness"),
                         &settings_.beamDepthThickness,
                         0.001f,
                         0.0f,
                         10.0f);
                     shapeChanged_ |= ImGui::SliderFloat(
-                        "Beam Side Panel Rate",
+                        IM_U8("ビーム側面の割合###Beam Side Panel Rate"),
                         &settings_.beamSidePanelRate,
                         0.0f,
                         1.0f);
@@ -2335,78 +2335,78 @@ void MeshVFXComponent::Gui()
                 else
                 {
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Start Angle",
+                        IM_U8("開始角度###Start Angle"),
                         &settings_.startAngleDegrees,
                         0.5f,
                         -360.0f,
                         360.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "End Angle",
+                        IM_U8("終了角度###End Angle"),
                         &settings_.endAngleDegrees,
                         0.5f,
                         -360.0f,
                         360.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Taper Power",
+                        IM_U8("先細りの強さ###Taper Power"),
                         &settings_.taperPower,
                         0.05f,
                         0.01f,
                         16.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Tip Fade Rate",
+                        IM_U8("先端のフェード割合###Tip Fade Rate"),
                         &settings_.tipRate,
                         0.005f,
                         0.0f,
                         1.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Base Radius",
+                        IM_U8("基準半径###Base Radius"),
                         &settings_.baseRadius,
                         0.01f,
                         0.001f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Radius Bulge",
+                        IM_U8("半径の膨らみ###Radius Bulge"),
                         &settings_.radiusTaperAmount,
                         0.005f,
                         -100.0f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Tip Width",
+                        IM_U8("先端の幅###Tip Width"),
                         &settings_.tipWidth,
                         0.005f,
                         0.0f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Center Width",
+                        IM_U8("中央の幅###Center Width"),
                         &settings_.centerWidth,
                         0.01f,
                         0.0f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Inner Width Scale",
+                        IM_U8("内側の幅倍率###Inner Width Scale"),
                         &settings_.innerWidthScale,
                         0.01f,
                         -10.0f,
                         10.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Outer Width Scale",
+                        IM_U8("外側の幅倍率###Outer Width Scale"),
                         &settings_.outerWidthScale,
                         0.01f,
                         -10.0f,
                         10.0f);
                     shapeChanged_ |= ImGui::SliderFloat(
-                        "Wall Position",
+                        IM_U8("壁の位置###Wall Position"),
                         &settings_.wallPositionRate,
                         0.0f,
                         1.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Wall Height",
+                        IM_U8("壁の高さ###Wall Height"),
                         &settings_.wallHeight,
                         0.01f,
                         0.0f,
                         100.0f);
                     shapeChanged_ |= ImGui::DragFloat(
-                        "Wall Depth",
+                        IM_U8("壁の奥行き###Wall Depth"),
                         &settings_.wallDepth,
                         0.01f,
                         0.0f,
@@ -2433,38 +2433,38 @@ void MeshVFXComponent::Gui()
 
             if (ImGui::TreeNode("Animation"))
             {
-                ImGui::DragFloat("Duration", &part_.duration, 0.05f, 0.0f, 600.0f);
-                ImGui::Checkbox("Loop", &part_.loop);
-                ImGui::DragFloat3("Mesh Rotation Speed", &part_.meshRotationSpeed.x, 1.0f);
+                ImGui::DragFloat(IM_U8("表示時間###Duration"), &part_.duration, 0.05f, 0.0f, 600.0f);
+                ImGui::Checkbox(IM_U8("ループ###Loop"), &part_.loop);
+                ImGui::DragFloat3(IM_U8("メッシュの回転速度###Mesh Rotation Speed"), &part_.meshRotationSpeed.x, 1.0f);
 
-                ImGui::Checkbox("Animate Scale", &part_.animateScale);
+                ImGui::Checkbox(IM_U8("拡大率を時間で変化させる###Animate Scale"), &part_.animateScale);
                 if (part_.animateScale)
                 {
-                    ImGui::DragFloat3("Scale Start", &part_.scaleStart.x, 0.01f);
-                    ImGui::DragFloat3("Scale End", &part_.scaleEnd.x, 0.01f);
-                    ImGui::DragFloat("Scale Transition (sec)", &part_.scaleTransitionDuration, 0.001f, 0.0f, 10.0f, "%.3f");
+                    ImGui::DragFloat3(IM_U8("開始時の拡大率###Scale Start"), &part_.scaleStart.x, 0.01f);
+                    ImGui::DragFloat3(IM_U8("終了時の拡大率###Scale End"), &part_.scaleEnd.x, 0.01f);
+                    ImGui::DragFloat(IM_U8("拡大率の変化時間（秒）###Scale Transition (sec)"), &part_.scaleTransitionDuration, 0.001f, 0.0f, 10.0f, "%.3f");
                 }
 
-                ImGui::Checkbox("Animate Alpha", &part_.animateAlpha);
+                ImGui::Checkbox(IM_U8("不透明度を時間で変化させる###Animate Alpha"), &part_.animateAlpha);
                 if (part_.animateAlpha)
                 {
-                    ImGui::DragFloat("Alpha Start", &part_.alphaStart, 0.01f, 0.0f, 1.0f);
-                    ImGui::DragFloat("Alpha End", &part_.alphaEnd, 0.01f, 0.0f, 1.0f);
+                    ImGui::DragFloat(IM_U8("開始時の不透明度###Alpha Start"), &part_.alphaStart, 0.01f, 0.0f, 1.0f);
+                    ImGui::DragFloat(IM_U8("終了時の不透明度###Alpha End"), &part_.alphaEnd, 0.01f, 0.0f, 1.0f);
                 }
 
-                ImGui::DragFloat2("UV Rotation Center", &part_.uvRotationCenter.x, 0.01f);
+                ImGui::DragFloat2(IM_U8("UV回転の中心###UV Rotation Center"), &part_.uvRotationCenter.x, 0.01f);
                 ImGui::SeparatorText("Initial UV Rotation (Degrees)");
-                ImGui::DragFloat("Base UV Rotation", &part_.baseUVRotation, 1.0f, -360.0f, 360.0f);
-                ImGui::DragFloat("Mask UV Rotation", &part_.maskUVRotation, 1.0f, -360.0f, 360.0f);
-                ImGui::DragFloat("Noise UV Rotation", &part_.noiseUVRotation, 1.0f, -360.0f, 360.0f);
+                ImGui::DragFloat(IM_U8("ベースUVの回転角###Base UV Rotation"), &part_.baseUVRotation, 1.0f, -360.0f, 360.0f);
+                ImGui::DragFloat(IM_U8("マスクUVの回転角###Mask UV Rotation"), &part_.maskUVRotation, 1.0f, -360.0f, 360.0f);
+                ImGui::DragFloat(IM_U8("ノイズUVの回転角###Noise UV Rotation"), &part_.noiseUVRotation, 1.0f, -360.0f, 360.0f);
                 ImGui::SeparatorText("UV Rotation Speed (Degrees / Second)");
-                ImGui::DragFloat("Base UV Rotation Speed", &part_.baseUVRotationSpeed, 1.0f);
-                ImGui::DragFloat("Mask UV Rotation Speed", &part_.maskUVRotationSpeed, 1.0f);
-                ImGui::DragFloat("Noise UV Rotation Speed", &part_.noiseUVRotationSpeed, 1.0f);
+                ImGui::DragFloat(IM_U8("ベースUVの回転速度###Base UV Rotation Speed"), &part_.baseUVRotationSpeed, 1.0f);
+                ImGui::DragFloat(IM_U8("マスクUVの回転速度###Mask UV Rotation Speed"), &part_.maskUVRotationSpeed, 1.0f);
+                ImGui::DragFloat(IM_U8("ノイズUVの回転速度###Noise UV Rotation Speed"), &part_.noiseUVRotationSpeed, 1.0f);
                 ImGui::SeparatorText("Radial UV Animation");
                 ImGui::TextDisabled("Positive speed expands the Base / Mask texture from the UV center.");
-                ImGui::DragFloat("UV Radial Scale", &part_.uvRadialScale, 0.01f, 0.001f, 100.0f);
-                ImGui::DragFloat("UV Radial Scale Speed", &part_.uvRadialScaleSpeed, 0.01f, -10.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("UVの放射方向倍率###UV Radial Scale"), &part_.uvRadialScale, 0.01f, 0.001f, 100.0f);
+                ImGui::DragFloat(IM_U8("UVの放射方向拡大速度###UV Radial Scale Speed"), &part_.uvRadialScaleSpeed, 0.01f, -10.0f, 10.0f);
                 ImGui::TreePop();
             }
 
@@ -2493,12 +2493,12 @@ void MeshVFXComponent::Gui()
                 {
 
             ImGuiColorEditor::DrawColorEdit4("Color", &part_.color.x);
-            ImGui::DragFloat("Emissive Strength", &part_.emissiveStrength, 0.05f, 0.0f, 50.0f);
-            ImGui::DragFloat("Emissive Pulse Speed", &part_.emissivePulseSpeed, 0.05f, 0.0f, 30.0f);
-            ImGui::DragFloat("Emissive Pulse Amount", &part_.emissivePulseAmount, 0.01f, 0.0f, 2.0f);
-            ImGui::DragFloat2("Base UV Speed", &part_.baseUVSpeed.x, 0.01f);
-            ImGui::DragFloat2("Mask UV Speed", &part_.maskUVSpeed.x, 0.01f);
-            ImGui::DragFloat2("Noise UV Speed", &part_.noiseUVSpeed.x, 0.01f);
+            ImGui::DragFloat(IM_U8("発光の強さ###Emissive Strength"), &part_.emissiveStrength, 0.05f, 0.0f, 50.0f);
+            ImGui::DragFloat(IM_U8("発光の明滅速度###Emissive Pulse Speed"), &part_.emissivePulseSpeed, 0.05f, 0.0f, 30.0f);
+            ImGui::DragFloat(IM_U8("発光の明滅幅###Emissive Pulse Amount"), &part_.emissivePulseAmount, 0.01f, 0.0f, 2.0f);
+            ImGui::DragFloat2(IM_U8("ベースUVの移動速度###Base UV Speed"), &part_.baseUVSpeed.x, 0.01f);
+            ImGui::DragFloat2(IM_U8("マスクUVの移動速度###Mask UV Speed"), &part_.maskUVSpeed.x, 0.01f);
+            ImGui::DragFloat2(IM_U8("ノイズUVの移動速度###Noise UV Speed"), &part_.noiseUVSpeed.x, 0.01f);
             const char* samplerModes_[] = { "Wrap", "Clamp", "Border" };
             int baseSamplerMode_ = static_cast<int>(part_.baseSamplerMode);
             int normalSamplerMode_ = static_cast<int>(part_.normalSamplerMode);
@@ -2508,113 +2508,113 @@ void MeshVFXComponent::Gui()
             int edgePatternSamplerMode_ = static_cast<int>(part_.edgePatternSamplerMode);
             int emissiveSamplerMode_ = static_cast<int>(part_.emissiveSamplerMode);
             int gradientSamplerMode_ = static_cast<int>(part_.gradientSamplerMode);
-            if (ImGui::Combo("Base Sampler", &baseSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("ベースのサンプラー###Base Sampler"), &baseSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.baseSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(baseSamplerMode_);
             }
-            if (ImGui::Combo("Normal Sampler", &normalSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("法線のサンプラー###Normal Sampler"), &normalSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.normalSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(normalSamplerMode_);
             }
-            if (ImGui::Combo("Mask Sampler", &maskSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("マスクのサンプラー###Mask Sampler"), &maskSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.maskSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(maskSamplerMode_);
             }
-            if (ImGui::Combo("Noise Sampler", &noiseSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("ノイズのサンプラー###Noise Sampler"), &noiseSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.noiseSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(noiseSamplerMode_);
             }
-            if (ImGui::Combo("Distortion Sampler", &distortionSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("歪みのサンプラー###Distortion Sampler"), &distortionSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.distortionSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(distortionSamplerMode_);
             }
-            if (ImGui::Combo("Edge Pattern Sampler", &edgePatternSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("境界パターンのサンプラー###Edge Pattern Sampler"), &edgePatternSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.edgePatternSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(edgePatternSamplerMode_);
             }
-            if (ImGui::Combo("Emissive Sampler", &emissiveSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("発光のサンプラー###Emissive Sampler"), &emissiveSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.emissiveSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(emissiveSamplerMode_);
             }
-            if (ImGui::Combo("Gradient Sampler", &gradientSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("グラデーションのサンプラー###Gradient Sampler"), &gradientSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.gradientSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(gradientSamplerMode_);
             }
-            ImGui::DragFloat2("Base UV Scale", &part_.baseUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Mask UV Scale", &part_.maskUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Noise UV Scale", &part_.noiseUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Normal UV Scale", &part_.normalUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Distortion Noise UV Scale", &part_.distortionNoiseUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Edge Pattern UV Scale", &part_.edgePatternUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2("Emissive UV Scale", &part_.emissiveUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat("Alpha", &part_.alpha, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Normal Strength", &part_.normalStrength, 0.01f, 0.0f, 10.0f);
-            ImGui::DragFloat("Noise Strength", &part_.noiseStrength, 0.001f, 0.0f, 1.0f);
+            ImGui::DragFloat2(IM_U8("ベースUVの拡大率###Base UV Scale"), &part_.baseUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("マスクUVの拡大率###Mask UV Scale"), &part_.maskUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("ノイズUVの拡大率###Noise UV Scale"), &part_.noiseUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("法線UVの拡大率###Normal UV Scale"), &part_.normalUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("歪みノイズUVの拡大率###Distortion Noise UV Scale"), &part_.distortionNoiseUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("境界パターンUVの拡大率###Edge Pattern UV Scale"), &part_.edgePatternUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("発光UVの拡大率###Emissive UV Scale"), &part_.emissiveUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat(IM_U8("不透明度###Alpha"), &part_.alpha, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("法線の強さ###Normal Strength"), &part_.normalStrength, 0.01f, 0.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("ノイズの強さ###Noise Strength"), &part_.noiseStrength, 0.001f, 0.0f, 1.0f);
             if (ImGui::TreeNode("Vertex Noise Deformation"))
             {
-                ImGui::Checkbox("Use Vertex Noise", &part_.useVertexNoise);
+                ImGui::Checkbox(IM_U8("頂点ノイズを使用###Use Vertex Noise"), &part_.useVertexNoise);
                 ImGui::TextDisabled("Displaces vertices along their normals. Dense meshes produce smoother results.");
                 ImGui::DragFloat(
-                    "Vertex Noise Horizontal XZ Strength",
+                    IM_U8("頂点ノイズの水平強度（XZ）###Vertex Noise Horizontal XZ Strength"),
                     &part_.vertexNoiseHorizontalStrength,
                     0.001f,
                     0.0f,
                     100.0f);
                 ImGui::DragFloat(
-                    "Vertex Noise Vertical Y Strength",
+                    IM_U8("頂点ノイズの垂直強度（Y）###Vertex Noise Vertical Y Strength"),
                     &part_.vertexNoiseVerticalStrength,
                     0.001f,
                     0.0f,
                     100.0f);
                 ImGui::DragFloat(
-                    "Vertex Noise Horizontal XZ Scale",
+                    IM_U8("頂点ノイズの水平倍率（XZ）###Vertex Noise Horizontal XZ Scale"),
                     &part_.vertexNoiseHorizontalScale,
                     0.01f,
                     0.001f,
                     100.0f);
                 ImGui::DragFloat(
-                    "Vertex Noise Vertical Y Scale",
+                    IM_U8("頂点ノイズの垂直倍率（Y）###Vertex Noise Vertical Y Scale"),
                     &part_.vertexNoiseVerticalScale,
                     0.01f,
                     0.001f,
                     100.0f);
-                ImGui::DragFloat3("Vertex Noise Speed", &part_.vertexNoiseSpeed.x, 0.01f);
+                ImGui::DragFloat3(IM_U8("頂点ノイズの速度###Vertex Noise Speed"), &part_.vertexNoiseSpeed.x, 0.01f);
                 ImGui::TreePop();
             }
-            ImGui::DragFloat("Fresnel Power", &part_.fresnelPower, 0.01f, 0.1f, 10.0f);
-            ImGui::DragFloat("Fresnel Strength", &part_.fresnelStrength, 0.01f, 0.0f, 20.0f);
-            ImGui::DragFloat("Dissolve Threshold", &part_.dissolveThreshold, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("フレネルの減衰###Fresnel Power"), &part_.fresnelPower, 0.01f, 0.1f, 10.0f);
+            ImGui::DragFloat(IM_U8("フレネルの強さ###Fresnel Strength"), &part_.fresnelStrength, 0.01f, 0.0f, 20.0f);
+            ImGui::DragFloat(IM_U8("ディゾルブのしきい値###Dissolve Threshold"), &part_.dissolveThreshold, 0.01f, 0.0f, 1.0f);
             if (ImGui::TreeNode("Dissolve Edge"))
             {
-                ImGui::Checkbox("Use Dissolve Edge", &part_.useDissolveEdge);
+                ImGui::Checkbox(IM_U8("ディゾルブ境界を表示###Use Dissolve Edge"), &part_.useDissolveEdge);
                 ImGuiColorEditor::DrawColorEdit4("Dissolve Edge Color", &part_.dissolveEdgeColor.x);
-                ImGui::DragFloat("Dissolve Edge Width", &part_.dissolveEdgeWidth, 0.001f, 0.0f, 1.0f);
-                ImGui::DragFloat("Dissolve Edge Strength", &part_.dissolveEdgeStrength, 0.05f, 0.0f, 50.0f);
+                ImGui::DragFloat(IM_U8("ディゾルブ境界の幅###Dissolve Edge Width"), &part_.dissolveEdgeWidth, 0.001f, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("ディゾルブ境界の強さ###Dissolve Edge Strength"), &part_.dissolveEdgeStrength, 0.05f, 0.0f, 50.0f);
                 ImGui::TreePop();
             }
             if (ImGui::TreeNode("Fresnel Noise"))
             {
-                ImGui::Checkbox("Use Fresnel Noise", &part_.useFresnelNoise);
+                ImGui::Checkbox(IM_U8("フレネルにノイズを適用###Use Fresnel Noise"), &part_.useFresnelNoise);
                 ImGui::TextDisabled("Uses the Noise Texture and Noise UV settings.");
-                ImGui::DragFloat("Fresnel Noise Strength", &part_.fresnelNoiseStrength, 0.01f, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("フレネルノイズの強さ###Fresnel Noise Strength"), &part_.fresnelNoiseStrength, 0.01f, 0.0f, 1.0f);
                 ImGui::TreePop();
             }
             if (ImGui::TreeNode("Back Face Boost"))
             {
-                ImGui::Checkbox("Use Back Face Boost", &part_.useBackFaceBoost);
+                ImGui::Checkbox(IM_U8("裏面を強調###Use Back Face Boost"), &part_.useBackFaceBoost);
                 ImGuiColorEditor::DrawColorEdit4("Back Face Color", &part_.backFaceColor.x);
                 ImGui::DragFloat(
-                    "Back Face Emissive Strength",
+                    IM_U8("裏面の発光強度###Back Face Emissive Strength"),
                     &part_.backFaceEmissiveStrength,
                     0.05f,
                     0.0f,
                     50.0f);
                 ImGui::TreePop();
             }
-            ImGui::Checkbox("Use Mask", &part_.useMask);
+            ImGui::Checkbox(IM_U8("マスクを使用###Use Mask"), &part_.useMask);
             ImGui::Checkbox("Use Noise", &part_.useNoise);
             ImGui::Checkbox("Use Normal", &part_.useNormal);
-            ImGui::Checkbox("Use Fresnel", &part_.useFresnel);
+            ImGui::Checkbox(IM_U8("フレネル効果を使用###Use Fresnel"), &part_.useFresnel);
 
             if (ImGui::TreeNode("Masked Area Distortion"))
             {
@@ -2686,7 +2686,7 @@ void MeshVFXComponent::Gui()
 
             const char* blendItems_[] = { "Alpha", "Additive" };
             int blendMode_ = static_cast<int>(part_.blendMode);
-            if (ImGui::Combo("Blend Mode", &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
+            if (ImGui::Combo(IM_U8("ブレンド方式###Blend Mode"), &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
             {
                 part_.blendMode = static_cast<MeshVFXBlendMode>(blendMode_);
             }

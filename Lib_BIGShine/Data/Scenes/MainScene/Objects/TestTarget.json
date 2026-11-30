@@ -15897,8 +15897,8 @@
         },
         {
             "Data": {
-                "CurrentHealth": 8500.0,
-                "MaxHealth": 8500.0
+                "CurrentHealth": 6000.0,
+                "MaxHealth": 6000.0
             },
             "Enabled": true,
             "LateUpdateEnabled": true,

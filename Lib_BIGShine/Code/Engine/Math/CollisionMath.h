@@ -126,38 +126,54 @@ public:
     static CollisionManifold CapsuleVsCapsule(const Capsule& a, const Capsule& b) {
         using namespace DirectX;
 
-        XMVECTOR u = XMVectorSubtract(a.p1, a.p0); // 線分Aの方向
-        XMVECTOR v = XMVectorSubtract(b.p1, b.p0); // 線分Bの方向
-        XMVECTOR w = XMVectorSubtract(a.p0, b.p0);
+        const XMVECTOR segmentA_ = XMVectorSubtract(a.p1, a.p0);
+        const XMVECTOR segmentB_ = XMVectorSubtract(b.p1, b.p0);
+        const XMVECTOR startDelta_ = XMVectorSubtract(a.p0, b.p0);
+        const float lengthSqA_ = XMVectorGetX(XMVector3Dot(segmentA_, segmentA_));
+        const float lengthSqB_ = XMVectorGetX(XMVector3Dot(segmentB_, segmentB_));
+        const float projectionA_ = XMVectorGetX(XMVector3Dot(segmentA_, startDelta_));
+        const float projectionB_ = XMVectorGetX(XMVector3Dot(segmentB_, startDelta_));
+        constexpr float SEGMENT_LENGTH_SQ_EPSILON = 0.000001f;
 
-        float sc, tc;
-        float a_val = XMVectorGetX(XMVector3Dot(u, u));
-        float b_val = XMVectorGetX(XMVector3Dot(u, v));
-        float c_val = XMVectorGetX(XMVector3Dot(v, v));
-        float d_val = XMVectorGetX(XMVector3Dot(u, w));
-        float e_val = XMVectorGetX(XMVector3Dot(v, w));
-        float D = a_val * c_val - b_val * b_val;
-
-        // パラメータ sc, tc を計算（線分上の位置 0.0~1.0）
-        if (D < 0.0001f)
-        { // 平行な場合
-            sc = 0.0f;
-            tc = (b_val > c_val ? d_val / b_val : e_val / c_val);
+        float parameterA_ = 0.0f;
+        float parameterB_ = 0.0f;
+        if (lengthSqA_ <= SEGMENT_LENGTH_SQ_EPSILON)
+        {
+            if (lengthSqB_ > SEGMENT_LENGTH_SQ_EPSILON)
+            {
+                parameterB_ = Clamp(projectionB_ / lengthSqB_, 0.0f, 1.0f);
+            }
         }
-        else {
-            sc = (b_val * e_val - c_val * d_val) / D;
-            tc = (a_val * e_val - b_val * d_val) / D;
+        else if (lengthSqB_ <= SEGMENT_LENGTH_SQ_EPSILON)
+        {
+            parameterA_ = Clamp(-projectionA_ / lengthSqA_, 0.0f, 1.0f);
+        }
+        else
+        {
+            const float dot_ = XMVectorGetX(XMVector3Dot(segmentA_, segmentB_));
+            const float denominator_ = lengthSqA_ * lengthSqB_ - dot_ * dot_;
+            if (denominator_ > SEGMENT_LENGTH_SQ_EPSILON * lengthSqA_ * lengthSqB_)
+            {
+                parameterA_ = Clamp((dot_ * projectionB_ - lengthSqB_ * projectionA_) / denominator_, 0.0f, 1.0f);
+            }
+
+            // Bの最近点が端点に制限されたときは、その端点を基準にAの最近点を求め直す。
+            parameterB_ = (dot_ * parameterA_ + projectionB_) / lengthSqB_;
+            if (parameterB_ < 0.0f)
+            {
+                parameterB_ = 0.0f;
+                parameterA_ = Clamp(-projectionA_ / lengthSqA_, 0.0f, 1.0f);
+            }
+            else if (parameterB_ > 1.0f)
+            {
+                parameterB_ = 1.0f;
+                parameterA_ = Clamp((dot_ - projectionA_) / lengthSqA_, 0.0f, 1.0f);
+            }
         }
 
-        sc = Clamp(sc, 0.0f, 1.0f);
-        tc = Clamp(tc, 0.0f, 1.0f);
-
-        // 最短点 P_a, P_b を確定
-        XMVECTOR Pa = XMVectorAdd(a.p0, XMVectorScale(u, sc));
-        XMVECTOR Pb = XMVectorAdd(b.p0, XMVectorScale(v, tc));
-
-        // 球 vs 球として判定
-        return SphereVsSphere({ Pa, a.radius }, { Pb, b.radius });
+        const XMVECTOR closestA_ = XMVectorAdd(a.p0, XMVectorScale(segmentA_, parameterA_));
+        const XMVECTOR closestB_ = XMVectorAdd(b.p0, XMVectorScale(segmentB_, parameterB_));
+        return SphereVsSphere({ closestA_, a.radius }, { closestB_, b.radius });
     }
 
     // --- 6. OBB vs カプセル ---

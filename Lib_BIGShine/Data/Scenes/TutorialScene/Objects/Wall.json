@@ -198,6 +198,7 @@
                             1.0,
                             1.0
                         ],
+                        "ScaleTransitionDuration": 0.0,
                         "SilhouetteEdgePower": 0.10000000149011612,
                         "SilhouetteEdgeStrength": 3.740000009536743,
                         "TrailNewAlpha": 1.0,
@@ -389,6 +390,7 @@
                             1.0,
                             1.0
                         ],
+                        "RandomizeBurstRotation": 0,
                         "RenderType": 0,
                         "RotationSpeed": [
                             0.0,
@@ -421,6 +423,7 @@
                             1.0,
                             1.0
                         ],
+                        "SizeTransitionDuration": 0.0,
                         "SpawnDirectionMode": 0,
                         "SpawnShape": 0,
                         "SpawnSpace": 0,

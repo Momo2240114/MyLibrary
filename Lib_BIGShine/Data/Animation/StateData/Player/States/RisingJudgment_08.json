@@ -60,7 +60,7 @@
                 "callEndOnStateExit": false
             }
         ],
-        "loop": true,
+        "loop": false,
         "name": "RisingJudgment_8段目",
         "rootMotion": {
             "applyPositionX": true,
@@ -80,6 +80,7 @@
         "sequencer": "",
         "speed": 1.0,
         "speedCurveName": "Skill.DiveLoopPose",
+        "playbackSpeedParamName": "RisingJudgmentDiveRate",
         "type": 0
     },
     "PrototypeClipName": "Attack_Air_to_Floor_01_Loop_Seq",

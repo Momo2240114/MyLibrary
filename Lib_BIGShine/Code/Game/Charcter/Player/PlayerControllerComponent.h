@@ -413,7 +413,7 @@ private:
     // 通常ガードは構えへ戻し、崩れ後は通常操作へ返して入力の再解放を待つ。
     void FinishGuardReaction();
     // 所有する盾の階層を確認して、追従するガード演出を生成する。
-    void StartGuardVisual();
+    void StartGuardVisual(bool shieldRush_ = false);
     // このControllerが所有するガード演出をPoolへ返す。
     void StopGuardVisual();
     // ガード時に記録された接触位置と法線を使って火花を生成する。
@@ -536,6 +536,7 @@ private:
     float timelineActionSafetyTimer = 0.0f;
     // 地上回避は終了後の待ち時間、反撃Tagは成功通知後の受付時間を保持する。
     float groundDodgeCooldownTimer = 0.0f;
+    int groundDodgeChainCount = 0;
     float justDodgeCounterTagTimer = 0.0f;
     float justGuardCounterTagTimer = 0.0f;
     float runtimeArmor = 5.0f;
@@ -543,6 +544,8 @@ private:
     std::weak_ptr<GameObject> attackAssistTarget;
     PlayerGuardSettings guardSettings;
     std::weak_ptr<GameObject> guardVisual;
+    std::weak_ptr<HitBox> shieldRushHitBox;
+    float previousShieldHitBoxScale = 1.0f;
     // 受け止め・崩れの反応中だけ、通常グラフによるアニメーション上書きを抑える。
     bool guardReactionActive = false;
     bool guardReactionEndRequested = false;

@@ -1,0 +1,48 @@
+{
+    "ColliderComponents": [
+        {
+            "TypeName": "HitBox",
+            "Data": {
+                "ActionPrefix": "RisingJudgmentLandingHit",
+                "ColliderName": "RisingJudgmentLandingHit",
+                "CollisionOwnerObjectName": "PlayerModel",
+                "Radius": 2.35,
+                "HalfHeight": 1.5,
+                "ShapeRenderFlg": false,
+                "IsTrigger": true,
+                "UseGravity": false,
+                "UsePhysicsResponse": false,
+                "CanHitOwner": false
+            },
+            "Enabled": false,
+            "UpdateEnabled": true,
+            "LateUpdateEnabled": true,
+            "UpdatePriority": 0,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false
+        }
+    ],
+    "Components": [],
+    "CollisionMask": 0,
+    "Layer": 0,
+    "Name": "RisingJudgmentLandingHit",
+    "ParentName": "PlayerModel",
+    "RequiredForSceneStart": false,
+    "Transform": {
+        "Pos": [
+            0,
+            1.4,
+            3.5
+        ],
+        "Rot": [
+            90,
+            0,
+            0
+        ],
+        "Scale": [
+            1,
+            1,
+            1
+        ]
+    }
+}

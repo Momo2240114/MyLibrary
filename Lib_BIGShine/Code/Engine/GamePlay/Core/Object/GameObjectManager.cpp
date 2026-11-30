@@ -5,6 +5,7 @@
 #include "Engine/UI/ScreenTransitionManager.h"
 #include "Game/GameMode/PlayerDeathDirector.h"
 #include "Game/Charcter/Player/PlayerControllerComponent.h"
+#include "Engine/UI/BattleHudComponent.h"
 #include "Engine/GamePlay/System/CombatObservationSystem.h"
 
 #include "GameObjectManager.h"
@@ -13,6 +14,7 @@
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Graphics/Core/RenderContext.h"
 #include "Engine/Physics/ColliderComponent.h"
+#include "Engine/Physics/HitBox.h"
 #include "Engine/Physics/MeshCollider.h"
 #include "Engine/Physics/PhysXSystem.h"
 #include "Engine/Physics/ContainmentVolumeComponent.h"
@@ -760,9 +762,20 @@ void GameObjectManager::UpdateRunningRuntime(float elapsedTime_)
         guardSystem->BeginFrame();
     }
 
+    const bool splitHitStopWasActive_ = screenSplitWaitingForHitStop && timeManager->IsGlobalHitStopActive();
     {
         BS_PROFILE_SCOPE("TimeManager::Update");
         timeManager->Update(elapsedTime_);
+    }
+    if (!timeManager->IsPaused() || timeManager->IsFrameStepActive())
+    {
+        screenSplitTime = (std::max)(0.0f, screenSplitTime - (std::max)(elapsedTime_, 0.0f));
+        // タイマーが0になるフレームも停止速度で描画するため、次のフレームで分割を開始する。
+        if (screenSplitWaitingForHitStop && !splitHitStopWasActive_)
+        {
+            screenSplitWaitingForHitStop = false;
+            screenSplitTime = SCREEN_SPLIT_DURATION;
+        }
     }
     {
         BS_PROFILE_SCOPE("gameModeManager::Update");
@@ -1576,6 +1589,8 @@ void GameObjectManager::FailSceneRuntime(const std::string& message_)
 
 void GameObjectManager::Clear(bool rebuildEffectPools_)
 {
+    screenSplitTime = 0.0f;
+    screenSplitWaitingForHitStop = false;
     layerMotionHistory.clear();
     layerMotionCamera = nullptr;
     // 試写用の再読込だけは、元Sceneへ戻すためのメモリを保持する。
@@ -2744,13 +2759,30 @@ void GameObjectManager::RenderAll(
         playerDeathDirector->CaptureFlashback(finalRTV_);
     }
 
+    if (screenSplitTime > 0.0f && !overrideCamera_ && !deathCamera_ && !clearSceneRenderTargets_)
+    {
+        const float opening_ = (SCREEN_SPLIT_DURATION - screenSplitTime + 0.01f) / 0.04f;
+        const float closing_ = screenSplitTime / 0.20f;
+        const float strength_ = std::clamp((std::min)(opening_, closing_), 0.0f, 1.0f);
+        graphicsDeviceManager_.GetPostRenderSystem().ApplyScreenSplit(renderContext_, finalRTV_, strength_);
+    }
+
     // SpriteRenderSubmit
+    const bool renderDamagePopups_ = !overrideCamera_ && !finishActive_ && !deathCamera_ && renderContext_.camera;
     for (auto& object_ : objects)
     {
         // 編集画面では実行用の全画面フェードを描画せず、Sceneの配置を確認できるようにする。
         if (GetEditorPlayMode() == EditorPlayMode::EDITOR && object_->GetComponent<ScreenFadeComponent>())
         {
             continue;
+        }
+        if (renderDamagePopups_ && object_->GetLayer() == LayerType::UI && !object_->IsPendingDestroy())
+        {
+            if (const auto hud_ = object_->GetComponent<BattleHudComponent>())
+            {
+                // 実際の3D描画と同じ視点・Viewportで命中位置を投影する。
+                hud_->SubmitDamagePopups(spriteSystem_, *renderContext_.camera);
+            }
         }
         auto sr = object_->GetComponent<SpriteRenderer>();
         if (sr && sr->IsEnabled() && !object_->IsPendingDestroy())
@@ -3885,6 +3917,12 @@ void GameObjectManager::RegisterAttackCallbacks()
                     event_.hitStopDuration,
                     event_.hitStopScale);
                 PhysXSystem::SetTimeScale(event_.hitStopScale);
+
+                if (event_.hitBox && event_.hitBox->GetActionPrefix() == "RisingJudgmentLandingHit")
+                {
+                    screenSplitTime = 0.0f;
+                    screenSplitWaitingForHitStop = true;
+                }
             }
 
             if (effectManager && event_.hasHitContact)

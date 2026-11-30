@@ -589,7 +589,7 @@ void AttackEffectHitComponent::ConfigureHitBox(
     {
         // 球を広域判定に使い、ダメージとGuardは同じ扇形条件で絞る。
         hitBox_->radius = (std::max)(shape_.range, 0.01f);
-        hitBox_->SetAttackSector(shape_.range, shape_.angle, shape_.halfHeight);
+        hitBox_->SetAttackSector(shape_.range, shape_.angle, shape_.halfHeight, shape_.minRange);
     }
     if (normalizedShape_ == ATTACK_HIT_SHAPE::BOX)
     {
@@ -686,45 +686,45 @@ void AttackEffectHitComponent::Gui()
     // 攻撃判定の基本値、ヒット演出、形状テンプレートをエディタ上でまとめて調整する。
     int effectType_ = static_cast<int>(effectType);
     const char* effectNames_[] = { "Instant Area", "Projectile", "Area Over Time", "Beam", "Breath" };
-    if (ImGui::Combo("Effect Type", &effectType_, effectNames_, IM_ARRAYSIZE(effectNames_)))
+    if (ImGui::Combo(IM_U8("エフェクトの種類###Effect Type"), &effectType_, effectNames_, IM_ARRAYSIZE(effectNames_)))
     {
         effectType = static_cast<ATTACK_EFFECT_TYPE>(effectType_);
     }
-    ImGui::DragFloat("Life Time", &lifeTime, 0.01f, 0.0f);
+    ImGui::DragFloat(IM_U8("寿命###Life Time"), &lifeTime, 0.01f, 0.0f);
     ImGui::Text("Elapsed: %.3f", elapsedTime);
-    ImGui::Checkbox("Playing", &playing);
-    ImGui::DragFloat("Legacy Damage", &damage, 0.1f, 0.0f);
-    ImGui::Checkbox("Can Be Guarded", &canBeGuarded);
-    ImGui::Checkbox("Guard Break", &guardBreak);
-    ImGui::DragFloat("Damage Rate", &damageRate, 0.01f, 0.0f);
-    ImGui::DragFloat("Fixed Damage", &fixedDamage, 0.1f, -99999.0f, 99999.0f);
+    ImGui::Checkbox(IM_U8("再生中###Playing"), &playing);
+    ImGui::DragFloat(IM_U8("旧形式のダメージ###Legacy Damage"), &damage, 0.1f, 0.0f);
+    ImGui::Checkbox(IM_U8("ガード可能###Can Be Guarded"), &canBeGuarded);
+    ImGui::Checkbox(IM_U8("ガードを崩す###Guard Break"), &guardBreak);
+    ImGui::DragFloat(IM_U8("ダメージ倍率###Damage Rate"), &damageRate, 0.01f, 0.0f);
+    ImGui::DragFloat(IM_U8("固定ダメージ###Fixed Damage"), &fixedDamage, 0.1f, -99999.0f, 99999.0f);
     const char* damageApplyTypeNames_[] = { "Single Hit", "Multi Hit", "Damage Over Time" };
     int damageApplyType_ = static_cast<int>(damageApplyType);
-    if (ImGui::Combo("Damage Apply Type", &damageApplyType_, damageApplyTypeNames_, IM_ARRAYSIZE(damageApplyTypeNames_)))
+    if (ImGui::Combo(IM_U8("ダメージの適用方式###Damage Apply Type"), &damageApplyType_, damageApplyTypeNames_, IM_ARRAYSIZE(damageApplyTypeNames_)))
     {
         damageApplyType = static_cast<DAMAGE_APPLY_TYPE>((std::clamp)(damageApplyType_, 0, 2));
     }
-    ImGui::DragFloat("Damage Hit Interval", &damageHitInterval, 0.01f, 0.0f);
-    ImGui::DragInt("Max Hit Count", &maxHitCount, 1.0f, 0, 9999);
-    ImGui::DragFloat("Impact Power", &impactPower, 0.1f, 0.0f);
-    ImGui::DragFloat("Hit Stop Duration", &hitStopDuration, 0.001f, 0.0f);
-    ImGui::DragFloat("Hit Stop Scale", &hitStopScale, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Knock Back Power", &knockBackPower, 0.1f, 0.0f);
-    ImGui::InputText("Hit Particle", &hitParticleAssetPath);
-    ImGui::Checkbox("Use Particle Impact Axis", &hitParticleUseImpactAxis);
+    ImGui::DragFloat(IM_U8("再ヒット間隔###Damage Hit Interval"), &damageHitInterval, 0.01f, 0.0f);
+    ImGui::DragInt(IM_U8("最大ヒット数###Max Hit Count"), &maxHitCount, 1.0f, 0, 9999);
+    ImGui::DragFloat(IM_U8("衝撃値###Impact Power"), &impactPower, 0.1f, 0.0f);
+    ImGui::DragFloat(IM_U8("ヒットストップ時間###Hit Stop Duration"), &hitStopDuration, 0.001f, 0.0f);
+    ImGui::DragFloat(IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"), &hitStopScale, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &knockBackPower, 0.1f, 0.0f);
+    ImGui::InputText(IM_U8("命中パーティクル###Hit Particle"), &hitParticleAssetPath);
+    ImGui::Checkbox(IM_U8("衝突方向にパーティクルを向ける###Use Particle Impact Axis"), &hitParticleUseImpactAxis);
     ImGui::BeginDisabled(!hitParticleUseImpactAxis);
-    ImGui::SliderFloat("Axis To Attacker Blend", &hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("攻撃者方向への補正率###Axis To Attacker Blend"), &hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
     ImGui::EndDisabled();
-    ImGui::Checkbox("Use Particle Target Pull", &hitParticleUseTargetAttraction);
+    ImGui::Checkbox(IM_U8("パーティクルを対象へ引き寄せる###Use Particle Target Pull"), &hitParticleUseTargetAttraction);
     ImGui::BeginDisabled(!hitParticleUseTargetAttraction);
-    ImGui::DragFloat("Target Pull Strength", &hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
-    ImGui::DragFloat("Target Pull Range", &hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
-    ImGui::DragFloat("Target Pull Falloff", &hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの強さ###Target Pull Strength"), &hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの範囲###Target Pull Range"), &hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Pull Falloff"), &hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
     ImGui::EndDisabled();
-    ImGui::InputText("Hit Mesh VFX", &hitMeshVFXAssetPath);
-    ImGui::InputText("Hit Impact Effect", &hitImpactEffectAssetPath);
-    ImGui::DragFloat3("Movement Direction", &movementDirection.x, 0.01f);
-    ImGui::DragFloat("Movement Speed", &movementSpeed, 0.1f);
+    ImGui::InputText(IM_U8("命中メッシュVFX###Hit Mesh VFX"), &hitMeshVFXAssetPath);
+    ImGui::InputText(IM_U8("命中時の複合エフェクト###Hit Impact Effect"), &hitImpactEffectAssetPath);
+    ImGui::DragFloat3(IM_U8("移動方向###Movement Direction"), &movementDirection.x, 0.01f);
+    ImGui::DragFloat(IM_U8("移動速度###Movement Speed"), &movementSpeed, 0.1f);
     if (ImGui::Button("Play"))
     {
         Play();
@@ -750,8 +750,8 @@ void AttackEffectHitComponent::Gui()
         {
             // GUIで選べる形状も、ランタイムが対応しているものだけに限定する。
             shape_.shape = NormalizeAttackHitShape(shape_.shape);
-            rebuild_ |= ImGui::Checkbox("Enabled", &shape_.enabled);
-            rebuild_ |= ImGui::InputText("HitBox Name", &shape_.hitBoxName);
+            rebuild_ |= ImGui::Checkbox(IM_U8("有効###Enabled"), &shape_.enabled);
+            rebuild_ |= ImGui::InputText(IM_U8("攻撃判定名###HitBox Name"), &shape_.hitBoxName);
             ATTACK_HIT_SHAPE supportedShapes_[] = {
                 ATTACK_HIT_SHAPE::NONE,
                 ATTACK_HIT_SHAPE::SPHERE,
@@ -770,35 +770,36 @@ void AttackEffectHitComponent::Gui()
                     break;
                 }
             }
-            if (ImGui::Combo("Shape", &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
+            if (ImGui::Combo(IM_U8("形状###Shape"), &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
             {
                 shape_.shape = supportedShapes_[shapeType_];
                 rebuild_ = true;
             }
-            rebuild_ |= ImGui::DragFloat3("Local Offset", &shape_.localOffset.x, 0.01f);
-            rebuild_ |= ImGui::DragFloat3("Local Rotation", &shape_.localRotation.x, 0.1f);
-            rebuild_ |= ImGui::DragFloat3("Local Scale", &shape_.localScale.x, 0.01f);
+            rebuild_ |= ImGui::DragFloat3(IM_U8("ローカル位置補正###Local Offset"), &shape_.localOffset.x, 0.01f);
+            rebuild_ |= ImGui::DragFloat3(IM_U8("ローカル回転###Local Rotation"), &shape_.localRotation.x, 0.1f);
+            rebuild_ |= ImGui::DragFloat3(IM_U8("ローカル拡大率###Local Scale"), &shape_.localScale.x, 0.01f);
             rebuild_ |= ImGui::DragFloat(shape_.shape == ATTACK_HIT_SHAPE::BOX ? "Box Half Width" : "Radius", &shape_.radius, 0.01f, 0.01f);
             if (shape_.shape == ATTACK_HIT_SHAPE::FAN)
             {
-                rebuild_ |= ImGui::DragFloat("Fan Range", &shape_.range, .1f, .01f, 100.0f);
-                rebuild_ |= ImGui::DragFloat("Fan Angle", &shape_.angle, .5f, .1f, 360.0f);
-                rebuild_ |= ImGui::DragFloat("Fan Half Height", &shape_.halfHeight, .1f, 0.0f, 10.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("扇形の距離###Fan Range"), &shape_.range, .1f, .01f, 100.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("扇形の角度###Fan Angle"), &shape_.angle, .5f, .1f, 360.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("扇形の最小距離###Fan Min Range"), &shape_.minRange, 0.1f, 0.0f, shape_.range);
+                rebuild_ |= ImGui::DragFloat(IM_U8("扇形の半分の高さ###Fan Half Height"), &shape_.halfHeight, .1f, 0.0f, 10.0f);
             }
             if (shape_.shape == ATTACK_HIT_SHAPE::CAPSULE)
             {
-                rebuild_ |= ImGui::DragFloat("Half Height", &shape_.halfHeight, 0.01f, 0.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &shape_.halfHeight, 0.01f, 0.0f);
             }
             if (shape_.shape == ATTACK_HIT_SHAPE::BOX)
             {
-                rebuild_ |= ImGui::DragFloat("Box Length", &shape_.range, 0.1f, 0.01f, 200.0f);
-                rebuild_ |= ImGui::DragFloat("Box Half Height", &shape_.halfHeight, 0.1f, 0.0f, 10.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("ボックスの長さ###Box Length"), &shape_.range, 0.1f, 0.01f, 200.0f);
+                rebuild_ |= ImGui::DragFloat(IM_U8("ボックスの半分の高さ###Box Half Height"), &shape_.halfHeight, 0.1f, 0.0f, 10.0f);
             }
-            ImGui::DragFloat("Active Start", &shape_.activeStartTime, 0.01f, 0.0f);
-            ImGui::DragFloat("Active End", &shape_.activeEndTime, 0.01f, shape_.activeStartTime);
-            ImGui::DragFloat("Hit Interval", &shape_.hitInterval, 0.01f, 0.0f);
-            ImGui::Checkbox("Destroy On Hit", &shape_.destroyOnHit);
-            ImGui::Checkbox("Allow Multi Hit", &shape_.allowMultiHit);
+            ImGui::DragFloat(IM_U8("判定の開始時刻###Active Start"), &shape_.activeStartTime, 0.01f, 0.0f);
+            ImGui::DragFloat(IM_U8("判定の終了時刻###Active End"), &shape_.activeEndTime, 0.01f, shape_.activeStartTime);
+            ImGui::DragFloat(IM_U8("ヒット間隔###Hit Interval"), &shape_.hitInterval, 0.01f, 0.0f);
+            ImGui::Checkbox(IM_U8("命中時に消去###Destroy On Hit"), &shape_.destroyOnHit);
+            ImGui::Checkbox(IM_U8("多段ヒットを許可###Allow Multi Hit"), &shape_.allowMultiHit);
             if (shape_.shape == ATTACK_HIT_SHAPE::SPHERE_GROUP)
             {
                 // SphereGroupは一つの攻撃テンプレート内に、複数の局所球判定を並べるための設定。
@@ -813,8 +814,8 @@ void AttackEffectHitComponent::Gui()
                     ImGui::PushID(sphereIndex_);
                     ImGui::Text("Sphere %d", sphereIndex_ + 1);
                     ImGui::SameLine();
-                    rebuild_ |= ImGui::DragFloat3("Offset", &shape_.spheres[sphereIndex_].localOffset.x, 0.01f);
-                    rebuild_ |= ImGui::DragFloat("Sphere Radius", &shape_.spheres[sphereIndex_].radius, 0.01f, 0.01f);
+                    rebuild_ |= ImGui::DragFloat3(IM_U8("位置補正###Offset"), &shape_.spheres[sphereIndex_].localOffset.x, 0.01f);
+                    rebuild_ |= ImGui::DragFloat(IM_U8("球の半径###Sphere Radius"), &shape_.spheres[sphereIndex_].radius, 0.01f, 0.01f);
                     if (ImGui::Button("Remove Sphere"))
                     {
                         removeSphereIndex_ = sphereIndex_;
@@ -904,7 +905,7 @@ void AttackEffectHitComponent::Serialize(nlohmann::json& json_) const
             { "LocalRotation", { shape_.localRotation.x, shape_.localRotation.y, shape_.localRotation.z } },
             { "LocalScale", { shape_.localScale.x, shape_.localScale.y, shape_.localScale.z } },
             { "Radius", shape_.radius }, { "HalfHeight", shape_.halfHeight },
-            { "Range", shape_.range }, { "Angle", shape_.angle },
+            { "Range", shape_.range }, { "MinRange", shape_.minRange }, { "Angle", shape_.angle },
             { "ActiveStartTime", shape_.activeStartTime }, { "ActiveEndTime", shape_.activeEndTime },
             { "HitInterval", shape_.hitInterval }, { "DestroyOnHit", shape_.destroyOnHit },
             { "AllowMultiHit", shape_.allowMultiHit }, { "Spheres", spheres_ }
@@ -993,6 +994,7 @@ void AttackEffectHitComponent::Deserialize(const nlohmann::json& json_)
         shape_.radius = shapeJson_.value("Radius", 0.5f);
         shape_.halfHeight = shapeJson_.value("HalfHeight", 1.0f);
         shape_.range = shapeJson_.value("Range", 5.0f);
+        shape_.minRange = shapeJson_.value("MinRange", 0.0f);
         shape_.angle = shapeJson_.value("Angle", 45.0f);
         shape_.activeStartTime = shapeJson_.value("ActiveStartTime", 0.0f);
         shape_.activeEndTime = shapeJson_.value("ActiveEndTime", 0.1f);

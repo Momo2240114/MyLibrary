@@ -258,7 +258,7 @@ void ThirdPersonCameraComponent::Gui()
 {
     char targetBuffer_[128]{};
     strcpy_s(targetBuffer_, targetName.c_str());
-    if (ImGui::InputText("Target Object", targetBuffer_, sizeof(targetBuffer_)))
+    if (ImGui::InputText(IM_U8("対象オブジェクト###Target Object"), targetBuffer_, sizeof(targetBuffer_)))
     {
         targetName = targetBuffer_;
         target.reset();
@@ -278,43 +278,43 @@ void ThirdPersonCameraComponent::Gui()
     ImGui::TextDisabled(controlSuppressed
         ? "Control is owned by CameraLockOnComponent."
         : "TPS control active.");
-    if (ImGui::DragFloat("Base Distance", &baseDistance, 0.1f, 0.1f, 100.0f))
+    if (ImGui::DragFloat(IM_U8("基準距離###Base Distance"), &baseDistance, 0.1f, 0.1f, 100.0f))
     {
         baseDistance = (std::max)(baseDistance, 0.1f);
         distance = baseDistance;
     }
     ImGui::Text("Current Distance: %.3f", distance);
-    ImGui::DragFloat("Pitch", &currentPitch, 0.1f, minPitch, maxPitch);
-    ImGui::DragFloat("Yaw", &currentYaw, 0.1f, -360.0f, 360.0f);
+    ImGui::DragFloat(IM_U8("上下角###Pitch"), &currentPitch, 0.1f, minPitch, maxPitch);
+    ImGui::DragFloat(IM_U8("左右角###Yaw"), &currentYaw, 0.1f, -360.0f, 360.0f);
     ImGui::DragFloatRange2(
-        "Pitch Limit",
+        IM_U8("上下角の制限###Pitch Limit"),
         &minPitch,
         &maxPitch,
         0.1f,
         -89.0f,
         89.0f);
-    ImGui::DragFloat("Look Speed X", &lookSpeedX, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Look Speed Y", &lookSpeedY, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Mouse Sensitivity", &mouseSensitivity, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("左右の視点速度###Look Speed X"), &lookSpeedX, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat(IM_U8("上下の視点速度###Look Speed Y"), &lookSpeedY, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat(IM_U8("マウス感度###Mouse Sensitivity"), &mouseSensitivity, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(
-        "Horizontal Follow Speed",
+        IM_U8("水平方向の追従速度###Horizontal Follow Speed"),
         &horizontalFollowSpeed,
         0.1f,
         0.0f,
         100.0f);
 
     ImGui::DragFloat(
-        "Vertical Follow Speed",
+        IM_U8("上下方向の追従速度###Vertical Follow Speed"),
         &verticalFollowSpeed,
         0.1f,
         0.0f,
         100.0f);
 
-    if (ImGui::DragFloat3("Target Offset", &targetOffset.x, 0.1f))
+    if (ImGui::DragFloat3(IM_U8("対象位置の補正###Target Offset"), &targetOffset.x, 0.1f))
     {
         ResetFollowTracking();
     }
-    ImGui::DragFloat("Return Blend Duration", &returnBlendDuration, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("通常カメラへ戻す時間###Return Blend Duration"), &returnBlendDuration, 0.01f, 0.0f, 2.0f);
     ImGui::TextDisabled(returnBlendActive ? "Return blending active." : "Return blending idle.");
 }
 

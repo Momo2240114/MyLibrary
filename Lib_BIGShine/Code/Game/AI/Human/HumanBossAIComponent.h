@@ -220,8 +220,9 @@ private:
     bool IsAvailable(std::size_t index_, std::string* reason_ = nullptr) const;
     // 開始成功時だけ履歴とCooldownを確定する。
     bool BeginAction(std::size_t index_);
-    // 行動終了後に観察時間と周回方向を選び直す。
+    // 行動終了後に周回方向を選び直す。
     void EnterNeutral();
+    void BeginObservationAfterPlayerDefense();
     // 弾かれた攻撃を完全に中断し、敵自身のSequenceで反撃可能な硬直へ入る。
     void BeginJustGuardRecoil();
     // Editorと追加Actionが参照できる判断情報をBlackboardへ公開する。
@@ -306,8 +307,8 @@ private:
     float minCombatDistance = 2.0f;
     float preferredCombatDistance = 3.0f;
     float maxCombatDistance = 6.0f;
-    float waitMin = 0.5f;
-    float waitMax = 1.5f;
+    float waitMin = 2.0f;
+    float waitMax = 4.0f;
     float walkSpeed = 2.0f;
     float strafeSpeed = 1.2f;
     float dodgeSpeed = 6.0f;
@@ -342,6 +343,7 @@ private:
     unsigned int reactedSerial = 0;
     float previousPlayerAnimationTime = 0.0f;
     float waitTimer = 0.0f;
+    float observationCooldown = 0.0f;
     float repositionTimer = 0.0f;
     float reactionTimer = 0.0f;
     float dodgeTimer = 0.0f;

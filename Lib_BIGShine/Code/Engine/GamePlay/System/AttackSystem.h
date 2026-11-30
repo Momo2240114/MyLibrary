@@ -37,6 +37,7 @@ struct AttackHitEvent
 
     // Health、HitReaction、CameraShake などに渡す攻撃結果パラメータ。
     float damage = 0.0f;
+    float appliedHealthDamage = 0.0f;
     float attackerAttackPower = 0.0f;
     float damageRate = 1.0f;
     float fixedDamage = 0.0f;
@@ -63,6 +64,7 @@ struct AttackHitEvent
     int teamId = 0;
     std::string attackTag;
     std::string hurtTag;
+    bool playerRushHit = false;
 
     // Hit 時に生成する Particle 設定。
     std::string hitParticleAssetPath;

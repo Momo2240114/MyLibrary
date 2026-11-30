@@ -99,18 +99,18 @@ void CapsuleCollider::Gui()
     // Nodeを指定しない場合は通常のTransform基準Capsuleとして扱う。
     ColliderComponent::Gui();
 
-    ImGui::DragFloat("Radius", &radius, 0.01f, 0.001f, 10.0f);
-    ImGui::DragFloat("Half Height", &halfHeight, 0.01f, 0.001f, 10.0f);
+    ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.01f, 0.001f, 10.0f);
+    ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &halfHeight, 0.01f, 0.001f, 10.0f);
 
     ImGui::SeparatorText("Node Segment");
-    ImGui::DragFloat("Node Segment Scale", &nodeSegmentScale, 0.01f, 0.1f, 5.0f);
+    ImGui::DragFloat(IM_U8("ボーン間の長さ倍率###Node Segment Scale"), &nodeSegmentScale, 0.01f, 0.1f, 5.0f);
     const std::shared_ptr<GltfModelCommponennt> model_ = ResolveNodeModel();
     const std::shared_ptr<GameObject> owner_ = GetGameObject();
     std::vector<std::shared_ptr<GameObject>> parentModelObjects_;
     CollectParentModelObjects(owner_, parentModelObjects_);
 
     std::string modelPreview_ = nodeModelObjectName.empty() ? "(Self)" : nodeModelObjectName;
-    if (ImGui::BeginCombo("Node Model", modelPreview_.c_str()))
+    if (ImGui::BeginCombo(IM_U8("ボーンを参照するモデル###Node Model"), modelPreview_.c_str()))
     {
         if (ImGui::Selectable("(Self)", nodeModelObjectName.empty()))
         {

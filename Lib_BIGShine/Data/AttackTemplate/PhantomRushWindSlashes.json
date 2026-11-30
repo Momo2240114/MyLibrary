@@ -1,0 +1,98 @@
+{
+    "AssetType": "AttackTemplate",
+    "AssetVersion": 1,
+    "id": "PhantomRushWindSlashes",
+    "displayName": "PhantomRushWindSlashes",
+    "attack": {
+        "damage": 24.0,
+        "damageRate": 0.24,
+        "allowMultiHit": true,
+        "maxHitCount": 1,
+        "damageApplyType": 0,
+        "hitStopDuration": 0.0,
+        "hitStopScale": 1.0,
+        "impactPower": 0.0,
+        "knockBackPower": 0.0
+    },
+    "attackEffects": [
+        {
+            "enabled": true,
+            "effectType": "AREA_OVER_TIME",
+            "meshVfxPath": "PhantomRushWindSlashes",
+            "spawnTimeOffset": 0.0,
+            "lifeTime": 3.0,
+            "localOffset": [
+                0,
+                1.0,
+                1.65
+            ],
+            "localScale": [
+                0.85,
+                0.82,
+                0.85
+            ],
+            "followOwner": false,
+            "followNode": false,
+            "speed": 0.0,
+            "hitShapes": [
+                {
+                    "enabled": true,
+                    "hitBoxName": "PhantomRushWindPulse1",
+                    "shape": "CAPSULE",
+                    "radius": 4.8,
+                    "activeStartTime": 0.22,
+                    "activeEndTime": 0.52,
+                    "halfHeight": 1.65
+                },
+                {
+                    "enabled": true,
+                    "hitBoxName": "PhantomRushWindPulse2",
+                    "shape": "CAPSULE",
+                    "radius": 4.8,
+                    "activeStartTime": 0.82,
+                    "activeEndTime": 1.12,
+                    "halfHeight": 1.65
+                },
+                {
+                    "enabled": true,
+                    "hitBoxName": "PhantomRushWindPulse3",
+                    "shape": "CAPSULE",
+                    "radius": 4.8,
+                    "activeStartTime": 1.42,
+                    "activeEndTime": 1.72,
+                    "halfHeight": 1.65
+                },
+                {
+                    "enabled": true,
+                    "hitBoxName": "PhantomRushWindPulse4",
+                    "shape": "CAPSULE",
+                    "radius": 4.8,
+                    "activeStartTime": 2.02,
+                    "activeEndTime": 2.32,
+                    "halfHeight": 1.65
+                },
+                {
+                    "enabled": true,
+                    "hitBoxName": "PhantomRushWindPulse5",
+                    "shape": "CAPSULE",
+                    "radius": 4.8,
+                    "activeStartTime": 2.62,
+                    "activeEndTime": 2.96,
+                    "halfHeight": 1.65
+                }
+            ]
+        }
+    ],
+    "cameraShake": {
+        "enabled": false
+    },
+    "hitEffect": {
+        "spawnOnHit": true,
+        "hitParticleAssetPath": "PlayerHitSparks_Weak",
+        "hitParticleLifeTime": 0.24
+    },
+    "weaponHitBox": {
+        "enabled": false
+    },
+    "EditorNotes": "最終斬撃の地点に約3秒残る。5つの判定窓を順番に開き、同じ敵には各窓で1回当たる。"
+}

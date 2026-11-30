@@ -52,16 +52,16 @@
         "customAnimIndex": -1,
         "events": [
             {
-                "label": "着地範囲攻撃Effect",
-                "startTime": 0.2,
-                "endTime": 0.46,
+                "label": "着地攻撃と衝撃波",
+                "startTime": 0.08,
+                "endTime": 0.42,
                 "actionStart": "",
                 "actionUpdate": "",
                 "actionEnd": "",
                 "callEndOnStateExit": true,
                 "eventTemplateType": "ATTACK_TEMPLATE",
                 "blackboardWrites": [],
-                "attackTemplateId": "SkillPrototypeLandingImpact",
+                "attackTemplateId": "RisingJudgmentLanding",
                 "ownerTarget": "Self"
             },
             {

@@ -114,6 +114,7 @@ private:
     };
 
     int specialPhase = -1;
+    std::weak_ptr<class MaterialOverlayComponent> specialPlayerOverlay;
     bool specialDive = false;
     float specialTimer = 0.0f;
     int specialWave = 0;

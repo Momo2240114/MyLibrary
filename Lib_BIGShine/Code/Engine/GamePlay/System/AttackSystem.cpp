@@ -1,10 +1,12 @@
 #include "PrecompiledHeader.h"
 #include "Game/AI/Human/HumanBossAIComponent.h"
+#include "Game/Charcter/Player/PlayerControllerComponent.h"
 
 #include "AttackSystem.h"
 
 #include "Engine/Debug/TracyProfiler.h"
 #include "Engine/GamePlay/Combat/CombatStatsComponent.h"
+#include "Engine/GamePlay/Combat/HealthComponent.h"
 #include "Engine/GamePlay/Camera/CameraShakeComponent.h"
 #include "Engine/GamePlay/Camera/CameraComponent.h"
 #include "Engine/GamePlay/Camera/CameraManager.h"
@@ -20,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace
 {
@@ -324,6 +327,15 @@ void AttackSystem::HandleHit(
     event_.teamId = hitBox_.teamId;
     event_.attackTag = hitBox_.attackTag;
     event_.hurtTag = hurtBox_.hurtTag;
+    if (attacker_->GetLayer() == LayerType::Player)
+    {
+        if (const auto player_ = attacker_->GetComponent<PlayerControllerComponent>())
+        {
+            const auto action_ = player_->GetCurrentAction();
+            const auto skill_ = player_->GetSkillDefinition(action_);
+            event_.playerRushHit = action_ == PLAYER_ACTION::JUST_DODGE_RUSH || (skill_ && skill_->name == "PhantomRush");
+        }
+    }
     event_.hitParticleAssetPath = hitBox_.hitParticleAssetPath;
     if (event_.damage > 0.0f && event_.hitParticleAssetPath.empty() && hitBox_.hitParticleEmitterName.empty() &&
         hitBox_.hitImpactEffectAssetPath.empty() && (IsPlayerObject(target_) || IsPlayerObject(attacker_)))
@@ -359,7 +371,8 @@ void AttackSystem::HandleHit(
     event_.cameraShakeFrequency = hitBox_.cameraShakeFrequency;
     event_.cameraShakePriority = hitBox_.cameraShakePriority;
 
-    frameHitEvents.push_back(event_);
+    const auto health_ = event_.damage > 0.0f ? target_->GetComponent<HealthComponent>() : nullptr;
+    const float healthBeforeHit_ = health_ ? health_->GetCurrentHealth() : 0.0f;
     // 受け手のBlackboardとCameraShakeへ公開し、Health/HitReactionなどはAction側で処理する。
     PublishHitToBlackboard(event_);
     PlayCameraShake(event_);
@@ -408,6 +421,12 @@ void AttackSystem::HandleHit(
             callback_(event_);
         }
     }
+    // OnHitとドラゴン部位Damageの両方が終わった時点で、HP制限も反映した実減少量を記録する。
+    if (health_)
+    {
+        event_.appliedHealthDamage = (std::max)(0.0f, healthBeforeHit_ - health_->GetCurrentHealth());
+    }
+    frameHitEvents.push_back(std::move(event_));
 }
 
 bool AttackSystem::RegisterAttackHit(

@@ -2202,6 +2202,9 @@
     <None Include="Data\Particle\PlayerHeal.json">
       <Filter>Data\Particle</Filter>
     </None>
+    <None Include="Data\Particle\HumanBossShadowDomainSmoke.json">
+      <Filter>Data\Particle</Filter>
+    </None>
     <None Include="Data\Particle\HumanBossBloodEye.json">
       <Filter>Data\Particle</Filter>
     </None>
@@ -2523,6 +2526,9 @@
     <None Include="ApplicationBuild.md">
       <Filter>Resources</Filter>
     </None>
+    <None Include="Docs\展示会デモ台本.txt">
+      <Filter>Resources</Filter>
+    </None>
     <None Include="ReadMe_Editor.txt">
       <Filter>Resources</Filter>
     </None>
@@ -2795,6 +2801,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <None Include="Data\Curve\Dragon.AttackWindupSpeed.json">
+      <Filter>Data\Curve</Filter>
+    </None>
     <None Include="Data\UI\SceneTransitions.json">
       <Filter>Data\UI\Presets</Filter>
     </None>
@@ -2803,6 +2812,12 @@
     </None>
     <None Include="Data\UI\UIVisualEffectPresets.json">
       <Filter>Data\UI\Presets</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuideBackground.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuideBackground.json">
+      <Filter>Data\UI</Filter>
     </None>
     <None Include="Data\Scenes\ResultPreview\SceneList.json">
       <Filter>Data\UI</Filter>
@@ -2926,6 +2941,30 @@
     </None>
     <None Include="Data\VFX\GroundScarRimFan.json">
       <Filter>Data\VFX</Filter>
+    </None>
+    <None Include="Data\VFX\PhantomRushWindSlashes.json">
+      <Filter>Data\VFX</Filter>
+    </None>
+    <None Include="Data\VFX\BreakthroughShieldAura.json">
+      <Filter>Data\VFX</Filter>
+    </None>
+    <None Include="Data\AttackTemplate\BreakthroughFinisher.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\AttackTemplate\RisingJudgmentLanding.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\RisingJudgmentLandingHit.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\RisingJudgmentLandingHit.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\HumanBossTest\Objects\RisingJudgmentLandingHit.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\AttackTemplate\PhantomRushWindSlashes.json">
+      <Filter>Data</Filter>
     </None>
     <None Include="Data\Texture\TransitionMasks\Checker.png">
       <Filter>Data\Texture\TransitionMasks</Filter>

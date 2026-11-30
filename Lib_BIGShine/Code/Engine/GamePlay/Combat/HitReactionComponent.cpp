@@ -414,7 +414,7 @@ void HitReactionComponent::Gui()
     // Hit処理のDebug確認とReaction Action設定をまとめて編集する。
     ImGui::Text("Health: %.1f / %.1f", currentHealth, maxHealth);
     ImGui::Text("Last Damage: %.1f  Last Impact: %.1f  Hit Count: %d", lastDamage, lastImpactPower, hitCount);
-    if (ImGui::DragFloat("Max Health", &maxHealth, 1.0f, 1.0f, 999999.0f))
+    if (ImGui::DragFloat(IM_U8("最大HP###Max Health"), &maxHealth, 1.0f, 1.0f, 999999.0f))
     {
         currentHealth = (std::min)(currentHealth, maxHealth);
     }
@@ -428,27 +428,27 @@ void HitReactionComponent::Gui()
         ResetHealth();
     }
 
-    ImGui::Checkbox("Damage Flash Enabled", &damageFlashEnabled);
-    ImGui::DragFloat("Damage Flash Duration", &damageFlashDuration, 0.01f, 0.01f, 1.0f);
+    ImGui::Checkbox(IM_U8("被弾フラッシュを有効化###Damage Flash Enabled"), &damageFlashEnabled);
+    ImGui::DragFloat(IM_U8("被弾フラッシュの時間###Damage Flash Duration"), &damageFlashDuration, 0.01f, 0.01f, 1.0f);
     ImGui::SeparatorText("Hit Reaction");
-    ImGui::DragFloat("Armor", &armor, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Ground Medium Impact", &mediumImpactThreshold, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Ground Heavy Impact", &heavyImpactThreshold, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Air Heavy Impact", &airHeavyImpactThreshold, 0.1f, 0.0f, 99999.0f);
-    ImGui::Checkbox("Use Hit Stop", &useHitStop);
-    ImGui::InputScalar("Hit Stop Layer Mask", ImGuiDataType_U32, &hitStopLayerMask);
-    ImGui::Checkbox("Use Knock Back", &useKnockBack);
+    ImGui::DragFloat(IM_U8("アーマー###Armor"), &armor, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("地上の中ひるみの衝撃値###Ground Medium Impact"), &mediumImpactThreshold, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("地上の大ひるみの衝撃値###Ground Heavy Impact"), &heavyImpactThreshold, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("空中の大ひるみの衝撃値###Air Heavy Impact"), &airHeavyImpactThreshold, 0.1f, 0.0f, 99999.0f);
+    ImGui::Checkbox(IM_U8("ヒットストップを使う###Use Hit Stop"), &useHitStop);
+    ImGui::InputScalar(IM_U8("ヒットストップ対象レイヤー###Hit Stop Layer Mask"), ImGuiDataType_U32, &hitStopLayerMask);
+    ImGui::Checkbox(IM_U8("ノックバックを使う###Use Knock Back"), &useKnockBack);
 
     char reactionActionBuffer_[128];
     strncpy_s(reactionActionBuffer_, reactionActionName.c_str(), sizeof(reactionActionBuffer_));
-    if (ImGui::InputText("Reaction Action", reactionActionBuffer_, sizeof(reactionActionBuffer_)))
+    if (ImGui::InputText(IM_U8("被弾反応のアクション###Reaction Action"), reactionActionBuffer_, sizeof(reactionActionBuffer_)))
     {
         reactionActionName = reactionActionBuffer_;
         SetDefaultReactionActionName(reactionActionName);
     }
     char damageActionBuffer_[128];
     strncpy_s(damageActionBuffer_, damageActionName.c_str(), sizeof(damageActionBuffer_));
-    if (ImGui::InputText("Damage Action", damageActionBuffer_, sizeof(damageActionBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージ時のアクション###Damage Action"), damageActionBuffer_, sizeof(damageActionBuffer_)))
     {
         damageActionName = damageActionBuffer_;
     }
@@ -460,17 +460,17 @@ void HitReactionComponent::Gui()
     }
     char overlayStartBuffer_[128];
     strncpy_s(overlayStartBuffer_, overlayStartActionName.c_str(), sizeof(overlayStartBuffer_));
-    if (ImGui::InputText("Overlay Start Action", overlayStartBuffer_, sizeof(overlayStartBuffer_)))
+    if (ImGui::InputText(IM_U8("オーバーレイ開始アクション###Overlay Start Action"), overlayStartBuffer_, sizeof(overlayStartBuffer_)))
     {
         overlayStartActionName = overlayStartBuffer_;
     }
     char overlayStopBuffer_[128];
     strncpy_s(overlayStopBuffer_, overlayStopActionName.c_str(), sizeof(overlayStopBuffer_));
-    if (ImGui::InputText("Overlay Stop Action", overlayStopBuffer_, sizeof(overlayStopBuffer_)))
+    if (ImGui::InputText(IM_U8("オーバーレイ停止アクション###Overlay Stop Action"), overlayStopBuffer_, sizeof(overlayStopBuffer_)))
     {
         overlayStopActionName = overlayStopBuffer_;
     }
-    ImGui::DragFloat("Overlay Duration", &overlayDuration, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("オーバーレイの表示時間###Overlay Duration"), &overlayDuration, 0.01f, 0.0f, 10.0f);
     ImGui::TextDisabled("Registered Action: Combat / OnHit");
 }
 

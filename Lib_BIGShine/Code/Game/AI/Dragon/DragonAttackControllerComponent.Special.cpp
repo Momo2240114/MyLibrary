@@ -18,6 +18,7 @@
 #include "Engine/GamePlay/Camera/CameraShakeComponent.h"
 #include "Engine/Graphics/Resource/Animation/AnimationControllerComponent.h"
 #include "Engine/Graphics/Particle/ParticleComponent.h"
+#include "Engine/Graphics/VFX/MaterialOverlayComponent.h"
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Physics/PhysXSystem.h"
 #include "Engine/Physics/MeshCollider.h"
@@ -254,6 +255,17 @@ bool DragonAttackControllerComponent::BeginSpecialAction(bool dive_)
     }
     specialDive = dive_;
     specialPhase = 0;
+    const auto overlay_ = player_->GetOrAddComponent<MaterialOverlayComponent>();
+    if (!overlay_->GetAsset().parts.empty())
+    {
+        auto& part_ = overlay_->GetAsset().parts.front();
+        part_.color = { 0.10f, 0.52f, 1.0f, 1.0f };
+        part_.alpha = 0.34f;
+        part_.emissiveStrength = 0.9f;
+        part_.emissivePulseAmount = 0.12f;
+        overlay_->StartOverlay();
+        specialPlayerOverlay = overlay_;
+    }
     specialTimer = specialElapsed = 0.0f;
     specialWave = 0;
     specialCompleted = specialCameraReturning = false;
@@ -468,6 +480,11 @@ void DragonAttackControllerComponent::StopSpecialAction()
         return;
     }
     specialPhase = -1;
+    if (const auto overlay_ = specialPlayerOverlay.lock())
+    {
+        overlay_->StopOverlay();
+    }
+    specialPlayerOverlay.reset();
     ReleaseSpecialIntro();
     if (const auto camera_ = specialCamera.lock())
     {

@@ -143,6 +143,7 @@
         "PlayerModel",
         "Weapon",
         "Shield",
+        "RisingJudgmentLandingHit",
         "KickHit",
         "DirLight",
         "Stage",

@@ -31,6 +31,7 @@
 #include "Engine/Physics/PhysXSystem.h"
 #include "Engine/GamePlay/Scene/SceneManager.h"
 #include "Engine/GamePlay/Scene/SceneBase.h"
+#include "Engine/GamePlay/Scene/SceneTutorial.h"
 #include "Engine/Audio/AudioManager.h"
 
 #include "Engine/Debug/TracyProfiler.h"
@@ -182,7 +183,7 @@ void framework::update(float elapsedTime_/*Elapsed seconds from last frame*/)
                 }
                 capture_ = manager_->IsPlayInputCaptured() && !mouseRecaptureRequired;
             }
-            else if (dynamic_cast<SceneGame*>(scene_))
+            else if (dynamic_cast<SceneGame*>(scene_) || dynamic_cast<SceneTutorial*>(scene_))
             {
                 if (toggle_ && !releaseKey_)
                 {

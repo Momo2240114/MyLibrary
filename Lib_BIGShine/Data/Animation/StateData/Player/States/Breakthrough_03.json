@@ -65,7 +65,7 @@
                 "startTime": 0.38,
                 "endTime": 0.62,
                 "eventTemplateType": "ATTACK_TEMPLATE",
-                "attackTemplateId": "SkillPrototypeFinisher",
+                "attackTemplateId": "BreakthroughFinisher",
                 "callEndOnStateExit": true
             },
             {

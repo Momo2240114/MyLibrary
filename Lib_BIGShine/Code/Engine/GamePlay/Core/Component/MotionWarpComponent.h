@@ -176,7 +176,7 @@ public:
         const DirectX::XMFLOAT3* fixedTargetPosition_ = nullptr,
         std::function<bool(const DirectX::XMFLOAT3&, const DirectX::XMFLOAT3&)> pathValidator_ = {},
         float priorRotationCorrectionDegrees_ = 0.0f,
-        const DirectX::XMFLOAT3* fixedPathStart_ = nullptr);
+        const DirectX::XMFLOAT3* fixedPathStart_ = nullptr, const MotionWarpPreset* runtimePreset_ = nullptr);
     // 保存済みプリセットを優先し、未登録の敵用初期値だけを補う。
     void AddPresetIfMissing(const MotionWarpPreset& preset_);
 

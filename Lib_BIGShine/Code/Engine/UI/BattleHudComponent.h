@@ -12,6 +12,9 @@ class UITextComponent;
 class PlayerControllerComponent;
 class HealthComponent;
 class UIProgressBarComponent;
+class CameraComponent;
+class SpriteRenderSystem;
+struct AttackHitEvent;
 
 // 既存Widgetで構成した戦闘HUDへ、確定済みの戦闘状態と入力設定を表示する。
 class BattleHudComponent : public Component
@@ -27,6 +30,8 @@ public:
     void Start() override;
     // 全ComponentのUpdate後にHP・入力・演出状態を反映する。
     void LateUpdate(float deltaTime_) override;
+    void UpdateUnscaled(float deltaTime_) override;
+    void SubmitDamagePopups(SpriteRenderSystem& sprites_, const CameraComponent& camera_);
     bool UpdatesPlayerHealthBar(const UIProgressBarComponent* bar_) const;
     // 位置・大きさ・透明度を既存Inspectorから調整する。
     void Gui() override;
@@ -35,6 +40,26 @@ public:
     void Deserialize(const nlohmann::json& json_) override;
 
 private:
+    enum class DamagePopupStyle
+    {
+        NORMAL,
+        EMPHASIZED,
+        RECEIVED
+    };
+
+    struct DamagePopup
+    {
+        std::shared_ptr<GameObject> label;
+        std::array<std::shared_ptr<GameObject>, 4> sparks;
+        DirectX::XMFLOAT3 worldPosition{};
+        float elapsed = 1.0f;
+        float offsetX = 0.0f;
+        DamagePopupStyle style = DamagePopupStyle::NORMAL;
+    };
+
+    std::shared_ptr<GameObject> CreateDamageSprite(const char* name_);
+    void AddDamagePopup(const AttackHitEvent& hit_, const GameObject& target_, float damage_, DamagePopupStyle style_);
+
     // 描画対象の寿命を延ばさず、各Widgetの初期色と配置を保持する。
     struct HudElement
     {
@@ -134,6 +159,9 @@ private:
     std::array<float, 2> displayedHealth{ -1.0f,-1.0f };
     std::array<float, 2> displayedMaxHealth{ -1.0f,-1.0f };
     std::array<bool, 2> healthTextInitialized{ false,false };
+    std::array<DamagePopup, 16> damagePopups;
+    std::size_t nextDamagePopup = 0;
+    std::shared_ptr<SpriteRenderer> damageSparkSource;
     // 診断専用。描画を維持したまま情報取得を止める。Sceneには保存しない。
     bool freezeHudInformation = false;
     DirectX::XMFLOAT2 bossPosition{ 0,55 };

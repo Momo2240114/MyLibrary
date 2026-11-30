@@ -20,9 +20,9 @@
           0.0
         ],
         "Scale": [
-          3.575,
-          1.3,
-          1.3
+          10.725,
+          3.445,
+          3.445
         ],
         "Duration": 0.2,
         "Loop": false,
@@ -93,16 +93,16 @@
         "GradientSamplerMode": 1,
         "AnimateScale": true,
         "ScaleStart": [
-          2.0735,
-          0.754,
-          0.754
+          7.982975,
+          2.6013,
+          2.6013
         ],
         "ScaleEnd": [
-          3.575,
-          1.3,
-          1.3
+          10.725,
+          3.445,
+          3.445
         ],
-        "ScaleTransitionDuration": 0.022
+        "ScaleTransitionDuration": 0.065
       },
       {
         "RenderEnabled": true,
@@ -119,9 +119,9 @@
           0.0
         ],
         "Scale": [
-          4.03,
-          1.469,
-          1.3
+          12.09,
+          3.89285,
+          3.445
         ],
         "Duration": 0.34,
         "Loop": false,
@@ -192,16 +192,16 @@
         "GradientSamplerMode": 1,
         "AnimateScale": true,
         "ScaleStart": [
-          2.3374,
-          0.85202,
-          0.754
+          8.99899,
+          2.939469,
+          2.6013
         ],
         "ScaleEnd": [
-          4.03,
-          1.469,
-          1.3
+          12.09,
+          3.89285,
+          3.445
         ],
-        "ScaleTransitionDuration": 0.022
+        "ScaleTransitionDuration": 0.065
       },
       {
         "RenderEnabled": true,
@@ -218,9 +218,9 @@
           0.0
         ],
         "Scale": [
-          3.185,
-          1.066,
-          1.3
+          9.555,
+          2.8249,
+          3.445
         ],
         "Duration": 0.13,
         "Loop": false,
@@ -272,16 +272,16 @@
         "GradientSamplerMode": 1,
         "AnimateScale": true,
         "ScaleStart": [
-          1.8473,
-          0.61828,
-          0.754
+          7.112105,
+          2.133066,
+          2.6013
         ],
         "ScaleEnd": [
-          3.185,
-          1.066,
-          1.3
+          9.555,
+          2.8249,
+          3.445
         ],
-        "ScaleTransitionDuration": 0.022
+        "ScaleTransitionDuration": 0.065
       }
     ]
   }

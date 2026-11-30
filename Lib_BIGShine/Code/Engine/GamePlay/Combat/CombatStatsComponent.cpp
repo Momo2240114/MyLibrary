@@ -25,9 +25,9 @@ void CombatStatsComponent::Gui()
     BS_PROFILE_SCOPE("CombatStatsComponent::Gui");
 
     bool changed_ = false;
-    changed_ |= ImGui::DragFloat("Attack Power", &attackPower, 1.0f, 0.0f, 999999.0f);
-    changed_ |= ImGui::DragFloat("Damage Rate Modifier", &damageRateModifier, 0.01f, 0.0f, 100.0f);
-    changed_ |= ImGui::DragFloat("Fixed Damage Modifier", &fixedDamageModifier, 0.1f, -999999.0f, 999999.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("攻撃力###Attack Power"), &attackPower, 1.0f, 0.0f, 999999.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("ダメージ倍率補正###Damage Rate Modifier"), &damageRateModifier, 0.01f, 0.0f, 100.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("固定ダメージ補正###Fixed Damage Modifier"), &fixedDamageModifier, 0.1f, -999999.0f, 999999.0f);
     if (changed_)
     {
         attackPower = (std::max)(attackPower, 0.0f);

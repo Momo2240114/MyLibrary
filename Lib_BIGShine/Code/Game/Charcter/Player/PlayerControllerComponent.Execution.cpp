@@ -297,6 +297,7 @@ void PlayerControllerComponent::CancelEnemyExecution(bool returnToIdle_)
 
 void PlayerControllerComponent::OnDestroy()
 {
+    StopGuardVisual();
     if (hurtBox && GetCurrentAction() == PLAYER_ACTION::JUST_DODGE_RUSH)
     {
         hurtBox->SetTemporaryInvincible(false);

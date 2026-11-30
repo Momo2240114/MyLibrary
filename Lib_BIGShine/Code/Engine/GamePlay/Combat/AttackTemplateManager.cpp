@@ -364,6 +364,7 @@ namespace
         shape_.radius = json_.value("radius", 0.5f);
         shape_.halfHeight = json_.value("halfHeight", 1.0f);
         shape_.range = json_.value("range", 5.0f);
+        shape_.minRange = json_.value("minRange", 0.0f);
         shape_.angle = json_.value("angle", 45.0f);
         shape_.activeStartTime = json_.value("activeStartTime", 0.0f);
         shape_.activeEndTime = json_.value("activeEndTime", 0.1f);
@@ -394,7 +395,7 @@ namespace
             { "localRotation", ToVectorJson(shape_.localRotation) },
             { "localScale", ToVectorJson(shape_.localScale) },
             { "radius", shape_.radius }, { "halfHeight", shape_.halfHeight },
-            { "range", shape_.range }, { "angle", shape_.angle },
+            { "range", shape_.range }, { "minRange", shape_.minRange }, { "angle", shape_.angle },
             { "activeStartTime", shape_.activeStartTime }, { "activeEndTime", shape_.activeEndTime },
             { "hitInterval", shape_.hitInterval }, { "destroyOnHit", shape_.destroyOnHit },
             { "allowMultiHit", shape_.allowMultiHit }, { "spheres", spheres_ }
@@ -1588,6 +1589,7 @@ bool AttackTemplateManager::DrawEditorContent(
                         {
                             ImGui::DragFloat("Fan Range", &shape_.range, .1f, .01f, 100.0f);
                             ImGui::DragFloat("Fan Angle", &shape_.angle, .5f, .1f, 360.0f);
+                            ImGui::DragFloat("Fan Min Range", &shape_.minRange, 0.1f, 0.0f, shape_.range);
                             ImGui::DragFloat("Fan Half Height", &shape_.halfHeight, .1f, 0.0f, 10.0f);
                         }
                         if (shape_.shape == ATTACK_HIT_SHAPE::CAPSULE)

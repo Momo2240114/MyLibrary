@@ -372,7 +372,7 @@ void AnimationControllerComponent::Gui()
             const float duration_ = (std::max)(animator.GetCurrentSampleDuration(), 0.001f);
             float playbackTime_ = std::clamp(animator.GetCurrentFadeTime(), 0.0f, duration_);
             if (ImGui::SliderFloat(
-                "Playback Time",
+                IM_U8("再生位置###Playback Time"),
                 &playbackTime_,
                 0.0f,
                 duration_,
@@ -420,7 +420,7 @@ void AnimationControllerComponent::Gui()
             ImGui::TextWrapped("%s", stateAssetStatus.c_str());
         }
 
-        ImGui::Checkbox("useTransitionGraph", &useTransitionGraph);
+        ImGui::Checkbox(IM_U8("遷移グラフを使う###useTransitionGraph"), &useTransitionGraph);
     }
 
     ImGui::Separator();
@@ -796,28 +796,28 @@ void AnimationControllerComponent::Gui()
 
             ImGui::SeparatorText("Blend Timing");
             ImGui::SliderFloat(
-                "Default Weight",
+                IM_U8("既定のブレンド重み###Default Weight"),
                 &editingState->blendDefaultWeight,
                 0.0f,
                 1.0f);
             ImGui::DragFloat(
-                "Parameter Min",
+                IM_U8("パラメーターの最小値###Parameter Min"),
                 &editingState->blendParameterMin,
                 0.01f);
             ImGui::DragFloat(
-                "Parameter Max",
+                IM_U8("パラメーターの最大値###Parameter Max"),
                 &editingState->blendParameterMax,
                 0.01f);
             ImGui::Checkbox(
-                "Synchronize Normalized Time",
+                IM_U8("正規化した再生位置を同期###Synchronize Normalized Time"),
                 &editingState->blendSyncNormalizedTime);
             ImGui::SliderFloat(
-                "Animation A Phase",
+                IM_U8("アニメーションAの再生位相###Animation A Phase"),
                 &editingState->blendPhaseOffsetA,
                 -1.0f,
                 1.0f);
             ImGui::SliderFloat(
-                "Animation B Phase",
+                IM_U8("アニメーションBの再生位相###Animation B Phase"),
                 &editingState->blendPhaseOffsetB,
                 -1.0f,
                 1.0f);
@@ -825,7 +825,7 @@ void AnimationControllerComponent::Gui()
                 "Phase uses normalized cycles. 0.5 shifts an animation by half a cycle.");
 
             ImGui::SeparatorText("Animation Mask");
-            if (ImGui::Checkbox("Use Animation Mask", &editingState->blendUseMask))
+            if (ImGui::Checkbox(IM_U8("アニメーションマスクを使う###Use Animation Mask"), &editingState->blendUseMask))
             {
                 MarkAnimationMaskCacheDirty();
             }
@@ -909,32 +909,32 @@ void AnimationControllerComponent::Gui()
                 editingState->blend2DIdleThreshold = 0.05f;
             }
             if (ImGui::Checkbox(
-                "Use F/B Lateral Clips",
+                IM_U8("前後斜めのクリップを使う###Use F/B Lateral Clips"),
                 &editingState->blend2DUseForwardBackwardLateral) &&
                 editingState->blend2DUseForwardBackwardLateral)
             {
                 editingState->blend2DUseEightDirections = false;
             }
             if (ImGui::Checkbox(
-                "Use 8 Direction Clips",
+                IM_U8("8方向のクリップを使う###Use 8 Direction Clips"),
                 &editingState->blend2DUseEightDirections) &&
                 editingState->blend2DUseEightDirections)
             {
                 editingState->blend2DUseForwardBackwardLateral = false;
             }
-            ImGui::Checkbox("Use Idle / Stop Clip", &editingState->blend2DUseIdleStop);
+            ImGui::Checkbox(IM_U8("待機・停止クリップを使う###Use Idle / Stop Clip"), &editingState->blend2DUseIdleStop);
             if (editingState->blend2DUseIdleStop &&
                 ImGui::TreeNode("Idle / Stop (0, 0)"))
             {
                 DrawAnimationIndex_(
                     "Idle Animation", editingState->blend2DIdleAnimationIndex);
                 ImGui::SliderFloat(
-                    "Idle Phase",
+                    IM_U8("待機の再生位相###Idle Phase"),
                     &editingState->blend2DIdlePhaseOffset,
                     -1.0f,
                     1.0f);
                 ImGui::DragFloat(
-                    "Idle Threshold",
+                    IM_U8("待機のしきい値###Idle Threshold"),
                     &editingState->blend2DIdleThreshold,
                     0.01f,
                     0.0f,
@@ -946,7 +946,7 @@ void AnimationControllerComponent::Gui()
                 DrawAnimationIndex_(
                     "Forward Animation", editingState->blend2DForwardAnimationIndex);
                 ImGui::SliderFloat(
-                    "Forward Phase",
+                    IM_U8("前の再生位相###Forward Phase"),
                     &editingState->blend2DForwardPhaseOffset,
                     -1.0f,
                     1.0f);
@@ -957,7 +957,7 @@ void AnimationControllerComponent::Gui()
                 DrawAnimationIndex_(
                     "Backward Animation", editingState->blend2DBackwardAnimationIndex);
                 ImGui::SliderFloat(
-                    "Backward Phase",
+                    IM_U8("後ろの再生位相###Backward Phase"),
                     &editingState->blend2DBackwardPhaseOffset,
                     -1.0f,
                     1.0f);
@@ -969,7 +969,7 @@ void AnimationControllerComponent::Gui()
                 DrawAnimationIndex_(
                     "Left Animation", editingState->blend2DLeftAnimationIndex);
                 ImGui::SliderFloat(
-                    "Left Phase",
+                    IM_U8("左の再生位相###Left Phase"),
                     &editingState->blend2DLeftPhaseOffset,
                     -1.0f,
                     1.0f);
@@ -981,7 +981,7 @@ void AnimationControllerComponent::Gui()
                 DrawAnimationIndex_(
                     "Right Animation", editingState->blend2DRightAnimationIndex);
                 ImGui::SliderFloat(
-                    "Right Phase",
+                    IM_U8("右の再生位相###Right Phase"),
                     &editingState->blend2DRightPhaseOffset,
                     -1.0f,
                     1.0f);
@@ -996,7 +996,7 @@ void AnimationControllerComponent::Gui()
                         "Forward Left Animation",
                         editingState->blend2DForwardLeftAnimationIndex);
                     ImGui::SliderFloat(
-                        "Forward Left Phase",
+                        IM_U8("左前の再生位相###Forward Left Phase"),
                         &editingState->blend2DForwardLeftPhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1008,7 +1008,7 @@ void AnimationControllerComponent::Gui()
                         "Forward Right Animation",
                         editingState->blend2DForwardRightAnimationIndex);
                     ImGui::SliderFloat(
-                        "Forward Right Phase",
+                        IM_U8("右前の再生位相###Forward Right Phase"),
                         &editingState->blend2DForwardRightPhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1021,7 +1021,7 @@ void AnimationControllerComponent::Gui()
                         "Forward Left 90 Animation",
                         editingState->blend2DForwardLeft90AnimationIndex);
                     ImGui::SliderFloat(
-                        "Forward Left 90 Phase",
+                        IM_U8("左前90°の再生位相###Forward Left 90 Phase"),
                         &editingState->blend2DForwardLeft90PhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1034,7 +1034,7 @@ void AnimationControllerComponent::Gui()
                         "Forward Right 90 Animation",
                         editingState->blend2DForwardRight90AnimationIndex);
                     ImGui::SliderFloat(
-                        "Forward Right 90 Phase",
+                        IM_U8("右前90°の再生位相###Forward Right 90 Phase"),
                         &editingState->blend2DForwardRight90PhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1046,7 +1046,7 @@ void AnimationControllerComponent::Gui()
                         "Backward Left Animation",
                         editingState->blend2DBackwardLeftAnimationIndex);
                     ImGui::SliderFloat(
-                        "Backward Left Phase",
+                        IM_U8("左後ろの再生位相###Backward Left Phase"),
                         &editingState->blend2DBackwardLeftPhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1058,7 +1058,7 @@ void AnimationControllerComponent::Gui()
                         "Backward Right Animation",
                         editingState->blend2DBackwardRightAnimationIndex);
                     ImGui::SliderFloat(
-                        "Backward Right Phase",
+                        IM_U8("右後ろの再生位相###Backward Right Phase"),
                         &editingState->blend2DBackwardRightPhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1071,7 +1071,7 @@ void AnimationControllerComponent::Gui()
                         "Backward Left 90 Animation",
                         editingState->blend2DBackwardLeft90AnimationIndex);
                     ImGui::SliderFloat(
-                        "Backward Left 90 Phase",
+                        IM_U8("左後ろ90°の再生位相###Backward Left 90 Phase"),
                         &editingState->blend2DBackwardLeft90PhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1084,7 +1084,7 @@ void AnimationControllerComponent::Gui()
                         "Backward Right 90 Animation",
                         editingState->blend2DBackwardRight90AnimationIndex);
                     ImGui::SliderFloat(
-                        "Backward Right 90 Phase",
+                        IM_U8("右後ろ90°の再生位相###Backward Right 90 Phase"),
                         &editingState->blend2DBackwardRight90PhaseOffset,
                         -1.0f,
                         1.0f);
@@ -1120,13 +1120,13 @@ void AnimationControllerComponent::Gui()
             }
 
             ImGui::DragFloat2(
-                "Default Input",
+                IM_U8("既定の入力###Default Input"),
                 &editingState->blend2DDefaultInput.x,
                 0.01f,
                 -1.0f,
                 1.0f);
             ImGui::Checkbox(
-                "Synchronize Normalized Time##Blend2D",
+                IM_U8("正規化した再生位置を同期###Synchronize Normalized Time##Blend2D"),
                 &editingState->blend2DSyncNormalizedTime);
             if (editingState->blend2DUseForwardBackwardLateral)
             {
@@ -1218,7 +1218,7 @@ void AnimationControllerComponent::Gui()
                     const char* selectedStateName_ = clip_.stateName.empty()
                         ? "Direct Animation Clip"
                         : clip_.stateName.c_str();
-                    if (ImGui::BeginCombo("Source State", selectedStateName_))
+                    if (ImGui::BeginCombo(IM_U8("参照するステート###Source State"), selectedStateName_))
                     {
                         if (ImGui::Selectable("Direct Animation Clip", clip_.stateName.empty()))
                         {
@@ -1250,21 +1250,21 @@ void AnimationControllerComponent::Gui()
                     {
                         DrawAnimationIndex_("Animation", clip_.animationIndex);
                     }
-                    if (ImGui::DragFloat("Start Time", &clip_.startTime, 0.01f, 0.0f, clip_.endTime, "%.3f"))
+                    if (ImGui::DragFloat(IM_U8("開始時刻###Start Time"), &clip_.startTime, 0.01f, 0.0f, clip_.endTime, "%.3f"))
                     {
                         clip_.startTime = (std::clamp)(clip_.startTime, 0.0f, clip_.endTime);
                         MarkSequenceAdapterDirty();
                     }
-                    if (ImGui::DragFloat("End Time", &clip_.endTime, 0.01f, clip_.startTime, 999.0f, "%.3f"))
+                    if (ImGui::DragFloat(IM_U8("終了時刻###End Time"), &clip_.endTime, 0.01f, clip_.startTime, 999.0f, "%.3f"))
                     {
                         clip_.endTime = (std::max)(clip_.endTime, clip_.startTime);
                         MarkSequenceAdapterDirty();
                     }
-                    ImGui::DragFloat("Clip Start Time", &clip_.clipStartTime, 0.01f, 0.0f, 999.0f, "%.3f");
-                    ImGui::Checkbox("Fit Source To Range", &clip_.fitToRange);
+                    ImGui::DragFloat(IM_U8("クリップの開始位置###Clip Start Time"), &clip_.clipStartTime, 0.01f, 0.0f, 999.0f, "%.3f");
+                    ImGui::Checkbox(IM_U8("参照区間を指定範囲に合わせる###Fit Source To Range"), &clip_.fitToRange);
                     if (!clip_.fitToRange)
                     {
-                        ImGui::DragFloat("Clip Speed", &clip_.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
+                        ImGui::DragFloat(IM_U8("クリップの再生速度###Clip Speed"), &clip_.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
                     }
                     if (ImGui::Button("Remove Clip"))
                     {
@@ -1285,10 +1285,10 @@ void AnimationControllerComponent::Gui()
             }
             ImGui::TextDisabled("Events still use the same Animation Sequence Editor timeline.");
         }
-        ImGui::DragFloat("Speed", &editingState->playbackSpeed, 0.05f);
-        ImGui::InputText("Speed Multiplier Parameter", &editingState->playbackSpeedParamName);
-        ImGui::Checkbox("Sample Weapon Hit Boxes", &editingState->sampleWeaponHitBoxes);
-        ImGui::Checkbox("Loop", &editingState->isLoop);
+        ImGui::DragFloat(IM_U8("速度###Speed"), &editingState->playbackSpeed, 0.05f);
+        ImGui::InputText(IM_U8("速度倍率のパラメーター###Speed Multiplier Parameter"), &editingState->playbackSpeedParamName);
+        ImGui::Checkbox(IM_U8("武器の軌道をサンプリング###Sample Weapon Hit Boxes"), &editingState->sampleWeaponHitBoxes);
+        ImGui::Checkbox(IM_U8("ループ再生###Loop"), &editingState->isLoop);
 
 
         ImGui::Spacing();
@@ -1296,14 +1296,14 @@ void AnimationControllerComponent::Gui()
         {
 
             // RootMotionは見た目のノード移動を抜き取り、GameObject側へ移動量として適用するための設定。
-            ImGui::Checkbox("Enable Root Motion", &editingState->rootMotion.enable);
-            ImGui::Checkbox("Cut Visual Motion When Disabled", &editingState->rootMotion.cutVisualWhenDisabled);
+            ImGui::Checkbox(IM_U8("ルートモーションを有効化###Enable Root Motion"), &editingState->rootMotion.enable);
+            ImGui::Checkbox(IM_U8("無効時に見た目の移動を除去###Cut Visual Motion When Disabled"), &editingState->rootMotion.cutVisualWhenDisabled);
 
             if (editingState->rootMotion.enable || editingState->rootMotion.cutVisualWhenDisabled)
             {
                 ImGui::Indent();
 
-                ImGui::DragFloat("Root Motion Scale", &editingState->rootMotionScale, 0.01f);
+                ImGui::DragFloat(IM_U8("ルートモーション倍率###Root Motion Scale"), &editingState->rootMotionScale, 0.01f);
 
                 ImGui::TextUnformatted("Root Motion Scale Curve");
                 if (ImGui::Button(
@@ -1402,10 +1402,10 @@ void AnimationControllerComponent::Gui()
 
         ImGui::SeparatorText("Add New Parameter");
         ImGui::SetNextItemWidth(150.0f);
-        ImGui::InputText("Name##BB", newVarName, IM_ARRAYSIZE(newVarName));
+        ImGui::InputText(IM_U8("名前###Name##BB"), newVarName, IM_ARRAYSIZE(newVarName));
         ImGui::SameLine();
         ImGui::SetNextItemWidth(100.0f);
-        ImGui::Combo("Type##BB", &selectedType, typeNames, IM_ARRAYSIZE(typeNames));
+        ImGui::Combo(IM_U8("種類###Type##BB"), &selectedType, typeNames, IM_ARRAYSIZE(typeNames));
         ImGui::SameLine();
         if (ImGui::Button("Add##BB"))
         {
@@ -1619,7 +1619,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 const char* selectedStateName_ = clip_.stateName.empty()
                     ? "Direct Animation Clip"
                     : clip_.stateName.c_str();
-                if (ImGui::BeginCombo("Source State", selectedStateName_))
+                if (ImGui::BeginCombo(IM_U8("参照するステート###Source State"), selectedStateName_))
                 {
                     if (ImGui::Selectable("Direct Animation Clip", clip_.stateName.empty()))
                     {
@@ -1655,7 +1655,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                         clip_.animationIndex >= 0 && clip_.animationIndex < static_cast<int>(animations_.size())
                         ? animations_[clip_.animationIndex].name.c_str()
                         : "None";
-                    if (ImGui::BeginCombo("Animation", selectedName_))
+                    if (ImGui::BeginCombo(IM_U8("アニメーション###Animation"), selectedName_))
                     {
                         for (int index_ = 0; index_ < static_cast<int>(animations_.size()); ++index_)
                         {
@@ -1670,24 +1670,24 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 }
 
                 ImGui::PushItemWidth(120.0f);
-                if (ImGui::DragFloat("Start (s)", &clip_.startTime, 0.01f, 0.0f, clip_.endTime))
+                if (ImGui::DragFloat(IM_U8("開始（秒）###Start (s)"), &clip_.startTime, 0.01f, 0.0f, clip_.endTime))
                 {
                     clip_.frameStart = sequenceAdapter.ToFrame(clip_.startTime);
                     MarkSequenceAdapterDirty();
                 }
                 ImGui::SameLine();
-                if (ImGui::DragFloat("End (s)", &clip_.endTime, 0.01f, clip_.startTime, 999.0f))
+                if (ImGui::DragFloat(IM_U8("終了（秒）###End (s)"), &clip_.endTime, 0.01f, clip_.startTime, 999.0f))
                 {
                     clip_.frameEnd = sequenceAdapter.ToFrame(clip_.endTime);
                     MarkSequenceAdapterDirty();
                 }
                 ImGui::PopItemWidth();
 
-                ImGui::DragFloat("Source Start (s)", &clip_.clipStartTime, 0.01f, 0.0f, 999.0f, "%.3f");
-                ImGui::Checkbox("Fit Source To Range", &clip_.fitToRange);
+                ImGui::DragFloat(IM_U8("参照元の開始（秒）###Source Start (s)"), &clip_.clipStartTime, 0.01f, 0.0f, 999.0f, "%.3f");
+                ImGui::Checkbox(IM_U8("参照区間を指定範囲に合わせる###Fit Source To Range"), &clip_.fitToRange);
                 if (!clip_.fitToRange)
                 {
-                    ImGui::DragFloat("Playback Speed", &clip_.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
+                    ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &clip_.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
                 }
 
                 ImGui::EndChild();
@@ -1729,7 +1729,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
 
 
                 ImGui::SetNextItemWidth(200.0f);
-                if (ImGui::InputText("Display Label", &ev.eventLabel)) {
+                if (ImGui::InputText(IM_U8("表示ラベル###Display Label"), &ev.eventLabel)) {
 
                 }
                 ImGui::SameLine();
@@ -1786,12 +1786,12 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 {
                     AnimBlackboardWrite& write_ = ev.blackboardWrites[writeIndex_];
                     ImGui::PushID(writeIndex_);
-                    ImGui::InputText("Category", &write_.category);
-                    ImGui::InputText("Key", &write_.key);
+                    ImGui::InputText(IM_U8("カテゴリ###Category"), &write_.category);
+                    ImGui::InputText(IM_U8("キー###Key"), &write_.key);
 
                     int typeIndex_ = static_cast<int>(write_.type);
                     const char* typeNames_[] = { "Float", "Int", "Bool", "String" };
-                    if (ImGui::Combo("Type", &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
+                    if (ImGui::Combo(IM_U8("種類###Type"), &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
                     {
                         write_.type = static_cast<ANIM_BLACKBOARD_VALUE_TYPE>(typeIndex_);
                     }
@@ -1799,13 +1799,13 @@ void AnimationControllerComponent::ShowSequencerEditor()
                     switch (write_.type)
                     {
                     case ANIM_BLACKBOARD_VALUE_TYPE::FLOAT:
-                        ImGui::DragFloat("Value", &write_.floatValue, 0.1f);
+                        ImGui::DragFloat(IM_U8("値###Value"), &write_.floatValue, 0.1f);
                         break;
                     case ANIM_BLACKBOARD_VALUE_TYPE::INT:
-                        ImGui::DragInt("Value", &write_.intValue);
+                        ImGui::DragInt(IM_U8("値###Value"), &write_.intValue);
                         break;
                     case ANIM_BLACKBOARD_VALUE_TYPE::BOOL:
-                        ImGui::Checkbox("Value", &write_.boolValue);
+                        ImGui::Checkbox(IM_U8("値###Value"), &write_.boolValue);
                         break;
                     case ANIM_BLACKBOARD_VALUE_TYPE::STRING:
                     {
@@ -1815,7 +1815,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                         if ((isParticleAsset_ || isMeshVFXAsset_) && owner_)
                         {
                             std::string previewValue_ = write_.stringValue;
-                            if (ImGui::BeginCombo("Value", previewValue_.empty() ? "(None)" : previewValue_.c_str()))
+                            if (ImGui::BeginCombo(IM_U8("値###Value"), previewValue_.empty() ? "(None)" : previewValue_.c_str()))
                             {
                                 RefreshEffectAssetCache();
                                 const std::vector<std::string>& assets_ = isParticleAsset_
@@ -1842,7 +1842,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                         }
                         else
                         {
-                            ImGui::InputText("Value", &write_.stringValue);
+                            ImGui::InputText(IM_U8("値###Value"), &write_.stringValue);
                         }
                         break;
                     }
@@ -1905,24 +1905,24 @@ void AnimationControllerComponent::ShowSequencerEditor()
                     ev.blackboardWrites.push_back(AnimBlackboardWrite{});
                 }
 
-                ImGui::Checkbox("Call End On State Exit", &ev.callEndOnStateExit);
-                ImGui::Checkbox("Override Playback Speed", &ev.overridePlaybackSpeed);
+                ImGui::Checkbox(IM_U8("ステート退出時に終了処理を実行###Call End On State Exit"), &ev.callEndOnStateExit);
+                ImGui::Checkbox(IM_U8("再生速度を上書き###Override Playback Speed"), &ev.overridePlaybackSpeed);
                 if (ev.overridePlaybackSpeed)
                 {
                     ImGui::SetNextItemWidth(120.0f);
-                    ImGui::DragFloat("Playback Speed", &ev.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
+                    ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &ev.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
                 }
 
                 ImGui::Separator();
 
 
                 ImGui::PushItemWidth(120.0f);
-                if (ImGui::DragFloat("Start (s)", &ev.startTime, 0.01f, 0.0f, ev.endTime)) {
+                if (ImGui::DragFloat(IM_U8("開始（秒）###Start (s)"), &ev.startTime, 0.01f, 0.0f, ev.endTime)) {
                     ev.frameStart = sequenceAdapter.ToFrame(ev.startTime);
                     MarkSequenceAdapterDirty();
                 }
                 ImGui::SameLine();
-                if (ImGui::DragFloat("End (s)", &ev.endTime, 0.01f, ev.startTime, sequenceAdapter.duration)) {
+                if (ImGui::DragFloat(IM_U8("終了（秒）###End (s)"), &ev.endTime, 0.01f, ev.startTime, sequenceAdapter.duration)) {
                     ev.frameEnd = sequenceAdapter.ToFrame(ev.endTime);
                     MarkSequenceAdapterDirty();
                 }

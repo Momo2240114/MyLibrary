@@ -27,6 +27,7 @@
 
 namespace
 {
+    constexpr float OBSERVATION_COOLDOWN = 15.0f;
     constexpr const char* STATE_NAMES[] = { "NEUTRAL", "REACTION", "OFFENSE", "REPOSITION", "SHADOW", "DRAGON_SHADOW", "SPECIAL" };
     constexpr const char* ACTION_NAMES[] =
     {
@@ -358,6 +359,7 @@ HumanBossAIComponent::HumanBossAIComponent()
             auto strike_ = CreateComboPhase("Buff_Seq", SkillPhaseEnd::DURATION, 0.25f, {}, "HumanBoss_ShadowStrike");
             strike_.animationStartTime = 1.25f;
             definition_.skill.phases.push_back(strike_);
+            definition_.skill.phases.push_back(CreateComboPhase("SS_Idle", SkillPhaseEnd::DURATION, 0.95f, {}, "HumanBoss_ShadowClear"));
         }
         else
         {
@@ -576,6 +578,7 @@ void HumanBossAIComponent::Start()
         self_->playerCounterProtectionTimer = 3.0f;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = false;
+        self_->BeginObservationAfterPlayerDefense();
     });
     owner_->GetManager().GetJustGuardSystem().AddJustGuardCallback([weak_](const JustGuardEvent& event_)
     {
@@ -598,6 +601,7 @@ void HumanBossAIComponent::Start()
         self_->playerCounterProtectionTimer = 3.0f;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = true;
+        self_->BeginObservationAfterPlayerDefense();
     });
     EnterNeutral();
 }
@@ -752,10 +756,22 @@ void HumanBossAIComponent::EnterNeutral()
     state = HumanBossState::NEUTRAL;
     currentAction = -1;
     counterPending = false;
-    // Phaseごとのテンポを維持しつつ、短い抽選結果にも観察時間の下限を設ける。
-    waitTimer = (std::max)(mindSettings.minimumObservationTime,
-        std::uniform_real_distribution<float>(waitMin, waitMax)(random) * mindSettings.phaseObserve[phase]);
     strafeDirection = std::uniform_int_distribution<int>(0, 1)(random) == 0 ? -1.0f : 1.0f;
+}
+
+void HumanBossAIComponent::BeginObservationAfterPlayerDefense()
+{
+    if (observationCooldown > 0.0f)
+    {
+        return;
+    }
+
+    const float duration_ = std::uniform_real_distribution<float>(waitMin, waitMax)(random);
+    waitTimer = std::clamp(
+        (std::max)(mindSettings.minimumObservationTime, duration_ * mindSettings.phaseObserve[phase]),
+        waitMin, waitMax);
+    observationCooldown = OBSERVATION_COOLDOWN;
+    intentLockTimer = 0.0f;
 }
 
 void HumanBossAIComponent::Stop()
@@ -1237,6 +1253,9 @@ void HumanBossAIComponent::Update(float deltaTime_)
         return;
     }
     const float delta_ = (std::max)(deltaTime_, 0.0f);
+    // 反撃猶予・ジャストガード硬直と並行して消化し、直後に待機が重ならないようにする。
+    observationCooldown = (std::max)(0.0f, observationCooldown - delta_);
+    waitTimer = (std::max)(0.0f, waitTimer - delta_);
     const auto health_ = owner_->GetComponent<HealthComponent>();
     const auto playerObject_ = target.lock() ? target.lock() : owner_->GetManager().Find(playerObjectName);
     const auto player_ = playerObject_ ? playerObject_->GetComponent<PlayerControllerComponent>() : nullptr;
@@ -1289,6 +1308,7 @@ void HumanBossAIComponent::Update(float deltaTime_)
     // 実行中Skillの終了待ちに遮られ、予約があっても開始演出へ到達しない経路があった。
     if (!locked_ && health_ && !health_->IsDead() && TryStartBerserk())
     {
+        waitTimer = 0.0f;
         suspensionReason.clear();
         PublishDebug();
         return;
@@ -1328,6 +1348,7 @@ void HumanBossAIComponent::Update(float deltaTime_)
     {
         if (locked_ || (health_ && health_->IsDead()))
         {
+            waitTimer = 0.0f;
             ResetBerserk();
         }
         // 停止中に毎フレームNeutralを初期化せず、残ったひるみ待ちも解除する。
@@ -1482,11 +1503,6 @@ void HumanBossAIComponent::Update(float deltaTime_)
         }
         PublishDebug();
         return;
-    }
-    // 接近中に待機を使い切らず、近接間合いへ入ってから相手の出方を見る。
-    if (distance <= preferredCombatDistance + 0.25f)
-    {
-        waitTimer = (std::max)(0.0f, waitTimer - delta_);
     }
     repositionTimer = (std::max)(0.0f, repositionTimer - delta_);
     // 判断はツリーだけに任せ、攻撃開始に失敗しても観察時間を延長し続けない。

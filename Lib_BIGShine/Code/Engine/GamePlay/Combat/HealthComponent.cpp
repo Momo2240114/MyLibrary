@@ -241,13 +241,13 @@ void HealthComponent::Gui()
         healthLabel_.c_str());
     ImGui::PopStyleColor();
 
-    if (ImGui::DragFloat("Max Health", &maxHealth, 1.0f, 1.0f, 999999.0f))
+    if (ImGui::DragFloat(IM_U8("最大HP###Max Health"), &maxHealth, 1.0f, 1.0f, 999999.0f))
     {
         // 最大値を下げた時に現在 HP が上限を超えたまま残らないようにする。
         currentHealth = (std::min)(currentHealth, maxHealth);
         PublishToBlackboard();
     }
-    if (ImGui::DragFloat("Current Health", &currentHealth, 1.0f, 0.0f, maxHealth))
+    if (ImGui::DragFloat(IM_U8("現在HP###Current Health"), &currentHealth, 1.0f, 0.0f, maxHealth))
     {
         currentHealth = (std::clamp)(currentHealth, 0.0f, maxHealth);
         PublishToBlackboard();
@@ -266,7 +266,7 @@ void HealthComponent::Gui()
     {
         ResetHealth();
     }
-    ImGui::InputFloat("Debug Health Amount", &debugHealthAmount, 10.0f, 100.0f);
+    ImGui::InputFloat(IM_U8("デバッグ用の増減量###Debug Health Amount"), &debugHealthAmount, 10.0f, 100.0f);
     debugHealthAmount = (std::max)(debugHealthAmount, 0.0f);
     if (ImGui::Button("Damage Custom"))
     {

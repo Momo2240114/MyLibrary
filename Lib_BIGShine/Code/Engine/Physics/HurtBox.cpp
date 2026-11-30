@@ -108,11 +108,11 @@ void HurtBox::Gui()
     ImGui::Text("Temporary Invincibility: %s", temporaryInvincible ? "ON" : "OFF");
     ImGui::Text("Granted Invincibility: %.3f sec", grantedInvincibilityTimer);
     ImGui::Checkbox(
-        "Sync Character Collider Shape",
+        IM_U8("キャラクターのコライダー形状に合わせる###Sync Character Collider Shape"),
         &syncCharacterColliderShape);
-    ImGui::DragFloat("Damage Multiplier", &damageMultiplier, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("被ダメージ倍率###Damage Multiplier"), &damageMultiplier, 0.05f, 0.0f, 10.0f);
     ImGui::DragFloat(
-        "Invincibility Duration",
+        IM_U8("被弾後の無敵時間###Invincibility Duration"),
         &invincibilityDuration,
         0.01f,
         0.0f,
@@ -130,7 +130,7 @@ void HurtBox::Gui()
     }
     char hurtTagBuffer_[64];
     strncpy_s(hurtTagBuffer_, hurtTag.c_str(), sizeof(hurtTagBuffer_));
-    if (ImGui::InputText("Hurt Tag", hurtTagBuffer_, sizeof(hurtTagBuffer_)))
+    if (ImGui::InputText(IM_U8("被弾タグ###Hurt Tag"), hurtTagBuffer_, sizeof(hurtTagBuffer_)))
     {
         hurtTag = hurtTagBuffer_;
     }

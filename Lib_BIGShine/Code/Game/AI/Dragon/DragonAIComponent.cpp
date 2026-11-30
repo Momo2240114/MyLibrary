@@ -18,6 +18,8 @@
 #include "Engine/Graphics/Resource/Animation/DragonNeckCommandIKComponent.h"
 #include "Engine/Graphics/Resource/Animation/DragonTailCommandIKComponent.h"
 #include "Engine/Physics/ColliderComponent.h"
+#include "Engine/Math/Curve/CurveComponent.h"
+#include "Engine/Graphics/Resource/Animation/AnimationControllerComponent.h"
 #include "Game/GameMode/GameModeBlackboardKeys.h"
 #include "Game/GameMode/GameModeManager.h"
 
@@ -2950,6 +2952,34 @@ void DragonAIComponent::ExecuteActionDefinition(const DragonActionDefinition& de
             pendingSequencerActionEnd = true;
         }
         return;
+    }
+    switch (definition_.action)
+    {
+    case DRAGON_ACTION_TYPE::BITE:
+    case DRAGON_ACTION_TYPE::TURN_TAIL_SWEEP:
+    case DRAGON_ACTION_TYPE::SPIN_TAIL_SWEEP:
+    case DRAGON_ACTION_TYPE::GROUND_STAMP:
+    case DRAGON_ACTION_TYPE::FIRE_BEAM_SWEEP:
+    {
+        const auto owner_ = GetGameObject();
+        const auto controller_ = owner_->GetComponent<AnimationControllerComponent>();
+        if (controller_)
+        {
+            const auto state_ = controller_->GetStates().find(animationStateName_);
+            if (state_ != controller_->GetStates().end() && state_->second && state_->second->speedCurveName.empty())
+            {
+                constexpr const char* WINDUP_CURVE = "Dragon.AttackWindupSpeed";
+                const auto curves_ = owner_->GetOrAddComponent<CurveComponent>();
+                if (curves_->HasTrack(WINDUP_CURVE) || curves_->LoadTrackAsset("Data/Curve/Dragon.AttackWindupSpeed.json"))
+                {
+                    state_->second->speedCurveName = WINDUP_CURVE;
+                }
+            }
+        }
+        break;
+    }
+    default:
+        break;
     }
     PlayAnimationState(animationStateName_);
     ExecuteDirectIK(definition_.action, definition_.duration);

@@ -209,18 +209,18 @@ void GuardCollider::Gui()
         SetJustGuardEnabled(false);
     }
 
-    ImGui::Checkbox("Can Guard Owner Attack", &canGuardOwnerAttack);
-    ImGui::Checkbox("Once Per Attack Activation", &oncePerAttackActivation);
-    ImGui::DragInt("Team ID", &teamId, 1, 0, 999);
-    ImGui::DragFloat("Guard Angle", &guardAngle, 1.0f, 0.0f, 360.0f);
-    ImGui::Checkbox("Guard Body Contact", &guardBodyContact);
-    ImGui::Checkbox("React To Guard Break", &reactToGuardBreak);
-    ImGui::DragFloat("Guard Break Damage Rate", &guardBreakDamageRate, 0.05f, 0.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("所有者自身の攻撃をガード可能###Can Guard Owner Attack"), &canGuardOwnerAttack);
+    ImGui::Checkbox(IM_U8("攻撃の有効化ごとに1回###Once Per Attack Activation"), &oncePerAttackActivation);
+    ImGui::DragInt(IM_U8("チームID###Team ID"), &teamId, 1, 0, 999);
+    ImGui::DragFloat(IM_U8("ガードの受付角度###Guard Angle"), &guardAngle, 1.0f, 0.0f, 360.0f);
+    ImGui::Checkbox(IM_U8("本体に触れた攻撃もガード###Guard Body Contact"), &guardBodyContact);
+    ImGui::Checkbox(IM_U8("ガード崩れに反応する###React To Guard Break"), &reactToGuardBreak);
+    ImGui::DragFloat(IM_U8("ガード崩れ時のダメージ倍率###Guard Break Damage Rate"), &guardBreakDamageRate, 0.05f, 0.0f, 10.0f);
 
     ImGui::SeparatorText("Actions");
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
-    if (ImGui::InputText("Action Prefix", actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
+    if (ImGui::InputText(IM_U8("アクション名の接頭辞###Action Prefix"), actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
     {
         actionPrefix = actionPrefixBuffer_;
     }

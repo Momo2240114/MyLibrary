@@ -6,6 +6,7 @@
 #include "Engine/GamePlay/Camera/CameraManager.h"
 #include "Engine/Debug/TracyProfiler.h"
 #include "Engine/GamePlay/Camera/CameraLockOnComponent.h"
+#include "Engine/GamePlay/Camera/LockOnTargetComponent.h"
 #include "Engine/GamePlay/Core/Object/GameObject.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Engine/GamePlay/Serialize/ComponentRegistry.h"
@@ -136,7 +137,6 @@ void HumanLookAtIKComponent::Start()
     }
 
     ikMap_->AddLookAtChain("LookAt");
-    ResolveTarget();
 }
 
 bool HumanLookAtIKComponent::IsLoadReady() const
@@ -220,22 +220,7 @@ HumanLookAtIKComponent::ResolveCameraLockOnComponent()
 
 std::shared_ptr<GameObject> HumanLookAtIKComponent::ResolveTarget()
 {
-    if (lookTargetMode == LOOK_TARGET_MODE::LOCK_ON_TARGET
-        || lookTargetMode == LOOK_TARGET_MODE::LOCK_ON_OR_CAMERA_FORWARD)
-    {
-        const std::shared_ptr<CameraLockOnComponent> lockOn_ =
-            ResolveCameraLockOnComponent();
-        if (lockOn_ && lockOn_->IsLockOnEnabled())
-        {
-            if (const std::shared_ptr<GameObject> lockOnTarget_ =
-                lockOn_->GetLockOnTarget())
-            {
-                return lockOnTarget_;
-            }
-        }
-    }
-
-    if (const std::shared_ptr<GameObject> currentTarget_ = target.lock())
+    if (const auto currentTarget_ = target.lock(); currentTarget_ && !currentTarget_->IsPendingDestroy())
     {
         return currentTarget_;
     }
@@ -278,15 +263,44 @@ bool HumanLookAtIKComponent::TryResolveLockOnTargetPosition(XMFLOAT3& targetPosi
         return false;
     }
 
-    const std::shared_ptr<GameObject> lockOnTarget_ = lockOn_->GetLockOnTarget();
-    if (!lockOnTarget_ || !lockOnTarget_->transform)
+    const auto lockOnTarget_ = lockOn_->GetLockOnTarget();
+    if (!lockOnTarget_ || lockOnTarget_->IsPendingDestroy() || !lockOnTarget_->IsCombatReady() ||
+        !lockOnTarget_->transform)
     {
         return false;
     }
 
-    XMFLOAT4X4 targetWorld_;
-    XMStoreFloat4x4(&targetWorld_, lockOnTarget_->transform->GetWorldMatrix());
-    targetPosition_ = Add(GetTranslation(targetWorld_), targetOffset);
+    // 部位を選択中はその注視点を優先し、形態移行後に古い対象の位置を使わない。
+    auto focusTarget_ = lockOn_->GetLockOnFocusTarget();
+    if (focusTarget_ && focusTarget_ != lockOnTarget_ && !focusTarget_->IsPendingDestroy() && focusTarget_->transform)
+    {
+        const auto focus_ = focusTarget_->GetComponent<LockOnTargetComponent>();
+        if (focus_ && focus_->GetCombatOwner() == lockOnTarget_ && focus_->IsAvailable())
+        {
+            targetPosition_ = focus_->GetFocusPosition();
+            return true;
+        }
+    }
+
+    // 人型の本体をロックオンしたときは、足元からの固定オフセットではなく現在の頭を向く。
+    if (const auto targetModel_ = lockOnTarget_->GetComponent<GltfModelCommponennt>();
+        targetModel_ && targetModel_->IsModelReady())
+    {
+        const int headIndex_ = targetModel_->GetNodeIndex("head");
+        if (headIndex_ >= 0)
+        {
+            targetPosition_ = GetTranslation(targetModel_->GetNodes()[headIndex_].worldTransform);
+            return true;
+        }
+    }
+
+    if (const auto focus_ = lockOnTarget_->GetComponent<LockOnTargetComponent>())
+    {
+        targetPosition_ = focus_->GetFocusPosition();
+        return true;
+    }
+
+    targetPosition_ = Add(lockOnTarget_->transform->GetWorldPosition(), targetOffset);
     return true;
 }
 
@@ -409,6 +423,28 @@ void HumanLookAtIKComponent::LateUpdate(float deltaTime_)
     const bool hasTargetPosition_ = ResolveLookTargetPosition(targetPosition_);
     const bool shouldLook_ = lookEnabled && hasTargetPosition_ && IsAllowedAnimationState();
     const LOOK_MODE lookMode_ = GetCurrentLookMode();
+    float facingWeight_ = 0.0f;
+    const auto owner_ = GetGameObject();
+    if (hasTargetPosition_ && owner_ && owner_->transform)
+    {
+        // 水平方向だけで注視範囲を判定し、横を向き切る前にアニメーションの姿勢へ戻す。
+        constexpr float FULL_LOOK_YAW_DEGREES = 45.0f;
+        constexpr float MAX_LOOK_YAW_DEGREES = 70.0f;
+        const auto world_ = owner_->transform->GetWorldMatrix();
+        XMFLOAT3 forward_{};
+        XMStoreFloat3(&forward_, world_.r[2]);
+        forward_.y = 0.0f;
+        XMFLOAT3 toTarget_ = Subtract(targetPosition_, owner_->transform->GetWorldPosition());
+        toTarget_.y = 0.0f;
+
+        const XMFLOAT3 horizontalForward_ = Normalize(forward_);
+        const XMFLOAT3 horizontalTarget_ = Normalize(toTarget_);
+        const float dot_ = horizontalForward_.x * horizontalTarget_.x + horizontalForward_.z * horizontalTarget_.z;
+        const float fullLookDot_ = std::cos(XMConvertToRadians(FULL_LOOK_YAW_DEGREES));
+        const float cutoffDot_ = std::cos(XMConvertToRadians(MAX_LOOK_YAW_DEGREES));
+        const float ratio_ = std::clamp((dot_ - cutoffDot_) / (fullLookDot_ - cutoffDot_), 0.0f, 1.0f);
+        facingWeight_ = ratio_ * ratio_ * (3.0f - 2.0f * ratio_);
+    }
 
     for (size_t chainIndex_ = 0; chainIndex_ < chains_.size(); ++chainIndex_)
     {
@@ -433,15 +469,15 @@ void HumanLookAtIKComponent::LateUpdate(float deltaTime_)
         const float blend_ = 1.0f - std::exp(
             -(std::max)(chain_.lookBlendSpeed, 0.0f) * safeDeltaTime_);
 
-        const float desiredWeight_ = shouldLook_ ? 1.0f : 0.0f;
+        const float desiredWeight_ = shouldLook_ && facingWeight_ > EPSILON ? 1.0f : 0.0f;
         state_.activeWeight += (desiredWeight_ - state_.activeWeight) * blend_;
 
-        if (state_.activeWeight <= EPSILON || !hasTargetPosition_)
+        if (state_.activeWeight <= EPSILON || facingWeight_ <= EPSILON)
         {
             continue;
         }
 
-        ApplyLookChain(chain_, state_, targetPosition_, safeDeltaTime_, lookMode_);
+        ApplyLookChain(chain_, state_, targetPosition_, facingWeight_, lookMode_);
         DrawDebugShapes(chain_, targetPosition_);
     }
 }
@@ -503,11 +539,9 @@ void HumanLookAtIKComponent::ApplyLookChain(
     IKMapComponent::IKChain& chain_,
     LookRuntimeState& state_,
     const XMFLOAT3& targetPosition_,
-    float deltaTime_,
+    float facingWeight_,
     LOOK_MODE lookMode_)
 {
-    (void)deltaTime_;
-
     const std::shared_ptr<GltfModelCommponennt> model_ = model.lock();
     if (!model_)
     {
@@ -677,7 +711,8 @@ void HumanLookAtIKComponent::ApplyLookChain(
         const float angle_ = std::acos(dot_)
             * std::clamp(chainWeight_, 0.0f, 1.0f)
             * std::clamp(chain_.influence, 0.0f, 1.0f)
-            * state_.activeWeight;
+            * state_.activeWeight
+            * facingWeight_;
 
         XMMATRIX nodeWorldRotation_ = nodeWorld_;
         nodeWorldRotation_.r[3] = XMVectorSet(0, 0, 0, 1);
@@ -758,7 +793,7 @@ void HumanLookAtIKComponent::Gui()
 {
     ResolveDependencies();
 
-    ImGui::Checkbox("Look Enabled", &lookEnabled);
+    ImGui::Checkbox(IM_U8("注視IKを有効化###Look Enabled"), &lookEnabled);
     const char* targetModeNames_[] =
     {
         "Target Object",
@@ -767,29 +802,29 @@ void HumanLookAtIKComponent::Gui()
         "LockOn Or Camera Forward"
     };
     int selectedTargetMode_ = static_cast<int>(lookTargetMode);
-    if (ImGui::Combo("Look Target Mode", &selectedTargetMode_, targetModeNames_, IM_ARRAYSIZE(targetModeNames_)))
+    if (ImGui::Combo(IM_U8("注視対象の選び方###Look Target Mode"), &selectedTargetMode_, targetModeNames_, IM_ARRAYSIZE(targetModeNames_)))
     {
         lookTargetMode = static_cast<LOOK_TARGET_MODE>(selectedTargetMode_);
     }
-    ImGui::Checkbox("Idle Only", &idleOnly);
-    ImGui::Checkbox("Show Debug Shapes", &showDebugShapes);
+    ImGui::Checkbox(IM_U8("待機中のみ注視###Idle Only"), &idleOnly);
+    ImGui::Checkbox(IM_U8("デバッグ形状を表示###Show Debug Shapes"), &showDebugShapes);
 
     char targetNameBuffer_[128]{};
     strncpy_s(targetNameBuffer_, targetName.c_str(), sizeof(targetNameBuffer_));
-    if (ImGui::InputText("Target Object", targetNameBuffer_, sizeof(targetNameBuffer_)))
+    if (ImGui::InputText(IM_U8("対象オブジェクト###Target Object"), targetNameBuffer_, sizeof(targetNameBuffer_)))
     {
         SetTargetName(targetNameBuffer_);
     }
 
     char idleStateBuffer_[128]{};
     strncpy_s(idleStateBuffer_, idleStateName.c_str(), sizeof(idleStateBuffer_));
-    if (ImGui::InputText("Idle State", idleStateBuffer_, sizeof(idleStateBuffer_)))
+    if (ImGui::InputText(IM_U8("待機ステート###Idle State"), idleStateBuffer_, sizeof(idleStateBuffer_)))
     {
         idleStateName = idleStateBuffer_;
     }
 
-    ImGui::DragFloat3("Target Offset", &targetOffset.x, 0.01f);
-    ImGui::DragFloat("Camera Forward Distance", &cameraForwardLookDistance, 0.1f, 0.1f, 1000.0f);
+    ImGui::DragFloat3(IM_U8("対象位置の補正（オブジェクト・ロックオンの代替位置）###Target Offset"), &targetOffset.x, 0.01f);
+    ImGui::DragFloat(IM_U8("カメラ前方の注視距離###Camera Forward Distance"), &cameraForwardLookDistance, 0.1f, 0.1f, 1000.0f);
 
     const std::shared_ptr<AnimationControllerComponent> animationController_ = animationController.lock();
 
@@ -833,8 +868,8 @@ void HumanLookAtIKComponent::Gui()
 
     if (showDebugShapes)
     {
-        ImGui::ColorEdit4("Look Chain Color", &debugChainColor.x);
-        ImGui::ColorEdit4("Look Target Color", &debugTargetColor.x);
+        ImGui::ColorEdit4(IM_U8("注視ボーンの表示色###Look Chain Color"), &debugChainColor.x);
+        ImGui::ColorEdit4(IM_U8("注視先の表示色###Look Target Color"), &debugTargetColor.x);
     }
 
     ImGui::TextDisabled("Look chain bones and limits are configured in IKMapComponent.");

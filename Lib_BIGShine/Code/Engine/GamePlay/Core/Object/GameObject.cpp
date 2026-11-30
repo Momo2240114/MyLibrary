@@ -1006,7 +1006,7 @@ void GameObject::Gui()
 
     ImGui::Separator();
 
-    ImGui::SeparatorText(IM_U8("トランスフォーム##GameObject_TransformHeader"));
+    ImGui::SeparatorText("Transform##GameObject_TransformHeader");
     transform->Gui();
     ImGui::TextDisabled(IM_U8("ゲーム制御のコライダーはこの値に追従します。物理シミュレーション対象だけ Physics Controls Transform を有効にしてください。"));
 
@@ -1080,8 +1080,8 @@ void GameObject::Gui()
             ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.4f);
         }
 
-        // ヘッダー表示
-        bool open = ImGui::CollapsingHeader(comp->GetName().c_str());
+        // Inspectorの見出しは登録名と同じ英語表記で表示する。
+        const bool open = ImGui::CollapsingHeader(comp->GetName().c_str());
 
         // ★ コンテキストメニュー（ヘッダーを右クリック）
         if (ImGui::BeginPopupContextItem("ComponentContextMenu"))

@@ -7,7 +7,7 @@
                 "CollisionOwnerObjectName": "TestTarget",
                 "CollisionRole": 3,
                 "ContainmentMode": 0,
-                "DamageMultiplier": 1.2000000476837158,
+                "DamageMultiplier": 1.5,
                 "DebugPrimitiveColor": [
                     0.20000000298023224,
                     1.0,
