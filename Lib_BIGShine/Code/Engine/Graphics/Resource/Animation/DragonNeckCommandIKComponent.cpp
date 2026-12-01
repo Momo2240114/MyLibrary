@@ -850,47 +850,47 @@ void DragonNeckCommandIKComponent::Gui()
 
     char chainNameBuffer_[64];
     strncpy_s(chainNameBuffer_, chainName.c_str(), sizeof(chainNameBuffer_));
-    if (ImGui::InputText("Chain Name", chainNameBuffer_, sizeof(chainNameBuffer_)))
+    if (ImGui::InputText(IM_U8("IKチェーン名###Chain Name"), chainNameBuffer_, sizeof(chainNameBuffer_)))
     {
         chainName = chainNameBuffer_;
     }
 
     char mouthNodeNameBuffer_[64];
     strncpy_s(mouthNodeNameBuffer_, mouthNodeName.c_str(), sizeof(mouthNodeNameBuffer_));
-    if (ImGui::InputText("Mouth Node", mouthNodeNameBuffer_, sizeof(mouthNodeNameBuffer_)))
+    if (ImGui::InputText(IM_U8("口のノード###Mouth Node"), mouthNodeNameBuffer_, sizeof(mouthNodeNameBuffer_)))
     {
         mouthNodeName = mouthNodeNameBuffer_;
         mouthNodeIndex = model ? model->GetNodeIndex(mouthNodeName.c_str()) : -1;
     }
 
-    ImGui::DragFloat3("Local Forward Axis", &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
+    ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
 
     ImGui::SeparatorText("Action");
     char actionCategoryBuffer_[64];
     strncpy_s(actionCategoryBuffer_, actionCategory.c_str(), sizeof(actionCategoryBuffer_));
-    if (ImGui::InputText("Action Category", actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
+    if (ImGui::InputText(IM_U8("アクションのカテゴリ###Action Category"), actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
     {
         actionCategory = actionCategoryBuffer_;
         RegisterActions();
     }
 
-    if (ImGui::Checkbox("Register Global Actions", &registerGlobalActions))
+    if (ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global Actions"), &registerGlobalActions))
     {
         RegisterActions();
     }
 
-    ImGui::DragFloat("Action Duration", &actionDuration, 0.01f, 0.0f, 30.0f);
-    ImGui::DragFloat("Action Blend In", &actionBlendInTime, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Action Blend Out", &actionBlendOutTime, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Action Yaw", &actionYawDegrees, 0.5f, 0.0f, 180.0f);
-    ImGui::DragFloat("Sweep Start Yaw", &actionSweepStartYawDegrees, 0.5f, -180.0f, 180.0f);
-    ImGui::DragFloat("Sweep End Yaw", &actionSweepEndYawDegrees, 0.5f, -180.0f, 180.0f);
-    ImGui::DragFloat3("World Target", &actionWorldTargetPosition.x, 0.1f);
+    ImGui::DragFloat(IM_U8("アクションの時間###Action Duration"), &actionDuration, 0.01f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("開始時のブレンド時間###Action Blend In"), &actionBlendInTime, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("終了時のブレンド時間###Action Blend Out"), &actionBlendOutTime, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("動作中の左右角###Action Yaw"), &actionYawDegrees, 0.5f, 0.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("なぎ払い開始時の左右角###Sweep Start Yaw"), &actionSweepStartYawDegrees, 0.5f, -180.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("なぎ払い終了時の左右角###Sweep End Yaw"), &actionSweepEndYawDegrees, 0.5f, -180.0f, 180.0f);
+    ImGui::DragFloat3(IM_U8("ワールド座標の対象位置###World Target"), &actionWorldTargetPosition.x, 0.1f);
 
     ImGui::SeparatorText("Target Object Look");
     char lookTargetObjectNameBuffer_[64];
     strncpy_s(lookTargetObjectNameBuffer_, lookTargetObjectName.c_str(), sizeof(lookTargetObjectNameBuffer_));
-    if (ImGui::InputText("Look Target Object", lookTargetObjectNameBuffer_, sizeof(lookTargetObjectNameBuffer_)))
+    if (ImGui::InputText(IM_U8("注視するオブジェクト###Look Target Object"), lookTargetObjectNameBuffer_, sizeof(lookTargetObjectNameBuffer_)))
     {
         lookTargetObjectName = lookTargetObjectNameBuffer_;
         if (lookTargetObjectMode)
@@ -898,17 +898,17 @@ void DragonNeckCommandIKComponent::Gui()
             SetTargetObjectLookMode(true);
         }
     }
-    if (ImGui::Checkbox("Look Target Object Mode", &lookTargetObjectMode))
+    if (ImGui::Checkbox(IM_U8("注視対象の指定方式###Look Target Object Mode"), &lookTargetObjectMode))
     {
         SetTargetObjectLookMode(lookTargetObjectMode);
     }
-    ImGui::DragFloat("Look Blend In", &lookTargetBlendInTime, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat3("Look Target Offset", &lookTargetObjectOffset.x, 0.05f);
-    ImGui::DragFloat("Look Base Yaw", &lookTargetYawOffsetDegrees, 0.5f, -180.0f, 180.0f);
-    ImGui::DragFloat("Look Base Pitch", &lookTargetPitchOffsetDegrees, 0.5f, -90.0f, 90.0f);
-    ImGui::DragFloat("Look Max Yaw", &lookTargetMaxYawDegrees, 0.5f, 0.0f, 180.0f);
-    ImGui::DragFloat("Look Max Pitch", &lookTargetMaxPitchDegrees, 0.5f, 0.0f, 90.0f);
-    ImGui::DragFloat("Follow Speed", &followSpeed, 0.1f, 0.1f, 30.0f);
+    ImGui::DragFloat(IM_U8("注視開始時のブレンド時間###Look Blend In"), &lookTargetBlendInTime, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat3(IM_U8("注視点の位置補正###Look Target Offset"), &lookTargetObjectOffset.x, 0.05f);
+    ImGui::DragFloat(IM_U8("注視の基準左右角###Look Base Yaw"), &lookTargetYawOffsetDegrees, 0.5f, -180.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("注視の基準上下角###Look Base Pitch"), &lookTargetPitchOffsetDegrees, 0.5f, -90.0f, 90.0f);
+    ImGui::DragFloat(IM_U8("注視の左右角上限###Look Max Yaw"), &lookTargetMaxYawDegrees, 0.5f, 0.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("注視の上下角上限###Look Max Pitch"), &lookTargetMaxPitchDegrees, 0.5f, 0.0f, 90.0f);
+    ImGui::DragFloat(IM_U8("追従速度###Follow Speed"), &followSpeed, 0.1f, 0.1f, 30.0f);
     ImGui::Text("Target Yaw: %.2f", targetYawDegrees);
     ImGui::Text("Target Pitch: %.2f", targetPitchDegrees);
     ImGui::Text("Current Yaw: %.2f", currentYawDegrees);

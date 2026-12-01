@@ -3508,7 +3508,7 @@ void PlayerControllerComponent::Gui()
 
     ImGui::SeparatorText("Debug Change Action");
 
-    if (ImGui::BeginCombo("Action", GetPlayerActionName(debugSelectedAction)))
+    if (ImGui::BeginCombo(IM_U8("アクション###Action"), GetPlayerActionName(debugSelectedAction)))
     {
         constexpr PLAYER_ACTION actions_[] =
         {
@@ -4362,6 +4362,8 @@ void PlayerControllerComponent::NotifySkillStarted(PLAYER_ACTION action_)
     if (const auto* definition_ = GetSkillDefinition(action_))
     {
         skillCooldowns[definition_->name] = definition_->cooldown;
+        lastStartedSkillAction = action_;
+        ++skillStartCount;
     }
 }
 

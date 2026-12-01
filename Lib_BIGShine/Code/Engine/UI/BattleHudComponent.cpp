@@ -3,6 +3,7 @@
 #include "UIWidgetComponent.h"
 #include "UIProgressBarComponent.h"
 #include "UIVisualEffectComponent.h"
+#include "GameMenuComponent.h"
 #include "UITextComponent.h"
 #include "UIMotionComponent.h"
 #include "UISpriteSheetComponent.h"
@@ -11,6 +12,7 @@
 #include "Engine/GamePlay/Core/Object/GameObject.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Engine/GamePlay/System/AttackSystem.h"
+#include "Engine/GamePlay/System/JustGuardSystem.h"
 #include "Engine/GamePlay/Combat/HealthComponent.h"
 #include "Engine/GamePlay/Input/KeyConfig.h"
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
@@ -25,11 +27,17 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <string_view>
 #include <utility>
 
 namespace
 {
     constexpr float DAMAGE_POPUP_LIFETIME = 0.78f;
+    constexpr int BARRIER_CRACK_STAGE_COUNT = 4;
+    constexpr float HUD_BRIGHTNESS = 1.15f;
+    constexpr float SKILL_FLASH_DURATION = 0.42f;
+    constexpr float BUTTON_FLASH_DURATION = 0.15f;
+    constexpr float SKILL_READY_PULSE_DURATION = 0.32f;
     // 装備の分類に対応した素材を選び、登録されていないスキルは空欄へ戻す。
     const char* SkillIcon(const PlayerSkillDefinition* definition_)
     {
@@ -119,8 +127,9 @@ void BattleHudComponent::ResolveElements()
     damagePopups = {};
     nextDamagePopup = 0;
     damageSparkSource.reset();
-    elements.reserve(80);
-    elementIndices.reserve(80);
+    barrierPopupSource.reset();
+    elements.reserve(112);
+    elementIndices.reserve(112);
     for (const auto& object_ : GetManager().GetObjects())
     {
         if (!object_ || object_->IsPendingDestroy())
@@ -203,7 +212,8 @@ void BattleHudComponent::ApplyElement(HudElement& element_, float alpha_, float 
         return;
     }
     const auto& name_ = object_->GetName();
-    const float scale_ = element_.group == 1 ? bossScale : element_.group == 2 ? playerScale : guideScale;
+    const bool menuHint_ = name_.starts_with("HudGuideMenu");
+    const float scale_ = element_.group == 1 ? bossScale : element_.group == 2 ? playerScale : menuHint_ ? 1.0f : guideScale;
     auto& rect_ = widget_->GetRectTransform();
     const auto previousPosition_ = rect_.anchoredPosition;
     const auto previousSize_ = rect_.sizeDelta;
@@ -223,8 +233,7 @@ void BattleHudComponent::ApplyElement(HudElement& element_, float alpha_, float 
     }
     else if (name_ == "HudGuideRoot")
     {
-        rect_.anchoredPosition = guideDevice == InputDisplayDevice::KEYBOARD_MOUSE ?
-        DirectX::XMFLOAT2{guidePosition.x + 80.0f,guidePosition.y - 60.0f} : guidePosition;
+        rect_.anchoredPosition = element_.runtimeLayout ? position_ : guidePosition;
     }
     else if (name_ == "BossHealthFrame" || name_ == "BossHealthAwakened")
     {
@@ -232,7 +241,7 @@ void BattleHudComponent::ApplyElement(HudElement& element_, float alpha_, float 
     }
     if (name_.find("SkillIcon") != std::string::npos || name_.find("CooldownMask") != std::string::npos || name_.find("ReadyFrame") != std::string::npos)
     {
-        rect_.localScale = { iconScale,iconScale };
+        rect_.localScale = {iconScale,iconScale};
     }
     else if (name_.find("CooldownText") != std::string::npos)
     {
@@ -240,7 +249,8 @@ void BattleHudComponent::ApplyElement(HudElement& element_, float alpha_, float 
     }
     else if (element_.group == 3 && !element_.text.expired())
     {
-        rect_.localScale = { labelScale,labelScale };
+        const float textScale_ = menuHint_ ? 1.0f : labelScale;
+        rect_.localScale = { textScale_,textScale_ };
     }
     // 色のフェードだけで配置を無効化せず、座標や倍率が変わった場合だけ更新を通知する。
     if (previousPosition_.x != rect_.anchoredPosition.x || previousPosition_.y != rect_.anchoredPosition.y ||
@@ -256,6 +266,10 @@ void BattleHudComponent::ApplyElement(HudElement& element_, float alpha_, float 
         if (name_.find("Flash") != std::string::npos || name_.find("EdgeHighlight") != std::string::npos)
         {
             color_ = sprite_->GetColor();
+        }
+        else if (element_.group != 3)
+        {
+            brightness_ *= HUD_BRIGHTNESS;
         }
         color_.x *= brightness_;
         color_.y *= brightness_;
@@ -421,6 +435,37 @@ void BattleHudComponent::SetGuideLayout(const std::string& name_, DirectX::XMFLO
     }
 }
 
+void BattleHudComponent::SetGuideBand(const std::string& name_, DirectX::XMFLOAT2 leadingEdge_, float width_, bool left_, float alpha_)
+{
+    if (auto* element_ = FindElement(name_))
+    {
+        element_->runtimeLayout = true;
+        element_->runtimePosition = {leadingEdge_.x + (left_ ? -0.5f : 0.5f) * width_, leadingEdge_.y};
+        element_->runtimeSize = {width_, 40.0f};
+        if (const auto sprite_ = element_->sprite.lock(); sprite_ && (sprite_->GetCatSize().x < 0.0f) != left_)
+        {
+            const auto size_ = sprite_->GetTextureSize();
+            sprite_->SetUVRect(left_ ? size_.x : 0.0f, 0.0f, left_ ? -size_.x : size_.x, size_.y);
+        }
+        ApplyElement(*element_, alpha_);
+    }
+}
+
+void BattleHudComponent::SetGuideLabel(const std::string& name_, DirectX::XMFLOAT2 position_, DirectX::XMFLOAT2 size_, bool left_, float alpha_)
+{
+    if (auto* element_ = FindElement(name_))
+    {
+        element_->runtimeLayout = true;
+        element_->runtimePosition = position_;
+        element_->runtimeSize = size_;
+        if (const auto text_ = element_->text.lock())
+        {
+            text_->SetRuntimeHorizontalAlign(left_ ? UI_TEXT_HORIZONTAL_ALIGN::RIGHT : UI_TEXT_HORIZONTAL_ALIGN::LEFT);
+        }
+        ApplyElement(*element_, alpha_);
+    }
+}
+
 const InputCombo& BattleHudComponent::GetGuideBinding(const std::string& action_)
 {
     const auto iterator_ = actionBindings.find(action_);
@@ -431,7 +476,8 @@ const InputCombo& BattleHudComponent::GetGuideBinding(const std::string& action_
     return actionBindings.emplace(action_,InputIconAtlas::FindBinding(action_,guideDevice)).first->second;
 }
 
-const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_, const InputCombo& combo_, float alpha_, DirectX::XMFLOAT2 position_, float size_)
+const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_, const InputCombo& combo_, float alpha_, DirectX::XMFLOAT2 position_, float size_,
+    bool singleBadge_, float brightness_)
 {
     auto& visual_ = bindingVisuals[prefix_];
     const bool changed_ = !visual_.initialized || visual_.combo.size() != combo_.size() ||
@@ -444,10 +490,17 @@ const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_
         visual_.combo = combo_;
         visual_.icons = {};
         visual_.fallback.clear();
+        if (!visual_.initialized)
+        {
+            for (std::size_t index_ = 0; index_ < visual_.names.size(); ++index_)
+            {
+                visual_.names[index_] = prefix_ + (index_ == 0 ? "" : std::to_string(index_));
+            }
+        }
         bool missing_ = combo_.empty() || combo_.size() > visual_.icons.size();
         for (std::size_t index_ = 0; index_ < combo_.size() && index_ < visual_.icons.size(); ++index_)
         {
-            const std::string name_ = prefix_ + (index_ == 0 ? "" : std::to_string(index_));
+            const auto& name_ = visual_.names[index_];
             if (const auto element_ = FindElement(name_))
             {
                 if (const auto sprite_ = element_->sprite.lock())
@@ -457,7 +510,6 @@ const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_
             }
             missing_ |= !visual_.icons[index_];
         }
-        // 複合入力は画像に加えてAND関係を文字でも示す。未収録キーだけの場合も操作名を失わない。
         if (missing_ || combo_.size() > 1)
         {
             for (const auto& unit_ : combo_)
@@ -478,9 +530,10 @@ const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_
     }
     for (std::size_t index_ = 0; index_ < visual_.icons.size(); ++index_)
     {
-        const std::string name_ = prefix_ + (index_ == 0 ? "" : std::to_string(index_));
+        const auto& name_ = visual_.names[index_];
         SetGuideLayout(name_,{position_.x + static_cast<float>(index_) * (size_ + 4.0f),position_.y},{size_,size_});
-        SetAlpha(name_,visual_.icons[index_] ? alpha_ : 0.0f);
+        const bool showIcon_ = visual_.icons[index_] && (!singleBadge_ || (index_ == 0 && combo_.size() == 1));
+        SetAlpha(name_,showIcon_ ? alpha_ : 0.0f,brightness_);
     }
     return visual_.fallback;
 }
@@ -514,6 +567,7 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
     {
         actionBindings.clear();
         bindingVisuals.clear();
+        menuAction.clear();
         observedBindingsRevision = keys_.GetBindingsRevision();
         for (auto& cache_ : guideDisplayCache)
         {
@@ -523,34 +577,70 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
         }
     }
     const bool keyboard_ = guideDevice == InputDisplayDevice::KEYBOARD_MOUSE;
-    bool skillHeld_ = previewDevice > 0 && previewSkillPalette;
-    bool hasKeyboardModifier_ = false;
+    skillFlashRemaining = (std::max)(0.0f, skillFlashRemaining - deltaTime_);
+    const auto skillStartCount_ = player_ ? player_->GetSkillStartCount() : 0;
+    if (skillFlashPlayer.lock() != player_ || !player_)
+    {
+        skillFlashPlayer = player_;
+        observedSkillStartCount = skillStartCount_;
+        skillFlashRemaining = 0.0f;
+        for (auto& cache_ : guideDisplayCache)
+        {
+            cache_.cooldownTenths = -1.0f;
+            cache_.readyPulse = 0.0f;
+        }
+    }
+    else if (observedSkillStartCount != skillStartCount_)
+    {
+        observedSkillStartCount = skillStartCount_;
+        skillFlashSlot = PlayerSkillLoadout::GetSlotIndex(player_->GetLastStartedSkillAction());
+        skillFlashRemaining = SKILL_FLASH_DURATION;
+    }
+
+    std::array<const PlayerSkillInputBinding*, PlayerSkillLoadout::SLOT_COUNT> skillBindings_{};
+    bool skillHeld_ = !keyboard_ && previewDevice > 0 && previewSkillPalette;
     if (player_)
     {
         for (const auto& binding_ : player_->GetSkillInputBindings())
         {
-            const auto& modifier_ = GetGuideBinding(binding_.modifierAction);
-            hasKeyboardModifier_ |= !modifier_.empty();
-            if (!modifier_.empty())
+            if (binding_.slotIndex < 0 || binding_.slotIndex >= static_cast<int>(skillBindings_.size()) ||
+                GetGuideBinding(binding_.modifierAction).empty() || GetGuideBinding(binding_.triggerAction).empty())
             {
-                skillHeld_ |= keys_.ActionPressed(binding_.modifierAction);
+                continue;
+            }
+            const bool held_ = keys_.ActionPressed(binding_.modifierAction);
+            if (keyboard_ && !held_)
+            {
+                continue;
+            }
+            skillHeld_ |= held_;
+            auto& selected_ = skillBindings_[binding_.slotIndex];
+            const bool previousHeld_ = selected_ && keys_.ActionPressed(selected_->modifierAction);
+            if (!selected_ || (held_ && !previousHeld_) || (held_ == previousHeld_ && binding_.priority > selected_->priority))
+            {
+                selected_ = &binding_;
             }
         }
     }
-    // キーボード修飾キーが未設定なら既存の直接スキル入力を併記し、ゲームの設定を補完しない。
-    const bool directSkills_ = keyboard_ && !hasKeyboardModifier_;
-    paletteAlpha = Approach(paletteAlpha,skillHeld_ ? 1.0f : 0.0f,deltaTime_,paletteFadeDuration);
+    paletteAlpha = Approach(paletteAlpha,!keyboard_ && skillHeld_ ? 1.0f : 0.0f,deltaTime_,paletteFadeDuration);
     const float alpha_ = hudAlpha * guideOpacity * guideDeviceAlpha;
+    const bool expanded_ = !keyboard_ && paletteAlpha >= 0.5f;
+    // 同じスキルWidgetを移動し、縮小表示と展開表示が重ならないよう中間で切り替える。
+    const float normalAlpha_ = alpha_ * (keyboard_ ? 1.0f : std::clamp(1.0f - paletteAlpha * 2.0f,0.0f,1.0f));
+    const float skillAlpha_ = keyboard_ ? alpha_ : alpha_ * std::abs(paletteAlpha * 2.0f - 1.0f);
+    const float extraScale_ = (std::max)(0.0f, guideScale - 1.0f);
+    const DirectX::XMFLOAT2 rootPosition_{
+        guidePosition.x + (keyboard_ ? 128.0f : 0.0f) - (keyboard_ ? 182.0f : 316.0f) * extraScale_,
+        guidePosition.y - 200.0f * extraScale_};
+    SetGuideLayout("HudGuideRoot",rootPosition_,{0,0});
     SetAlpha("HudGuideRoot",alpha_);
-    SetGuideLayout("HudGuideBackground",
-        keyboard_ ? DirectX::XMFLOAT2{0,-72} : DirectX::XMFLOAT2{-100,17},
-        keyboard_ ? DirectX::XMFLOAT2{400,336} : DirectX::XMFLOAT2{238,282});
-    SetAlpha("HudGuideBackground",alpha_);
+    SetAlpha("HudGuideBackground",0.0f);
+
     const auto mode_ = GetManager().GetGameModeManager();
     const bool controlLocked_ = !player_ || !player_->IsEnabled() || (mode_ && (mode_->IsPlayerControlLocked() || mode_->IsGameplayLocked()));
-    const std::array<const char*, 4> actions_ = { "Player.StrongAttack", "Player.WeakAttack", "Player.JustGuard", "Player.Jump" };
-    const std::array<const char*, 4> labels_ = { "強攻撃", "弱攻撃", "パリィ", "ジャンプ" };
-    const std::array<PLAYER_ACTION, 4> states_ = { PLAYER_ACTION::STRONG_ATTACK,PLAYER_ACTION::WEAK_ATTACK,PLAYER_ACTION::JUST_GUARD,PLAYER_ACTION::JUMP };
+    static const std::array<std::string, 4> ACTIONS = {"Player.StrongAttack","Player.WeakAttack","Player.JustGuard","Player.Jump"};
+    const std::array<const char*, 4> labels_ = {"強攻撃","弱攻撃","パリィ","ジャンプ"};
+    const std::array<PLAYER_ACTION, 4> states_ = {PLAYER_ACTION::STRONG_ATTACK,PLAYER_ACTION::WEAK_ATTACK,PLAYER_ACTION::JUST_GUARD,PLAYER_ACTION::JUMP};
     const auto currentAction_ = player_ ? player_->GetCurrentAction() : PLAYER_ACTION::NONE;
     const auto owner_ = player_ ? player_->GetGameObject() : nullptr;
     const auto health_ = owner_ ? owner_->GetComponent<HealthComponent>() : nullptr;
@@ -561,155 +651,183 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
     {
         blackboard_->GetBool(PlayerBlackboardCategory::PLAYER,PlayerBlackboardKey::CAN_COMBO,comboOpen_);
     }
-    // 操作名ではなく、現在の割り当てに含まれる物理フェイスボタンから十字位置を決める。
-    const auto facePosition_ = [](const InputCombo& combo_, std::size_t index_) -> DirectX::XMFLOAT2
+
+    std::array<DirectX::XMFLOAT2, 4> normalPositions_{};
+    std::array<DirectX::XMFLOAT2, 4> skillPositions_{};
+    // フェイスボタンへの再割り当てを反映し、重複やフェイス以外の入力は左の行へ逃がす。
+    const auto facePosition_ = [](const InputCombo& combo_, const auto& used_, std::size_t index_) -> DirectX::XMFLOAT2
     {
+        const auto position_ = [](PadCode code_) -> DirectX::XMFLOAT2
+        {
+            switch (code_)
+            {
+            case PadCode::Y: return {-152,-76};
+            case PadCode::X: return {-244,16};
+            case PadCode::B: return {-60,16};
+            case PadCode::A: return {-152,108};
+            default: return {};
+            }
+        };
         for (const auto& unit_ : combo_)
         {
-            switch (static_cast<PadCode>(unit_.code))
+            const auto face_ = position_(static_cast<PadCode>(unit_.code));
+            if (face_.x != 0.0f && std::none_of(used_.begin(), used_.begin() + index_, [face_](const auto& earlier_)
+                { return earlier_.x == face_.x && earlier_.y == face_.y; }))
             {
-            case PadCode::Y: return {-100,-85};
-            case PadCode::X: return {-185,0};
-            case PadCode::B: return {-15,0};
-            case PadCode::A: return {-100,85};
-            default: break;
+                return face_;
             }
         }
-        // フェイス以外への再割当は十字へ偽装せず、左側の独立した行へ表示する。
-        return {-390,-100 + static_cast<float>(index_) * 70.0f};
+        return {-445,-106.0f + static_cast<float>(index_) * 72.0f};
     };
-    for (std::size_t index_ = 0; index_ < actions_.size(); ++index_)
+
+    struct GuideNames
     {
-        const std::string prefix_ = "HudGuide" + std::to_string(index_);
-        auto& cache_ = guideDisplayCache[index_];
-        const auto& normalBinding_ = GetGuideBinding(actions_[index_]);
-        auto position_ = keyboard_ ? DirectX::XMFLOAT2{-160,-220 + static_cast<float>(index_) * 40.0f} : facePosition_(normalBinding_,index_);
-        // 同じフェイスへの重複割当は独立行へ逃がし、複数の操作名を重ねて描かない。
-        if (!keyboard_)
+        std::string button;
+        std::string label;
+        std::string band;
+        std::string highlight;
+        std::string skillButton;
+        std::string skillBand;
+        std::string skillLabel;
+        std::string skillKeyText;
+        std::string skillIcon;
+        std::string cooldownMask;
+        std::string cooldownText;
+        std::string readyFrame;
+    };
+    static const auto GUIDE_NAMES = []
+    {
+        std::array<GuideNames, 4> names_{};
+        for (std::size_t index_ = 0; index_ < names_.size(); ++index_)
         {
-            for (std::size_t previousIndex_ = 0; previousIndex_ < index_; ++previousIndex_)
-            {
-                const auto previousPosition_ = facePosition_(GetGuideBinding(actions_[previousIndex_]),previousIndex_);
-                if (previousPosition_.x == position_.x && previousPosition_.y == position_.y)
-                {
-                    position_ = {-390,-100 + static_cast<float>(index_) * 70.0f};
-                    break;
-                }
-            }
+            const auto prefix_ = "HudGuide" + std::to_string(index_);
+            names_[index_] = {
+                prefix_ + "Button",prefix_ + "Label",prefix_ + "Band",
+                prefix_ + "Highlight",prefix_ + "SkillButton",prefix_ + "SkillBand",
+                prefix_ + "SkillLabel",prefix_ + "SkillKeyText",prefix_ + "SkillIcon",
+                prefix_ + "CooldownMask",prefix_ + "CooldownText",prefix_ + "ReadyFrame"};
         }
-        const float normalAlpha_ = alpha_ * (directSkills_ ? 1.0f : 1.0f - paletteAlpha);
+        return names_;
+    }();
+    for (std::size_t index_ = 0; index_ < ACTIONS.size(); ++index_)
+    {
+        const auto& names_ = GUIDE_NAMES[index_];
+        auto& cache_ = guideDisplayCache[index_];
+        const float row_ = static_cast<float>(index_);
+        const auto& normalBinding_ = GetGuideBinding(ACTIONS[index_]);
+        const auto position_ = keyboard_ ? DirectX::XMFLOAT2{-33,-396.0f + row_ * 46.0f} : facePosition_(normalBinding_,normalPositions_,index_);
+        normalPositions_[index_] = position_;
+        const bool normalLeft_ = !keyboard_ && position_.x < -152.0f;
+        const float normalDirection_ = normalLeft_ ? -1.0f : 1.0f;
         const bool ready_ = !controlLocked_ && !dead_ && player_->CanDisplayActionReady(states_[index_]);
         const bool active_ = !controlLocked_ && !dead_ && (currentAction_ == states_[index_] ||
             (index_ == 0 && (currentAction_ == PLAYER_ACTION::AIR_STRONG_ATTACK || currentAction_ == PLAYER_ACTION::STRONG_CHARGE_ATTACK || currentAction_ == PLAYER_ACTION::AIR_STRONG_CHARGE_ATTACK)) ||
             (index_ == 1 && currentAction_ == PLAYER_ACTION::AIR_WEAK_ATTACK));
-        const auto& fallback_ = PresentBinding(prefix_ + "Button",normalBinding_,normalAlpha_ * (ready_ || active_ ? 1.0f : 0.4f),position_,keyboard_ ? 36.0f : 46.0f);
+        cache_.buttonFlash = !controlLocked_ && !dead_ && normalAlpha_ > 0.0f && keys_.ActionPressedIn(ACTIONS[index_]) ? BUTTON_FLASH_DURATION :
+            (std::max)(0.0f, cache_.buttonFlash - deltaTime_);
+        const float buttonFlash_ = cache_.buttonFlash / BUTTON_FLASH_DURATION;
+        const auto& fallback_ = PresentBinding(names_.button,normalBinding_,normalAlpha_ * (ready_ || active_ ? 1.0f : 0.76f),
+            position_,36.0f,true,1.0f + buttonFlash_ * 0.30f);
         if (!cache_.normalInitialized || cache_.comboOpen != comboOpen_)
         {
-            SetText(prefix_ + "Label",fallback_ + (index_ == 1 && comboOpen_ ? "連撃受付" : labels_[index_]));
+            SetText(names_.label,fallback_ + (index_ == 1 && comboOpen_ ? "連撃受付" : labels_[index_]));
             cache_.normalInitialized = true;
             cache_.comboOpen = comboOpen_;
         }
-        SetGuideLayout(prefix_ + "Label",keyboard_ ? DirectX::XMFLOAT2{80,position_.y} : DirectX::XMFLOAT2{position_.x,position_.y + 43},keyboard_ ? DirectX::XMFLOAT2{200,36} : DirectX::XMFLOAT2{160,38});
-        SetGuideLayout(prefix_ + "Highlight",position_,{52,52});
-        SetAlpha(prefix_ + "Label",normalAlpha_,ready_ || active_ ? 1.0f : 0.85f);
-        SetAlpha(prefix_ + "Highlight",normalAlpha_ * (active_ || (ready_ && keys_.ActionPressed(actions_[index_])) ? 1.0f : 0.0f));
+        SetGuideBand(names_.band,{position_.x - normalDirection_ * 18.0f,position_.y},keyboard_ ? 233.0f : 204.0f,normalLeft_,normalAlpha_);
+        SetGuideLabel(names_.label,{position_.x + normalDirection_ * 98.0f,position_.y},{150,36},normalLeft_,normalAlpha_);
+        SetGuideLayout(names_.highlight,position_,{44,44});
+        SetAlpha(names_.highlight,normalAlpha_ * (std::max)(buttonFlash_,active_ ? 0.45f : 0.0f));
 
-        // 4枠目も直接入力と複合入力で共通表示し、回復の待ち時間を確認できるようにする。
-        const float skillAlpha_ = alpha_ * (directSkills_ ? 1.0f : paletteAlpha);
-        if (skillAlpha_ <= 0.0f)
+        const auto* binding_ = skillBindings_[index_];
+        const auto skillAction_ = PlayerSkillLoadout::GetSlotAction(index_);
+        const auto* definition_ = player_ ? player_->GetSkillDefinition(skillAction_) : nullptr;
+        static const std::array<std::string, 4> DIRECT_SKILL_ACTIONS = {"Player.SkillA","Player.SkillB","Player.SkillC","Player.SkillD"};
+        const std::string& inputAction_ = binding_ ? binding_->triggerAction : DIRECT_SKILL_ACTIONS[index_];
+        const auto& trigger_ = GetGuideBinding(inputAction_);
+        const bool useChord_ = binding_ && (keyboard_ || binding_->modifierAction != "Player.SkillModifier");
+        const auto chordKey_ = useChord_ ? binding_->modifierAction + "+" + inputAction_ : std::string{};
+        const auto& bindingKey_ = useChord_ ? chordKey_ : inputAction_;
+        if (useChord_ && !actionBindings.contains(bindingKey_))
         {
-            for (const char* suffix_ : {"SkillIcon","SkillLabel","CooldownMask","CooldownText","ReadyFrame","SkillButton","SkillButton1","SkillButton2","SkillButton3"})
-            {
-                SetAlpha(prefix_ + suffix_,0.0f);
-            }
-            continue;
+            auto chord_ = GetGuideBinding(binding_->modifierAction);
+            chord_.insert(chord_.end(),trigger_.begin(),trigger_.end());
+            actionBindings.emplace(bindingKey_,std::move(chord_));
         }
-        const PlayerSkillInputBinding* selectedBinding_ = nullptr;
-        if (player_ && !directSkills_)
+        const auto& skillCombo_ = useChord_ ? actionBindings.at(bindingKey_) : trigger_;
+        if (!keyboard_ && expanded_)
         {
-            for (const auto& binding_ : player_->GetSkillInputBindings())
-            {
-                if (binding_.triggerAction != actions_[index_] || binding_.slotIndex < 0 || binding_.slotIndex >= static_cast<int>(PlayerSkillLoadout::SLOT_COUNT) || GetGuideBinding(binding_.modifierAction).empty())
-                {
-                    continue;
-                }
-                const bool held_ = keys_.ActionPressed(binding_.modifierAction);
-                const bool previousHeld_ = selectedBinding_ && keys_.ActionPressed(selectedBinding_->modifierAction);
-                if (!selectedBinding_ || (held_ && !previousHeld_) || (held_ == previousHeld_ && binding_.priority > selectedBinding_->priority))
-                {
-                    selectedBinding_ = &binding_;
-                }
-            }
+            skillPositions_[index_] = facePosition_(trigger_,skillPositions_,index_);
         }
-        if (!directSkills_ && !selectedBinding_)
+        else
         {
-            for (const char* suffix_ : {"SkillIcon","SkillLabel","CooldownMask","CooldownText","ReadyFrame","SkillButton","SkillButton1","SkillButton2","SkillButton3"})
-            {
-                SetAlpha(prefix_ + suffix_,0.0f);
-            }
-            continue;
+            skillPositions_[index_] = keyboard_ ? DirectX::XMFLOAT2{-83,4.0f + 54.0f * row_} : DirectX::XMFLOAT2{-240.0f + 58.0f * row_,-168};
         }
-        const int slot_ = directSkills_ ? static_cast<int>(index_) : selectedBinding_ ? selectedBinding_->slotIndex : -1;
-        const auto skillAction_ = slot_ >= 0 ? PlayerSkillLoadout::GetSlotAction(static_cast<std::size_t>(slot_)) : PLAYER_ACTION::NONE;
-        const auto definition_ = player_ && slot_ >= 0 ? player_->GetSkillDefinition(skillAction_) : nullptr;
-        // 入力定義は設定変更時に解決済み。ModifierとTriggerの両方を共通のアイコン表示へ渡す。
-        const std::string bindingKey_ = directSkills_ ? std::string("Player.Skill") + static_cast<char>('A' + index_) : selectedBinding_ ? selectedBinding_->modifierAction + "+" + selectedBinding_->triggerAction : "";
-        if (!cache_.skillInitialized || cache_.skillBinding != bindingKey_)
+        const auto skillPosition_ = skillPositions_[index_];
+        const bool skillLeft_ = expanded_ && skillPosition_.x < -152.0f;
+        const float skillDirection_ = skillLeft_ ? -1.0f : 1.0f;
+        const float iconSize_ = expanded_ ? 68.0f : 44.0f;
+        const bool showSkillName_ = keyboard_ || expanded_;
+        const DirectX::XMFLOAT2 skillButtonPosition_ = keyboard_ ? DirectX::XMFLOAT2{-33,skillPosition_.y} :
+            DirectX::XMFLOAT2{skillPosition_.x,skillPosition_.y + (expanded_ ? 40.0f : 26.0f)};
+        const auto& skillFallback_ = PresentBinding(names_.skillButton,skillCombo_,skillAlpha_,skillButtonPosition_,
+            keyboard_ || expanded_ ? 34.0f : 26.0f,true);
+        const std::string_view skillName_ = definition_ ? std::string_view(definition_->name) : "未設定";
+        if (!cache_.skillInitialized || cache_.skillName != skillName_ || cache_.skillBinding != bindingKey_)
         {
-            InputCombo skillCombo_;
-            if (directSkills_)
+            if (cache_.skillName != skillName_)
             {
-                skillCombo_ = GetGuideBinding(bindingKey_);
+                cache_.cooldownTenths = -1.0f;
+                cache_.readyPulse = 0.0f;
             }
-            else if (selectedBinding_)
-            {
-                skillCombo_ = GetGuideBinding(selectedBinding_->modifierAction);
-                const auto& trigger_ = GetGuideBinding(selectedBinding_->triggerAction);
-                if (trigger_.empty())
-                {
-                    skillCombo_.clear();
-                }
-                else
-                {
-                    skillCombo_.insert(skillCombo_.end(),trigger_.begin(),trigger_.end());
-                }
-            }
-            actionBindings[prefix_ + "SkillCombo"] = std::move(skillCombo_);
-            cache_.skillBinding = bindingKey_;
-            cache_.skillInitialized = false;
-        }
-        const auto skillPosition_ = directSkills_ ? DirectX::XMFLOAT2{-160,100 + static_cast<float>(index_) * 46.0f} : keyboard_ ? DirectX::XMFLOAT2{-160,position_.y} : position_;
-        const auto& skillFallback_ = PresentBinding(prefix_ + "SkillButton",actionBindings[prefix_ + "SkillCombo"],skillAlpha_,
-            directSkills_ || keyboard_ ? DirectX::XMFLOAT2{-112,skillPosition_.y} : DirectX::XMFLOAT2{skillPosition_.x - 28,skillPosition_.y + 42},24.0f);
-        const std::string skillName_ = definition_ ? definition_->name : "未設定";
-        if (!cache_.skillInitialized || cache_.skillName != skillName_)
-        {
-            SetText(prefix_ + "SkillLabel",skillFallback_ + skillName_);
+            auto label_ = skillFallback_;
+            label_ += skillName_;
+            SetText(names_.skillLabel,label_);
+            SetText(names_.skillKeyText,skillFallback_);
             cache_.skillName = skillName_;
+            cache_.skillBinding = bindingKey_;
             cache_.skillInitialized = true;
         }
-        const float remaining_ = definition_ ? (std::max)(0.0f,player_->GetRemainingSkillCooldown(definition_->name)) : 0.0f;
+        if (showSkillName_)
+        {
+            SetGuideBand(names_.skillBand,keyboard_ ? DirectX::XMFLOAT2{-103,skillPosition_.y} :
+                DirectX::XMFLOAT2{skillPosition_.x - skillDirection_ * 24.0f,skillPosition_.y},keyboard_ ? 285.0f : 232.0f,skillLeft_,skillAlpha_);
+        }
+        else
+        {
+            SetAlpha(names_.skillBand,0.0f);
+        }
+        SetGuideLabel(names_.skillLabel,keyboard_ ? DirectX::XMFLOAT2{68,skillPosition_.y} :
+            DirectX::XMFLOAT2{skillPosition_.x + skillDirection_ * 125.0f,skillPosition_.y},{154,34},skillLeft_,
+            showSkillName_ ? skillAlpha_ : 0.0f);
+        SetGuideLayout(names_.skillKeyText,skillButtonPosition_,{58,20});
+        SetAlpha(names_.skillKeyText,!showSkillName_ && !skillFallback_.empty() ? skillAlpha_ : 0.0f);
+
+        const float remaining_ = definition_ ? player_->GetRemainingSkillCooldown(definition_->name) : 0.0f;
         const float duration_ = definition_ ? definition_->cooldown : 0.0f;
-        const float rate_ = duration_ > 0.0f && std::isfinite(remaining_) && std::isfinite(duration_) ? std::clamp(remaining_ / duration_,0.0f,1.0f) : 0.0f;
-        const bool usable_ = definition_ && !actionBindings[prefix_ + "SkillCombo"].empty() && !controlLocked_ && !dead_ && player_->CanDisplayActionReady(skillAction_);
+        const bool cooling_ = std::isfinite(remaining_) && remaining_ > 0.0f;
+        const float rate_ = cooling_ && duration_ > 0.0f ? std::clamp(remaining_ / duration_,0.0f,1.0f) : 0.0f;
+        const bool usable_ = definition_ && !skillCombo_.empty() && !controlLocked_ && !dead_ && player_->CanDisplayActionReady(skillAction_);
         const bool activeSkill_ = definition_ && currentAction_ == skillAction_;
-        const int state_ = !definition_ ? 0 : remaining_ > 0 ? 1 : usable_ ? 2 : 3;
-        const float tenths_ = remaining_ > 0.0f && std::isfinite(remaining_) ? std::ceil(remaining_ * 10.0f) : 0.0f;
+        const float tenths_ = cooling_ ? std::ceil(remaining_ * 10.0f) : 0.0f;
+        const int state_ = !definition_ ? 0 : cooling_ ? 1 : usable_ ? 2 : 3;
+        cache_.readyPulse = cache_.cooldownTenths > 0.0f && !cooling_ ? SKILL_READY_PULSE_DURATION :
+            (std::max)(0.0f,cache_.readyPulse - deltaTime_);
         if (cache_.cooldownTenths != tenths_ || cache_.skillState != state_)
         {
             char time_[24]{};
-            if (tenths_ > 0.0f)
+            if (cooling_)
             {
                 std::snprintf(time_,sizeof(time_),"%.1f",tenths_ / 10.0f);
             }
-            SetText(prefix_ + "CooldownText",tenths_ > 0.0f ? time_ : state_ == 2 ? "READY" : state_ == 3 ? "UNAVAILABLE" : "");
+            SetText(names_.cooldownText,cooling_ ? time_ : state_ == 3 ? "×" : "");
             cache_.cooldownTenths = tenths_;
             cache_.skillState = state_;
         }
-        const int iconCategory_ = definition_ ? static_cast<int>(definition_->category) : -1;
-        if (cache_.iconCategory != iconCategory_)
+        const int category_ = definition_ ? static_cast<int>(definition_->category) : -1;
+        if (cache_.iconCategory != category_)
         {
-            if (const auto element_ = FindElement(prefix_ + "SkillIcon"))
+            if (const auto element_ = FindElement(names_.skillIcon))
             {
                 if (const auto sprite_ = element_->sprite.lock())
                 {
@@ -718,53 +836,112 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
                     sprite_->SetUVRect(0,0,size_.x,size_.y);
                 }
             }
-            cache_.iconCategory = iconCategory_;
+            cache_.iconCategory = category_;
         }
-        for (const char* suffix_ : {"SkillIcon","CooldownMask","ReadyFrame"})
-        {
-            SetGuideLayout(prefix_ + suffix_,skillPosition_,keyboard_ ? DirectX::XMFLOAT2{38,38} : DirectX::XMFLOAT2{64,64});
-        }
-        SetGuideLayout(prefix_ + "SkillLabel",keyboard_ ? DirectX::XMFLOAT2{100,skillPosition_.y} : DirectX::XMFLOAT2{skillPosition_.x,skillPosition_.y < -40 ? skillPosition_.y - 66 : skillPosition_.y + 72},keyboard_ ? DirectX::XMFLOAT2{180,42} : DirectX::XMFLOAT2{180,42});
-        SetGuideLayout(prefix_ + "CooldownText",skillPosition_,keyboard_ ? DirectX::XMFLOAT2{60,26} : DirectX::XMFLOAT2{80,28});
-        if (const auto element_ = FindElement(prefix_ + "CooldownMask"))
+        SetGuideLayout(names_.skillIcon,skillPosition_,{iconSize_,iconSize_});
+        SetGuideLayout(names_.cooldownMask,skillPosition_,{iconSize_,iconSize_});
+        SetGuideLayout(names_.cooldownText,skillPosition_,{expanded_ ? 56.0f : 44.0f,expanded_ ? 27.0f : 22.0f});
+        if (const auto element_ = FindElement(names_.cooldownMask))
         {
             if (const auto sprite_ = element_->sprite.lock())
             {
                 sprite_->SetUVGridIndex(std::clamp(static_cast<int>(std::ceil(rate_ * 64.0f)),0,64),9,{128,128});
             }
         }
-        SetAlpha(prefix_ + "SkillIcon",skillAlpha_,remaining_ > 0.0f ? 0.45f : usable_ || activeSkill_ ? 1.0f : 0.55f);
-        SetAlpha(prefix_ + "SkillLabel",skillAlpha_);
-        SetAlpha(prefix_ + "CooldownMask",remaining_ > 0.0f ? skillAlpha_ : 0.0f);
-        SetAlpha(prefix_ + "CooldownText",skillAlpha_);
-        SetAlpha(prefix_ + "ReadyFrame",usable_ || activeSkill_ ? skillAlpha_ * (0.7f + 0.15f * std::sin(pulseTime * 2.5f)) : 0.0f);
+        const float useFlash_ = static_cast<int>(index_) == skillFlashSlot ? skillFlashRemaining / SKILL_FLASH_DURATION : 0.0f;
+        const float pulse_ = (std::max)(useFlash_,cache_.readyPulse / SKILL_READY_PULSE_DURATION);
+        const float iconBrightness_ = cooling_ ? 0.46f : usable_ || activeSkill_ ? 1.0f : 0.64f;
+        SetAlpha(names_.skillIcon,skillAlpha_,iconBrightness_ * (1.0f + useFlash_ * 0.26f));
+        SetAlpha(names_.cooldownMask,cooling_ ? skillAlpha_ : 0.0f);
+        SetAlpha(names_.cooldownText,cooling_ || (state_ == 3 && !activeSkill_) ? skillAlpha_ : 0.0f);
+        if (const auto frame_ = FindElement(names_.readyFrame))
+        {
+            const float frameSize_ = iconSize_ * (1.0f + 0.20f * pulse_);
+            SetGuideLayout(names_.readyFrame,skillPosition_,{frameSize_,frameSize_});
+            if (const auto object_ = frame_->object.lock())
+            {
+                if (const auto effect_ = object_->GetComponent<UIVisualEffectComponent>())
+                {
+                    effect_->SetRuntimeStrength(0.26f + 0.68f * pulse_);
+                }
+            }
+            const float frameAlpha_ = (std::max)(pulse_,usable_ ? 0.62f : 0.0f);
+            ApplyElement(*frame_,definition_ ? skillAlpha_ * frameAlpha_ : 0.0f);
+        }
     }
-    const std::array<const char*,4> hintActions_ = {"Player.Dodge","Player.Guard","Player.SkillModifier","Player.LockOn"};
-    const std::array<const char*,4> hintLabels_ = {"回避","ガード","スキル（長押し）","ロックオン切替"};
+
+    static const std::array<std::string,4> HINT_ACTIONS = {"Player.Dodge","Player.Guard","Player.SkillModifier","Player.LockOn"};
+    const std::array<const char*,4> hintLabels_ = {"回避","ガード","スキル長押し","ロック切替"};
     std::size_t visibleHintIndex_ = 0;
-    for (std::size_t index_ = 0; index_ < hintActions_.size(); ++index_)
+    struct HintNames
     {
-        const std::string prefix_ = "HudGuideHint" + std::to_string(index_);
-        const auto& combo_ = GetGuideBinding(hintActions_[index_]);
-        // 現在のデバイスに割り当てがない案内は行全体を隠し、表示する行だけを詰めて配置する。
+        std::string button;
+        std::string text;
+        std::string background;
+    };
+    static const auto HINT_NAMES = []
+    {
+        std::array<HintNames, 4> names_{};
+        for (std::size_t index_ = 0; index_ < names_.size(); ++index_)
+        {
+            const auto prefix_ = "HudGuideHint" + std::to_string(index_);
+            names_[index_] = {
+                prefix_ + "Button",prefix_ + "Text",prefix_ + "Background"};
+        }
+        return names_;
+    }();
+    for (std::size_t index_ = 0; index_ < HINT_ACTIONS.size(); ++index_)
+    {
+        const auto& names_ = HINT_NAMES[index_];
+        const auto& combo_ = GetGuideBinding(HINT_ACTIONS[index_]);
         const float hintAlpha_ = combo_.empty() ? 0.0f : alpha_;
-        const auto position_ = keyboard_ ? DirectX::XMFLOAT2{-160,-60 + static_cast<float>(visibleHintIndex_) * 40.0f} : DirectX::XMFLOAT2{50,-90 + static_cast<float>(visibleHintIndex_) * 60.0f};
+        const float row_ = static_cast<float>(visibleHintIndex_);
+        const DirectX::XMFLOAT2 position_ = keyboard_ ? DirectX::XMFLOAT2{-33,-212.0f + row_ * 46.0f} :
+            DirectX::XMFLOAT2{170,-76.0f + row_ * 52.0f};
         if (!combo_.empty())
         {
             ++visibleHintIndex_;
         }
-        const auto& fallback_ = PresentBinding(prefix_ + "Button",combo_,hintAlpha_,keyboard_ ? position_ : DirectX::XMFLOAT2{position_.x,position_.y - 10},keyboard_ ? 32.0f : 24.0f);
         auto& cache_ = guideDisplayCache[index_];
+        cache_.hintFlash = hintAlpha_ > 0.0f && keys_.ActionPressedIn(HINT_ACTIONS[index_]) ? BUTTON_FLASH_DURATION :
+            (std::max)(0.0f,cache_.hintFlash - deltaTime_);
+        const float glow_ = cache_.hintFlash / BUTTON_FLASH_DURATION;
+        const auto& fallback_ = PresentBinding(names_.button,combo_,hintAlpha_,position_,36.0f,true,1.0f + 0.36f * glow_);
         if (!cache_.hintInitialized)
         {
-            SetText(prefix_ + "Text",combo_.empty() ? std::string{} : fallback_ + hintLabels_[index_]);
+            SetText(names_.text,combo_.empty() ? std::string{} : fallback_ + hintLabels_[index_]);
             cache_.hintInitialized = true;
         }
-        SetGuideLayout(prefix_ + "Text",{keyboard_ ? 80.0f : 150.0f,position_.y + (keyboard_ ? 0.0f : 15.0f)},{200,keyboard_ ? 42.0f : 28.0f});
-        SetGuideLayout(prefix_ + "Background",{keyboard_ ? 0.0f : 150.0f,position_.y},{keyboard_ ? 380.0f : 240.0f,44});
-        SetAlpha(prefix_ + "Text",hintAlpha_);
-        SetAlpha(prefix_ + "Background",hintAlpha_ * 0.6f);
+        SetGuideLabel(names_.text,{position_.x + (keyboard_ ? 98.0f : 82.0f),position_.y},{keyboard_ ? 150.0f : 118.0f,36},false,hintAlpha_);
+        SetGuideBand(names_.background,{position_.x - 18.0f,position_.y},keyboard_ ? 233.0f : 164.0f,false,hintAlpha_);
     }
+
+    if (gameMenu.expired())
+    {
+        if (const auto menuObject_ = GetManager().Find("GameMenu"))
+        {
+            gameMenu = menuObject_->GetComponent<GameMenuComponent>();
+        }
+    }
+    float menuAlpha_ = 0.0f;
+    if (const auto menu_ = gameMenu.lock(); menu_ && menu_->IsEnabled())
+    {
+        const auto& toggleAction_ = menu_->GetToggleInputAction();
+        const auto& combo_ = GetGuideBinding(toggleAction_);
+        menuAlpha_ = combo_.empty() ? 0.0f : hudAlpha * guideDeviceAlpha;
+        const auto& fallback_ = PresentBinding("HudGuideMenuButton",combo_,menuAlpha_,{-154,-38},36.0f,true);
+        if (menuAction != toggleAction_)
+        {
+            SetText("HudGuideMenuText",fallback_ + "メニュー");
+            menuAction = toggleAction_;
+        }
+        SetGuideLayout("HudGuideMenuText",{-77,-38},{106,30});
+    }
+    if (menuAlpha_ <= 0.0f)
+    {
+        SetAlpha("HudGuideMenuButton",0.0f);
+    }
+    SetAlpha("HudGuideMenuText",menuAlpha_);
     bool guard_ = false;
     bool justGuard_ = false;
     bool justDodge_ = false;
@@ -785,7 +962,7 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
     for (const bool rush_ : { true, false })
     {
         const std::string prefix_ = rush_ ? "HudGuideFollowUpRush" : "HudGuideFollowUpCounter";
-        const char* inputAction_ = rush_ ? actions_[1] : actions_[0];
+        const auto& inputAction_ = rush_ ? ACTIONS[1] : ACTIONS[0];
         const auto followUp_ = rush_ ? PLAYER_ACTION::JUST_DODGE_RUSH : PLAYER_ACTION::COUNTER_ATTACK;
         const auto& combo_ = GetGuideBinding(inputAction_);
         const bool active_ = currentAction_ == followUp_;
@@ -804,8 +981,8 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
             continue;
         }
 
-        const float y_ = (keyboard_ ? 126.0f : 132.0f) + static_cast<float>(visibleFollowUpIndex_++) * ROW_SPACING;
-        const float offsetX_ = keyboard_ ? -225.0f : -145.0f;
+        const float y_ = (keyboard_ ? -110.0f : -250.0f) + static_cast<float>(visibleFollowUpIndex_++) * ROW_SPACING;
+        const float offsetX_ = keyboard_ ? -570.0f : -720.0f;
         SetGuideLayout(prefix_ + "Background", { 266.0f + offsetX_, y_ }, { 348.0f, 54.0f });
         SetGuideLayout(prefix_ + "Text", { 299.0f + offsetX_, y_ }, { 260.0f, 32.0f });
         const auto& fallback_ = PresentBinding(prefix_ + "Button", combo_,
@@ -997,7 +1174,7 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
     UpdateHealth(deltaTime_);
     const auto playerObject_ = GetManager().Find("PlayerModel");
     const auto player_ = playerObject_ && !playerObject_->IsPendingDestroy() ? playerObject_->GetComponent<PlayerControllerComponent>() : nullptr;
-    UpdateGuide(player_,deltaTime_);
+    UpdateGuide(player_,std::exchange(guideDeltaTime,0.0f));
     UpdatePortrait(player_,deltaTime_);
 
     if (!visible_)
@@ -1023,12 +1200,17 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
         // 練習人形はHPを持たないので、命中時の計算ダメージを表示する。
         const float damage_ = target_ == trainingDummy_ && !target_->GetComponent<HealthComponent>()
             ? hit_.damage : hit_.appliedHealthDamage;
-        if (damage_ <= 0.0f || !std::isfinite(damage_))
+        const bool barrierHit_ = hit_.barrierRemainingRate >= 0.0f;
+        if (!barrierHit_ && (damage_ <= 0.0f || !std::isfinite(damage_)))
         {
             continue;
         }
         DamagePopupStyle style_ = DamagePopupStyle::NORMAL;
-        if (target_ == playerObject_)
+        if (barrierHit_)
+        {
+            style_ = DamagePopupStyle::BARRIER;
+        }
+        else if (target_ == playerObject_)
         {
             style_ = DamagePopupStyle::RECEIVED;
         }
@@ -1036,7 +1218,22 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
         {
             style_ = DamagePopupStyle::EMPHASIZED;
         }
-        AddDamagePopup(hit_, *target_, damage_, style_);
+        auto position_ = hit_.hasHitContact ? hit_.hitPosition : target_->transform->GetWorldPosition();
+        position_.y += hit_.hasHitContact ? 0.32f : 1.35f;
+        AddDamagePopup(position_, damage_, style_, hit_.barrierRemainingRate);
+    }
+    for (const auto& guard_ : GetManager().GetJustGuardSystem().GetFrameJustGuardEvents())
+    {
+        if (guard_.barrierRemainingRate < 0.0f || !playerObject_ || guard_.defender.lock() != playerObject_)
+        {
+            continue;
+        }
+        if (const auto boss_ = guard_.attacker.lock(); boss_ && boss_->transform)
+        {
+            auto position_ = boss_->transform->GetWorldPosition();
+            position_.y += 1.35f;
+            AddDamagePopup(position_, 0.0f, DamagePopupStyle::BARRIER, guard_.barrierRemainingRate);
+        }
     }
 }
 
@@ -1046,6 +1243,7 @@ void BattleHudComponent::UpdateUnscaled(float deltaTime_)
     {
         return;
     }
+    guideDeltaTime = (std::max)(0.0f,deltaTime_);
     for (auto& popup_ : damagePopups)
     {
         popup_.elapsed = (std::min)(DAMAGE_POPUP_LIFETIME, popup_.elapsed + (std::max)(0.0f, deltaTime_));
@@ -1066,16 +1264,46 @@ std::shared_ptr<GameObject> BattleHudComponent::CreateDamageSprite(const char* n
     return object_;
 }
 
-void BattleHudComponent::AddDamagePopup(const AttackHitEvent& hit_, const GameObject& target_, float damage_, DamagePopupStyle style_)
+void BattleHudComponent::AddDamagePopup(DirectX::XMFLOAT3 position_, float damage_, DamagePopupStyle style_, float barrierRemainingRate_)
 {
     auto& popup_ = damagePopups[nextDamagePopup % damagePopups.size()];
     popup_.offsetX = (static_cast<float>(nextDamagePopup++ % 5) - 2.0f) * 13.0f;
     popup_.elapsed = 0.0f;
     const bool styleChanged_ = !popup_.label || popup_.style != style_;
     const bool emphasized_ = style_ == DamagePopupStyle::EMPHASIZED;
+    const bool barrier_ = style_ == DamagePopupStyle::BARRIER;
     popup_.style = style_;
-    popup_.worldPosition = hit_.hasHitContact ? hit_.hitPosition : target_.transform->GetWorldPosition();
-    popup_.worldPosition.y += hit_.hasHitContact ? 0.32f : 1.35f;
+    popup_.worldPosition = position_;
+
+    if (barrier_)
+    {
+        // 一撃ごとの耐久を残すため、数字を生成した時点でコマを決める。
+        popup_.barrierCrackStage = barrierRemainingRate_ > 0.75f ? 0 :
+            barrierRemainingRate_ > 0.50f ? 1 : barrierRemainingRate_ > 0.25f ? 2 : 3;
+        if (!popup_.barrierLabel)
+        {
+            const auto object_ = CreateDamageSprite("BarrierDamagePopup");
+            const auto sprite_ = object_->GetComponent<SpriteRenderer>();
+            if (barrierPopupSource)
+            {
+                sprite_->SetTextureResource(barrierPopupSource->GetTexture(), barrierPopupSource->GetTexture2dDesc());
+                popup_.barrierLabel = object_;
+            }
+            else if (sprite_->LoadTexture(GraphicsDeviceManager::Instance().GetDevice(), "Data/Texture/BarrierDamageDigits.png"))
+            {
+                barrierPopupSource = sprite_;
+                popup_.barrierLabel = object_;
+            }
+        }
+        if (popup_.barrierLabel)
+        {
+            const auto sprite_ = popup_.barrierLabel->GetComponent<SpriteRenderer>();
+            const auto textureSize_ = sprite_->GetTextureSize();
+            sprite_->SetUVGridIndex(popup_.barrierCrackStage, BARRIER_CRACK_STAGE_COUNT,
+                {textureSize_.x / BARRIER_CRACK_STAGE_COUNT, textureSize_.y});
+            return;
+        }
+    }
 
     if (!popup_.label)
     {
@@ -1115,7 +1343,7 @@ void BattleHudComponent::AddDamagePopup(const AttackHitEvent& hit_, const GameOb
     effect_->Play();
 
     char damageText_[48]{};
-    std::snprintf(damageText_, sizeof(damageText_), "%.0f", (std::max)(1.0f, damage_));
+    std::snprintf(damageText_, sizeof(damageText_), "%.0f", barrier_ ? 0.0f : (std::max)(1.0f, damage_));
     const auto text_ = popup_.label->GetComponent<UITextComponent>();
     text_->SetText(damageText_);
     text_->Update(0.0f);
@@ -1196,7 +1424,10 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
 
     for (const auto& popup_ : damagePopups)
     {
-        if (!popup_.label || popup_.elapsed >= DAMAGE_POPUP_LIFETIME)
+        const bool barrier_ = popup_.style == DamagePopupStyle::BARRIER;
+        const bool barrierSprite_ = barrier_ && popup_.barrierLabel;
+        const auto& label_ = barrierSprite_ ? popup_.barrierLabel : popup_.label;
+        if (!label_ || popup_.elapsed >= DAMAGE_POPUP_LIFETIME)
         {
             continue;
         }
@@ -1215,17 +1446,27 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
         const float pop_ = 1.0f - std::clamp(popup_.elapsed / 0.16f, 0.0f, 1.0f);
         const bool emphasized_ = popup_.style == DamagePopupStyle::EMPHASIZED;
         const float scale_ = screenScale_ * (emphasized_ ? 1.03f + pop_ * 0.30f : 0.83f + pop_ * 0.20f);
-        const auto textureSize_ = popup_.label->GetComponent<SpriteRenderer>()->GetTextureSize();
-        const DirectX::XMFLOAT2 labelSize_{textureSize_.x * scale_, textureSize_.y * scale_};
+        const auto textureSize_ = label_->GetComponent<SpriteRenderer>()->GetTextureSize();
+        const DirectX::XMFLOAT2 labelSize_ = barrierSprite_
+            ? DirectX::XMFLOAT2{40.0f * scale_, 40.0f * scale_}
+            : DirectX::XMFLOAT2{textureSize_.x * scale_, textureSize_.y * scale_};
         const float marginX_ = (std::min)(labelSize_.x, viewport_.Width) * 0.5f;
         const float marginY_ = (std::min)(labelSize_.y, viewport_.Height) * 0.5f;
+        const float crackShake_ = barrierSprite_ && popup_.barrierCrackStage >= 2
+            ? std::sin(popup_.elapsed * 85.0f) * pop_ * static_cast<float>(popup_.barrierCrackStage) : 0.0f;
         const DirectX::XMFLOAT2 position_{
-            std::clamp((1.0f + clip_.x / clip_.w) * viewport_.Width * 0.5f + popup_.offsetX * screenScale_,
+            std::clamp((1.0f + clip_.x / clip_.w) * viewport_.Width * 0.5f + (popup_.offsetX + crackShake_) * screenScale_,
                 marginX_, viewport_.Width - marginX_),
             std::clamp((1.0f - clip_.y / clip_.w) * viewport_.Height * 0.5f - (15.0f + 52.0f * progress_) * screenScale_,
                 marginY_, viewport_.Height - marginY_)
         };
-        popup_.label->GetComponent<UIVisualEffectComponent>()->SetSampleTime(popup_.elapsed);
+        if (barrierSprite_)
+        {
+            submit_(*label_, position_, labelSize_, {1.0f, 1.0f, 1.0f, alpha_}, 62);
+            continue;
+        }
+
+        label_->GetComponent<UIVisualEffectComponent>()->SetSampleTime(popup_.elapsed);
         DirectX::XMFLOAT4 fill_{1.0f, 0.91f, 0.54f, alpha_};
         if (popup_.style == DamagePopupStyle::RECEIVED)
         {
@@ -1235,7 +1476,11 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
         {
             fill_ = {1.0f, 0.88f, 0.23f, alpha_};
         }
-        submit_(*popup_.label, position_, labelSize_, fill_, 62);
+        else if (barrier_)
+        {
+            fill_ = {0.72f, 0.80f, 1.0f, alpha_};
+        }
+        submit_(*label_, position_, labelSize_, fill_, 62);
 
         if (emphasized_ && damageSparkSource && progress_ < 0.78f)
         {
@@ -1294,9 +1539,9 @@ void BattleHudComponent::Gui()
     ImGui::DragFloat2(IM_U8("操作ガイドの位置###Guide Position"),&guidePosition.x,1.0f);
     ImGui::DragFloat(IM_U8("操作ガイドの拡大率###Guide Scale"),&guideScale,0.01f,0.25f,1.5f);
     ImGui::SliderFloat(IM_U8("操作ガイドの不透明度###Guide Opacity"),&guideOpacity,0.0f,1.0f);
-    ImGui::DragFloat(IM_U8("スキルアイコンの拡大率###Skill Icon Scale"),&iconScale,0.01f,0.5f,1.5f);
+    ImGui::DragFloat(IM_U8("スキルアイコンの拡大率###Skill Icon Scale"),&iconScale,0.01f,0.5f,1.15f,"%.2f",ImGuiSliderFlags_AlwaysClamp);
     ImGui::DragFloat(IM_U8("クールダウン文字の拡大率###Cooldown Text Scale"),&cooldownTextScale,0.01f,0.5f,1.5f);
-    ImGui::DragFloat(IM_U8("ガイドラベルの拡大率###Guide Label Scale"),&labelScale,0.01f,0.5f,1.5f);
+    ImGui::DragFloat(IM_U8("ガイドラベルの拡大率###Guide Label Scale"),&labelScale,0.01f,0.5f,1.0f,"%.2f",ImGuiSliderFlags_AlwaysClamp);
     ImGui::DragFloat(IM_U8("HUDのフェード時間###HUD Fade Duration"),&fadeDuration,0.01f,0.01f,2.0f);
     ImGui::DragFloat(IM_U8("パレットのフェード時間###Palette Fade Duration"),&paletteFadeDuration,0.01f,0.01f,0.5f);
 }
@@ -1342,9 +1587,9 @@ void BattleHudComponent::Deserialize(const nlohmann::json& json_)
     playerScale = std::clamp(json_.value("PlayerScale",playerScale),0.25f,2.0f);
     guideScale = std::clamp(json_.value("GuideScale",guideScale),0.25f,1.5f);
     guideOpacity = std::clamp(json_.value("GuideOpacity",guideOpacity),0.0f,1.0f);
-    iconScale = std::clamp(json_.value("IconScale",iconScale),0.5f,1.5f);
+    iconScale = std::clamp(json_.value("IconScale",iconScale),0.5f,1.15f);
     cooldownTextScale = std::clamp(json_.value("CooldownTextScale",cooldownTextScale),0.5f,1.5f);
-    labelScale = std::clamp(json_.value("LabelScale",labelScale),0.5f,1.5f);
+    labelScale = std::clamp(json_.value("LabelScale",labelScale),0.5f,1.0f);
     fadeDuration = (std::max)(0.01f,json_.value("FadeDuration",fadeDuration));
     paletteFadeDuration = (std::max)(0.01f,json_.value("PaletteFadeDuration",paletteFadeDuration));
     controllerIconType = std::clamp(json_.value("ControllerIconType",0),0,2);

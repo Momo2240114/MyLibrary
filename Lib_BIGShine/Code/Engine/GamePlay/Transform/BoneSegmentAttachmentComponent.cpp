@@ -251,32 +251,32 @@ void BoneSegmentAttachmentComponent::SyncTargets()
 
 void BoneSegmentAttachmentComponent::Gui()
 {
-    if (ImGui::InputText("Target GameObject", &targetGameObjectName))
+    if (ImGui::InputText(IM_U8("対象オブジェクト###Target GameObject"), &targetGameObjectName))
     {
         targetModel.reset();
         startNodeIndex = -1;
         endNodeIndex = -1;
     }
-    if (ImGui::InputText("Start Node", &startNodeName))
+    if (ImGui::InputText(IM_U8("始点のノード###Start Node"), &startNodeName))
     {
         startNodeIndex = -1;
     }
-    if (ImGui::InputText("End Node", &endNodeName))
+    if (ImGui::InputText(IM_U8("終点のノード###End Node"), &endNodeName))
     {
         endNodeIndex = -1;
     }
-    ImGui::DragFloat3("Start Offset", &startOffset.x, 0.01f);
-    ImGui::DragFloat3("End Offset", &endOffset.x, 0.01f);
+    ImGui::DragFloat3(IM_U8("始点の位置補正###Start Offset"), &startOffset.x, 0.01f);
+    ImGui::DragFloat3(IM_U8("終点の位置補正###End Offset"), &endOffset.x, 0.01f);
 
-    ImGui::Checkbox("Apply Segment Transform / Mesh VFX", &applyTransform);
-    ImGui::DragFloat("Mesh VFX Thickness", &meshVFXThickness, 0.01f, 0.0001f, 100.0f);
+    ImGui::Checkbox(IM_U8("区間の姿勢とメッシュVFXを適用###Apply Segment Transform / Mesh VFX"), &applyTransform);
+    ImGui::DragFloat(IM_U8("メッシュVFXの太さ###Mesh VFX Thickness"), &meshVFXThickness, 0.01f, 0.0001f, 100.0f);
 
-    ImGui::Checkbox("Apply Particle Line", &applyParticleLine);
-    ImGui::InputText("Particle Emitter", &particleEmitterName);
+    ImGui::Checkbox(IM_U8("パーティクルを線状に配置###Apply Particle Line"), &applyParticleLine);
+    ImGui::InputText(IM_U8("パーティクルのエミッター###Particle Emitter"), &particleEmitterName);
     ImGui::TextDisabled("Leave emitter empty to apply to every emitter.");
 
-    ImGui::Checkbox("Apply Capsule", &applyCapsule);
-    ImGui::DragFloat("Capsule Radius", &capsuleRadius, 0.01f, 0.0f, 100.0f);
+    ImGui::Checkbox(IM_U8("カプセルの形状を更新###Apply Capsule"), &applyCapsule);
+    ImGui::DragFloat(IM_U8("カプセルの半径###Capsule Radius"), &capsuleRadius, 0.01f, 0.0f, 100.0f);
 
     if (ImGui::Button("Resolve Again"))
     {

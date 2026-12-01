@@ -822,8 +822,8 @@ void ActorPresentationActionComponent::Gui()
         auto& point_ = spawnPoints[index_];
         if (ImGui::TreeNode(point_.actorName.c_str()))
         {
-            ImGui::DragFloat3("Spawn Position", &point_.position.x, 0.05f);
-            ImGui::DragFloat3("Spawn Rotation", &point_.rotation.x, 0.5f);
+            ImGui::DragFloat3(IM_U8("生成位置###Spawn Position"), &point_.position.x, 0.05f);
+            ImGui::DragFloat3(IM_U8("生成時の回転###Spawn Rotation"), &point_.rotation.x, 0.5f);
             if (ImGui::Button("Capture This Actor"))
             {
                 const auto owner_ = GetGameObject();
@@ -848,37 +848,37 @@ void ActorPresentationActionComponent::Gui()
     {
         ImGui::PushID(index_);
         auto& preset_ = presets[index_];
-        ImGui::InputText("Action Name", &preset_.actionName);
-        ImGui::InputText("Actor Object", &preset_.actorName);
-        ImGui::InputText("Prefab Name", &preset_.prefabName);
-        ImGui::Checkbox("Skip Destruction In Preview", &preset_.skipInPreview);
+        ImGui::InputText(IM_U8("アクション名###Action Name"), &preset_.actionName);
+        ImGui::InputText(IM_U8("対象のアクター###Actor Object"), &preset_.actorName);
+        ImGui::InputText(IM_U8("プレハブ名###Prefab Name"), &preset_.prefabName);
+        ImGui::Checkbox(IM_U8("プレビュー時は削除を省略###Skip Destruction In Preview"), &preset_.skipInPreview);
         int type_ = static_cast<int>(preset_.type);
-        if (ImGui::Combo("Type", &type_, TYPES, IM_ARRAYSIZE(TYPES)))
+        if (ImGui::Combo(IM_U8("種類###Type"), &type_, TYPES, IM_ARRAYSIZE(TYPES)))
         {
             preset_.type = static_cast<ActorPresentationActionType>(type_);
         }
-        ImGui::InputText("Animation State", &preset_.stateName);
-        ImGui::InputText("State Asset Path", &preset_.stateAssetPath);
-        ImGui::Checkbox("Refresh Asset And Restart On Play", &preset_.refreshStateAssetOnPlay);
-        ImGui::InputText("Look Target", &preset_.targetName);
-        ImGui::DragFloat("Blend / Turn / Move Duration", &preset_.duration, 0.01f, 0.0f, 60.0f);
+        ImGui::InputText(IM_U8("アニメーションステート###Animation State"), &preset_.stateName);
+        ImGui::InputText(IM_U8("ステートアセットのパス###State Asset Path"), &preset_.stateAssetPath);
+        ImGui::Checkbox(IM_U8("再生時にアセットを再読み込みして最初から再生###Refresh Asset And Restart On Play"), &preset_.refreshStateAssetOnPlay);
+        ImGui::InputText(IM_U8("注視対象###Look Target"), &preset_.targetName);
+        ImGui::DragFloat(IM_U8("ブレンド・旋回・移動にかける時間###Blend / Turn / Move Duration"), &preset_.duration, 0.01f, 0.0f, 60.0f);
         if (preset_.type == ActorPresentationActionType::FREEZE_ACTOR ||
             preset_.type == ActorPresentationActionType::RELEASE_ACTOR)
         {
-            ImGui::Checkbox("Include Child Actors", &preset_.includeChildren);
+            ImGui::Checkbox(IM_U8("子アクターも含める###Include Child Actors"), &preset_.includeChildren);
         }
         if (preset_.type == ActorPresentationActionType::MOVE_FROM_OFFSET)
         {
-            ImGui::DragFloat3("Entry Position Offset", &preset_.positionOffset.x, 0.05f);
+            ImGui::DragFloat3(IM_U8("登場位置の補正###Entry Position Offset"), &preset_.positionOffset.x, 0.05f);
         }
         if (preset_.type == ActorPresentationActionType::MOVE_TO_TARGET)
         {
-            ImGui::DragFloat3("Target World Position Offset", &preset_.positionOffset.x, 0.05f);
-            ImGui::Checkbox("Smooth Movement", &preset_.smoothMovement);
-            ImGui::DragFloat("Trail Width", &preset_.trailWidth, 0.05f, 0.1f, 10.0f);
-            ImGui::Checkbox("Match Marker Rotation (Teleport)", &preset_.matchTargetRotation);
-            ImGui::DragFloat("Sway Amplitude", &preset_.swayAmplitude, 0.05f, 0.0f, 20.0f);
-            ImGui::DragFloat("Sway Cycles", &preset_.swayCycles, 0.05f, 0.0f, 20.0f);
+            ImGui::DragFloat3(IM_U8("ワールド座標の目標位置補正###Target World Position Offset"), &preset_.positionOffset.x, 0.05f);
+            ImGui::Checkbox(IM_U8("移動をなめらかにする###Smooth Movement"), &preset_.smoothMovement);
+            ImGui::DragFloat(IM_U8("軌跡の幅###Trail Width"), &preset_.trailWidth, 0.05f, 0.1f, 10.0f);
+            ImGui::Checkbox(IM_U8("ワープ時にマーカーの向きに合わせる###Match Marker Rotation (Teleport)"), &preset_.matchTargetRotation);
+            ImGui::DragFloat(IM_U8("揺れ幅###Sway Amplitude"), &preset_.swayAmplitude, 0.05f, 0.0f, 20.0f);
+            ImGui::DragFloat(IM_U8("揺れの回数###Sway Cycles"), &preset_.swayCycles, 0.05f, 0.0f, 20.0f);
         }
         ImGui::Separator();
         ImGui::PopID();

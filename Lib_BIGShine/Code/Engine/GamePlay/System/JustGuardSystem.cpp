@@ -241,7 +241,6 @@ bool JustGuardSystem::HandleJustGuard(
     event_.sourceAction = hitBox_.sourceAction;
     event_.attackTag = hitBox_.attackTag;
 
-    frameJustGuardEvents.push_back(event_);
     if (const auto player_ = FindPlayerOwner(defender_))
     {
         player_->ExecuteAction("Controller.RumbleJustGuard");
@@ -258,6 +257,7 @@ bool JustGuardSystem::HandleJustGuard(
     BS_LOG_SUCCESS(LOG_CATEGORY::GAME, "[JustGuard] Event accepted. Publishing blackboard/action.");
     PublishJustGuardToBlackboard(event_);
     PublishJustGuardToAttacker(event_);
+    frameJustGuardEvents.push_back(event_);
     PlayJustGuardImpactEffect(event_);
     PlayJustGuardCameraAction(event_);
 
@@ -404,7 +404,7 @@ void JustGuardSystem::PublishJustGuardToBlackboard(
     }
 }
 
-void JustGuardSystem::PublishJustGuardToAttacker(const JustGuardEvent& event_)
+void JustGuardSystem::PublishJustGuardToAttacker(JustGuardEvent& event_)
 {
     BS_PROFILE_SCOPE("JustGuardSystem::PublishJustGuardToAttacker");
     const auto attacker_ = event_.attacker.lock();
@@ -427,7 +427,7 @@ void JustGuardSystem::PublishJustGuardToAttacker(const JustGuardEvent& event_)
     }
 }
 
-void JustGuardSystem::PublishJustGuardToAttackHitBox(const JustGuardEvent& event_)
+void JustGuardSystem::PublishJustGuardToAttackHitBox(JustGuardEvent& event_)
 {
     // 独立生成した突進・範囲攻撃は親階層にBossがいないため、攻撃Ownerへ直接通知する。
     // 通常のProjectile反射やジャスト回避の経路は変更しない。
@@ -435,7 +435,7 @@ void JustGuardSystem::PublishJustGuardToAttackHitBox(const JustGuardEvent& event
     {
         if (const auto bossAI_ = attacker_->GetComponent<HumanBossAIComponent>(); bossAI_ && bossAI_->IsBerserkActive())
         {
-            bossAI_->NotifyBerserkJustGuard();
+            event_.barrierRemainingRate = bossAI_->NotifyBerserkJustGuard();
             return;
         }
     }

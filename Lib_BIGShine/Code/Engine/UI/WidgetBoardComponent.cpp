@@ -65,19 +65,19 @@ void WidgetBoardComponent::Gui()
 
     char boardNameBuffer_[128]{};
     strncpy_s(boardNameBuffer_, sizeof(boardNameBuffer_), boardName.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Board Name", boardNameBuffer_, sizeof(boardNameBuffer_)))
+    if (ImGui::InputText(IM_U8("ボード名###Board Name"), boardNameBuffer_, sizeof(boardNameBuffer_)))
     {
         boardName = boardNameBuffer_;
     }
 
     char boardIdBuffer_[128]{};
     strncpy_s(boardIdBuffer_, sizeof(boardIdBuffer_), boardId.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Board Id", boardIdBuffer_, sizeof(boardIdBuffer_)))
+    if (ImGui::InputText(IM_U8("ボードID###Board Id"), boardIdBuffer_, sizeof(boardIdBuffer_)))
     {
         boardId = boardIdBuffer_;
     }
 
-    if (ImGui::DragFloat2("Reference Resolution", &referenceResolution.x, 1.0f, 1.0f, 8192.0f))
+    if (ImGui::DragFloat2(IM_U8("基準解像度###Reference Resolution"), &referenceResolution.x, 1.0f, 1.0f, 8192.0f))
     {
         // 0以下の基準解像度はScale計算を壊すため、最低1に制限する。
         referenceResolution.x = (std::max)(1.0f, referenceResolution.x);
@@ -86,22 +86,22 @@ void WidgetBoardComponent::Gui()
     }
 
     int currentScaleMode_ = static_cast<int>(scaleMode);
-    if (ImGui::Combo("Scale Mode", &currentScaleMode_, UI_SCALE_MODE_NAMES, UI_SCALE_MODE_COUNT))
+    if (ImGui::Combo(IM_U8("拡大・縮小方式###Scale Mode"), &currentScaleMode_, UI_SCALE_MODE_NAMES, UI_SCALE_MODE_COUNT))
     {
         scaleMode = static_cast<UI_SCALE_MODE>(currentScaleMode_);
         MarkLayoutDirty();
     }
 
-    if (ImGui::InputInt("Board Layer", &boardLayer))
+    if (ImGui::InputInt(IM_U8("ボードのレイヤー###Board Layer"), &boardLayer))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::InputInt("Z Order", &zOrder))
+    if (ImGui::InputInt(IM_U8("前後の描画順###Z Order"), &zOrder))
     {
         MarkLayoutDirty();
     }
-    ImGui::Checkbox("Visible", &visible);
-    ImGui::Checkbox("Input Enabled", &inputEnabled);
+    ImGui::Checkbox(IM_U8("表示###Visible"), &visible);
+    ImGui::Checkbox(IM_U8("入力を受け付ける###Input Enabled"), &inputEnabled);
 
     if (ImGui::Button("Rebuild Widget Hierarchy"))
     {

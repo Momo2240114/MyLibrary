@@ -80,6 +80,29 @@
             "TypeName": "SpriteRenderer",
             "UpdateEnabled": true,
             "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "PlayOnStart": true,
+                "Preset": "SoftGlow",
+                "Settings": {
+                    "GlowColor": [
+                        0.52,
+                        0.82,
+                        1.0,
+                        1.0
+                    ],
+                    "GlowIntensity": 0.82,
+                    "GlowRadius": 3.5
+                }
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIVisualEffectComponent",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
         }
     ],
     "Layer": 16,

@@ -24,6 +24,6 @@ void AreaComponent::Update(float et)
 void AreaComponent::Gui()
 {
 	// 検索範囲の半径をEditor上で調整する。
-	ImGui::DragFloat("Radius",&m_Radius);
+	ImGui::DragFloat(IM_U8("半径###Radius"),&m_Radius);
 }
 

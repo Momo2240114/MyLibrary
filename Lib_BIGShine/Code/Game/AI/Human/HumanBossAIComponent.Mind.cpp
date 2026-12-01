@@ -81,9 +81,9 @@ void HumanBossMindSettings::Gui()
         ImGui::DragFloat(parameter_.key, &(this->*parameter_.value), 0.01f, parameter_.minimum, parameter_.maximum);
         this->*parameter_.value = std::clamp(this->*parameter_.value, parameter_.minimum, parameter_.maximum);
     }
-    ImGui::DragFloat3("Phase Delay Multipliers", phaseDelay.data(), 0.05f, 0.1f, 3.0f);
-    ImGui::DragFloat3("Phase Observation Multipliers", phaseObserve.data(), 0.05f, 0.1f, 3.0f);
-    ImGui::DragFloat3("Phase Aggression Multipliers", phaseAggression.data(), 0.05f, 0.1f, 3.0f);
+    ImGui::DragFloat3(IM_U8("段階別の反応遅延倍率###Phase Delay Multipliers"), phaseDelay.data(), 0.05f, 0.1f, 3.0f);
+    ImGui::DragFloat3(IM_U8("段階別の観測倍率###Phase Observation Multipliers"), phaseObserve.data(), 0.05f, 0.1f, 3.0f);
+    ImGui::DragFloat3(IM_U8("段階別の攻撃性倍率###Phase Aggression Multipliers"), phaseAggression.data(), 0.05f, 0.1f, 3.0f);
     for (auto* values_ : { &phaseDelay, &phaseObserve, &phaseAggression })
     {
         for (auto& value_ : *values_)
@@ -564,21 +564,21 @@ void HumanBossAIComponent::DrawMindGui()
     }
     ImGui::Text("Dodge directions L:%d R:%d B:%d F:%d", directions_[1], directions_[2], directions_[3], directions_[4]);
     ImGui::TextWrapped("Reason: %s", intentReason.c_str());
-    ImGui::SliderFloat("Aggression", &aggression, 0.0f, 1.0f);
-    ImGui::SliderFloat("Confidence", &confidence, 0.0f, 1.0f);
-    ImGui::SliderFloat("Reaction Budget Debug", &reactionBudget, 0.0f, mindSettings.reactionBudgetMax);
-    ImGui::Checkbox("Freeze Budget Debug", &debugFreezeBudget);
-    ImGui::Checkbox("Force Intent Debug", &debugForceIntent);
-    ImGui::Checkbox("Force Phase Debug", &debugForcePhase);
+    ImGui::SliderFloat(IM_U8("攻撃性###Aggression"), &aggression, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("行動選択の確信度###Confidence"), &confidence, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("反応予算のデバッグ値###Reaction Budget Debug"), &reactionBudget, 0.0f, mindSettings.reactionBudgetMax);
+    ImGui::Checkbox(IM_U8("反応予算を固定###Freeze Budget Debug"), &debugFreezeBudget);
+    ImGui::Checkbox(IM_U8("行動方針を手動指定###Force Intent Debug"), &debugForceIntent);
+    ImGui::Checkbox(IM_U8("戦闘段階を手動指定###Force Phase Debug"), &debugForcePhase);
     if (debugForcePhase)
     {
-        ImGui::SliderInt("Debug Phase Index", &debugPhase, 0, 2);
+        ImGui::SliderInt(IM_U8("デバッグ用の段階番号###Debug Phase Index"), &debugPhase, 0, 2);
     }
     if (debugForceIntent)
     {
         const char* NAMES[] = { "NONE", "OBSERVE", "PRESSURE", "BAIT", "PUNISH", "DEFEND", "REPOSITION", "DISENGAGE", "CHASE", "BREAK_GUARD", "PUNISH_DODGE", "COUNTER_ATTACK" };
         int value_ = static_cast<int>(intent);
-        if (ImGui::Combo("Forced Intent", &value_, NAMES, 12))
+        if (ImGui::Combo(IM_U8("強制する行動方針###Forced Intent"), &value_, NAMES, 12))
         {
             intent = static_cast<HumanBossIntent>(value_);
         }

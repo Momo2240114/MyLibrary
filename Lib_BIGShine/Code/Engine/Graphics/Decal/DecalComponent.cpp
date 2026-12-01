@@ -312,11 +312,11 @@ void DecalComponent::Gui()
 {
     BS_PROFILE_SCOPE("DecalComponent::Gui");
     // デカール単体の見た目、寿命、素材差し替えをエディタ上で直接調整する。
-    ImGui::ColorEdit4("Decal Color", &color.x);
-    ImGui::Checkbox("Show Debug Bounds", &showDebugBounds);
-    ImGui::DragFloat("Life Time", &lifeTime, 0.05f, 0.0f, 120.0f);
-    ImGui::DragFloat("Fade Out Duration", &fadeOutDuration, 0.05f, 0.0f, lifeTime);
-    ImGui::Checkbox("Destroy On Life End", &destroyOnLifeEnd);
+    ImGui::ColorEdit4(IM_U8("デカールの色###Decal Color"), &color.x);
+    ImGui::Checkbox(IM_U8("デバッグ用の範囲を表示###Show Debug Bounds"), &showDebugBounds);
+    ImGui::DragFloat(IM_U8("寿命###Life Time"), &lifeTime, 0.05f, 0.0f, 120.0f);
+    ImGui::DragFloat(IM_U8("フェードアウト時間###Fade Out Duration"), &fadeOutDuration, 0.05f, 0.0f, lifeTime);
+    ImGui::Checkbox(IM_U8("寿命が尽きたら削除###Destroy On Life End"), &destroyOnLifeEnd);
 
     std::string selectedMaterialPath_ = materialPath;
     if (AssetSlotGui::Draw(

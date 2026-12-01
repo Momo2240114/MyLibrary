@@ -14,7 +14,7 @@ class HealthComponent;
 class UIProgressBarComponent;
 class CameraComponent;
 class SpriteRenderSystem;
-struct AttackHitEvent;
+class GameMenuComponent;
 
 // 既存Widgetで構成した戦闘HUDへ、確定済みの戦闘状態と入力設定を表示する。
 class BattleHudComponent : public Component
@@ -44,21 +44,24 @@ private:
     {
         NORMAL,
         EMPHASIZED,
-        RECEIVED
+        RECEIVED,
+        BARRIER
     };
 
     struct DamagePopup
     {
         std::shared_ptr<GameObject> label;
+        std::shared_ptr<GameObject> barrierLabel;
         std::array<std::shared_ptr<GameObject>, 4> sparks;
         DirectX::XMFLOAT3 worldPosition{};
         float elapsed = 1.0f;
         float offsetX = 0.0f;
+        int barrierCrackStage = 0;
         DamagePopupStyle style = DamagePopupStyle::NORMAL;
     };
 
     std::shared_ptr<GameObject> CreateDamageSprite(const char* name_);
-    void AddDamagePopup(const AttackHitEvent& hit_, const GameObject& target_, float damage_, DamagePopupStyle style_);
+    void AddDamagePopup(DirectX::XMFLOAT3 position_, float damage_, DamagePopupStyle style_, float barrierRemainingRate_ = -1.0f);
 
     // 描画対象の寿命を延ばさず、各Widgetの初期色と配置を保持する。
     struct HudElement
@@ -80,14 +83,14 @@ private:
     // 文字列化やTexture更新を、表示内容が変わった場合だけに限定するための実行時キャッシュ。
     struct GuideDisplayCache
     {
-        std::string binding;
         std::string skillName;
-        std::string skillModifier;
         std::string skillBinding;
-        std::string hintBinding;
         float cooldownTenths = -1.0f;
         int skillState = -1;
         int iconCategory = -2;
+        float buttonFlash = 0.0f;
+        float hintFlash = 0.0f;
+        float readyPulse = 0.0f;
         bool comboOpen = false;
         bool normalInitialized = false;
         bool skillInitialized = false;
@@ -112,13 +115,17 @@ private:
     void SetAlpha(const std::string& name_, float alpha_, float brightness_ = 1.0f);
     // 配置の基準値を保存したまま、操作ガイドだけを一時的に並べ替える。
     void SetGuideLayout(const std::string& name_, DirectX::XMFLOAT2 position_, DirectX::XMFLOAT2 size_);
+    void SetGuideBand(const std::string& name_, DirectX::XMFLOAT2 leadingEdge_, float width_, bool left_, float alpha_);
+    void SetGuideLabel(const std::string& name_, DirectX::XMFLOAT2 position_, DirectX::XMFLOAT2 size_, bool left_, float alpha_);
     const InputCombo& GetGuideBinding(const std::string& action_);
     // 割り当てが変わった時だけUVを設定し、毎フレームは配置と透明度のみ更新する。
-    const std::string& PresentBinding(const std::string& prefix_, const InputCombo& combo_, float alpha_, DirectX::XMFLOAT2 position_, float size_);
+    const std::string& PresentBinding(const std::string& prefix_, const InputCombo& combo_, float alpha_, DirectX::XMFLOAT2 position_, float size_,
+        bool singleBadge_ = false, float brightness_ = 1.0f);
 
     struct BindingVisual
     {
         InputCombo combo;
+        std::array<std::string, 4> names;
         std::array<bool, 4> icons{};
         std::string fallback;
         bool initialized = false;
@@ -135,6 +142,13 @@ private:
     bool previewSkillPalette = false;
     bool guideDeviceInitialized = false;
     float guideDeviceAlpha = 0.0f;
+    std::weak_ptr<PlayerControllerComponent> skillFlashPlayer;
+    std::uint64_t observedSkillStartCount = 0;
+    int skillFlashSlot = -1;
+    float skillFlashRemaining = 0.0f;
+    float guideDeltaTime = 0.0f;
+    std::weak_ptr<GameMenuComponent> gameMenu;
+    std::string menuAction;
 
     // 通常、被弾、瀕死・被ジャストガード、回復・成功、スキル・反撃の順にセルを指定する。
     std::array<int, 5> portraitColumns{ 0,1,2,3,4 };
@@ -162,6 +176,7 @@ private:
     std::array<DamagePopup, 16> damagePopups;
     std::size_t nextDamagePopup = 0;
     std::shared_ptr<SpriteRenderer> damageSparkSource;
+    std::shared_ptr<SpriteRenderer> barrierPopupSource;
     // 診断専用。描画を維持したまま情報取得を止める。Sceneには保存しない。
     bool freezeHudInformation = false;
     DirectX::XMFLOAT2 bossPosition{ 0,55 };

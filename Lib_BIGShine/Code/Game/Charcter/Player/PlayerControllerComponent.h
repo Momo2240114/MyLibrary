@@ -7,6 +7,7 @@
 #include <vector>
 #include <unordered_map>
 #include <array>
+#include <cstdint>
 
 class ColliderComponent;
 class BlackboardComponent;
@@ -257,6 +258,8 @@ public:
     bool IsSkillCooldownReady(PLAYER_ACTION action_) const;
     // 共通実行の開始成功をStateから受け取り、そのSkillだけの待ち時間を開始する。
     void NotifySkillStarted(PLAYER_ACTION action_);
+    std::uint64_t GetSkillStartCount() const { return skillStartCount; }
+    PLAYER_ACTION GetLastStartedSkillAction() const { return lastStartedSkillAction; }
     void ResetSkillCooldowns();
     // Workspace保存後、実行中の定義を維持したまま待機時だけ再読込する。
     bool ReloadSkillDefinitions(const std::string& path_);
@@ -307,6 +310,10 @@ public:
     void NotifyJustDodge(); // ジャスト回避成功を現在のDodgeStateへ通知する。
     void GrantJustDodgeCounterTag(); // ジャスト回避成功後の反撃Tagを一定時間付与する。
     void GrantJustGuardCounterTag(); // ジャストガード成功後の反撃Tagと派生用Tagを一定時間付与する。
+    float GetCounterTagTimeRemaining(bool fromJustGuard_) const
+    {
+        return fromJustGuard_ ? justGuardCounterTagTimer : justDodgeCounterTagTimer;
+    }
     bool IsAirborneForAction() const;
     float moveSpeed = 6.0f; // 通常移動速度。
     float guardMoveSpeed = 2.0f;
@@ -442,6 +449,8 @@ private:
     void ApplyLegacySkillLoadout();
     // Skill名をキーにした実行時情報。Serializeへは書き込まない。
     std::unordered_map<std::string, float> skillCooldowns;
+    std::uint64_t skillStartCount = 0;
+    PLAYER_ACTION lastStartedSkillAction = PLAYER_ACTION::NONE;
 
     // 表示のたびに素材と全Phaseを再検証せず、装備別に検証結果を短時間だけ共有する。
     struct SkillHudAssetCache

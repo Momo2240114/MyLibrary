@@ -90,7 +90,7 @@
                 "GuideScale": 1.0,
                 "HideDuringPresentation": true,
                 "IconScale": 1.0,
-                "LabelScale": 1.12,
+                "LabelScale": 1.0,
                 "PaletteFadeDuration": 0.15000000596046448,
                 "PlayerPosition": [
                     60.0,

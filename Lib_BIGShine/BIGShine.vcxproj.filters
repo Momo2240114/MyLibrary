@@ -2208,6 +2208,9 @@
     <None Include="Data\Particle\HumanBossBloodEye.json">
       <Filter>Data\Particle</Filter>
     </None>
+    <None Include="Data\Particle\HumanBossBerserkBarrierBreak.json">
+      <Filter>Data\Particle</Filter>
+    </None>
     <None Include="Data\Animation\StateData\DragonFirstForm_Test\States\DragonGroundStamp.json">
       <Filter>Data\Animation\States</Filter>
     </None>
@@ -2813,6 +2816,93 @@
     <None Include="Data\UI\UIVisualEffectPresets.json">
       <Filter>Data\UI\Presets</Filter>
     </None>
+    <None Include="Data\Sprite\UI\Hud\ActionGuide\ActionGuide_GradientBand.png">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuideMenuButton.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuideMenuText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide0Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide0SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide0SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide1Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide1SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide1SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide2Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide2SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide2SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide3Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide3SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\HudGuide3SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuideMenuButton.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuideMenuText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide0Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide0SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide0SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide1Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide1SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide1SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide2Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide2SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide2SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide3Band.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide3SkillBand.json">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\TutorialScene\Objects\HudGuide3SkillKeyText.json">
+      <Filter>Data\UI</Filter>
+    </None>
     <None Include="Data\Scenes\MainScene\Objects\HudGuideBackground.json">
       <Filter>Data\UI</Filter>
     </None>
@@ -2933,6 +3023,9 @@
     <None Include="Data\Texture\Decal\ScorchViolet.png">
       <Filter>Data\Texture\Decal</Filter>
     </None>
+    <None Include="Data\Texture\BarrierDamageDigits.png">
+      <Filter>Data\Texture</Filter>
+    </None>
     <None Include="Data\VFX\GroundScarRim.json">
       <Filter>Data\VFX</Filter>
     </None>
@@ -2946,6 +3039,9 @@
       <Filter>Data\VFX</Filter>
     </None>
     <None Include="Data\VFX\BreakthroughShieldAura.json">
+      <Filter>Data\VFX</Filter>
+    </None>
+    <None Include="Data\VFX\HumanBossBerserkBarrierHit.json">
       <Filter>Data\VFX</Filter>
     </None>
     <None Include="Data\AttackTemplate\BreakthroughFinisher.json">

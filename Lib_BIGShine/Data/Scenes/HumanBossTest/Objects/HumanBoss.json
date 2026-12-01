@@ -14615,9 +14615,9 @@
                 "BehaviorGraphAssetPath": "Data/AI/BehaviorGraph/HumanBoss.json",
                 "Berserk": {
                     "ActionCounts": [
-                        3,
-                        5,
-                        12
+                        4,
+                        8,
+                        15
                     ],
                     "ActionGap": 0.05999999865889549,
                     "BloodEyeDuration": 25.0,

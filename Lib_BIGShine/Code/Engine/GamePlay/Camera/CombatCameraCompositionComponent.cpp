@@ -912,35 +912,35 @@ void CombatCameraCompositionComponent::Gui()
     ImGui::Text("Wall Rate: %.3f",
         lockOnCamera.lock() ? lockOnCamera.lock()->GetWallCameraRate() : 0.0f);
     ImGui::SeparatorText("Close Range Player Assist");
-    ImGui::Checkbox("Enable Close Range Assist", &enableCloseRangePlayerAssist);
+    ImGui::Checkbox(IM_U8("近距離補正を有効化###Enable Close Range Assist"), &enableCloseRangePlayerAssist);
     ImGui::Text("Assist Weight: %.3f", debugCloseRangeAssistWeight);
     ImGui::DragFloatRange2(
-        "Assist Distance Range",
+        IM_U8("近距離補正の距離範囲###Assist Distance Range"),
         &closeRangeAssistMinimumDistance,
         &closeRangeAssistMaximumDistance,
         0.05f,
         0.0f,
         100.0f);
     ImGui::DragFloat(
-        "Assist Blend Distance",
+        IM_U8("近距離補正をなじませる距離###Assist Blend Distance"),
         &closeRangeAssistBlendDistance,
         0.05f,
         0.0f,
         20.0f);
     ImGui::DragFloat(
-        "Assist Distance Offset",
+        IM_U8("近距離時の距離補正###Assist Distance Offset"),
         &closeRangeAssistDistanceOffset,
         0.01f,
         -20.0f,
         50.0f);
     ImGui::DragFloat(
-        "Assist Max Distance Offset",
+        IM_U8("近距離時の距離補正上限###Assist Max Distance Offset"),
         &closeRangeAssistMaximumDistanceOffset,
         0.05f,
         0.0f,
         50.0f);
     ImGui::DragFloat(
-        "Assist Height Offset",
+        IM_U8("近距離時の高さ補正###Assist Height Offset"),
         &closeRangeAssistHeightOffset,
         0.01f,
         -5.0f,
@@ -948,7 +948,7 @@ void CombatCameraCompositionComponent::Gui()
 
     char targetBuffer_[128]{};
     strcpy_s(targetBuffer_, targetCameraObjectName.c_str());
-    if (ImGui::InputText("Target Camera Object", targetBuffer_, sizeof(targetBuffer_)))
+    if (ImGui::InputText(IM_U8("対象カメラオブジェクト###Target Camera Object"), targetBuffer_, sizeof(targetBuffer_)))
     {
         targetCameraObjectName = targetBuffer_;
         lockOnCamera.reset();
@@ -957,7 +957,7 @@ void CombatCameraCompositionComponent::Gui()
 
     char categoryBuffer_[64]{};
     strcpy_s(categoryBuffer_, blackboardCategory.c_str());
-    if (ImGui::InputText("Blackboard Category", categoryBuffer_, sizeof(categoryBuffer_)))
+    if (ImGui::InputText(IM_U8("ブラックボードのカテゴリ###Blackboard Category"), categoryBuffer_, sizeof(categoryBuffer_)))
     {
         blackboardCategory = categoryBuffer_;
     }
@@ -988,38 +988,38 @@ void CombatCameraCompositionComponent::Gui()
         {
             char nameBuffer_[128]{};
             strcpy_s(nameBuffer_, preset_.presetName.c_str());
-            if (ImGui::InputText("Preset Name", nameBuffer_, sizeof(nameBuffer_)))
+            if (ImGui::InputText(IM_U8("プリセット名###Preset Name"), nameBuffer_, sizeof(nameBuffer_)))
             {
                 preset_.presetName = nameBuffer_;
                 RegisterActions();
             }
             int source_ = static_cast<int>(preset_.source);
-            if (ImGui::Combo("Source", &source_, "SYSTEM\0PLAYER\0ENEMY\0STAGE\0"))
+            if (ImGui::Combo(IM_U8("参照元###Source"), &source_, "SYSTEM\0PLAYER\0ENEMY\0STAGE\0"))
             {
                 preset_.source = static_cast<CAMERA_COMPOSITION_SOURCE>(source_);
             }
-            ImGui::DragFloat("Side Offset", &preset_.sideOffset, 0.01f, -5.0f, 5.0f);
-            ImGui::DragFloat("Distance Offset", &preset_.distanceOffset, 0.01f, -5.0f, 5.0f);
-            ImGui::DragFloat("Height Offset", &preset_.heightOffset, 0.01f, -5.0f, 5.0f);
-            ImGui::DragFloat("LookAt Height Offset", &preset_.lookAtHeightOffset, 0.01f, -5.0f, 5.0f);
-            ImGui::DragFloat("Focus Target Rate Offset", &preset_.focusTargetRateOffset, 0.01f, -1.0f, 1.0f);
-            ImGui::DragFloat("FOV Offset", &preset_.fovOffset, 0.05f, -30.0f, 30.0f);
-            ImGui::DragFloat("Blend In", &preset_.blendInDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Hold", &preset_.holdDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Blend Out", &preset_.blendOutDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragInt("Priority", &preset_.priority);
+            ImGui::DragFloat(IM_U8("左右位置の補正###Side Offset"), &preset_.sideOffset, 0.01f, -5.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("距離補正###Distance Offset"), &preset_.distanceOffset, 0.01f, -5.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("高さ補正###Height Offset"), &preset_.heightOffset, 0.01f, -5.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("注視点の高さ補正###LookAt Height Offset"), &preset_.lookAtHeightOffset, 0.01f, -5.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("対象寄りの注視割合の補正###Focus Target Rate Offset"), &preset_.focusTargetRateOffset, 0.01f, -1.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("画角補正###FOV Offset"), &preset_.fovOffset, 0.05f, -30.0f, 30.0f);
+            ImGui::DragFloat(IM_U8("適用時のブレンド時間###Blend In"), &preset_.blendInDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &preset_.holdDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("解除時のブレンド時間###Blend Out"), &preset_.blendOutDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragInt(IM_U8("優先度###Priority"), &preset_.priority);
             int wallPolicy_ = static_cast<int>(preset_.wallPolicy);
             if (ImGui::Combo(
-                "Wall Policy",
+                IM_U8("壁際での適用方式###Wall Policy"),
                 &wallPolicy_,
                 "ALLOW\0REDUCE\0TANGENT_ONLY\0DISABLE\0"))
             {
                 preset_.wallPolicy =
                     static_cast<CAMERA_COMPOSITION_WALL_POLICY>(wallPolicy_);
             }
-            ImGui::DragFloat("Wall Suppression", &preset_.wallSuppressionStrength, 0.01f, 0.0f, 1.0f);
-            ImGui::Checkbox("Continue Until Stop", &preset_.continueUntilStop);
-            ImGui::Checkbox("Use Attack Direction Side", &preset_.useAttackDirectionSide);
+            ImGui::DragFloat(IM_U8("壁際での補正抑制###Wall Suppression"), &preset_.wallSuppressionStrength, 0.01f, 0.0f, 1.0f);
+            ImGui::Checkbox(IM_U8("停止指示まで維持###Continue Until Stop"), &preset_.continueUntilStop);
+            ImGui::Checkbox(IM_U8("攻撃方向に応じて左右を選ぶ###Use Attack Direction Side"), &preset_.useAttackDirectionSide);
 
             if (ImGui::Button("Play Preview"))
             {

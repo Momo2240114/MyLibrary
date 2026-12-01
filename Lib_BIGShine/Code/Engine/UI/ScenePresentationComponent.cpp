@@ -325,14 +325,14 @@ void ScenePresentationComponent::Gui()
 {
     auto& presentation_ = settings["Presentation"];
     bool orthographic_ = presentation_.value("Orthographic", false);
-    if (ImGui::Checkbox("Orthographic", &orthographic_))
+    if (ImGui::Checkbox(IM_U8("平行投影を使用###Orthographic"), &orthographic_))
     {
         presentation_["Orthographic"] = orthographic_;
     }
     if (orthographic_)
     {
         float height_ = presentation_.value("OrthographicHeight", 10.0f);
-        if (ImGui::DragFloat("Orthographic Height", &height_, 0.05f, 0.01f, 1000.0f) && std::isfinite(height_))
+        if (ImGui::DragFloat(IM_U8("平行投影の高さ###Orthographic Height"), &height_, 0.05f, 0.01f, 1000.0f) && std::isfinite(height_))
         {
             presentation_["OrthographicHeight"] = (std::max)(0.01f, height_);
         }
@@ -341,12 +341,12 @@ void ScenePresentationComponent::Gui()
     {
         auto& silhouette_ = settings["Silhouette"];
         bool enabled_ = silhouette_.value("Enabled", true);
-        if (ImGui::Checkbox("Silhouette", &enabled_))
+        if (ImGui::Checkbox(IM_U8("シルエット表示###Silhouette"), &enabled_))
         {
             silhouette_["Enabled"] = enabled_;
         }
         auto color_ = silhouette_.value("Color", std::vector<float>{1,1,1,1});
-        if (color_.size() == 4 && ImGui::ColorEdit4("Silhouette Color", color_.data()))
+        if (color_.size() == 4 && ImGui::ColorEdit4(IM_U8("シルエットの色###Silhouette Color"), color_.data()))
         {
             silhouette_["Color"] = color_;
         }
@@ -356,11 +356,11 @@ void ScenePresentationComponent::Gui()
         auto& cycle_ = settings["AnimationCycle"];
         float interval_ = cycle_.value("Interval", 4.0f);
         float blendDuration_ = cycle_.value("BlendDuration", 0.3f);
-        if (ImGui::DragFloat("Animation Interval", &interval_, 0.05f, 0.01f, 60.0f) && std::isfinite(interval_))
+        if (ImGui::DragFloat(IM_U8("アニメーションの間隔###Animation Interval"), &interval_, 0.05f, 0.01f, 60.0f) && std::isfinite(interval_))
         {
             cycle_["Interval"] = (std::max)(0.01f, interval_);
         }
-        if (ImGui::DragFloat("Animation Blend", &blendDuration_, 0.01f, 0.0f, 10.0f) && std::isfinite(blendDuration_))
+        if (ImGui::DragFloat(IM_U8("アニメーションのブレンド時間###Animation Blend"), &blendDuration_, 0.01f, 0.0f, 10.0f) && std::isfinite(blendDuration_))
         {
             cycle_["BlendDuration"] = (std::max)(0.0f, blendDuration_);
         }

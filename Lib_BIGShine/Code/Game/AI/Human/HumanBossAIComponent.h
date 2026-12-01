@@ -90,17 +90,15 @@ public:
         return berserkStage >= 0;
     }
 
-    // 連撃と攻撃間の隙間は完全無敵とし、反撃用スタンでのみ解除する。
+    // 連撃中と攻撃間はHPを保護し、反撃用スタンで解除する。
     bool IsBerserkInvulnerable() const
     {
         return berserkStage >= 0 && !berserkStunned && !finishRequested;
     }
 
     // Owner階層を持たない独立範囲攻撃のジャストガードも同じ受付へ接続する。
-    void NotifyBerserkJustGuard()
-    {
-        OnBerserkJustGuarded();
-    }
+    float NotifyBerserkJustGuard();
+    float HandleBerserkBarrierHit(float barrierDamage_);
 
     void NotifyReflectedOrb()
     {
@@ -157,12 +155,13 @@ private:
     void BeginSpecialIntro();
     void UpdateSpecialIntro();
     void RestoreSpecialIntro();
-    std::array<int, 3> berserkAttackCounts{3,5,12};
+    std::array<int, 3> berserkAttackCounts{4, 8, 15};
     std::array<float, 3> berserkSpeeds{1.25f,1.5f,1.8f};
     std::array<float, 3> berserkStunDurations{3.0f,4.0f,5.0f};
     std::array<bool, 3> berserkPending{};
     std::array<bool, 3> berserkUsed{};
     int berserkStage = -1;
+    float berserkBarrier = 0.0f;
     int berserkStartedCount = 0;
     bool berserkAttackInFlight = false;
     bool berserkStunned = false;

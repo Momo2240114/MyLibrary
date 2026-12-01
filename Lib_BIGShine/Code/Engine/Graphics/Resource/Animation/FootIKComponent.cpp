@@ -997,20 +997,20 @@ void FootIKComponent::DrawDebugShapes(
 
 void FootIKComponent::Gui()
 {
-    ImGui::Checkbox("Enabled", &enabled);
+    ImGui::Checkbox(IM_U8("有効###Enabled"), &enabled);
     ImGui::SeparatorText("Pelvis Height Adjustment");
-    ImGui::Checkbox("Adjust Pelvis Height", &adjustPelvisHeight);
-    ImGui::DragFloat("Max Pelvis Drop", &maxPelvisDrop, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Pelvis Position Speed", &pelvisPositionSpeed, 0.1f, 0.0f, 100.0f);
-    ImGui::DragFloat("Foot Reach Tolerance", &footReachTolerance, 0.001f, 0.0f, 0.25f);
+    ImGui::Checkbox(IM_U8("腰の高さを補正###Adjust Pelvis Height"), &adjustPelvisHeight);
+    ImGui::DragFloat(IM_U8("腰を下げる量の上限###Max Pelvis Drop"), &maxPelvisDrop, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("腰の位置補正速度###Pelvis Position Speed"), &pelvisPositionSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("足が届く距離の許容値###Foot Reach Tolerance"), &footReachTolerance, 0.001f, 0.0f, 0.25f);
     ImGui::Text("Current Pelvis Drop: %.3f", currentPelvisDrop);
-    ImGui::Checkbox("Show Debug Shapes", &showDebugShapes);
+    ImGui::Checkbox(IM_U8("デバッグ形状を表示###Show Debug Shapes"), &showDebugShapes);
     if (showDebugShapes)
     {
-        ImGui::DragFloat("Debug Normal Length", &debugNormalLength, 0.01f, 0.001f, 5.0f);
-        ImGui::ColorEdit4("Debug Chain Color", &debugChainColor.x);
-        ImGui::ColorEdit4("Debug Ray Color", &debugRayColor.x);
-        ImGui::ColorEdit4("Debug Ground Color", &debugGroundColor.x);
+        ImGui::DragFloat(IM_U8("デバッグ表示の法線の長さ###Debug Normal Length"), &debugNormalLength, 0.01f, 0.001f, 5.0f);
+        ImGui::ColorEdit4(IM_U8("デバッグ表示のボーン色###Debug Chain Color"), &debugChainColor.x);
+        ImGui::ColorEdit4(IM_U8("デバッグ表示のレイ色###Debug Ray Color"), &debugRayColor.x);
+        ImGui::ColorEdit4(IM_U8("デバッグ表示の地面色###Debug Ground Color"), &debugGroundColor.x);
     }
     if (!ResolveDependencies())
     {

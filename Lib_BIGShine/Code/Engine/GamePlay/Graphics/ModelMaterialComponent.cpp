@@ -139,7 +139,7 @@ void ModelMaterialComponent::Gui()
         return label_ + ")";
     };
     const std::string partPreview_ = selectedMeshIndex < 0 ? "Material / All Parts" : getPartLabel_(selectedMeshIndex);
-    if (ImGui::BeginCombo("Target Part", partPreview_.c_str()))
+    if (ImGui::BeginCombo(IM_U8("対象パーツ###Target Part"), partPreview_.c_str()))
     {
         if (ImGui::Selectable("Material / All Parts", selectedMeshIndex == -1))
         {
@@ -173,7 +173,7 @@ void ModelMaterialComponent::Gui()
     }
     ImGui::BeginDisabled(selectedMeshIndex >= 0);
     std::string preview_ = selectedMaterialIndex < 0 ? "All Materials" : std::to_string(selectedMaterialIndex);
-    if (ImGui::BeginCombo("Target Material", preview_.c_str()))
+    if (ImGui::BeginCombo(IM_U8("対象マテリアル###Target Material"), preview_.c_str()))
     {
         if (ImGui::Selectable("All Materials", selectedMaterialIndex == -1))
         {

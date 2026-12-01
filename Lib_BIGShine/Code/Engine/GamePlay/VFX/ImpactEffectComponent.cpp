@@ -342,10 +342,10 @@ void ImpactEffectComponent::Gui()
         }
     }
     ImGui::Separator();
-    ImGui::Checkbox("Spawn Only Once", &spawnOnlyOnce);
-    ImGui::Checkbox("Listen To Triggers", &listenToTriggers);
-    ImGui::DragFloat("Cool Down", &coolDown, 0.01f, 0.0f, 10.0f);
-    ImGui::InputScalar("Target Layer Mask", ImGuiDataType_U32, &targetLayerMask);
+    ImGui::Checkbox(IM_U8("1回だけ生成###Spawn Only Once"), &spawnOnlyOnce);
+    ImGui::Checkbox(IM_U8("トリガーの接触を検出###Listen To Triggers"), &listenToTriggers);
+    ImGui::DragFloat(IM_U8("クールダウン###Cool Down"), &coolDown, 0.01f, 0.0f, 10.0f);
+    ImGui::InputScalar(IM_U8("対象レイヤーマスク###Target Layer Mask"), ImGuiDataType_U32, &targetLayerMask);
 
     static const char* typeNames_[] = { "Particle", "Mesh VFX / Sequence", "Decal" };
     int removeIndex_ = -1;
@@ -356,9 +356,9 @@ void ImpactEffectComponent::Gui()
         ImGui::PushID(index_);
         if (ImGui::TreeNode("Entry", "Effect %d: %s", index_ + 1, typeNames_[static_cast<int>(entry_.type)]))
         {
-            ImGui::Checkbox("Enabled", &entry_.enabled);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &entry_.enabled);
             int type_ = static_cast<int>(entry_.type);
-            if (ImGui::Combo("Type", &type_, typeNames_, IM_ARRAYSIZE(typeNames_)))
+            if (ImGui::Combo(IM_U8("種類###Type"), &type_, typeNames_, IM_ARRAYSIZE(typeNames_)))
             {
                 entry_.type = static_cast<IMPACT_EFFECT_ENTRY_TYPE>(type_);
                 entry_.assetPath.clear();
@@ -366,20 +366,20 @@ void ImpactEffectComponent::Gui()
             if (entry_.type == IMPACT_EFFECT_ENTRY_TYPE::DECAL)
             {
                 AssetSlotGui::Draw("Texture", AssetSlotType::TEXTURE, entry_.assetPath);
-                ImGui::DragFloat3("Scale", &entry_.scale.x, 0.01f, 0.001f, 100.0f);
-                ImGui::ColorEdit4("Color", &entry_.color.x);
-                ImGui::DragFloat("Fade Out", &entry_.fadeOutDuration, 0.05f, 0.0f, entry_.lifeTime);
+                ImGui::DragFloat3(IM_U8("拡大率###Scale"), &entry_.scale.x, 0.01f, 0.001f, 100.0f);
+                ImGui::ColorEdit4(IM_U8("色###Color"), &entry_.color.x);
+                ImGui::DragFloat(IM_U8("フェードアウト###Fade Out"), &entry_.fadeOutDuration, 0.05f, 0.0f, entry_.lifeTime);
             }
             else
             {
                 AssetSlotGui::Draw("Effect JSON", AssetSlotType::JSON, entry_.assetPath);
                 if (entry_.type == IMPACT_EFFECT_ENTRY_TYPE::PARTICLE)
                 {
-                    ImGui::InputText("Emitter Name", &entry_.emitterName);
+                    ImGui::InputText(IM_U8("エミッター名###Emitter Name"), &entry_.emitterName);
                 }
             }
-            ImGui::DragFloat("Life Time", &entry_.lifeTime, 0.05f, 0.01f, 120.0f);
-            ImGui::DragFloat("Normal Offset", &entry_.normalOffset, 0.001f, -10.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("寿命###Life Time"), &entry_.lifeTime, 0.05f, 0.01f, 120.0f);
+            ImGui::DragFloat(IM_U8("法線方向の位置補正###Normal Offset"), &entry_.normalOffset, 0.001f, -10.0f, 10.0f);
             if (ImGui::Button("Remove"))
             {
                 removeIndex_ = index_;

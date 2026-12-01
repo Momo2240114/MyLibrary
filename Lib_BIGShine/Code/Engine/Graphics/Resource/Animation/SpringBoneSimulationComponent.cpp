@@ -1144,23 +1144,23 @@ void SpringBoneSimulationComponent::Gui()
 {
     // このコンポーネントでは実行時シミュレーションの表示と風テストだけを扱い、チェーン設定はIKMap側に置く。
     ImGui::SeparatorText("Spring Bone Simulation");
-    ImGui::Checkbox("Show Body Collision Shapes", &showBodyCollisionShapes);
+    ImGui::Checkbox(IM_U8("身体の判定形状を表示###Show Body Collision Shapes"), &showBodyCollisionShapes);
     if (showBodyCollisionShapes)
     {
-        ImGui::ColorEdit4("Body Collision Shape Color", &bodyCollisionShapeColor.x);
+        ImGui::ColorEdit4(IM_U8("身体の判定表示色###Body Collision Shape Color"), &bodyCollisionShapeColor.x);
     }
-    ImGui::Checkbox("Show Hair Collision Shapes", &showHairCollisionShapes);
+    ImGui::Checkbox(IM_U8("髪の判定形状を表示###Show Hair Collision Shapes"), &showHairCollisionShapes);
     if (showHairCollisionShapes)
     {
-        ImGui::ColorEdit4("Hair Collision Shape Color", &hairCollisionShapeColor.x);
+        ImGui::ColorEdit4(IM_U8("髪の判定表示色###Hair Collision Shape Color"), &hairCollisionShapeColor.x);
     }
 
     ImGui::SeparatorText("Wind (Test)");
-    ImGui::Checkbox("Enable Wind", &windEnabled);
+    ImGui::Checkbox(IM_U8("風を有効化###Enable Wind"), &windEnabled);
     if (windEnabled)
     {
-        ImGui::DragFloat("Wind Strength", &windStrength, 0.1f, 0.0f, 200.0f, "%.2f");
-        if (ImGui::DragFloat3("Wind Direction", &windDirection.x, 0.01f, -1.0f, 1.0f))
+        ImGui::DragFloat(IM_U8("風の強さ###Wind Strength"), &windStrength, 0.1f, 0.0f, 200.0f, "%.2f");
+        if (ImGui::DragFloat3(IM_U8("風の方向###Wind Direction"), &windDirection.x, 0.01f, -1.0f, 1.0f))
         {
             const float length_ = std::sqrt(
                 windDirection.x * windDirection.x +

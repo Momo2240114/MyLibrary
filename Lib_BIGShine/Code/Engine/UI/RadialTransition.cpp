@@ -17,5 +17,5 @@ RadialTransition::RadialTransition() : ShaderTransitionEffect("Data/Shader/Radia
 void RadialTransition::Gui(TransitionParameters& parameters_)
 {
     DrawEdges(parameters_);
-    ImGui::SliderFloat2("Center Position", &parameters_.centerPosition.x,0,1);
+    ImGui::SliderFloat2(IM_U8("中心位置###Center Position"), &parameters_.centerPosition.x,0,1);
 }

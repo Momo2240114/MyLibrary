@@ -72,7 +72,7 @@ void PrefabSpawnComponent::Gui()
 {
     BS_PROFILE_SCOPE("PrefabSpawnComponent::Gui");
 
-    ImGui::Checkbox("Spawn On Start", &spawnOnStart);
+    ImGui::Checkbox(IM_U8("開始時に生成###Spawn On Start"), &spawnOnStart);
     if (ImGui::Button("Add Spawn Entry"))
     {
         entries.emplace_back();
@@ -84,12 +84,12 @@ void PrefabSpawnComponent::Gui()
         const std::string header_ = "Spawn Entry " + std::to_string(index_);
         if (ImGui::TreeNode(header_.c_str()))
         {
-            ImGui::InputText("Prefab Name", &entry_.prefabName);
-            ImGui::Checkbox("Enabled", &entry_.enabled);
-            ImGui::Checkbox("Select After Spawn", &entry_.selectAfterSpawn);
-            ImGui::DragFloat3("Position", &entry_.position.x, 0.1f);
-            ImGui::DragFloat3("Rotation", &entry_.rotation.x, 0.5f);
-            ImGui::DragFloat3("Scale", &entry_.scale.x, 0.01f, 0.01f);
+            ImGui::InputText(IM_U8("プレハブ名###Prefab Name"), &entry_.prefabName);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &entry_.enabled);
+            ImGui::Checkbox(IM_U8("生成後に選択###Select After Spawn"), &entry_.selectAfterSpawn);
+            ImGui::DragFloat3(IM_U8("位置###Position"), &entry_.position.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("回転###Rotation"), &entry_.rotation.x, 0.5f);
+            ImGui::DragFloat3(IM_U8("拡大率###Scale"), &entry_.scale.x, 0.01f, 0.01f);
 
             if (ImGui::Button("Spawn Now"))
             {

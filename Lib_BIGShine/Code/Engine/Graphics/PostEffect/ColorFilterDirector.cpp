@@ -165,15 +165,15 @@ BloomSystem::CbColorFilter ColorFilterDirector::LerpFilter(
 
 void ColorFilterDirector::Gui()
 {
-    ImGui::InputInt("Start Waypoint (-1: disabled)", &startWaypointIndex);
+    ImGui::InputInt(IM_U8("開始地点の番号（-1で無効）###Start Waypoint (-1: disabled)"), &startWaypointIndex);
     // Default値は演出終了後に戻る基準としてEditorで調整する。
-    ImGui::SliderFloat("Default Hue", &defaultParams.hueShift, -180.0f, 180.0f);
-    ImGui::SliderFloat("Default Saturation", &defaultParams.saturation, 0.0f, 2.0f);
-    ImGui::SliderFloat("Default Brightness", &defaultParams.brightness, 0.0f, 2.0f);
-    ImGui::SliderFloat("Default Contrast", &defaultParams.contrast, 0.0f, 2.0f);
-    ImGui::ColorEdit3("Default Balance", &defaultParams.colorBalance.x);
-    ImGui::DragFloat3("Default RGB Offset (Add)", &defaultParams.colorOffset.x, 0.005f, -1.0f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::SliderFloat("Default Intensity", &defaultParams.filterIntensity, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("既定の色相###Default Hue"), &defaultParams.hueShift, -180.0f, 180.0f);
+    ImGui::SliderFloat(IM_U8("既定の彩度###Default Saturation"), &defaultParams.saturation, 0.0f, 2.0f);
+    ImGui::SliderFloat(IM_U8("既定の明るさ###Default Brightness"), &defaultParams.brightness, 0.0f, 2.0f);
+    ImGui::SliderFloat(IM_U8("既定のコントラスト###Default Contrast"), &defaultParams.contrast, 0.0f, 2.0f);
+    ImGui::ColorEdit3(IM_U8("既定の色バランス###Default Balance"), &defaultParams.colorBalance.x);
+    ImGui::DragFloat3(IM_U8("既定のRGB加算値###Default RGB Offset (Add)"), &defaultParams.colorOffset.x, 0.005f, -1.0f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::SliderFloat(IM_U8("既定の強さ###Default Intensity"), &defaultParams.filterIntensity, 0.0f, 1.0f);
     if (ImGui::Button("Capture Color Filter"))
     {
         // 現在のPostEffect設定をWaypointとして保存し、Actionから再生できるようにする。
@@ -195,16 +195,16 @@ void ColorFilterDirector::Gui()
         if (ImGui::TreeNode(("Color Filter " + std::to_string(index_)).c_str()))
         {
             // Waypointごとに目標Filterと補間時間を調整する。
-            ImGui::SliderFloat("Hue", &wayPoint_.filter.hueShift, -180.0f, 180.0f);
-            ImGui::SliderFloat("Saturation", &wayPoint_.filter.saturation, 0.0f, 2.0f);
-            ImGui::SliderFloat("Brightness", &wayPoint_.filter.brightness, 0.0f, 2.0f);
-            ImGui::SliderFloat("Contrast", &wayPoint_.filter.contrast, 0.0f, 2.0f);
-            ImGui::ColorEdit3("Balance", &wayPoint_.filter.colorBalance.x);
-            ImGui::DragFloat3("RGB Offset (Add)", &wayPoint_.filter.colorOffset.x, 0.005f, -1.0f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-            ImGui::SliderFloat("Intensity", &wayPoint_.filter.filterIntensity, 0.0f, 1.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.duration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::SliderFloat(IM_U8("色相###Hue"), &wayPoint_.filter.hueShift, -180.0f, 180.0f);
+            ImGui::SliderFloat(IM_U8("彩度###Saturation"), &wayPoint_.filter.saturation, 0.0f, 2.0f);
+            ImGui::SliderFloat(IM_U8("明るさ###Brightness"), &wayPoint_.filter.brightness, 0.0f, 2.0f);
+            ImGui::SliderFloat(IM_U8("コントラスト###Contrast"), &wayPoint_.filter.contrast, 0.0f, 2.0f);
+            ImGui::ColorEdit3(IM_U8("色バランス###Balance"), &wayPoint_.filter.colorBalance.x);
+            ImGui::DragFloat3(IM_U8("RGB加算値###RGB Offset (Add)"), &wayPoint_.filter.colorOffset.x, 0.005f, -1.0f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+            ImGui::SliderFloat(IM_U8("強さ###Intensity"), &wayPoint_.filter.filterIntensity, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.duration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
             if (ImGui::Button("Play"))
             {
                 PlayFilter(wayPoint_);

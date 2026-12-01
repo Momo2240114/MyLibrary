@@ -38,32 +38,32 @@ void MotionVelocityComponent::LateUpdate(float deltaTime_)
 void MotionVelocityComponent::Gui()
 {
     // MotionBlurへの影響有無と、対象種別ごとの倍率をEditorから調整する。
-    ImGui::Checkbox("Velocity Enabled", &velocityEnabled);
+    ImGui::Checkbox(IM_U8("速度の反映を有効化###Velocity Enabled"), &velocityEnabled);
 
-    if (ImGui::DragFloat("Velocity Scale", &velocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
+    if (ImGui::DragFloat(IM_U8("速度倍率###Velocity Scale"), &velocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
     {
         velocityScale = ClampScale(velocityScale);
     }
 
     if (ImGui::TreeNode("Target Types"))
     {
-        ImGui::Checkbox("Model", &affectModel);
+        ImGui::Checkbox(IM_U8("モデル###Model"), &affectModel);
         ImGui::SameLine();
-        if (ImGui::DragFloat("Model Scale", &modelVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
+        if (ImGui::DragFloat(IM_U8("モデルの倍率###Model Scale"), &modelVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
         {
             modelVelocityScale = ClampScale(modelVelocityScale);
         }
 
-        ImGui::Checkbox("Particle", &affectParticle);
+        ImGui::Checkbox(IM_U8("パーティクル###Particle"), &affectParticle);
         ImGui::SameLine();
-        if (ImGui::DragFloat("Particle Scale", &particleVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
+        if (ImGui::DragFloat(IM_U8("パーティクルの倍率###Particle Scale"), &particleVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
         {
             particleVelocityScale = ClampScale(particleVelocityScale);
         }
 
-        ImGui::Checkbox("MeshVFX", &affectMeshVFX);
+        ImGui::Checkbox(IM_U8("メッシュVFX###MeshVFX"), &affectMeshVFX);
         ImGui::SameLine();
-        if (ImGui::DragFloat("MeshVFX Scale", &meshVFXVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
+        if (ImGui::DragFloat(IM_U8("メッシュVFXの倍率###MeshVFX Scale"), &meshVFXVelocityScale, 0.01f, 0.0f, 8.0f, "%.2f"))
         {
             meshVFXVelocityScale = ClampScale(meshVFXVelocityScale);
         }

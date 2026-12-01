@@ -28,6 +28,7 @@
 namespace
 {
     constexpr float OBSERVATION_COOLDOWN = 15.0f;
+    constexpr float PLAYER_COUNTER_PROTECTION_DURATION = 3.0f;
     constexpr const char* STATE_NAMES[] = { "NEUTRAL", "REACTION", "OFFENSE", "REPOSITION", "SHADOW", "DRAGON_SHADOW", "SPECIAL" };
     constexpr const char* ACTION_NAMES[] =
     {
@@ -562,7 +563,8 @@ void HumanBossAIComponent::Start()
         const auto self_ = weak_.lock();
         auto attacker_ = event_.attacker.lock();
         const auto dodger_ = event_.dodger.lock();
-        if (!self_ || !dodger_ || !dodger_->GetComponent<PlayerControllerComponent>())
+        const auto player_ = dodger_ ? dodger_->GetComponent<PlayerControllerComponent>() : nullptr;
+        if (!self_ || !player_)
         {
             return;
         }
@@ -571,21 +573,26 @@ void HumanBossAIComponent::Start()
             const auto parent_ = attacker_->transform->parent.lock();
             attacker_ = parent_ ? parent_->gameObject.lock() : nullptr;
         }
-        if (attacker_ != self_->GetGameObject() || self_->IsBerserkActive())
+        if (attacker_ != self_->GetGameObject())
         {
             return;
         }
-        self_->playerCounterProtectionTimer = 3.0f;
+        const bool berserk_ = self_->IsBerserkActive();
+        self_->playerCounterProtectionTimer = berserk_ ? player_->counterTagDuration : PLAYER_COUNTER_PROTECTION_DURATION;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = false;
-        self_->BeginObservationAfterPlayerDefense();
+        if (!berserk_)
+        {
+            self_->BeginObservationAfterPlayerDefense();
+        }
     });
     owner_->GetManager().GetJustGuardSystem().AddJustGuardCallback([weak_](const JustGuardEvent& event_)
     {
         const auto self_ = weak_.lock();
         auto attacker_ = event_.attacker.lock();
         const auto defender_ = event_.defender.lock();
-        if (!self_ || !defender_ || !defender_->GetComponent<PlayerControllerComponent>())
+        const auto player_ = defender_ ? defender_->GetComponent<PlayerControllerComponent>() : nullptr;
+        if (!self_ || !player_)
         {
             return;
         }
@@ -594,14 +601,18 @@ void HumanBossAIComponent::Start()
             const auto parent_ = attacker_->transform->parent.lock();
             attacker_ = parent_ ? parent_->gameObject.lock() : nullptr;
         }
-        if (attacker_ != self_->GetGameObject() || self_->IsBerserkActive())
+        if (attacker_ != self_->GetGameObject())
         {
             return;
         }
-        self_->playerCounterProtectionTimer = 3.0f;
+        const bool berserk_ = self_->IsBerserkActive();
+        self_->playerCounterProtectionTimer = berserk_ ? player_->counterTagDuration : PLAYER_COUNTER_PROTECTION_DURATION;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = true;
-        self_->BeginObservationAfterPlayerDefense();
+        if (!berserk_)
+        {
+            self_->BeginObservationAfterPlayerDefense();
+        }
     });
     EnterNeutral();
 }
@@ -1269,9 +1280,16 @@ void HumanBossAIComponent::Update(float deltaTime_)
     reflectedOrbTimer = (std::max)(0.0f, reflectedOrbTimer - delta_);
     if (playerCounterProtectionTimer > 0.0f)
     {
-        playerCounterProtectionTimer = (std::max)(0.0f, playerCounterProtectionTimer - delta_);
+        const bool berserk_ = IsBerserkActive();
+        if (!berserk_)
+        {
+            playerCounterProtectionTimer = (std::max)(0.0f, playerCounterProtectionTimer - delta_);
+        }
         const PLAYER_ACTION expected_ = playerCounterFromGuard ? PLAYER_ACTION::COUNTER_ATTACK : PLAYER_ACTION::JUST_DODGE_RUSH;
-        if (player_ && player_->GetCurrentAction() == expected_)
+        const auto action_ = player_ ? player_->GetCurrentAction() : PLAYER_ACTION::NONE;
+        const auto buffered_ = player_ && berserk_ ? player_->GetBufferedAction() : PLAYER_ACTION::NONE;
+        if (action_ == expected_ || (berserk_ && (action_ == PLAYER_ACTION::COUNTER_ATTACK ||
+            buffered_ == expected_ || buffered_ == PLAYER_ACTION::COUNTER_ATTACK)))
         {
             playerCounterStarted = true;
             playerCounterProtectionTimer = (std::max)(playerCounterProtectionTimer, 0.5f);
@@ -1280,8 +1298,13 @@ void HumanBossAIComponent::Update(float deltaTime_)
         {
             playerCounterProtectionTimer = 0.0f;
         }
+        else if (berserk_)
+        {
+            // ボスの加速やジャスト成功時のスローに関わらず、入力猶予はPlayer側のTagに合わせる。
+            playerCounterProtectionTimer = player_ ? player_->GetCounterTagTimeRemaining(playerCounterFromGuard) : 0.0f;
+        }
     }
-    if ((health_ && health_->IsDead()) || !player_)
+    if ((health_ && health_->IsDead()) || (playerHealth_ && playerHealth_->IsDead()) || !player_)
     {
         comboBindTimer = 0.0f;
         playerCounterProtectionTimer = 0.0f;
@@ -1611,9 +1634,9 @@ void HumanBossAIComponent::Gui()
         ImGui::BeginDisabled(justGuardStunned);
         for (auto& phase_ : justGuardReactionSkill.phases)
         {
-            ImGui::InputText("Recoil Animation", &phase_.animationState);
-            ImGui::InputText("Recoil Sequence", &phase_.sequence);
-            ImGui::DragFloat("Recoil Safety Timeout", &phase_.maximumDuration, 0.05f, 0.05f, 120.0f);
+            ImGui::InputText(IM_U8("反動アニメーション###Recoil Animation"), &phase_.animationState);
+            ImGui::InputText(IM_U8("反動シーケンス###Recoil Sequence"), &phase_.sequence);
+            ImGui::DragFloat(IM_U8("反動終了待ちの上限時間###Recoil Safety Timeout"), &phase_.maximumDuration, 0.05f, 0.05f, 120.0f);
         }
         ImGui::EndDisabled();
         ImGui::TreePop();
@@ -1671,50 +1694,50 @@ void HumanBossAIComponent::Gui()
             }
         }
     }
-    ImGui::InputText("Behavior Graph Asset", &behaviorGraphAssetPath);
+    ImGui::InputText(IM_U8("行動グラフのアセット###Behavior Graph Asset"), &behaviorGraphAssetPath);
     if (ImGui::Button("Reload Behavior Graph"))
     {
         LoadBehaviorGraphAsset(behaviorGraphAssetPath);
     }
     DrawMindGui();
-    ImGui::InputText("Player Object", &playerObjectName);
-    ImGui::InputText("Idle State", &idleState);
-    ImGui::InputText("Combat Walk State", &walkState);
-    ImGui::InputText("Hit State", &hitState);
-    ImGui::DragFloat("Hit Recovery Duration", &hitRecoveryDuration, 0.05f, 0.05f, 5.0f);
-    ImGui::DragFloat("Phantom Rush Bind Duration", &comboBindDuration, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Min Combat Distance", &minCombatDistance, 0.05f, 0.0f, 100.0f);
-    ImGui::DragFloat("Preferred Combat Distance", &preferredCombatDistance, 0.05f, 0.0f, 100.0f);
-    ImGui::DragFloat("Max Combat Distance", &maxCombatDistance, 0.05f, 0.0f, 100.0f);
-    ImGui::DragFloat("Wait Min", &waitMin, 0.05f, 0.05f, 10.0f);
-    ImGui::DragFloat("Wait Max", &waitMax, 0.05f, 0.05f, 10.0f);
-    ImGui::DragFloat("Walk Speed", &walkSpeed, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Strafe Speed", &strafeSpeed, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Dodge Speed", &dodgeSpeed, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Reaction Cooldown", &reactionCooldown, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Shared Dodge Cooldown", &dodgeCooldown, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Shared Attack Cooldown", &attackCooldown, 0.05f, 0.0f, 30.0f);
-    ImGui::DragFloat("Reaction Look Ahead", &reactionLookAhead, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Just Guard Lead", &justGuardLead, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Default Player Attack Reach", &playerAttackReach, 0.05f, 0.0f, 100.0f);
-    ImGui::DragFloat("Default Attack Half Angle", &playerAttackHalfAngle, 1.0f, 0.0f, 180.0f);
-    ImGui::DragFloat("Threat Height Tolerance", &threatHeightTolerance, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("NONE Reaction Weight", &noneReactionWeight, 1.0f, 0.0f, 1000.0f);
-    ImGui::DragFloat("Reposition Time", &repositionTime, 0.05f, 0.0f, 10.0f);
-    ImGui::SliderFloat("Phase 2 HP", &phase2Hp, 0.0f, 1.0f);
-    ImGui::SliderFloat("Phase 3 HP", &phase3Hp, 0.0f, 1.0f);
-    ImGui::DragFloat3("Phase Reaction Cooldown Multipliers", phaseReactionMultiplier.data(), 0.05f, 0.05f, 5.0f);
-    ImGui::Checkbox("Enable Shadow", &shadowEnabled);
-    ImGui::Checkbox("Enable Dragon Shadow", &dragonShadowEnabled);
-    ImGui::Checkbox("Enable Special", &specialEnabled);
+    ImGui::InputText(IM_U8("プレイヤーオブジェクト###Player Object"), &playerObjectName);
+    ImGui::InputText(IM_U8("待機ステート###Idle State"), &idleState);
+    ImGui::InputText(IM_U8("戦闘歩行ステート###Combat Walk State"), &walkState);
+    ImGui::InputText(IM_U8("被弾ステート###Hit State"), &hitState);
+    ImGui::DragFloat(IM_U8("被弾からの復帰時間###Hit Recovery Duration"), &hitRecoveryDuration, 0.05f, 0.05f, 5.0f);
+    ImGui::DragFloat(IM_U8("Phantom Rushの拘束時間###Phantom Rush Bind Duration"), &comboBindDuration, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat(IM_U8("戦闘時の最小距離###Min Combat Distance"), &minCombatDistance, 0.05f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("戦闘時に保つ距離###Preferred Combat Distance"), &preferredCombatDistance, 0.05f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("戦闘時の最大距離###Max Combat Distance"), &maxCombatDistance, 0.05f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("待機時間の下限###Wait Min"), &waitMin, 0.05f, 0.05f, 10.0f);
+    ImGui::DragFloat(IM_U8("待機時間の上限###Wait Max"), &waitMax, 0.05f, 0.05f, 10.0f);
+    ImGui::DragFloat(IM_U8("歩行速度###Walk Speed"), &walkSpeed, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("横移動速度###Strafe Speed"), &strafeSpeed, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("回避速度###Dodge Speed"), &dodgeSpeed, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("反応のクールダウン###Reaction Cooldown"), &reactionCooldown, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("回避共通のクールダウン###Shared Dodge Cooldown"), &dodgeCooldown, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("攻撃共通のクールダウン###Shared Attack Cooldown"), &attackCooldown, 0.05f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("反応判定の先読み時間###Reaction Look Ahead"), &reactionLookAhead, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("ジャストガードの先行時間###Just Guard Lead"), &justGuardLead, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("プレイヤー攻撃の既定のリーチ###Default Player Attack Reach"), &playerAttackReach, 0.05f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("攻撃の既定の半角###Default Attack Half Angle"), &playerAttackHalfAngle, 1.0f, 0.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("脅威として扱う高さの許容差###Threat Height Tolerance"), &threatHeightTolerance, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("反応しない選択肢の重み###NONE Reaction Weight"), &noneReactionWeight, 1.0f, 0.0f, 1000.0f);
+    ImGui::DragFloat(IM_U8("位置を取り直す時間###Reposition Time"), &repositionTime, 0.05f, 0.0f, 10.0f);
+    ImGui::SliderFloat(IM_U8("第2段階に移るHP###Phase 2 HP"), &phase2Hp, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("第3段階に移るHP###Phase 3 HP"), &phase3Hp, 0.0f, 1.0f);
+    ImGui::DragFloat3(IM_U8("段階別の反応クールダウン倍率###Phase Reaction Cooldown Multipliers"), phaseReactionMultiplier.data(), 0.05f, 0.05f, 5.0f);
+    ImGui::Checkbox(IM_U8("影攻撃を許可###Enable Shadow"), &shadowEnabled);
+    ImGui::Checkbox(IM_U8("竜の影攻撃を許可###Enable Dragon Shadow"), &dragonShadowEnabled);
+    ImGui::Checkbox(IM_U8("特殊攻撃を許可###Enable Special"), &specialEnabled);
     if (ImGui::TreeNode("Player Attack Reach Overrides"))
     {
         for (std::size_t index_ = 0; index_ < threats.size(); ++index_)
         {
             ImGui::PushID(static_cast<int>(index_));
-            ImGui::InputText("Animation State", &threats[index_].animationState);
-            ImGui::DragFloat("Reach", &threats[index_].reach, 0.05f, 0.0f, 100.0f);
-            ImGui::DragFloat("Half Angle", &threats[index_].halfAngle, 1.0f, 0.0f, 180.0f);
+            ImGui::InputText(IM_U8("アニメーションステート###Animation State"), &threats[index_].animationState);
+            ImGui::DragFloat(IM_U8("リーチ###Reach"), &threats[index_].reach, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("半角###Half Angle"), &threats[index_].halfAngle, 1.0f, 0.0f, 180.0f);
             ImGui::PopID();
         }
         if (ImGui::Button("Add Reach Override"))
@@ -1736,7 +1759,7 @@ void HumanBossAIComponent::Gui()
             {
                 ImGui::Text("Remaining Cooldown: %.2f", index_ < cooldowns.size() ? cooldowns[index_] : 0.0f);
                 int category_ = static_cast<int>(definition_.category);
-                if (ImGui::Combo("Category", &category_, STATE_NAMES, IM_ARRAYSIZE(STATE_NAMES)))
+                if (ImGui::Combo(IM_U8("カテゴリ###Category"), &category_, STATE_NAMES, IM_ARRAYSIZE(STATE_NAMES)))
                 {
                     definition_.category = static_cast<HumanBossState>(category_);
                 }
@@ -1744,9 +1767,9 @@ void HumanBossAIComponent::Gui()
                 {
                     ImGui::PushID(phase_);
                     ImGui::Text("PHASE_%d", phase_ + 1);
-                    ImGui::Checkbox("Enabled", &definition_.enabled[phase_]);
-                    ImGui::DragFloat("Weight", &definition_.weight[phase_], 0.5f, 0.0f, 1000.0f);
-                    ImGui::DragFloat("Cooldown", &definition_.cooldown[phase_], 0.05f, 0.0f, 120.0f);
+                    ImGui::Checkbox(IM_U8("有効###Enabled"), &definition_.enabled[phase_]);
+                    ImGui::DragFloat(IM_U8("重み###Weight"), &definition_.weight[phase_], 0.5f, 0.0f, 1000.0f);
+                    ImGui::DragFloat(IM_U8("クールダウン###Cooldown"), &definition_.cooldown[phase_], 0.05f, 0.0f, 120.0f);
                     ImGui::PopID();
                 }
                 ImGui::DragFloat(definition_.category == HumanBossState::OFFENSE ? "Attack Start Min Distance" : "Min Distance", &definition_.minDistance, 0.05f, 0.0f, 1000.0f);
@@ -1754,38 +1777,38 @@ void HumanBossAIComponent::Gui()
                 if (definition_.type >= HumanBossActionType::SHADOW_SLASH && definition_.type <= HumanBossActionType::SHADOW_DOMAIN)
                 {
                     const char* SHIFT_NAMES[] = { "BACK", "SIDE", "BEHIND", "APPROACH" };
-                    ImGui::Combo("Shadow Shift Direction", &definition_.shadowShiftMode, SHIFT_NAMES, IM_ARRAYSIZE(SHIFT_NAMES));
+                    ImGui::Combo(IM_U8("影移動の方向###Shadow Shift Direction"), &definition_.shadowShiftMode, SHIFT_NAMES, IM_ARRAYSIZE(SHIFT_NAMES));
                 }
-                ImGui::InputText("Cleanup Action", &definition_.skill.cleanupAction);
+                ImGui::InputText(IM_U8("終了時の後処理アクション###Cleanup Action"), &definition_.skill.cleanupAction);
                 for (std::size_t phaseIndex_ = 0; phaseIndex_ < definition_.skill.phases.size(); ++phaseIndex_)
                 {
                     auto& skillPhase_ = definition_.skill.phases[phaseIndex_];
                     ImGui::PushID(static_cast<int>(phaseIndex_) + 10);
                     ImGui::Text("Skill Phase %d", static_cast<int>(phaseIndex_));
-                    ImGui::InputText("Animation", &skillPhase_.animationState);
-                    ImGui::InputText("Sequence", &skillPhase_.sequence);
-                    ImGui::InputText("Motion Warp Preset", &skillPhase_.motionWarpPreset);
-                    ImGui::Checkbox("Continue Previous Sequence", &skillPhase_.continueSequence);
-                    ImGui::Checkbox("Play Animation From Sequence", &skillPhase_.playAnimationFromSequence);
-                    ImGui::Checkbox("Wait For Animation End", &skillPhase_.waitForAnimationEnd);
-                    ImGui::InputText("Enter Action", &skillPhase_.enterAction);
-                    ImGui::InputText("Exit Action", &skillPhase_.exitAction);
+                    ImGui::InputText(IM_U8("アニメーション###Animation"), &skillPhase_.animationState);
+                    ImGui::InputText(IM_U8("シーケンス###Sequence"), &skillPhase_.sequence);
+                    ImGui::InputText(IM_U8("モーションワープのプリセット###Motion Warp Preset"), &skillPhase_.motionWarpPreset);
+                    ImGui::Checkbox(IM_U8("前のシーケンスを継続###Continue Previous Sequence"), &skillPhase_.continueSequence);
+                    ImGui::Checkbox(IM_U8("シーケンスからアニメーションを再生###Play Animation From Sequence"), &skillPhase_.playAnimationFromSequence);
+                    ImGui::Checkbox(IM_U8("アニメーション終了を待つ###Wait For Animation End"), &skillPhase_.waitForAnimationEnd);
+                    ImGui::InputText(IM_U8("開始時のアクション###Enter Action"), &skillPhase_.enterAction);
+                    ImGui::InputText(IM_U8("終了時のアクション###Exit Action"), &skillPhase_.exitAction);
                     int end_ = static_cast<int>(skillPhase_.endCondition);
                     const char* END_NAMES[] = { "ANIMATION_END", "DURATION", "ACTION_END", "GROUND_CONTACT" };
-                    if (ImGui::Combo("End", &end_, END_NAMES, IM_ARRAYSIZE(END_NAMES)))
+                    if (ImGui::Combo(IM_U8("終了条件###End"), &end_, END_NAMES, IM_ARRAYSIZE(END_NAMES)))
                     {
                         skillPhase_.endCondition = static_cast<SkillPhaseEnd>(end_);
                     }
-                    ImGui::DragFloat("Duration", &skillPhase_.duration, 0.05f, 0.0f, 120.0f);
-                    ImGui::DragFloat("Maximum Duration", &skillPhase_.maximumDuration, 0.05f, 0.05f, 120.0f);
-                    ImGui::DragFloat("Blend Duration", &skillPhase_.blendDuration, 0.01f, 0.0f, 5.0f);
-                    ImGui::DragFloat("Animation Start Time", &skillPhase_.animationStartTime, 0.01f, 0.0f, 120.0f);
-                    ImGui::Checkbox("Prevent Flinch During Strike", &skillPhase_.preventFlinch);
-                    ImGui::DragFloat("Forward Speed", &skillPhase_.forwardSpeed, 0.1f, -100.0f, 100.0f);
-                    ImGui::InputText("Forward Speed Curve", &skillPhase_.forwardSpeedCurveName);
-                    ImGui::DragFloat("Warp Height", &skillPhase_.warpHeight, 0.1f, 0.0f, 10.0f);
-                    ImGui::DragFloat("Vertical Speed", &skillPhase_.verticalSpeed, 0.1f, -60.0f, 60.0f);
-                    ImGui::Checkbox("Suspend Gravity", &skillPhase_.suspendGravity);
+                    ImGui::DragFloat(IM_U8("時間###Duration"), &skillPhase_.duration, 0.05f, 0.0f, 120.0f);
+                    ImGui::DragFloat(IM_U8("最大時間###Maximum Duration"), &skillPhase_.maximumDuration, 0.05f, 0.05f, 120.0f);
+                    ImGui::DragFloat(IM_U8("ブレンド時間###Blend Duration"), &skillPhase_.blendDuration, 0.01f, 0.0f, 5.0f);
+                    ImGui::DragFloat(IM_U8("アニメーションの開始位置###Animation Start Time"), &skillPhase_.animationStartTime, 0.01f, 0.0f, 120.0f);
+                    ImGui::Checkbox(IM_U8("攻撃中はひるまない###Prevent Flinch During Strike"), &skillPhase_.preventFlinch);
+                    ImGui::DragFloat(IM_U8("前進速度###Forward Speed"), &skillPhase_.forwardSpeed, 0.1f, -100.0f, 100.0f);
+                    ImGui::InputText(IM_U8("前進速度カーブ###Forward Speed Curve"), &skillPhase_.forwardSpeedCurveName);
+                    ImGui::DragFloat(IM_U8("ワープ時の高さ###Warp Height"), &skillPhase_.warpHeight, 0.1f, 0.0f, 10.0f);
+                    ImGui::DragFloat(IM_U8("上下速度###Vertical Speed"), &skillPhase_.verticalSpeed, 0.1f, -60.0f, 60.0f);
+                    ImGui::Checkbox(IM_U8("重力の適用を一時停止###Suspend Gravity"), &skillPhase_.suspendGravity);
                     ImGui::PopID();
                 }
                 if (ImGui::Button("Add Skill Phase"))

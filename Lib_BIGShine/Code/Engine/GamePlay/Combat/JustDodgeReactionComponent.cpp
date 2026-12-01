@@ -88,7 +88,7 @@ void JustDodgeReactionComponent::Gui()
     };
 
     int sourceIndex_ = static_cast<int>(selectedActionSource);
-    if (ImGui::Combo("Action Source", &sourceIndex_, sourceNames_, IM_ARRAYSIZE(sourceNames_)))
+    if (ImGui::Combo(IM_U8("アクションの参照元###Action Source"), &sourceIndex_, sourceNames_, IM_ARRAYSIZE(sourceNames_)))
     {
         selectedActionSource = static_cast<JUST_DODGE_REACTION_ACTION_SOURCE>(sourceIndex_);
         selectedCategory.clear();
@@ -113,7 +113,7 @@ void JustDodgeReactionComponent::Gui()
         ? "Select Category"
         : selectedCategory.c_str();
 
-    if (ImGui::BeginCombo("Action Category", categoryPreview_))
+    if (ImGui::BeginCombo(IM_U8("アクションのカテゴリ###Action Category"), categoryPreview_))
     {
         for (const std::string& category_ : categories_)
         {
@@ -144,7 +144,7 @@ void JustDodgeReactionComponent::Gui()
         ? "Select Action"
         : selectedActionName.c_str();
 
-    if (ImGui::BeginCombo("Reaction Action", actionPreview_))
+    if (ImGui::BeginCombo(IM_U8("反応時のアクション###Reaction Action"), actionPreview_))
     {
         for (const std::string& actionName_ : actionNames_)
         {

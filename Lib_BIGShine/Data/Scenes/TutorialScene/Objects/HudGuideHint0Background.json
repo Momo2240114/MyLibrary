@@ -53,8 +53,8 @@
                     0.0
                 ],
                 "CatSize": [
-                    220.0,
-                    44.0
+                    240.0,
+                    40.0
                 ],
                 "Color": [
                     1.0,
@@ -64,12 +64,12 @@
                 ],
                 "LinearSampling": true,
                 "LocalSize": [
-                    220.0,
-                    42.0
+                    240.0,
+                    40.0
                 ],
                 "SdrTexture": true,
                 "ShaderID": 0,
-                "TexturePath": "./Data/Sprite/UI/Hud/ActionGuide/ActionGuide_LabelBackground.png",
+                "TexturePath": "./Data/Sprite/UI/Hud/ActionGuide/ActionGuide_GradientBand.png",
                 "Visible": true,
                 "pivotType": 0
             },

@@ -82,16 +82,16 @@ void AfterimageComponent::Gui()
 {
     // 生成間隔、寿命、補間枚数をエディタで調整しながら、実際の残像密度を確認できるようにする。
     ImGui::SeparatorText("Afterimage");
-    ImGui::DragFloat("Spawn Interval", &spawnInterval, 0.005f, 0.001f, 1.0f);
-    ImGui::DragFloat("Lifetime", &lifetime, 0.01f, 0.01f, 10.0f);
-    ImGui::DragFloat("Start Alpha", &startAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Maximum Snapshot Spacing", &maximumSnapshotSpacing, 0.01f, 0.0f, 100.0f);
-    ImGui::DragInt("Max Snapshots", &maxSnapshots, 1.0f, 1, 64);
-    ImGui::DragInt("Max Render Snapshots", &maxRenderSnapshots, 1.0f, 1, 64);
-    ImGui::DragInt("Max Render Parts", &maxRenderParts, 1.0f, 1, 16);
-    ImGui::DragInt("Burst Count", &burstCount, 1.0f, 1, 32);
-    ImGui::DragInt("Max Extra Snapshots", &maxExtraSnapshotsPerFrame, 1.0f, 0, 32);
-    ImGui::Checkbox("Include Children", &includeChildren);
+    ImGui::DragFloat(IM_U8("残像の生成間隔###Spawn Interval"), &spawnInterval, 0.005f, 0.001f, 1.0f);
+    ImGui::DragFloat(IM_U8("残像の寿命###Lifetime"), &lifetime, 0.01f, 0.01f, 10.0f);
+    ImGui::DragFloat(IM_U8("開始時の不透明度###Start Alpha"), &startAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("記録位置の最大間隔###Maximum Snapshot Spacing"), &maximumSnapshotSpacing, 0.01f, 0.0f, 100.0f);
+    ImGui::DragInt(IM_U8("残像の最大記録数###Max Snapshots"), &maxSnapshots, 1.0f, 1, 64);
+    ImGui::DragInt(IM_U8("同時に描画する残像の上限###Max Render Snapshots"), &maxRenderSnapshots, 1.0f, 1, 64);
+    ImGui::DragInt(IM_U8("描画パーツ数の上限###Max Render Parts"), &maxRenderParts, 1.0f, 1, 16);
+    ImGui::DragInt(IM_U8("一度に生成する残像の数###Burst Count"), &burstCount, 1.0f, 1, 32);
+    ImGui::DragInt(IM_U8("追加の残像記録数の上限###Max Extra Snapshots"), &maxExtraSnapshotsPerFrame, 1.0f, 0, 32);
+    ImGui::Checkbox(IM_U8("子オブジェクトも含める###Include Children"), &includeChildren);
     ImGui::Text("Active: %zu", snapshots.size());
 
     if (ImGui::Button(isEmitting ? "Stop Emission" : "Start Emission"))

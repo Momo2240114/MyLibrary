@@ -86,13 +86,13 @@
                 "AutoSizeWidget": false,
                 "Color": [
                     1.0,
-                    1.0,
-                    0.9607843160629272,
+                    0.89,
+                    0.65,
                     1.0
                 ],
-                "FontPath": "Data/Font/NotoSansJP-Regular.otf",
-                "FontSize": 28.0,
-                "FontStrokeWidth": 1.0,
+                "FontPath": "Data/Font/Zen_Old_Mincho/ZenOldMincho-Regular.ttf",
+                "FontSize": 26.0,
+                "FontStrokeWidth": 0.0,
                 "HorizontalAlign": "LEFT",
                 "MaxWidth": 325.0,
                 "Padding": 0.0,
@@ -112,37 +112,7 @@
             "Data": {
                 "PlayOnStart": true,
                 "Preset": "HudBossName",
-                "Settings": {
-                    "GlowColor": [
-                        1,
-                        0.7,
-                        0.42,
-                        1
-                    ],
-                    "GlowIntensity": 0.18,
-                    "GlowRadius": 3,
-                    "ShadowColor": [
-                        0.01,
-                        0.005,
-                        0.015,
-                        1
-                    ],
-                    "ShadowOffset": [
-                        1,
-                        2
-                    ],
-                    "ShadowOpacity": 0.85,
-                    "ShadowSoftness": 1,
-                    "SweepColor": [
-                        1,
-                        0.9,
-                        0.72,
-                        1
-                    ],
-                    "SweepIntensity": 0.12,
-                    "SweepSpeed": 0.11,
-                    "SweepWidth": 0.1
-                }
+                "Settings": {}
             },
             "Enabled": true,
             "LateUpdateEnabled": true,

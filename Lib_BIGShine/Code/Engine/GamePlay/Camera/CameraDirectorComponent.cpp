@@ -43,12 +43,12 @@ void CameraDirector::Gui()
 
         if (ImGui::TreeNode(("Combined WP " + std::to_string(i)).c_str())) {
             // インデックスの変更も可能にする（子の最大数を超えないようにSliderで制限）
-            ImGui::SliderInt("T-Idx", &cp.transformIdx, 0, transformDirector->GetCount() - 1);
-            ImGui::SliderInt("F-Idx", &cp.fovIdx, 0, fovDirector->GetCount() - 1);
+            ImGui::SliderInt(IM_U8("位置・回転の設定番号###T-Idx"), &cp.transformIdx, 0, transformDirector->GetCount() - 1);
+            ImGui::SliderInt(IM_U8("画角の設定番号###F-Idx"), &cp.fovIdx, 0, fovDirector->GetCount() - 1);
 
-            ImGui::Checkbox("Auto Return", &cp.m_autoReturn);
+            ImGui::Checkbox(IM_U8("自動で元のカメラに戻す###Auto Return"), &cp.m_autoReturn);
             if (cp.m_autoReturn) {
-                ImGui::DragFloat("Wait Time", &cp.m_waitTime, 0.1f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("維持時間###Wait Time"), &cp.m_waitTime, 0.1f, 0.0f, 10.0f);
             }
 
             if (ImGui::Button("Play Pair")) {

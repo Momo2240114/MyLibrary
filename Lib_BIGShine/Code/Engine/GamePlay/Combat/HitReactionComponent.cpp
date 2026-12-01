@@ -46,7 +46,7 @@ namespace
             ImGui::PushID(static_cast<int>(index_));
             char actionNameBuffer_[128]{};
             strncpy_s(actionNameBuffer_, actionNames_[index_].c_str(), sizeof(actionNameBuffer_));
-            if (ImGui::InputText("Action", actionNameBuffer_, sizeof(actionNameBuffer_)))
+            if (ImGui::InputText(IM_U8("アクション###Action"), actionNameBuffer_, sizeof(actionNameBuffer_)))
             {
                 actionNames_[index_] = actionNameBuffer_;
             }

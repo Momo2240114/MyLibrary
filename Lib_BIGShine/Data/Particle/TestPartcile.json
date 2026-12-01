@@ -1,0 +1,197 @@
+{
+    "AssetPath": "Data/Particle/TestPartcile.json",
+    "AssetType": "ParticleEffect",
+    "AssetVersion": 1,
+    "AttractionTargetName": "",
+    "DissolveBoundaryBand": 0.15000000596046448,
+    "EmitDissolveBoundary": false,
+    "Emitters": [
+        {
+            "Acceleration": [
+                0.0,
+                2.5,
+                0.0
+            ],
+            "BlendMode": 0,
+            "BurstCount": 250,
+            "Color": [
+                0.95686274766922,
+                1.0,
+                0.9960784316062927,
+                1.0
+            ],
+            "ColorEnd": [
+                0.95686274766922,
+                1.0,
+                0.9960784316062927,
+                1.0
+            ],
+            "ColorStart": [
+                0.95686274766922,
+                1.0,
+                0.9960784316062927,
+                1.0
+            ],
+            "ConeAngle": [
+                0.0,
+                0.23999999463558197
+            ],
+            "Delay": 0.0,
+            "Drag": 5.0,
+            "EmissionAxis": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "EmissionMode": 0,
+            "Fade": [
+                0.0,
+                0.0
+            ],
+            "FresnelPower": 10.0,
+            "FresnelStrength": 9.5,
+            "GradientTexturePath": "",
+            "Gravity": 8.899999618530273,
+            "LegacyRadius": [
+                0.0,
+                0.0
+            ],
+            "Lifespan": [
+                1.0,
+                1.350000023841858
+            ],
+            "MaskTexturePath": "Data/Texture/Particle/masks for  particles 2/masks for  particles 2/28.png",
+            "MaterialPath": "",
+            "MaterialPaths": [
+                ""
+            ],
+            "MaxCount": 500,
+            "MeshVertexSampleCount": 2048,
+            "Name": "Emitter_0",
+            "NoiseFrequency": 1.0,
+            "NoiseSpeed": 1.0,
+            "NoiseStrength": 6.949999809265137,
+            "OrbitVelocity": 25.0,
+            "PosOffset": [
+                0.0,
+                0.05000000074505806,
+                0.0
+            ],
+            "RadialVelocity": 8.609999656677246,
+            "RandomColorEnd": [
+                0.0,
+                0.0,
+                0.0,
+                0.5843137502670288
+            ],
+            "RandomColorStart": [
+                0.0,
+                0.95686274766922,
+                0.0,
+                0.3686274588108063
+            ],
+            "RandomizeBurstRotation": 1,
+            "RenderType": 1,
+            "RotationSpeed": [
+                0.0,
+                0.0
+            ],
+            "ShapeEnd": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "ShapeSize": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "ShapeStart": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "Size": [
+                1.0,
+                1.0
+            ],
+            "SizeRandomEnd": [
+                1.0,
+                1.0
+            ],
+            "SizeRandomStart": [
+                1.0,
+                1.0
+            ],
+            "SizeTransitionDuration": 0.0,
+            "SpawnDirectionMode": 0,
+            "SpawnShape": 3,
+            "SpawnSpace": 0,
+            "Speed": [
+                0.0,
+                1.649999976158142
+            ],
+            "SpriteAnimationFps": 24.0,
+            "SpriteAnimationLoop": 0,
+            "SpriteAnimationRange": [
+                0,
+                3
+            ],
+            "SpriteSheetIndex": [
+                0,
+                0
+            ],
+            "StretchMax": 100.0,
+            "StretchScale": 0.03999999910593033,
+            "TargetAttractionFalloff": 1.0,
+            "TargetAttractionRange": 0.25,
+            "TargetAttractionStrength": 25.0,
+            "TargetPosition": [
+                0.0,
+                2.940000057220459,
+                0.0
+            ],
+            "TexturePath": "",
+            "TextureSplitCount": [
+                1,
+                1
+            ],
+            "UseColorOverLife": 0,
+            "UseFresnel": 0,
+            "UseGradient": 0,
+            "UseMask": 1,
+            "UseRandomColor": 1,
+            "UseRandomSize": 0,
+            "UseSpriteAnimation": 0,
+            "UseTargetAttraction": 1,
+            "VerticalSpawnRange": 0.0,
+            "Wind": [
+                0.0,
+                2.5,
+                0.0
+            ],
+            "gradientDirection": 0,
+            "gradientEndUv": 1.0,
+            "gradientFixedUv": 0.5,
+            "gradientSampleMode": 0,
+            "gradientStartUv": 0.0,
+            "gradientTexturePath": "",
+            "maskTexturePath": "Data/Texture/Particle/masks for  particles 2/masks for  particles 2/28.png",
+            "shadeGradientDirection": 0,
+            "shadeGradientEndUv": 1.0,
+            "shadeGradientFixedUv": 0.45899999141693115,
+            "shadeGradientSampleMode": 1,
+            "shadeGradientStartUv": 0.0,
+            "shadeGradientTexturePath": "",
+            "texturePath": "",
+            "useGradientTexture": 0,
+            "useShadeGradientTexture": 0
+        }
+    ],
+    "HealthOwnerName": "",
+    "HealthyEmissionMultiplier": 1.0,
+    "IsPlaying": false,
+    "LowHealthEmissionMultiplier": 3.0,
+    "MeshSourceObjectName": "",
+    "ScaleEmissionByHealth": false
+}

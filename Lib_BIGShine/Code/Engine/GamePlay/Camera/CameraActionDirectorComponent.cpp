@@ -1158,22 +1158,22 @@ void CameraActionDirectorComponent::Gui()
     {
         CameraActionPreset& preset_ = presets[index_];
         ImGui::PushID(index_ + 10000);
-        ImGui::Checkbox("Auto Frame Subjects", &preset_.autoFrameTargets);
-        ImGui::Checkbox("Use Subject Eye Height", &preset_.useFramingEyeHeight);
-        ImGui::DragFloat("Eye Height Above Subject", &preset_.framingEyeHeight, 0.05f, 0.1f, 50.0f);
-        ImGui::Checkbox("Use Model Bounds", &preset_.useModelBounds);
-        ImGui::InputText("Second Subject", &preset_.secondaryTargetName);
-        ImGui::DragFloat("Subject Radius", &preset_.framingRadius, 0.1f, 0.1f, 100.0f);
-        ImGui::DragFloat("Second Radius", &preset_.secondaryRadius, 0.1f, 0.1f, 100.0f);
-        ImGui::DragFloat("Framing Padding", &preset_.framingPadding, 0.01f, 1.0f, 3.0f);
-        ImGui::DragFloat("Minimum Shot Distance", &preset_.minimumFramingDistance, 0.1f, 0.1f, 200.0f);
+        ImGui::Checkbox(IM_U8("被写体が収まるよう自動調整###Auto Frame Subjects"), &preset_.autoFrameTargets);
+        ImGui::Checkbox(IM_U8("被写体の目の高さを使う###Use Subject Eye Height"), &preset_.useFramingEyeHeight);
+        ImGui::DragFloat(IM_U8("被写体の目の高さ###Eye Height Above Subject"), &preset_.framingEyeHeight, 0.05f, 0.1f, 50.0f);
+        ImGui::Checkbox(IM_U8("モデルの外接範囲を使う###Use Model Bounds"), &preset_.useModelBounds);
+        ImGui::InputText(IM_U8("2番目の被写体###Second Subject"), &preset_.secondaryTargetName);
+        ImGui::DragFloat(IM_U8("被写体の半径###Subject Radius"), &preset_.framingRadius, 0.1f, 0.1f, 100.0f);
+        ImGui::DragFloat(IM_U8("2番目の被写体の半径###Second Radius"), &preset_.secondaryRadius, 0.1f, 0.1f, 100.0f);
+        ImGui::DragFloat(IM_U8("画面内の余白###Framing Padding"), &preset_.framingPadding, 0.01f, 1.0f, 3.0f);
+        ImGui::DragFloat(IM_U8("撮影時の最小距離###Minimum Shot Distance"), &preset_.minimumFramingDistance, 0.1f, 0.1f, 200.0f);
         ImGui::PopID();
         ImGui::PushID(index_);
         if (ImGui::TreeNode(preset_.actionName.c_str()))
         {
             char nameBuffer_[128]{};
             strcpy_s(nameBuffer_, preset_.actionName.c_str());
-            if (ImGui::InputText("Action Name", nameBuffer_, sizeof(nameBuffer_)))
+            if (ImGui::InputText(IM_U8("アクション名###Action Name"), nameBuffer_, sizeof(nameBuffer_)))
             {
                 preset_.actionName = nameBuffer_;
                 RegisterActions();
@@ -1181,7 +1181,7 @@ void CameraActionDirectorComponent::Gui()
 
             int targetMode_ = static_cast<int>(preset_.targetMode);
             if (ImGui::Combo(
-                "Target Mode",
+                IM_U8("対象の選択方式###Target Mode"),
                 &targetMode_,
                 "WORLD_POSITION\0GAME_OBJECT\0GAME_OBJECT_OFFSET\0HIT_POSITION\0PLAYER\0LOCK_ON_TARGET\0"))
             {
@@ -1191,7 +1191,7 @@ void CameraActionDirectorComponent::Gui()
 
             int positionMode_ = static_cast<int>(preset_.positionMode);
             if (ImGui::Combo(
-                "Position Mode",
+                IM_U8("位置の指定方式###Position Mode"),
                 &positionMode_,
                 "CURRENT_CAMERA_RELATIVE\0TARGET_LOCAL_RELATIVE\0PLAYER_FORWARD_RELATIVE\0TPS_VIEW_RELATIVE\0WORLD_POSITION\0TPS_TARGET_RELATIVE\0"))
             {
@@ -1203,58 +1203,58 @@ void CameraActionDirectorComponent::Gui()
             {
                 ImGui::TextWrapped("TPS_VIEW_RELATIVE: X is side offset, Y is height, Z moves farther from the focus along the camera view at action start.");
             }
-            ImGui::DragFloat3("Camera Offset", &preset_.cameraOffset.x, 0.05f);
-            ImGui::DragFloat3("Focus Offset", &preset_.focusOffset.x, 0.05f);
+            ImGui::DragFloat3(IM_U8("カメラ位置の補正###Camera Offset"), &preset_.cameraOffset.x, 0.05f);
+            ImGui::DragFloat3(IM_U8("注視点の補正###Focus Offset"), &preset_.focusOffset.x, 0.05f);
             if (preset_.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE)
             {
                 ImGui::TextWrapped("Camera and focus are relative to the TPS follow object (+Z forward). Target Mode is ignored. Object scale does not change the distance.");
-                ImGui::DragFloat3("Local Camera Up", &preset_.cameraUp.x, 0.01f);
+                ImGui::DragFloat3(IM_U8("カメラのローカル上方向###Local Camera Up"), &preset_.cameraUp.x, 0.01f);
             }
-            ImGui::DragFloat("Enter", &preset_.enterDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Hold", &preset_.holdDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Return", &preset_.returnDuration, 0.01f, 0.0f, 5.0f);
-            ImGui::DragFloat("Hold Move Duration", &preset_.holdMoveDuration, 0.05f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("開始にかける時間###Enter"), &preset_.enterDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &preset_.holdDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("復帰にかける時間###Return"), &preset_.returnDuration, 0.01f, 0.0f, 5.0f);
+            ImGui::DragFloat(IM_U8("維持中の移動時間###Hold Move Duration"), &preset_.holdMoveDuration, 0.05f, 0.0f, 60.0f);
             if (preset_.holdMoveDuration > 0.0f)
             {
-                ImGui::DragFloat("Hold Orbit (deg)", &preset_.holdOrbitDegrees, 0.5f);
-                ImGui::DragFloat("Hold Dolly", &preset_.holdDollyDistance, 0.05f);
-                ImGui::DragFloat("Hold Lift", &preset_.holdLift, 0.05f);
+                ImGui::DragFloat(IM_U8("維持中の周回角度（度）###Hold Orbit (deg)"), &preset_.holdOrbitDegrees, 0.5f);
+                ImGui::DragFloat(IM_U8("維持中の前後移動量###Hold Dolly"), &preset_.holdDollyDistance, 0.05f);
+                ImGui::DragFloat(IM_U8("維持中の上下移動量###Hold Lift"), &preset_.holdLift, 0.05f);
                 if (!preset_.useExternalFov)
                 {
-                    ImGui::DragFloat("Hold FOV Change", &preset_.holdFovDelta, 0.1f);
+                    ImGui::DragFloat(IM_U8("維持中の画角変化###Hold FOV Change"), &preset_.holdFovDelta, 0.1f);
                 }
             }
-            ImGui::DragFloat("FOV", &preset_.targetFov, 0.1f, 10.0f, 120.0f);
-            ImGui::Checkbox("Use External FOV In Hold", &preset_.useExternalFov);
+            ImGui::DragFloat(IM_U8("画角###FOV"), &preset_.targetFov, 0.1f, 10.0f, 120.0f);
+            ImGui::Checkbox(IM_U8("維持中は外部の画角設定を使う###Use External FOV In Hold"), &preset_.useExternalFov);
             char targetNameBuffer_[256]{};
             strncpy_s(targetNameBuffer_, preset_.targetObjectName.c_str(), _TRUNCATE);
-            if (ImGui::InputText("Target Object Name", targetNameBuffer_, sizeof(targetNameBuffer_)))
+            if (ImGui::InputText(IM_U8("対象オブジェクト名###Target Object Name"), targetNameBuffer_, sizeof(targetNameBuffer_)))
             {
                 preset_.targetObjectName = targetNameBuffer_;
             }
-            ImGui::DragFloat("Shake Strength", &preset_.shakeStrength, 0.005f, 0.0f, 2.0f);
-            ImGui::DragFloat("Shake Frequency", &preset_.shakeFrequency, 0.1f, 0.0f, 120.0f);
-            ImGui::DragInt("Priority", &preset_.priority);
-            ImGui::Checkbox("Suppress TPS", &preset_.suppressThirdPersonControl);
-            ImGui::Checkbox("Suppress LockOn", &preset_.suppressLockOnControl);
-            ImGui::Checkbox("Suppress Collision", &preset_.suppressCameraCollision);
-            ImGui::Checkbox("Use Unscaled Time", &preset_.useUnscaledTime);
+            ImGui::DragFloat(IM_U8("揺れの強さ###Shake Strength"), &preset_.shakeStrength, 0.005f, 0.0f, 2.0f);
+            ImGui::DragFloat(IM_U8("揺れの周波数###Shake Frequency"), &preset_.shakeFrequency, 0.1f, 0.0f, 120.0f);
+            ImGui::DragInt(IM_U8("優先度###Priority"), &preset_.priority);
+            ImGui::Checkbox(IM_U8("通常の三人称カメラ制御を抑制###Suppress TPS"), &preset_.suppressThirdPersonControl);
+            ImGui::Checkbox(IM_U8("ロックオンカメラ制御を抑制###Suppress LockOn"), &preset_.suppressLockOnControl);
+            ImGui::Checkbox(IM_U8("衝突補正を抑制###Suppress Collision"), &preset_.suppressCameraCollision);
+            ImGui::Checkbox(IM_U8("時間倍率の影響を受けない###Use Unscaled Time"), &preset_.useUnscaledTime);
 
             char categoryBuffer_[64]{};
             strcpy_s(categoryBuffer_, preset_.blackboardCategory.c_str());
-            if (ImGui::InputText("Blackboard Category", categoryBuffer_, sizeof(categoryBuffer_)))
+            if (ImGui::InputText(IM_U8("ブラックボードのカテゴリ###Blackboard Category"), categoryBuffer_, sizeof(categoryBuffer_)))
             {
                 preset_.blackboardCategory = categoryBuffer_;
             }
             char focusKeyBuffer_[64]{};
             strcpy_s(focusKeyBuffer_, preset_.focusPositionKey.c_str());
-            if (ImGui::InputText("Focus Key", focusKeyBuffer_, sizeof(focusKeyBuffer_)))
+            if (ImGui::InputText(IM_U8("注視点のキー###Focus Key"), focusKeyBuffer_, sizeof(focusKeyBuffer_)))
             {
                 preset_.focusPositionKey = focusKeyBuffer_;
             }
             char directionKeyBuffer_[64]{};
             strcpy_s(directionKeyBuffer_, preset_.attackDirectionKey.c_str());
-            if (ImGui::InputText("Direction Key", directionKeyBuffer_, sizeof(directionKeyBuffer_)))
+            if (ImGui::InputText(IM_U8("方向のキー###Direction Key"), directionKeyBuffer_, sizeof(directionKeyBuffer_)))
             {
                 preset_.attackDirectionKey = directionKeyBuffer_;
             }

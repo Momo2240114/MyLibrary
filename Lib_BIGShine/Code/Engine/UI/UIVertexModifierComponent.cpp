@@ -73,8 +73,8 @@ void UIVertexModifierComponent::Gui()
         UIVertexModification& modification_ = vertexModifications[static_cast<size_t>(index_)];
         if (ImGui::TreeNode(UI_VERTEX_NAMES[index_]))
         {
-            ImGui::DragFloat2("Position Offset", &modification_.positionOffset.x, 1.0f);
-            ImGui::DragFloat2("UV Offset", &modification_.uvOffset.x, 0.001f);
+            ImGui::DragFloat2(IM_U8("位置補正###Position Offset"), &modification_.positionOffset.x, 1.0f);
+            ImGui::DragFloat2(IM_U8("UV位置補正###UV Offset"), &modification_.uvOffset.x, 0.001f);
             ImGuiColorEditor::DrawColorEdit4("Color Multiplier", &modification_.colorMultiplier.x);
             ImGui::TreePop();
         }

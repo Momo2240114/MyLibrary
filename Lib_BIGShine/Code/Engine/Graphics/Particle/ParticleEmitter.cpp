@@ -13,6 +13,35 @@
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Debug/TracyProfiler.h"
 
+namespace
+{
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> emptyTrailHistorySRV;
+    Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> emptyTrailHistoryUAV;
+
+    void CreateTrailHistoryViews(
+        ID3D11Device* device_, UINT sampleCount_,
+        Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv_,
+        Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView>& uav_)
+    {
+        D3D11_BUFFER_DESC desc_{};
+        desc_.Usage = D3D11_USAGE_DEFAULT;
+        desc_.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_UNORDERED_ACCESS;
+        desc_.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
+        desc_.StructureByteStride = sizeof(DirectX::XMFLOAT4);
+        desc_.ByteWidth = desc_.StructureByteStride * sampleCount_;
+
+        Microsoft::WRL::ComPtr<ID3D11Buffer> buffer_;
+        if (FAILED(device_->CreateBuffer(&desc_, nullptr, buffer_.GetAddressOf())) ||
+            FAILED(device_->CreateShaderResourceView(buffer_.Get(), nullptr, srv_.GetAddressOf())) ||
+            FAILED(device_->CreateUnorderedAccessView(buffer_.Get(), nullptr, uav_.GetAddressOf())))
+        {
+            srv_.Reset();
+            uav_.Reset();
+            OutputDebugStringA("Particle trail history buffer creation failed.\n");
+        }
+    }
+}
+
 Microsoft::WRL::ComPtr<ID3D11ComputeShader> ParticleEmitter::initShader;
 Microsoft::WRL::ComPtr<ID3D11ComputeShader> ParticleEmitter::beginFrameShader;
 Microsoft::WRL::ComPtr<ID3D11ComputeShader> ParticleEmitter::emitShader;
@@ -45,6 +74,9 @@ void ParticleEmitter::InitializeSharedShaders(ID3D11Device* device)
         return;
     }
 
+    // トレイル無効時もシェーダーのスロットへバインドできる共通のダミーを用意する。
+    CreateTrailHistoryViews(device, 1u, emptyTrailHistorySRV, emptyTrailHistoryUAV);
+
     CPUResourceLoader::LoadComputeShader(device, "Data/Shader/ParticleInit_CS.cso", initShader.GetAddressOf());
     CPUResourceLoader::LoadComputeShader(device, "Data/Shader/ParticleBeginFrame_CS.cso", beginFrameShader.GetAddressOf());
     CPUResourceLoader::LoadComputeShader(device, "Data/Shader/ParticleEmit_CS.cso", emitShader.GetAddressOf());
@@ -62,6 +94,8 @@ void ParticleEmitter::ShutdownSharedShaders()
 {
     BS_PROFILE_SCOPE("ParticleEmitter::ShutdownSharedShaders");
 
+    emptyTrailHistoryUAV.Reset();
+    emptyTrailHistorySRV.Reset();
     pixelShader.Reset();
     geometryShader.Reset();
     vertexShader.Reset();
@@ -213,7 +247,28 @@ void ParticleEmitter::Update(ID3D11DeviceContext* context, float dt)
     common.systemNumParticles = numParticles;
     common.totalEmitCount = static_cast<UINT>(emitParticles.size());
 
-    context->UpdateSubresource(emitterConstantBuffer.Get(), 0, nullptr, &settings, 0, 0);
+    if (settings.useTrail == 0)
+    {
+        trailAllocationAttempted = false;
+        trailHistoryUAV.Reset();
+        trailHistorySRV.Reset();
+    }
+    else if (!trailAllocationAttempted)
+    {
+        trailAllocationAttempted = true;
+        Microsoft::WRL::ComPtr<ID3D11Device> device_;
+        context->GetDevice(device_.GetAddressOf());
+        CreateTrailHistoryViews(device_.Get(), numParticles * PARTICLE_TRAIL_HISTORY_COUNT,
+            trailHistorySRV, trailHistoryUAV);
+    }
+
+    ParticleSystemConstants gpuSettings_ = settings;
+    gpuSettings_.useTrail = trailHistoryUAV ? 1u : 0u;
+    gpuSettings_.trailDuration = (std::clamp)(settings.trailDuration,
+        MIN_PARTICLE_TRAIL_DURATION, MAX_PARTICLE_TRAIL_DURATION);
+    gpuSettings_.trailWidthScale = (std::clamp)(settings.trailWidthScale,
+        MIN_PARTICLE_TRAIL_WIDTH_SCALE, MAX_PARTICLE_TRAIL_WIDTH_SCALE);
+    context->UpdateSubresource(emitterConstantBuffer.Get(), 0, nullptr, &gpuSettings_, 0, 0);
     context->UpdateSubresource(commonConstantBuffer.Get(), 0, nullptr, &common, 0, 0);
 
     ID3D11Buffer* commonCB = commonConstantBuffer.Get();
@@ -231,6 +286,7 @@ void ParticleEmitter::Update(ID3D11DeviceContext* context, float dt)
         unusedIndexUAV.Get(),
         indirectDataUAV.Get(),
         particleHeaderUAV.Get(),
+        trailHistoryUAV ? trailHistoryUAV.Get() : emptyTrailHistoryUAV.Get(),
     };
     if (!initialized)
     {
@@ -247,7 +303,7 @@ void ParticleEmitter::Update(ID3D11DeviceContext* context, float dt)
             indirectDataBuffer.Get(), 0, nullptr, resetArguments_.data(), 0, 0);
     }
     UINT preserve = 0xFFFFFFFF;
-    UINT initialCounts[] = { preserve, initialized ? preserve : 0, preserve, preserve };
+    UINT initialCounts[] = { preserve, initialized ? preserve : 0, preserve, preserve, preserve };
     context->CSSetUnorderedAccessViews(0, _countof(uavs), uavs, initialCounts);
 
     if (!initialized)
@@ -299,7 +355,7 @@ void ParticleEmitter::Update(ID3D11DeviceContext* context, float dt)
         context->Dispatch(1, 1, 1);
     }
 
-    ID3D11UnorderedAccessView* nullUAVs[] = { nullptr, nullptr, nullptr, nullptr };
+    ID3D11UnorderedAccessView* nullUAVs[_countof(uavs)]{};
     context->CSSetUnorderedAccessViews(0, _countof(nullUAVs), nullUAVs, nullptr);
     ID3D11ShaderResourceView* nullSRV = nullptr;
     context->CSSetShaderResources(0, 1, &nullSRV);
@@ -345,16 +401,18 @@ void ParticleEmitter::Render(ID3D11DeviceContext* context)
     auto tracyGpuContext_ = GraphicsDeviceManager::Instance().GetTracyGpuContext();
     BS_PROFILE_GPU_SCOPE(tracyGpuContext_, "GPU::Particle Draw");
 
-    ID3D11ShaderResourceView* dataSRV = particleDataSRV.Get();
-    ID3D11ShaderResourceView* headerSRV = particleHeaderSRV.Get();
+    ID3D11ShaderResourceView* particleViews_[] = {
+        particleDataSRV.Get(),
+        particleHeaderSRV.Get(),
+        trailHistorySRV ? trailHistorySRV.Get() : emptyTrailHistorySRV.Get(),
+    };
     ID3D11ShaderResourceView* texSRV = textureSRV.Get();
     ID3D11ShaderResourceView* maskSRV = maskTextureSRV.Get();
     ID3D11ShaderResourceView* gradientSRV = gradientTextureSRV.Get();
     ID3D11ShaderResourceView* shadeGradientSRV = shadeGradientTextureSRV.Get();
     ID3D11Buffer* emitterCB = emitterConstantBuffer.Get();
 
-    context->GSSetShaderResources(9, 1, &dataSRV);
-    context->GSSetShaderResources(10, 1, &headerSRV);
+    context->GSSetShaderResources(9, _countof(particleViews_), particleViews_);
     context->VSSetConstantBuffers(9, 1, &emitterCB);
     context->GSSetConstantBuffers(9, 1, &emitterCB);
     context->PSSetConstantBuffers(9, 1, &emitterCB);
@@ -362,6 +420,9 @@ void ParticleEmitter::Render(ID3D11DeviceContext* context)
     context->PSSetShaderResources(0, _countof(particleTextures), particleTextures);
 
     context->DrawInstancedIndirect(indirectDataBuffer.Get(), DrawIndirectOffset);
+
+    ID3D11ShaderResourceView* nullTrailHistory_ = nullptr;
+    context->GSSetShaderResources(11, 1, &nullTrailHistory_);
 }
 
 void ParticleEmitter::PrepareRender(ID3D11DeviceContext* context)

@@ -2524,7 +2524,7 @@ void MeshVFXComponent::Gui()
             {
                 part_.noiseSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(noiseSamplerMode_);
             }
-            if (ImGui::Combo(IM_U8("歪みのサンプラー###Distortion Sampler"), &distortionSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
+            if (ImGui::Combo(IM_U8("ゆがみのサンプラー###Distortion Sampler"), &distortionSamplerMode_, samplerModes_, IM_ARRAYSIZE(samplerModes_)))
             {
                 part_.distortionSamplerMode = static_cast<MESH_VFX_SAMPLER_MODE>(distortionSamplerMode_);
             }
@@ -2544,7 +2544,7 @@ void MeshVFXComponent::Gui()
             ImGui::DragFloat2(IM_U8("マスクUVの拡大率###Mask UV Scale"), &part_.maskUVScale.x, 0.01f, 0.001f, 100.0f);
             ImGui::DragFloat2(IM_U8("ノイズUVの拡大率###Noise UV Scale"), &part_.noiseUVScale.x, 0.01f, 0.001f, 100.0f);
             ImGui::DragFloat2(IM_U8("法線UVの拡大率###Normal UV Scale"), &part_.normalUVScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat2(IM_U8("歪みノイズUVの拡大率###Distortion Noise UV Scale"), &part_.distortionNoiseUVScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat2(IM_U8("ゆがみノイズUVの拡大率###Distortion Noise UV Scale"), &part_.distortionNoiseUVScale.x, 0.01f, 0.001f, 100.0f);
             ImGui::DragFloat2(IM_U8("境界パターンUVの拡大率###Edge Pattern UV Scale"), &part_.edgePatternUVScale.x, 0.01f, 0.001f, 100.0f);
             ImGui::DragFloat2(IM_U8("発光UVの拡大率###Emissive UV Scale"), &part_.emissiveUVScale.x, 0.01f, 0.001f, 100.0f);
             ImGui::DragFloat(IM_U8("不透明度###Alpha"), &part_.alpha, 0.01f, 0.0f, 1.0f);
@@ -2612,24 +2612,24 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
             ImGui::Checkbox(IM_U8("マスクを使用###Use Mask"), &part_.useMask);
-            ImGui::Checkbox("Use Noise", &part_.useNoise);
-            ImGui::Checkbox("Use Normal", &part_.useNormal);
+            ImGui::Checkbox(IM_U8("ノイズを使用###Use Noise"), &part_.useNoise);
+            ImGui::Checkbox(IM_U8("法線マップを使用###Use Normal"), &part_.useNormal);
             ImGui::Checkbox(IM_U8("フレネル効果を使用###Use Fresnel"), &part_.useFresnel);
 
             if (ImGui::TreeNode("Masked Area Distortion"))
             {
                 // Add background distortion only where the mask removes pixels.
-                ImGui::Checkbox("Use Mask Distortion", &part_.useMaskDistortion);
+                ImGui::Checkbox(IM_U8("マスクのゆがみを使用###Use Mask Distortion"), &part_.useMaskDistortion);
                 ImGui::TextDisabled("Distorts the background where the mask becomes transparent. Uses Distortion Noise Resource.");
                 ImGui::DragFloat(
-                    "Mask Distortion Strength",
+                    IM_U8("マスクのゆがみの強さ###Mask Distortion Strength"),
                     &part_.maskDistortionStrength,
                     0.1f,
                     0.0f,
                     100.0f,
                     "%.1f px");
                 ImGui::DragFloat(
-                    "Mask Distortion Opacity",
+                    IM_U8("マスクのゆがみの不透明度###Mask Distortion Opacity"),
                     &part_.maskDistortionOpacity,
                     0.01f,
                     0.0f,
@@ -2640,29 +2640,29 @@ void MeshVFXComponent::Gui()
             if (ImGui::TreeNode("Edge Highlight"))
             {
                 // Highlight silhouette and intersection edges on the mesh surface.
-                ImGui::Checkbox("Use Edge Highlight", &part_.useEdgeHighlight);
+                ImGui::Checkbox(IM_U8("境界ハイライトを使用###Use Edge Highlight"), &part_.useEdgeHighlight);
                 ImGui::TextDisabled("Highlights the mesh silhouette/intersection inside the mesh surface. It does not expand vertices.");
                 ImGuiColorEditor::DrawColorEdit4("Edge Color", &part_.edgeColor.x);
                 ImGui::DragFloat(
-                    "Silhouette Edge Strength",
+                    IM_U8("シルエット境界の強さ###Silhouette Edge Strength"),
                     &part_.silhouetteEdgeStrength,
                     0.01f,
                     0.0f,
                     10.0f);
                 ImGui::DragFloat(
-                    "Silhouette Edge Power",
+                    IM_U8("シルエット境界の減衰###Silhouette Edge Power"),
                     &part_.silhouetteEdgePower,
                     0.05f,
                     0.1f,
                     20.0f);
                 ImGui::DragFloat(
-                    "Intersection Edge Strength",
+                    IM_U8("交差境界の強さ###Intersection Edge Strength"),
                     &part_.intersectionEdgeStrength,
                     0.01f,
                     0.0f,
                     10.0f);
                 ImGui::DragFloat(
-                    "Intersection Edge Width",
+                    IM_U8("交差境界の幅###Intersection Edge Width"),
                     &part_.intersectionEdgeWidth,
                     0.0001f,
                     0.0001f,
@@ -2670,13 +2670,13 @@ void MeshVFXComponent::Gui()
                     "%.4f");
                 const char* edgePatternModes_[] = { "None", "Base Texture", "Mask Texture" };
                 int edgePatternMode_ = static_cast<int>(part_.edgePatternMode);
-                if (ImGui::Combo("Edge Pattern Source", &edgePatternMode_, edgePatternModes_, IM_ARRAYSIZE(edgePatternModes_)))
+                if (ImGui::Combo(IM_U8("境界パターンの参照元###Edge Pattern Source"), &edgePatternMode_, edgePatternModes_, IM_ARRAYSIZE(edgePatternModes_)))
                 {
                     part_.edgePatternMode = static_cast<MESH_VFX_EDGE_PATTERN_MODE>(
                         std::clamp(edgePatternMode_, 0, IM_ARRAYSIZE(edgePatternModes_) - 1));
                 }
                 ImGui::DragFloat(
-                    "Edge Pattern Strength",
+                    IM_U8("境界パターンの強さ###Edge Pattern Strength"),
                     &part_.edgePatternStrength,
                     0.01f,
                     0.0f,
@@ -2692,7 +2692,7 @@ void MeshVFXComponent::Gui()
             }
             const char* cullItems_[] = { "None", "Back Faces", "Front Faces" };
             int cullMode_ = static_cast<int>(part_.cullMode);
-            if (ImGui::Combo("Cull Mode", &cullMode_, cullItems_, IM_ARRAYSIZE(cullItems_)))
+            if (ImGui::Combo(IM_U8("面の表示方式###Cull Mode"), &cullMode_, cullItems_, IM_ARRAYSIZE(cullItems_)))
             {
                 part_.cullMode = static_cast<VFX_MATERIAL_CULL_MODE>(cullMode_);
             }

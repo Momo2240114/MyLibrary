@@ -433,7 +433,7 @@ void ActionSequence::RegisterSequence(const std::string& sequenceName_)
 
 void ActionSequence::Gui()
 {
-    ImGui::Checkbox("Register Global", &registerGlobal);
+    ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global"), &registerGlobal);
     ImGui::TextDisabled("Sequences are always registered to the owner locally.");
     ImGui::TextDisabled("Edit sequences from Window > Action Sequence Editor.");
 }
@@ -526,7 +526,7 @@ void ActionSequence::DrawEditorGui()
     auto& globalReg = ActionRegistry::Instance();
     auto owner = gameObject.lock();
 
-    ImGui::Checkbox("Register Global", &registerGlobal);
+    ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global"), &registerGlobal);
     ImGui::TextDisabled("OFF: Local only / ON: Local and global");
     ImGui::Separator();
 
@@ -556,7 +556,7 @@ void ActionSequence::DrawEditorGui()
         if (ImGui::CollapsingHeader(sequence_.name.empty() ? "Unnamed Sequence" : sequence_.name.c_str(), nullptr, flags))
         {
             // 通常のAction編集と同じデータを、映像付きWorkspaceへ引き継ぐ。
-            const bool changed_ = ImGui::Checkbox("Cinematic editing", &sequence_.cinematicEditing);
+            const bool changed_ = ImGui::Checkbox(IM_U8("シネマティック編集###Cinematic editing"), &sequence_.cinematicEditing);
             if (sequence_.cinematicEditing && owner && owner->manager)
             {
                 ImGui::SameLine();
@@ -569,7 +569,7 @@ void ActionSequence::DrawEditorGui()
             // Sequence名はRegistryへ登録されるAction名でもあるため、ここで編集できるようにする。
             char buf[64];
             strcpy_s(buf, sequence_.name.c_str());
-            if (ImGui::InputText("Sequence Name", buf, sizeof(buf))) {
+            if (ImGui::InputText(IM_U8("シーケンス名###Sequence Name"), buf, sizeof(buf))) {
                 sequence_.name = buf;
             }
 
@@ -584,15 +584,15 @@ void ActionSequence::DrawEditorGui()
             ImGui::SetNextItemWidth(180.0f);
             char completionBuffer_[256]{};
             strncpy_s(completionBuffer_, sequence_.completionAction.c_str(), _TRUNCATE);
-            if (ImGui::InputText("Completion Action", completionBuffer_, sizeof(completionBuffer_)))
+            if (ImGui::InputText(IM_U8("完了時のアクション###Completion Action"), completionBuffer_, sizeof(completionBuffer_)))
             {
                 sequence_.completionAction = completionBuffer_;
             }
-            ImGui::InputText("Interruption Action", &sequence_.interruptionAction);
-            ImGui::Checkbox("Cleanup Spawned Objects On Completion", &sequence_.cleanupObjectsOnCompletion);
+            ImGui::InputText(IM_U8("中断時のアクション###Interruption Action"), &sequence_.interruptionAction);
+            ImGui::Checkbox(IM_U8("完了時に生成オブジェクトを削除###Cleanup Spawned Objects On Completion"), &sequence_.cleanupObjectsOnCompletion);
 
             ImGui::SetNextItemWidth(180.0f);
-            if (ImGui::DragFloat("Timeline Length", &sequence_.duration, 0.1f, 0.1f, 600.0f, "%.2f sec")) {
+            if (ImGui::DragFloat(IM_U8("タイムラインの長さ###Timeline Length"), &sequence_.duration, 0.1f, 0.1f, 600.0f, "%.2f sec")) {
                 // Timeline長は最低0.1秒を保証し、SequencerのFrame範囲が0にならないようにする。
                 sequence_.duration = (std::max)(0.1f, sequence_.duration);
             }
@@ -651,7 +651,7 @@ void ActionSequence::DrawEditorGui()
 
                 ImGui::SetNextItemWidth(180.0f);
                 const std::string categoryLabel_ = action_.category.empty() ? "Category" : action_.category;
-                if (ImGui::BeginCombo("Category", categoryLabel_.c_str())) {
+                if (ImGui::BeginCombo(IM_U8("カテゴリ###Category"), categoryLabel_.c_str())) {
                     for (const auto& entry_ : allCategories) {
                         // [L]/[G]でLocal/Globalの出所を見分け、同じ名前のCategoryでも判断できるようにする。
                         const std::string label_ = (entry_.isLocal ? "[L] " : "[G] ") + entry_.name;
@@ -666,7 +666,7 @@ void ActionSequence::DrawEditorGui()
                 ImGui::SetNextItemWidth(260.0f);
                 if (!action_.category.empty()) {
                     const std::string actionLabel_ = action_.actionName.empty() ? "Select Action" : action_.actionName;
-                    if (ImGui::BeginCombo("Action", actionLabel_.c_str())) {
+                    if (ImGui::BeginCombo(IM_U8("アクション###Action"), actionLabel_.c_str())) {
                         std::vector<std::string> actionNames_;
                         if (owner && owner->localRegistry.HasCategory(action_.category)) {
                             // Localに同Categoryがある場合はOwner固有Actionを優先して表示する。
@@ -689,15 +689,15 @@ void ActionSequence::DrawEditorGui()
                 }
 
                 ImGui::SetNextItemWidth(180.0f);
-                ImGui::InputText("Wait For Spawned Object", &action_.waitForObject);
-                ImGui::Checkbox("Wait For Screen Covered", &action_.waitForScreenCovered);
-                ImGui::InputText("Animation State (empty: real time)", &action_.animationState);
+                ImGui::InputText(IM_U8("オブジェクトの生成を待つ###Wait For Spawned Object"), &action_.waitForObject);
+                ImGui::Checkbox(IM_U8("画面が覆われるまで待つ###Wait For Screen Covered"), &action_.waitForScreenCovered);
+                ImGui::InputText(IM_U8("基準アニメーションステート（空欄で実時間）###Animation State (empty: real time)"), &action_.animationState);
                 if (!action_.animationState.empty())
                 {
-                    ImGui::Checkbox("Normalized Animation Time", &action_.useNormalizedTime);
+                    ImGui::Checkbox(IM_U8("正規化したアニメーション再生位置###Normalized Animation Time"), &action_.useNormalizedTime);
                 }
                 const float maximumTime_ = !action_.animationState.empty() && action_.useNormalizedTime ? 1.0f : sequence_.duration;
-                if (ImGui::DragFloat("Execution Time", &action_.executionTime, 0.01f, 0.0f, maximumTime_,
+                if (ImGui::DragFloat(IM_U8("実行時刻###Execution Time"), &action_.executionTime, 0.01f, 0.0f, maximumTime_,
                     !action_.animationState.empty() && action_.useNormalizedTime ? "%.3f normalized" : "%.3f sec")) {
                     // 数値入力で変更した場合も、Timeline表示のFrameへ即反映する。
                     action_.executionTime = (std::clamp)(action_.executionTime, 0.0f, maximumTime_);
@@ -717,21 +717,21 @@ void ActionSequence::DrawEditorGui()
 
                     char categoryBuffer_[64];
                     strcpy_s(categoryBuffer_, write_.category.c_str());
-                    if (ImGui::InputText("Blackboard Category", categoryBuffer_, sizeof(categoryBuffer_)))
+                    if (ImGui::InputText(IM_U8("ブラックボードのカテゴリ###Blackboard Category"), categoryBuffer_, sizeof(categoryBuffer_)))
                     {
                         write_.category = categoryBuffer_;
                     }
 
                     char keyBuffer_[64];
                     strcpy_s(keyBuffer_, write_.key.c_str());
-                    if (ImGui::InputText("Key", keyBuffer_, sizeof(keyBuffer_)))
+                    if (ImGui::InputText(IM_U8("キー###Key"), keyBuffer_, sizeof(keyBuffer_)))
                     {
                         write_.key = keyBuffer_;
                     }
 
                     int typeIndex_ = static_cast<int>(write_.type);
                     const char* typeNames_[] = { "Float", "Int", "Bool" };
-                    if (ImGui::Combo("Type", &typeIndex_, typeNames_, 3))
+                    if (ImGui::Combo(IM_U8("種類###Type"), &typeIndex_, typeNames_, 3))
                     {
                         // 保存時はEnum値として保持し、Guiでは分かりやすい型名に変換する。
                         write_.type = static_cast<BLACKBOARD_VALUE_TYPE>(typeIndex_);
@@ -740,13 +740,13 @@ void ActionSequence::DrawEditorGui()
                     switch (write_.type)
                     {
                     case BLACKBOARD_VALUE_TYPE::FLOAT:
-                        ImGui::DragFloat("Value", &write_.floatValue, 0.1f);
+                        ImGui::DragFloat(IM_U8("値###Value"), &write_.floatValue, 0.1f);
                         break;
                     case BLACKBOARD_VALUE_TYPE::INT:
-                        ImGui::DragInt("Value", &write_.intValue, 1.0f);
+                        ImGui::DragInt(IM_U8("値###Value"), &write_.intValue, 1.0f);
                         break;
                     case BLACKBOARD_VALUE_TYPE::BOOL:
-                        ImGui::Checkbox("Value", &write_.boolValue);
+                        ImGui::Checkbox(IM_U8("値###Value"), &write_.boolValue);
                         break;
                     }
 

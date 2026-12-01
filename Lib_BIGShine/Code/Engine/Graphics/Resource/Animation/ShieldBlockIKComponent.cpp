@@ -579,12 +579,12 @@ void ShieldBlockIKComponent::DrawDebugShapes(
 void ShieldBlockIKComponent::Gui()
 {
     // 盾IK固有の実行ON/OFFとデバッグ表示だけを持ち、チェーンや角度上限はIKMap側で管理する。
-    ImGui::Checkbox("Enabled", &enabled);
-    ImGui::Checkbox("Show Debug Shapes", &showDebugShapes);
+    ImGui::Checkbox(IM_U8("有効###Enabled"), &enabled);
+    ImGui::Checkbox(IM_U8("デバッグ形状を表示###Show Debug Shapes"), &showDebugShapes);
     if (showDebugShapes)
     {
-        ImGui::ColorEdit4("Debug Chain Color", &debugChainColor.x);
-        ImGui::ColorEdit4("Debug Target Color", &debugTargetColor.x);
+        ImGui::ColorEdit4(IM_U8("デバッグ表示のボーン色###Debug Chain Color"), &debugChainColor.x);
+        ImGui::ColorEdit4(IM_U8("デバッグ表示の対象色###Debug Target Color"), &debugTargetColor.x);
     }
     ImGui::TextDisabled("Shield block chains and limits are configured in IKMapComponent.");
 }

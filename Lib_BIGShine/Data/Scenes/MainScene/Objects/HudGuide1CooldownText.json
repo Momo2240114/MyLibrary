@@ -85,18 +85,19 @@
             "Data": {
                 "AutoSizeWidget": false,
                 "Color": [
-                    1.0,
-                    1.0,
-                    1.0,
+                    0.96,
+                    0.96,
+                    0.96,
                     1.0
                 ],
                 "FontPath": "Data/Font/NotoSansJP-Regular.otf",
-                "FontSize": 14.0,
-                "FontStrokeWidth": 0.800000011920929,
+                "FontSize": 20,
+                "FontStrokeWidth": 0.95,
                 "HorizontalAlign": "CENTER",
-                "MaxWidth": 112.0,
+                "MaxWidth": 38,
                 "Padding": 3.0,
-                "Text": "UNAVAILABLE",
+                "SingleLine": true,
+                "Text": "",
                 "Version": 1,
                 "VerticalAlign": "CENTER"
             },
@@ -111,29 +112,8 @@
         {
             "Data": {
                 "PlayOnStart": true,
-                "Preset": "HudReadable",
-                "Settings": {
-                    "GlowColor": [
-                        0.72,
-                        1,
-                        0.9,
-                        1
-                    ],
-                    "GlowIntensity": 0.1,
-                    "GlowRadius": 2,
-                    "ShadowColor": [
-                        0.005,
-                        0.01,
-                        0.02,
-                        1
-                    ],
-                    "ShadowOffset": [
-                        1,
-                        1
-                    ],
-                    "ShadowOpacity": 0.8,
-                    "ShadowSoftness": 1
-                }
+                "Preset": "HudControlText",
+                "Settings": {}
             },
             "Enabled": true,
             "LateUpdateEnabled": true,

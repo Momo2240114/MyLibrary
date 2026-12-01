@@ -574,18 +574,18 @@ void GltfModelCommponennt::RebindInternalPointers()
 
 void GltfModelCommponennt::Gui()
 {
-	if (ImGui::Checkbox("Static Model", &isStaticModel))
+	if (ImGui::Checkbox(IM_U8("静的モデルとして扱う###Static Model"), &isStaticModel))
 	{
 		MarkTransformDirty();
 	}
 	ImGui::TextDisabled("Static models update nodes only when their transform or pose changes.");
 
-	if (ImGui::DragFloat3("localScale XYZ", &localScaleXYZ.x, 0.01f, 0.0f, 100.0f))
+	if (ImGui::DragFloat3(IM_U8("モデルのローカル拡大率（XYZ）###localScale XYZ"), &localScaleXYZ.x, 0.01f, 0.0f, 100.0f))
 	{
 		localScale = localScaleXYZ.x;
 		MarkTransformDirty();
 	}
-	ImGui::Checkbox("usedNaviMeshSystemFlg", &usedNaviMeshSystemFlg);
+	ImGui::Checkbox(IM_U8("ナビメッシュに使用###usedNaviMeshSystemFlg"), &usedNaviMeshSystemFlg);
 
 	ImGui::Separator();
 	ImGui::Text("Root Rotation Offset");
@@ -614,7 +614,7 @@ void GltfModelCommponennt::Gui()
 	int currentIdx = static_cast<int>(shaderId);
 
 	// コンボボックスの作成
-	if (ImGui::Combo("Shader ID", &currentIdx, shaderNames, IM_ARRAYSIZE(shaderNames)))
+	if (ImGui::Combo(IM_U8("シェーダーID###Shader ID"), &currentIdx, shaderNames, IM_ARRAYSIZE(shaderNames)))
 	{
 		// 選択が変更されたら列挙型に戻して代入
 		shaderId = static_cast<ModelShaderID>(currentIdx);
@@ -630,7 +630,7 @@ void GltfModelCommponennt::Gui()
 	static std::string selectedFile = "";
 
 	// 1. Data/Model 内のフォルダを一覧表示
-	if (ImGui::BeginCombo("Select Folder", selectedDir.empty() ? "Choose a folder..." : selectedDir.c_str()))
+	if (ImGui::BeginCombo(IM_U8("フォルダーを選択###Select Folder"), selectedDir.empty() ? "Choose a folder..." : selectedDir.c_str()))
 	{
 		if (std::filesystem::exists(rootPath) && std::filesystem::is_directory(rootPath)) {
 			for (const auto& entry : std::filesystem::directory_iterator(rootPath)) {
@@ -650,7 +650,7 @@ void GltfModelCommponennt::Gui()
 	if (!selectedDir.empty()) {
 		std::string targetDirPath = rootPath + "/" + selectedDir;
 
-		if (ImGui::BeginCombo("Select Model", selectedFile.empty() ? "Choose a file..." : selectedFile.c_str())) {
+		if (ImGui::BeginCombo(IM_U8("モデルを選択###Select Model"), selectedFile.empty() ? "Choose a file..." : selectedFile.c_str())) {
 			if (std::filesystem::exists(targetDirPath)) {
 				for (const auto& entry : std::filesystem::recursive_directory_iterator(targetDirPath)) {
 					std::string ext = entry.path().extension().string();
@@ -745,7 +745,7 @@ void GltfModelCommponennt::Gui()
 	// 選択用のコンボボックスを作成
 	const char* previewValue = (currentRootMotionIdx != -1) ? nodes[currentRootMotionIdx].name.c_str() : "None";
 
-	if (ImGui::BeginCombo("RootMotion Node", previewValue))
+	if (ImGui::BeginCombo(IM_U8("ルートモーションのノード###RootMotion Node"), previewValue))
 	{
 		// Noneを選択できるようにする
 		if (ImGui::Selectable("None", currentRootMotionIdx == -1)) {
@@ -1796,10 +1796,10 @@ void GltfModelCommponennt::ShowMeshDetailsUI()
 		ImGui::End();
 		return;
 	}
-	ImGui::Checkbox("Override Outline Color", &overrideOutlineColor);
+	ImGui::Checkbox(IM_U8("輪郭色を上書き###Override Outline Color"), &overrideOutlineColor);
 	if (overrideOutlineColor)
 	{
-		ImGui::ColorEdit4("Outline Color", &outlineColor.x);
+		ImGui::ColorEdit4(IM_U8("輪郭色###Outline Color"), &outlineColor.x);
 	}
 	ImGui::Separator();
 
@@ -1826,36 +1826,36 @@ void GltfModelCommponennt::ShowMeshDetailsUI()
 
 			int currentShaderIndex_ = static_cast<int>(material.shaderId);
 
-			if (ImGui::Combo("Shader", &currentShaderIndex_, shaderItems_, IM_ARRAYSIZE(shaderItems_)))
+			if (ImGui::Combo(IM_U8("シェーダー###Shader"), &currentShaderIndex_, shaderItems_, IM_ARRAYSIZE(shaderItems_)))
 			{
 				material.shaderId = static_cast<ModelShaderID>(currentShaderIndex_);
 			}
 
 			ImGui::SeparatorText("Color");
 
-			ImGui::ColorEdit4("Base Color", &material.baseColor.x);
-			ImGui::ColorEdit3("Emissive Color", &material.emissiveColor.x);
+			ImGui::ColorEdit4(IM_U8("ベース色###Base Color"), &material.baseColor.x);
+			ImGui::ColorEdit3(IM_U8("発光色###Emissive Color"), &material.emissiveColor.x);
 
 			ImGui::SeparatorText("UV Transform");
 
-			ImGui::DragFloat2("UV Scale", &material.uvScale.x, 0.01f);
-			ImGui::DragFloat2("UV Offset", &material.uvOffset.x, 0.01f);
-			ImGui::DragFloat("UV Rotation", &material.uvRotation, 0.01f);
+			ImGui::DragFloat2(IM_U8("UV拡大率###UV Scale"), &material.uvScale.x, 0.01f);
+			ImGui::DragFloat2(IM_U8("UV位置補正###UV Offset"), &material.uvOffset.x, 0.01f);
+			ImGui::DragFloat(IM_U8("UV回転###UV Rotation"), &material.uvRotation, 0.01f);
 
 			const char* uvAddressModeItems_[] = { "Wrap", "Clamp" };
 			int currentUvAddressMode_ = static_cast<int>(material.uvAddressMode);
-			if (ImGui::Combo("UV Address Mode", &currentUvAddressMode_, uvAddressModeItems_, IM_ARRAYSIZE(uvAddressModeItems_)))
+			if (ImGui::Combo(IM_U8("UVの範囲外の処理###UV Address Mode"), &currentUvAddressMode_, uvAddressModeItems_, IM_ARRAYSIZE(uvAddressModeItems_)))
 			{
 				material.uvAddressMode = static_cast<UV_ADDRESS_MODE>(currentUvAddressMode_);
 			}
 
 			ImGui::SeparatorText("PBR");
 
-			ImGui::DragFloat("Metalness", &material.metalness, 0.001f, 0.0f, 1.0f);
-			ImGui::DragFloat("Roughness", &material.roughness, 0.001f, 0.0f, 1.0f);
-			ImGui::DragFloat("Occlusion Strength", &material.occlusionStrength, 0.001f, 0.0f, 1.0f);
-			ImGui::DragFloat("Alpha Cutoff", &material.alphaCutoff, 0.001f, 0.0f, 1.0f);
-			ImGui::DragFloat("Normal Scale", &material.normalScale, 0.001f, 0.0f, 3.0f);
+			ImGui::DragFloat(IM_U8("金属度###Metalness"), &material.metalness, 0.001f, 0.0f, 1.0f);
+			ImGui::DragFloat(IM_U8("粗さ###Roughness"), &material.roughness, 0.001f, 0.0f, 1.0f);
+			ImGui::DragFloat(IM_U8("遮蔽の強さ###Occlusion Strength"), &material.occlusionStrength, 0.001f, 0.0f, 1.0f);
+			ImGui::DragFloat(IM_U8("透過のしきい値###Alpha Cutoff"), &material.alphaCutoff, 0.001f, 0.0f, 1.0f);
+			ImGui::DragFloat(IM_U8("法線マップの強さ###Normal Scale"), &material.normalScale, 0.001f, 0.0f, 3.0f);
 
 			material.metalness = std::clamp(material.metalness, 0.0f, 1.0f);
 			material.roughness = std::clamp(material.roughness, 0.0f, 1.0f);
@@ -1874,7 +1874,7 @@ void GltfModelCommponennt::ShowMeshDetailsUI()
 
 			int currentAlphaModeIndex_ = static_cast<int>(material.alphaMode);
 
-			if (ImGui::Combo("Alpha Mode", &currentAlphaModeIndex_, alphaModeItems_, IM_ARRAYSIZE(alphaModeItems_)))
+			if (ImGui::Combo(IM_U8("透過方式###Alpha Mode"), &currentAlphaModeIndex_, alphaModeItems_, IM_ARRAYSIZE(alphaModeItems_)))
 			{
 				material.alphaMode = static_cast<AlphaMode>(currentAlphaModeIndex_);
 			}
@@ -1883,13 +1883,13 @@ void GltfModelCommponennt::ShowMeshDetailsUI()
 			{
 				ImGui::SeparatorText("Toon PBR");
 
-				ImGui::DragFloat("Toon PBR Blend", &material.toonPbrBlend, 0.001f, 0.0f, 1.0f);
+				ImGui::DragFloat(IM_U8("トゥーンとPBRの混合率###Toon PBR Blend"), &material.toonPbrBlend, 0.001f, 0.0f, 1.0f);
 				material.toonPbrBlend = std::clamp(material.toonPbrBlend, 0.0f, 1.0f);
                 // 拡散光と反射のToon化を分け、金属の光沢を残す。
-                ImGui::SliderFloat("Specular Toon Blend", &material.specularToonBlend, 0.0f, 1.0f);
-                ImGui::SliderFloat("Specular Strength", &material.specularStrength, 0.0f, 4.0f);
-                ImGui::SliderFloat("Rim Strength", &material.rimStrength, 0.0f, 1.0f);
-                ImGui::ColorEdit3("Shadow Tint", &material.shadowTint.x);
+                ImGui::SliderFloat(IM_U8("鏡面反射のトゥーン化率###Specular Toon Blend"), &material.specularToonBlend, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("鏡面反射の強さ###Specular Strength"), &material.specularStrength, 0.0f, 4.0f);
+                ImGui::SliderFloat(IM_U8("縁の光の強さ###Rim Strength"), &material.rimStrength, 0.0f, 1.0f);
+                ImGui::ColorEdit3(IM_U8("影の色###Shadow Tint"), &material.shadowTint.x);
                 // テクスチャや物性値を保ち、反射と影色の調整開始点だけを切り替える。
                 if (ImGui::Button("Soft Toon"))
                 {
@@ -1933,8 +1933,8 @@ void GltfModelCommponennt::ShowMeshDetailsUI()
 			{
 				ImGui::SeparatorText("Outline");
 
-				ImGui::Checkbox("Enable Outline", &material.disableOutline);
-				ImGui::DragFloat("Outline Thickness", &material.outlineThicknessOffset,
+				ImGui::Checkbox(IM_U8("輪郭線を有効化###Enable Outline"), &material.disableOutline);
+				ImGui::DragFloat(IM_U8("輪郭線の太さ###Outline Thickness"), &material.outlineThicknessOffset,
 					0.001f, 0.0f, 2.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
 				ImGui::SetItemTooltip("Line thickness at the scene reference distance and 60-degree vertical FOV.");
 
@@ -1972,8 +1972,8 @@ void GltfModelCommponennt::ShowNodeTransformEditor()
 			if (ImGui::TreeNode(node.name.c_str()))
 			{
 				// ノードのスケールを直接いじる（鎧のメッシュが属するノードを探せ）
-				ImGui::DragFloat3("Scale", reinterpret_cast<float*>(&node.scale), 0.01f, 0.1f, 2.0f);
-				ImGui::DragFloat3("Position", reinterpret_cast<float*>(&node.position), 0.01f);
+				ImGui::DragFloat3(IM_U8("拡大率###Scale"), reinterpret_cast<float*>(&node.scale), 0.01f, 0.1f, 2.0f);
+				ImGui::DragFloat3(IM_U8("位置###Position"), reinterpret_cast<float*>(&node.position), 0.01f);
 
 				ImGui::TreePop();
 			}

@@ -97,11 +97,11 @@ void LoadingPresentationComponent::Gui()
 {
     const char* names_[] = {"AUTO","BigShine","ANATHEMA"};
     int selected_ = brand == "BigShine" ? 1 : brand == "ANATHEMA" ? 2 : 0;
-    if (ImGui::Combo("Brand",&selected_,names_,3))
+    if (ImGui::Combo(IM_U8("ブランド名###Brand"),&selected_,names_,3))
     {
         brand = names_[selected_];
     }
-    ImGui::Checkbox("Standalone Background",&standalone);
+    ImGui::Checkbox(IM_U8("単独表示時の背景###Standalone Background"),&standalone);
     if (ImGui::Button("Reload Presentation JSON"))
     {
         Start();

@@ -11486,9 +11486,9 @@
                 "WalkState": "HumanBossCombatWalk",
                 "Berserk": {
                     "ActionCounts": [
-                        3,
-                        5,
-                        12
+                        4,
+                        8,
+                        15
                     ],
                     "Speeds": [
                         1.25,

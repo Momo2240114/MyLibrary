@@ -125,14 +125,14 @@ void TransformDirector::Gui()
         ImGui::PushID(i);
         if (ImGui::TreeNode(("WP " + std::to_string(i)).c_str())) {
             auto& wp = EditorWaypoints[i];
-            ImGui::DragFloat3("Pos", &wp.pos.x, 0.1f);
-            ImGui::DragFloat3("Rot", &wp.angle.x, 0.1f);
-            ImGui::DragFloat3("Scale", &wp.scale.x, 0.01f); // 追加
-            ImGui::DragFloat("Time", &wp.duration, 0.1f);
+            ImGui::DragFloat3(IM_U8("位置###Pos"), &wp.pos.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("回転###Rot"), &wp.angle.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("拡大率###Scale"), &wp.scale.x, 0.01f); // 追加
+            ImGui::DragFloat(IM_U8("時間###Time"), &wp.duration, 0.1f);
 
             // イージングタイプの選択（intキャストでコンボボックス化）
             int currentEasing = (int)wp.easing;
-            if (ImGui::Combo("Easing", &currentEasing, "Linear\0InQuad\0OutQuad\0InOutQuad\0InExpo\0OutExpo\0InOutExpo\0OutBounds\0")) {
+            if (ImGui::Combo(IM_U8("イージング###Easing"), &currentEasing, "Linear\0InQuad\0OutQuad\0InOutQuad\0InExpo\0OutExpo\0InOutExpo\0OutBounds\0")) {
                 wp.easing = (EasingType)currentEasing;
             }
 
@@ -147,7 +147,7 @@ void TransformDirector::Gui()
             }
 
             //現在の座標から加算するモーションを作る
-            ImGui::Checkbox("AddWorldMatrix",&wp.m_AddFlag);
+            ImGui::Checkbox(IM_U8("ワールド変換に加算###AddWorldMatrix"),&wp.m_AddFlag);
 
             ImGui::TreePop();
         }

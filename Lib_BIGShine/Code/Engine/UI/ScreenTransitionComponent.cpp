@@ -171,19 +171,19 @@ bool ScreenTransitionComponent::IsCovered() const
 
 void ScreenTransitionComponent::Gui()
 {
-    ImGui::InputText("Preset",&preset);
-    ImGui::Checkbox("Use Preset",&usePreset);
+    ImGui::InputText(IM_U8("プリセット###Preset"),&preset);
+    ImGui::Checkbox(IM_U8("プリセットを使用###Use Preset"),&usePreset);
     if (ImGui::Button("Load Preset Parameters"))
     {
         parameters = ScreenTransitionManager::Instance().GetPreset(preset);
         usePreset = false;
     }
     ScreenTransitionManager::DrawParameters(parameters);
-    ImGui::InputText("On Covered Action",&coveredAction);
-    ImGui::InputText("On Completed Action",&completedAction);
-    ImGui::Checkbox("Wait For CompleteWork",&waitForCompletion);
-    ImGui::Checkbox("Play On Start",&playOnStart);
-    ImGui::DragInt("Priority",&priority,1,-50,50);
+    ImGui::InputText(IM_U8("画面を覆った時のアクション###On Covered Action"),&coveredAction);
+    ImGui::InputText(IM_U8("切り替え終了時のアクション###On Completed Action"),&completedAction);
+    ImGui::Checkbox(IM_U8("完了通知を待つ###Wait For CompleteWork"),&waitForCompletion);
+    ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
+    ImGui::DragInt(IM_U8("優先度###Priority"),&priority,1,-50,50);
     if (ImGui::Button("Cover"))
     {
         Cover();

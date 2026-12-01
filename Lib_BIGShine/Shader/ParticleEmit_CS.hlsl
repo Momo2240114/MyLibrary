@@ -21,7 +21,7 @@ void main(uint3 dispatchThreadID : SV_DispatchThreadID)
     header.alive = 1;
     header.particleIndex = particleIndex;
     header.depth = 0.0f;
-    header.dummy = 0;
+    header.trailState = 0;
     particleHeaderBuffer[headerIndex] = header;
 
     Particle p;

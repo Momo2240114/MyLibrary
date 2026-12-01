@@ -18,6 +18,8 @@ public:
     void Open();
     void Close();
 
+    const std::string& GetToggleInputAction() const { return toggleInputAction; }
+
     bool IsOpen() const
     {
         return active;

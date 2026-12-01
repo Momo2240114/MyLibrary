@@ -99,17 +99,17 @@ void MovementComponent::Turn(float et)
 
 void MovementComponent::Gui()
 {
-	ImGui::InputFloat3("Direction", &m_Direction.x);
-	ImGui::InputFloat("MoveSpeed",&m_MoveSpeed);
-	ImGui::InputFloat3("Rotation", &offsetRotation.x);
-	ImGui::InputFloat3("Angle", &angle.x);
+	ImGui::InputFloat3(IM_U8("方向###Direction"), &m_Direction.x);
+	ImGui::InputFloat(IM_U8("移動速度###MoveSpeed"),&m_MoveSpeed);
+	ImGui::InputFloat3(IM_U8("回転###Rotation"), &offsetRotation.x);
+	ImGui::InputFloat3(IM_U8("角度###Angle"), &angle.x);
 	ImGui::Separator();
 	ImGui::Text("Rotation Limit");
-	ImGui::Checkbox("Enable Pitch Limit", &m_IsPitchLimit);
+	ImGui::Checkbox(IM_U8("上下角を制限###Enable Pitch Limit"), &m_IsPitchLimit);
 	if (m_IsPitchLimit)
 	{
-		ImGui::DragFloat("Min Pitch", &m_MinPitch, 1.0f, -90.0f, 0.0f);
-		ImGui::DragFloat("Max Pitch", &m_MaxPitch, 1.0f, 0.0f, 90.0f);
+		ImGui::DragFloat(IM_U8("上下角の下限###Min Pitch"), &m_MinPitch, 1.0f, -90.0f, 0.0f);
+		ImGui::DragFloat(IM_U8("上下角の上限###Max Pitch"), &m_MaxPitch, 1.0f, 0.0f, 90.0f);
 	}
 }
 

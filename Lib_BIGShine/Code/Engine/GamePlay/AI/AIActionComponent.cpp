@@ -51,7 +51,7 @@ void AIActionComponent::Start()
 void AIActionComponent::Gui()
 {
     EnsureBlackboard();
-    ImGui::InputText("Skill Library", &skillDefinitionsPath);
+    ImGui::InputText(IM_U8("スキルライブラリ###Skill Library"), &skillDefinitionsPath);
     if (ImGui::Button("Reload Skills"))
     {
         ReloadSkillDefinitions(skillDefinitionsPath);
@@ -137,15 +137,15 @@ void AIActionComponent::Gui()
     ImGui::InputText(IM_U8("IsActingキー##AIActionComponent_IsActingKeyInput"), &definition_.isActingKey);
 
     ImGui::SeparatorText("Animation Graph");
-    ImGui::InputText("Skill Name (optional)", &definition_.skillName);
-    ImGui::InputText("Trigger", &definition_.animationTriggerName);
-    ImGui::InputText("State", &definition_.animationStateName);
-    ImGui::InputText("Anim Category", &definition_.animationBlackboardCategory);
-    ImGui::InputText("Anim CurrentAction Key", &definition_.animationCurrentActionKey);
-    ImGui::InputText("Anim ActionEnded Key", &definition_.animationActionEndedKey);
-    ImGui::InputText("Anim IsActing Key", &definition_.animationIsActingKey);
-    ImGui::InputText("Anim End Trigger", &definition_.animationActionEndTriggerName);
-    ImGui::Checkbox("Write Anim Blackboard", &definition_.writeAnimationBlackboard);
+    ImGui::InputText(IM_U8("スキル名（任意）###Skill Name (optional)"), &definition_.skillName);
+    ImGui::InputText(IM_U8("トリガー###Trigger"), &definition_.animationTriggerName);
+    ImGui::InputText(IM_U8("ステート###State"), &definition_.animationStateName);
+    ImGui::InputText(IM_U8("アニメーションのカテゴリ###Anim Category"), &definition_.animationBlackboardCategory);
+    ImGui::InputText(IM_U8("現在アクションのキー###Anim CurrentAction Key"), &definition_.animationCurrentActionKey);
+    ImGui::InputText(IM_U8("アクション終了のキー###Anim ActionEnded Key"), &definition_.animationActionEndedKey);
+    ImGui::InputText(IM_U8("アクション実行中のキー###Anim IsActing Key"), &definition_.animationIsActingKey);
+    ImGui::InputText(IM_U8("アニメーション終了トリガー###Anim End Trigger"), &definition_.animationActionEndTriggerName);
+    ImGui::Checkbox(IM_U8("アニメーション用ブラックボードに書き込む###Write Anim Blackboard"), &definition_.writeAnimationBlackboard);
 
     if (ImGui::Button(IM_U8("実行テスト##AIActionComponent_TestExecuteButton")))
     {

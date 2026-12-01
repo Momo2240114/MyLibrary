@@ -22,10 +22,10 @@ void GlassTransition::Gui(TransitionParameters& parameters_)
 {
     BS_PROFILE_SCOPE("GlassTransition::Gui");
     DrawEdges(parameters_);
-    ImGui::SliderInt("Shard Columns",&parameters_.panelCount,2,6);
-    ImGui::DragFloat("Fall / Spread",&parameters_.noiseSpeed,.01f,.1f,3);
+    ImGui::SliderInt(IM_U8("破片の列数###Shard Columns"),&parameters_.panelCount,2,6);
+    ImGui::DragFloat(IM_U8("落下・拡散###Fall / Spread"),&parameters_.noiseSpeed,.01f,.1f,3);
     float rotation_ = UIPresentationPresets::Number(parameters_.effectSettings,"ShardRotation",.8f,0,2);
-    if (ImGui::DragFloat("Shard Rotation",&rotation_,.01f,0,2))
+    if (ImGui::DragFloat(IM_U8("破片の回転###Shard Rotation"),&rotation_,.01f,0,2))
     {
         parameters_.effectSettings["ShardRotation"] = rotation_;
     }

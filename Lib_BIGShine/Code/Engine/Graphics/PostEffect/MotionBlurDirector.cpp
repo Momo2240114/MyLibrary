@@ -103,11 +103,11 @@ void MotionBlurDirector::ResetToDefault()
 void MotionBlurDirector::Gui()
 {
     // Default値は演出終了後に戻る基準としてEditorで調整する。
-    ImGui::Checkbox("Default Enabled", &defaultParams.enabled);
-    ImGui::Checkbox("Default Camera Velocity", &defaultParams.useCameraVelocity);
-    ImGui::SliderInt("Default Samples", &defaultParams.sampleCount, 2, 16);
-    ImGui::DragFloat("Default Strength", &defaultParams.strength, 0.01f, 0.0f, 4.0f);
-    ImGui::DragFloat("Default Max Velocity", &defaultParams.maxVelocity, 0.001f, 0.0f, 1.0f);
+    ImGui::Checkbox(IM_U8("既定で有効###Default Enabled"), &defaultParams.enabled);
+    ImGui::Checkbox(IM_U8("既定でカメラ速度を使用###Default Camera Velocity"), &defaultParams.useCameraVelocity);
+    ImGui::SliderInt(IM_U8("既定のサンプル数###Default Samples"), &defaultParams.sampleCount, 2, 16);
+    ImGui::DragFloat(IM_U8("既定の強さ###Default Strength"), &defaultParams.strength, 0.01f, 0.0f, 4.0f);
+    ImGui::DragFloat(IM_U8("既定の速度上限###Default Max Velocity"), &defaultParams.maxVelocity, 0.001f, 0.0f, 1.0f);
 
     if (ImGui::Button("Capture Motion Blur"))
     {
@@ -130,14 +130,14 @@ void MotionBlurDirector::Gui()
         if (ImGui::TreeNode(("Motion Blur " + std::to_string(index_)).c_str()))
         {
             // Waypointごとに目標値と遷移時間を調整する。
-            ImGui::Checkbox("Enabled", &wayPoint_.target.enabled);
-            ImGui::Checkbox("Camera Velocity", &wayPoint_.target.useCameraVelocity);
-            ImGui::SliderInt("Samples", &wayPoint_.target.sampleCount, 2, 16);
-            ImGui::DragFloat("Strength", &wayPoint_.target.strength, 0.01f, 0.0f, 4.0f);
-            ImGui::DragFloat("Max Velocity", &wayPoint_.target.maxVelocity, 0.001f, 0.0f, 1.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &wayPoint_.target.enabled);
+            ImGui::Checkbox(IM_U8("カメラ速度を使用###Camera Velocity"), &wayPoint_.target.useCameraVelocity);
+            ImGui::SliderInt(IM_U8("サンプル数###Samples"), &wayPoint_.target.sampleCount, 2, 16);
+            ImGui::DragFloat(IM_U8("強さ###Strength"), &wayPoint_.target.strength, 0.01f, 0.0f, 4.0f);
+            ImGui::DragFloat(IM_U8("速度上限###Max Velocity"), &wayPoint_.target.maxVelocity, 0.001f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
             if (ImGui::Button("Play"))
             {
                 Play(wayPoint_);

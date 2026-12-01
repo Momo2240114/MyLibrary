@@ -83,10 +83,10 @@ void AfterimageTrailComponent::Gui()
     BS_PROFILE_SCOPE("AfterimageTrailComponent::Gui");
     TrailMeshComponent::Gui();
     ImGui::SeparatorText("Afterimage Trail");
-    ImGui::DragFloat("Trail Width", &trailWidth, 0.01f, 0.001f, 100.0f);
-    ImGui::DragFloat("Vertical Offset", &verticalOffset, 0.01f, -100.0f, 100.0f);
-    ImGui::DragFloat("Wobble Amplitude", &wobbleAmplitude, 0.01f, 0.0f, 100.0f);
-    ImGui::DragFloat("Wobble Speed", &wobbleSpeed, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("軌跡の幅###Trail Width"), &trailWidth, 0.01f, 0.001f, 100.0f);
+    ImGui::DragFloat(IM_U8("上下位置の補正###Vertical Offset"), &verticalOffset, 0.01f, -100.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("揺れ幅###Wobble Amplitude"), &wobbleAmplitude, 0.01f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("揺れの速度###Wobble Speed"), &wobbleSpeed, 0.1f, 0.0f, 100.0f);
 }
 
 void AfterimageTrailComponent::Serialize(nlohmann::json& json_) const

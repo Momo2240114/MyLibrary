@@ -96,9 +96,9 @@ void VignetteDirector::ResetToDefault()
 void VignetteDirector::Gui()
 {
     // Default値は演出終了後に戻る基準としてEditorで調整する。
-    ImGui::Checkbox("Default Enabled", &defaultParams.enabled);
-    ImGui::ColorEdit4("Default Color", &defaultParams.color.x);
-    ImGui::DragFloat("Default Intensity", &defaultParams.intensity, 0.01f, 0.0f, 4.0f);
+    ImGui::Checkbox(IM_U8("既定で有効###Default Enabled"), &defaultParams.enabled);
+    ImGui::ColorEdit4(IM_U8("既定の色###Default Color"), &defaultParams.color.x);
+    ImGui::DragFloat(IM_U8("既定の強度###Default Intensity"), &defaultParams.intensity, 0.01f, 0.0f, 4.0f);
     if (ImGui::Button("Capture Vignette"))
     {
         // 現在のRenderSystem設定をWaypointとして保存し、Actionから再生できるようにする。
@@ -119,15 +119,15 @@ void VignetteDirector::Gui()
         if (ImGui::TreeNode(("Vignette " + std::to_string(index_)).c_str()))
         {
             // Waypointごとに目標値と遷移時間を調整する。
-            ImGui::Checkbox("Enabled", &wayPoint_.target.enabled);
-            ImGui::ColorEdit4("Color", &wayPoint_.target.color.x);
-            ImGui::DragFloat2("Center", &wayPoint_.target.center.x, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Intensity", &wayPoint_.target.intensity, 0.01f, 0.0f, 4.0f);
-            ImGui::DragFloat("Smoothness", &wayPoint_.target.smoothness, 0.01f, 0.01f, 4.0f);
-            ImGui::SliderFloat("Opacity", &wayPoint_.target.opacity, 0.0f, 1.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &wayPoint_.target.enabled);
+            ImGui::ColorEdit4(IM_U8("色###Color"), &wayPoint_.target.color.x);
+            ImGui::DragFloat2(IM_U8("中心位置###Center"), &wayPoint_.target.center.x, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("強度###Intensity"), &wayPoint_.target.intensity, 0.01f, 0.0f, 4.0f);
+            ImGui::DragFloat(IM_U8("境界のなめらかさ###Smoothness"), &wayPoint_.target.smoothness, 0.01f, 0.01f, 4.0f);
+            ImGui::SliderFloat(IM_U8("不透明度###Opacity"), &wayPoint_.target.opacity, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
             if (ImGui::Button("Play"))
             {
                 Play(wayPoint_);

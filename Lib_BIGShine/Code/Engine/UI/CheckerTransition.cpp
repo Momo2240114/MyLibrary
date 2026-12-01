@@ -20,7 +20,7 @@ void CheckerTransition::Gui(TransitionParameters& parameters_)
 {
     BS_PROFILE_SCOPE("CheckerTransition::Gui");
     DrawEdges(parameters_);
-    ImGui::SliderInt("Tile Columns",&parameters_.panelCount,2,32);
-    ImGui::DragFloat("Tile Delay",&parameters_.panelDelay,0.01f,0,0.5f);
+    ImGui::SliderInt(IM_U8("タイルの列数###Tile Columns"),&parameters_.panelCount,2,32);
+    ImGui::DragFloat(IM_U8("タイルの切り替え間隔###Tile Delay"),&parameters_.panelDelay,0.01f,0,0.5f);
     DrawShapeMask(parameters_);
 }

@@ -34,7 +34,7 @@
                     ]
                 },
                 "Version": 1,
-                "Visible": true,
+                "Visible": false,
                 "WidgetId": "HudGuideBackground",
                 "ZOrder": 40
             },
@@ -70,7 +70,7 @@
                 "SdrTexture": true,
                 "ShaderID": 0,
                 "TexturePath": "./Data/Sprite/UI/Hud/ActionGuide/ActionGuide_Background.png",
-                "Visible": true,
+                "Visible": false,
                 "pivotType": 0
             },
             "Enabled": true,

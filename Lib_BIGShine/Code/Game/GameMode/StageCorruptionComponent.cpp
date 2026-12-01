@@ -405,12 +405,12 @@ void StageCorruptionComponent::ApplyCameraProfile()
 
 void StageCorruptionComponent::Gui()
 {
-    ImGui::InputText("Barrier Object", &barrierName);
-    ImGui::InputText("First Environment", &firstParticleName);
-    ImGui::InputText("Second Environment", &secondParticleName);
-    ImGui::InputText("HumanBoss Barrier Asset", &targetBarrierAssetPath);
-    ImGui::InputText("Gameplay Camera", &cameraObjectName);
-    if (ImGui::InputText("HumanBoss Camera Asset", &targetCameraAssetPath))
+    ImGui::InputText(IM_U8("結界オブジェクト###Barrier Object"), &barrierName);
+    ImGui::InputText(IM_U8("第1段階の環境###First Environment"), &firstParticleName);
+    ImGui::InputText(IM_U8("第2段階の環境###Second Environment"), &secondParticleName);
+    ImGui::InputText(IM_U8("人型ボスの結界アセット###HumanBoss Barrier Asset"), &targetBarrierAssetPath);
+    ImGui::InputText(IM_U8("ゲームプレイ用カメラ###Gameplay Camera"), &cameraObjectName);
+    if (ImGui::InputText(IM_U8("人型ボスのカメラアセット###HumanBoss Camera Asset"), &targetCameraAssetPath))
     {
         targetCameraProfile = nlohmann::json{};
         cameraProfileApplied = false;
@@ -419,11 +419,11 @@ void StageCorruptionComponent::Gui()
     {
         ApplyCameraProfile();
     }
-    ImGui::InputText("Curve Track", &curveName);
-    ImGui::Checkbox("Smooth Transition", &smoothTransition);
-    ImGui::DragFloat("Duration", &duration, 0.05f, 0.0f, 60.0f);
-    ImGui::ColorEdit4("Second Barrier Color", &targetColor.x);
-    ImGui::ColorEdit4("Second Barrier Edge Color", &targetEdgeColor.x);
+    ImGui::InputText(IM_U8("カーブトラック###Curve Track"), &curveName);
+    ImGui::Checkbox(IM_U8("なめらかに切り替える###Smooth Transition"), &smoothTransition);
+    ImGui::DragFloat(IM_U8("時間###Duration"), &duration, 0.05f, 0.0f, 60.0f);
+    ImGui::ColorEdit4(IM_U8("第2段階の結界色###Second Barrier Color"), &targetColor.x);
+    ImGui::ColorEdit4(IM_U8("第2段階の結界の境界色###Second Barrier Edge Color"), &targetEdgeColor.x);
     if (ImGui::Button("Begin Corruption"))
     {
         Begin();

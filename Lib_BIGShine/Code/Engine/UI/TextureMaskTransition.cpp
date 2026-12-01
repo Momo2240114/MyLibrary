@@ -23,11 +23,11 @@ void TextureMaskTransition::Gui(TransitionParameters& parameters_)
     constexpr const char* CHANNELS[] = {"Red","Green","Blue","Alpha","Luminance"};
     int mode_ = static_cast<int>(UIPresentationPresets::Number(parameters_.effectSettings,"MaskMode",0,0,3));
     int channel_ = static_cast<int>(UIPresentationPresets::Number(parameters_.effectSettings,"Channel",0,0,4));
-    if (ImGui::Combo("Mask Mode",&mode_,MODES,4))
+    if (ImGui::Combo(IM_U8("マスクの適用方式###Mask Mode"),&mode_,MODES,4))
     {
         parameters_.effectSettings["MaskMode"] = mode_;
     }
-    if (ImGui::Combo("Mask Channel",&channel_,CHANNELS,5))
+    if (ImGui::Combo(IM_U8("マスクに使うチャンネル###Mask Channel"),&channel_,CHANNELS,5))
     {
         parameters_.effectSettings["Channel"] = channel_;
     }
@@ -50,7 +50,7 @@ void TextureMaskTransition::Gui(TransitionParameters& parameters_)
         }
     }
     bool invert_ = UIPresentationPresets::Boolean(parameters_.effectSettings,"Invert",false);
-    if (ImGui::Checkbox("White First / Invert", &invert_))
+    if (ImGui::Checkbox(IM_U8("白から適用・反転###White First / Invert"), &invert_))
     {
         parameters_.effectSettings["Invert"] = invert_;
     }

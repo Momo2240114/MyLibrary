@@ -75,13 +75,20 @@ struct EmitParticleData
     DirectX::XMFLOAT4 color = { 1, 1, 1, 1 };          // 生成時の色。
 };
 
+// ParticleCommon.hlsli の履歴点数と合わせる。
+inline constexpr uint32_t PARTICLE_TRAIL_HISTORY_COUNT = 8u;
+inline constexpr float MIN_PARTICLE_TRAIL_DURATION = 0.01f;
+inline constexpr float MAX_PARTICLE_TRAIL_DURATION = 2.0f;
+inline constexpr float MIN_PARTICLE_TRAIL_WIDTH_SCALE = 0.01f;
+inline constexpr float MAX_PARTICLE_TRAIL_WIDTH_SCALE = 10.0f;
+
 // ソートや間接描画で参照するParticleの管理情報。
 struct ParticleHeader
 {
     uint32_t alive = 0;           // 0なら未使用、1なら生存中。
     uint32_t particleIndex = 0;   // Particle配列内の実体インデックス。
     float depth = 0.0f;           // カメラから見た深度。半透明ソートに使う。
-    uint32_t dummy = 0;           // 16byte境界維持用。
+    uint32_t trailState = 0;      // 履歴の有効点数と次の書き込み位置。
 };
 
 // Particleシステム全体のパラメータ。C++とHLSLでレイアウトを合わせる必要がある。
@@ -188,6 +195,11 @@ struct ParticleSystemConstants
 
     DirectX::XMFLOAT4 randomColorStart = { 1, 1, 1, 1 };
     DirectX::XMFLOAT4 randomColorEnd = { 1, 1, 1, 1 };
+
+    uint32_t useTrail = 0;
+    float trailDuration = 0.2f;
+    float trailWidthScale = 0.5f;
+    uint32_t trailPadding = 0;
 };
 
 static_assert(sizeof(ParticleSystemConstants) % 16 == 0);

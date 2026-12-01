@@ -614,9 +614,9 @@ void UpperBodyLeanIKComponent::Gui()
     // Inspectorではリーン角度、適用アニメーション、ボーン別重み、デバッグ表示を調整する。
     ResolveDependencies();
 
-    ImGui::Checkbox("Enabled", &leanEnabled);
-    ImGui::Checkbox("Use Owner Velocity", &useOwnerVelocity);
-    ImGui::Checkbox("Use Manual Direction", &useManualDirection);
+    ImGui::Checkbox(IM_U8("有効###Enabled"), &leanEnabled);
+    ImGui::Checkbox(IM_U8("所有者の速度を使用###Use Owner Velocity"), &useOwnerVelocity);
+    ImGui::Checkbox(IM_U8("方向を手動指定###Use Manual Direction"), &useManualDirection);
 
     const std::shared_ptr<IKMapComponent> ikMap_ = ikMap.lock();
     IKMapComponent::IKChain* selectedChain_ = nullptr;
@@ -630,7 +630,7 @@ void UpperBodyLeanIKComponent::Gui()
     }
 
     const char* chainPreview_ = selectedChain_ ? selectedChain_->name.c_str() : "Select Upper Body Lean Chain";
-    if (ImGui::BeginCombo("IK Chain", chainPreview_))
+    if (ImGui::BeginCombo(IM_U8("使用するIKチェーン###IK Chain"), chainPreview_))
     {
         if (ikMap_)
         {
@@ -655,24 +655,24 @@ void UpperBodyLeanIKComponent::Gui()
         ikChainName = chain_.name;
     }
 
-    ImGui::DragFloat("Max Forward Lean Angle", &maxForwardLeanAngle, 0.25f, 0.0f, 45.0f);
-    ImGui::DragFloat("Max Side Lean Angle", &maxSideLeanAngle, 0.25f, 0.0f, 45.0f);
-    ImGui::DragFloat("Lean Strength", &leanStrength, 0.01f, 0.0f, 4.0f);
-    ImGui::DragFloat("Smooth Speed", &smoothSpeed, 0.1f, 0.0f, 60.0f);
-    ImGui::DragFloat("Return Speed", &returnSpeed, 0.1f, 0.0f, 60.0f);
-    ImGui::DragFloat("Min Move Speed", &minMoveSpeed, 0.01f, 0.0f, 10.0f);
-    ImGui::Checkbox("Allow Backward Lean", &allowBackwardLean);
-    ImGui::DragFloat("Backward Lean Scale", &backwardLeanScale, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("前後の傾きの上限###Max Forward Lean Angle"), &maxForwardLeanAngle, 0.25f, 0.0f, 45.0f);
+    ImGui::DragFloat(IM_U8("左右の傾きの上限###Max Side Lean Angle"), &maxSideLeanAngle, 0.25f, 0.0f, 45.0f);
+    ImGui::DragFloat(IM_U8("傾き補正の強さ###Lean Strength"), &leanStrength, 0.01f, 0.0f, 4.0f);
+    ImGui::DragFloat(IM_U8("傾きの追従速度###Smooth Speed"), &smoothSpeed, 0.1f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("元の姿勢へ戻す速度###Return Speed"), &returnSpeed, 0.1f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("補正を開始する最小移動速度###Min Move Speed"), &minMoveSpeed, 0.01f, 0.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("後ろへの傾きを許可###Allow Backward Lean"), &allowBackwardLean);
+    ImGui::DragFloat(IM_U8("後ろへの傾き倍率###Backward Lean Scale"), &backwardLeanScale, 0.01f, 0.0f, 1.0f);
 
-    ImGui::DragFloat3("Manual Move Direction", &manualMoveDirection.x, 0.01f, -1.0f, 1.0f);
-    ImGui::DragFloat3("Manual Move Velocity", &manualMoveVelocity.x, 0.01f, -20.0f, 20.0f);
+    ImGui::DragFloat3(IM_U8("手動指定の移動方向###Manual Move Direction"), &manualMoveDirection.x, 0.01f, -1.0f, 1.0f);
+    ImGui::DragFloat3(IM_U8("手動指定の移動速度###Manual Move Velocity"), &manualMoveVelocity.x, 0.01f, -20.0f, 20.0f);
 
     ImGui::SeparatorText("Animation Filter");
     // ステート名やクリップ名で適用対象を絞り、攻撃や待機中に不要な傾きが出ないようにする。
-    ImGui::Checkbox("Use Animation Filter", &useAnimationFilter);
-    ImGui::Checkbox("Use Partial Name Match", &usePartialNameMatch);
-    ImGui::Checkbox("Invert Animation Filter", &invertAnimationFilter);
-    ImGui::Checkbox("Disable When No Animation Matched", &disableWhenNoAnimationMatched);
+    ImGui::Checkbox(IM_U8("アニメーションで適用対象を絞る###Use Animation Filter"), &useAnimationFilter);
+    ImGui::Checkbox(IM_U8("名前の部分一致を使う###Use Partial Name Match"), &usePartialNameMatch);
+    ImGui::Checkbox(IM_U8("アニメーションの適用条件を反転###Invert Animation Filter"), &invertAnimationFilter);
+    ImGui::Checkbox(IM_U8("一致するアニメーションがなければ無効###Disable When No Animation Matched"), &disableWhenNoAnimationMatched);
     const std::vector<std::string> currentAnimationNames_ = GetCurrentAnimationNames();
     if (currentAnimationNames_.empty())
     {
@@ -690,7 +690,7 @@ void UpperBodyLeanIKComponent::Gui()
 
     char animationNameBuffer_[128]{};
     strncpy_s(animationNameBuffer_, animationNameInput.c_str(), sizeof(animationNameBuffer_));
-    if (ImGui::InputText("Animation Name##UpperBodyLeanAnimationNameInput", animationNameBuffer_, sizeof(animationNameBuffer_)))
+    if (ImGui::InputText(IM_U8("アニメーション名###Animation Name##UpperBodyLeanAnimationNameInput"), animationNameBuffer_, sizeof(animationNameBuffer_)))
     {
         animationNameInput = animationNameBuffer_;
     }
@@ -774,7 +774,7 @@ void UpperBodyLeanIKComponent::Gui()
 
     ImGui::SeparatorText("Bone Weights");
     // チェーン解決後の各ボーンへ、どれだけ傾きを分配するかを個別に調整する。
-    ImGui::Checkbox("Auto Normalize Weights", &autoNormalizeWeights);
+    ImGui::Checkbox(IM_U8("重みを自動で正規化###Auto Normalize Weights"), &autoNormalizeWeights);
     IKMapComponent::IKChain* chain_ = ikMap_ ? ikMap_->FindChain(ikChainName) : nullptr;
     if (chain_ && chain_->type != IKMapComponent::IK_TYPE::UPPER_BODY_LEAN)
     {
@@ -803,8 +803,8 @@ void UpperBodyLeanIKComponent::Gui()
     }
 
     ImGui::SeparatorText("Debug");
-    ImGui::Checkbox("Debug Draw", &showDebugShapes);
-    ImGui::Checkbox("Debug Text", &showDebugText);
+    ImGui::Checkbox(IM_U8("デバッグ描画###Debug Draw"), &showDebugShapes);
+    ImGui::Checkbox(IM_U8("デバッグ情報を表示###Debug Text"), &showDebugText);
     if (showDebugText)
     {
         ImGui::Text("Local Move Direction: %.2f, %.2f, %.2f",

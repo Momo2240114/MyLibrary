@@ -1314,27 +1314,27 @@ float SpecialAttackCameraComponent::CalculateProjectionScore(
 void SpecialAttackCameraComponent::Gui()
 {
     ImGui::Text("Tracking: %s", IsTracking() ? "Active" : "Inactive");
-    ImGui::DragFloat3("Player Offset", &playerOffset.x, 0.05f);
-    ImGui::DragFloat3("Player Bottom Offset", &playerBottomOffset.x, 0.05f);
-    ImGui::DragFloat3("Target Offset", &targetOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("プレイヤー位置の補正###Player Offset"), &playerOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("画面下端のプレイヤー位置補正###Player Bottom Offset"), &playerBottomOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("対象位置の補正###Target Offset"), &targetOffset.x, 0.05f);
 
-    ImGui::Checkbox("Close Range Distance Guard", &enableCloseRangeDistanceGuard);
-    ImGui::DragFloat("Close Range Direction Hold Distance", &closeRangeDirectionHoldDistance, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Close Range Orbit Turn Speed", &closeRangeOrbitTurnSpeed, 1.0f, 0.0f, 360.0f);
-    ImGui::DragFloat("Close Range Minimum Height", &closeRangeMinimumHeight, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Base Distance", &baseDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Distance Scale", &distanceScale, 0.01f, 0.0f, 5.0f);
+    ImGui::Checkbox(IM_U8("近距離での距離制限###Close Range Distance Guard"), &enableCloseRangeDistanceGuard);
+    ImGui::DragFloat(IM_U8("近距離で向きを維持する距離###Close Range Direction Hold Distance"), &closeRangeDirectionHoldDistance, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("近距離での周回速度###Close Range Orbit Turn Speed"), &closeRangeOrbitTurnSpeed, 1.0f, 0.0f, 360.0f);
+    ImGui::DragFloat(IM_U8("近距離での最低カメラ高さ###Close Range Minimum Height"), &closeRangeMinimumHeight, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("基準距離###Base Distance"), &baseDistance, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("距離倍率###Distance Scale"), &distanceScale, 0.01f, 0.0f, 5.0f);
     ImGui::DragFloatRange2(
-        "Camera Distance Range",
+        IM_U8("カメラ距離の範囲###Camera Distance Range"),
         &minCameraDistance,
         &maxCameraDistance,
         0.1f,
         0.1f,
         100.0f);
-    ImGui::DragFloat("Camera Height", &cameraHeight, 0.05f, -20.0f, 50.0f);
-    ImGui::DragFloat("Separation Height", &separationHeightScale, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Height Difference", &heightDifferenceScale, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Side Offset", &sideOffset, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("カメラの高さ###Camera Height"), &cameraHeight, 0.05f, -20.0f, 50.0f);
+    ImGui::DragFloat(IM_U8("対象間の上下差の基準###Separation Height"), &separationHeightScale, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("高さの差###Height Difference"), &heightDifferenceScale, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("左右位置の補正###Side Offset"), &sideOffset, 0.05f, 0.0f, 20.0f);
     if (ImGui::RadioButton("Right Shoulder", currentSide > 0.0f))
     {
         currentSide = 1.0f;
@@ -1344,70 +1344,70 @@ void SpecialAttackCameraComponent::Gui()
     {
         currentSide = -1.0f;
     }
-    ImGui::DragFloat("Close Distance", &closeDistance, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Close Focus Bias", &closeFocusBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Far Focus Bias", &farFocusBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Position Speed", &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("LookAt Speed", &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("近距離判定の距離###Close Distance"), &closeDistance, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("近距離の注視位置の偏り###Close Focus Bias"), &closeFocusBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("遠距離の注視位置の偏り###Far Focus Bias"), &farFocusBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("位置の追従速度###Position Speed"), &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("注視点の追従速度###LookAt Speed"), &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::SeparatorText("Collision Composition");
-    ImGui::DragFloat("horizontalSafeMin", &horizontalSafeMin, 0.01f, 0.0f, 0.95f);
-    ImGui::DragFloat("horizontalSafeMax", &horizontalSafeMax, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("verticalSafeMin", &verticalSafeMin, 0.01f, 0.0f, 0.95f);
-    ImGui::DragFloat("verticalSafeMax", &verticalSafeMax, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("playerBottomLimit", &playerBottomLimit, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("playerFocusWeight", &playerFocusWeight, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("targetFocusWeight", &targetFocusWeight, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("画面内の安全範囲・左端###horizontalSafeMin"), &horizontalSafeMin, 0.01f, 0.0f, 0.95f);
+    ImGui::DragFloat(IM_U8("画面内の安全範囲・右端###horizontalSafeMax"), &horizontalSafeMax, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("画面内の安全範囲・上端###verticalSafeMin"), &verticalSafeMin, 0.01f, 0.0f, 0.95f);
+    ImGui::DragFloat(IM_U8("画面内の安全範囲・下端###verticalSafeMax"), &verticalSafeMax, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("プレイヤーの画面下端の制限###playerBottomLimit"), &playerBottomLimit, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("プレイヤーを注視する重み###playerFocusWeight"), &playerFocusWeight, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("対象を注視する重み###targetFocusWeight"), &targetFocusWeight, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(
-        "verticalDistanceCorrectionStrength",
+        IM_U8("上下の収まりを調整する距離補正の強さ###verticalDistanceCorrectionStrength"),
         &verticalDistanceCorrectionStrength,
         0.05f,
         0.0f,
         20.0f);
     ImGui::DragFloat(
-        "verticalFocusCorrectionStrength",
+        IM_U8("上下の収まりを調整する注視点補正の強さ###verticalFocusCorrectionStrength"),
         &verticalFocusCorrectionStrength,
         0.05f,
         0.0f,
         10.0f);
-    ImGui::DragFloat("framingSmoothSpeed", &framingSmoothSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::Checkbox("Collision Vertical Correction", &enableCollisionVerticalCorrection);
-    ImGui::DragFloat("Collision LookAt Lower Height", &collisionLookAtLowerHeight, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Collision LookAt Search Radius", &collisionLookAtSearchRadius, 0.05f, 0.0f, 8.0f);
-    ImGui::DragFloat("Collision LookAt Speed", &collisionLookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Collision FOV Max Addition", &collisionFovMaxAddition, 0.5f, 0.0f, 60.0f);
-    ImGui::DragFloat("Collision FOV Speed", &collisionFovInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("画角補正の追従速度###framingSmoothSpeed"), &framingSmoothSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::Checkbox(IM_U8("衝突時の上下補正###Collision Vertical Correction"), &enableCollisionVerticalCorrection);
+    ImGui::DragFloat(IM_U8("衝突時に注視点を下げる高さ###Collision LookAt Lower Height"), &collisionLookAtLowerHeight, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("衝突時の注視点の探索半径###Collision LookAt Search Radius"), &collisionLookAtSearchRadius, 0.05f, 0.0f, 8.0f);
+    ImGui::DragFloat(IM_U8("衝突時の注視点追従速度###Collision LookAt Speed"), &collisionLookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("衝突時に広げる最大画角###Collision FOV Max Addition"), &collisionFovMaxAddition, 0.5f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("衝突時の画角変更速度###Collision FOV Speed"), &collisionFovInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::SeparatorText("Circular Arena Wall Camera");
-    ImGui::Checkbox("Enable Circular Arena Camera", &enableCircularArenaCamera);
-    ImGui::DragFloat3("Arena Center", &arenaCenter.x, 0.05f);
-    ImGui::DragFloat("Arena Radius", &arenaRadius, 0.1f, 0.1f, 500.0f);
-    ImGui::DragFloat("Arena Camera Margin", &arenaCameraMargin, 0.05f, 0.0f, 50.0f);
-    ImGui::DragFloat("Wall Camera Start Distance", &wallCameraStartDistance, 0.05f, 0.1f, 50.0f);
-    ImGui::DragFloat("Wall Camera Distance", &wallCameraDistance, 0.05f, 0.1f, 50.0f);
-    ImGui::DragFloat("Wall Camera Height", &wallCameraHeight, 0.05f, -20.0f, 50.0f);
-    ImGui::DragFloat("Wall Camera Side Offset", &wallCameraSideOffset, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Wall Center Weight", &wallCenterWeight, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wall Combat Weight", &wallCombatWeight, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wall Position Speed", &wallCameraPositionSmoothSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Wall Rate Speed", &wallCameraRateSmoothSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::DragFloat("Wall Height Addition", &wallCameraMaximumHeightAddition, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wall FOV Addition", &wallCameraMaximumFovAddition, 0.5f, 0.0f, 60.0f);
-    ImGui::DragFloat("Wall LookAt Player Bias", &wallLookAtPlayerBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Wall Side Hold Time", &wallCameraSideMinimumHoldTime, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Wall Switch Score Threshold", &wallCameraSideSwitchScoreThreshold, 0.01f, 0.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("円形アリーナ用カメラを有効化###Enable Circular Arena Camera"), &enableCircularArenaCamera);
+    ImGui::DragFloat3(IM_U8("アリーナの中心###Arena Center"), &arenaCenter.x, 0.05f);
+    ImGui::DragFloat(IM_U8("アリーナの半径###Arena Radius"), &arenaRadius, 0.1f, 0.1f, 500.0f);
+    ImGui::DragFloat(IM_U8("アリーナ端のカメラ余白###Arena Camera Margin"), &arenaCameraMargin, 0.05f, 0.0f, 50.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラに切り替える距離###Wall Camera Start Distance"), &wallCameraStartDistance, 0.05f, 0.1f, 50.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラの距離###Wall Camera Distance"), &wallCameraDistance, 0.05f, 0.1f, 50.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラの高さ###Wall Camera Height"), &wallCameraHeight, 0.05f, -20.0f, 50.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラの左右補正###Wall Camera Side Offset"), &wallCameraSideOffset, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("壁際で中央方向を優先する重み###Wall Center Weight"), &wallCenterWeight, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("壁際で戦闘対象を優先する重み###Wall Combat Weight"), &wallCombatWeight, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラの位置追従速度###Wall Position Speed"), &wallCameraPositionSmoothSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("壁際カメラへの切り替え速度###Wall Rate Speed"), &wallCameraRateSmoothSpeed, 0.1f, 0.1f, 100.0f);
+    ImGui::DragFloat(IM_U8("壁際で加える高さ###Wall Height Addition"), &wallCameraMaximumHeightAddition, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("壁際で加える画角###Wall FOV Addition"), &wallCameraMaximumFovAddition, 0.5f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("壁際で注視点をプレイヤー寄りにする割合###Wall LookAt Player Bias"), &wallLookAtPlayerBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("壁際でカメラの左右を維持する時間###Wall Side Hold Time"), &wallCameraSideMinimumHoldTime, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("壁際でカメラ位置を切り替える評価値###Wall Switch Score Threshold"), &wallCameraSideSwitchScoreThreshold, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(
-        "Wall Opposite Side Hold Time",
+        IM_U8("反対側への切り替えまでの維持時間###Wall Opposite Side Hold Time"),
         &wallCameraOppositeSideMinimumHoldTime,
         0.01f,
         0.0f,
         5.0f);
     ImGui::DragFloat(
-        "Wall Opposite Switch Score Threshold",
+        IM_U8("反対側へ切り替える評価値###Wall Opposite Switch Score Threshold"),
         &wallCameraOppositeSideSwitchScoreThreshold,
         0.01f,
         0.0f,
         10.0f);
     ImGui::DragFloat(
-        "Wall Continuity Score Weight",
+        IM_U8("現在のカメラ位置を優先する重み###Wall Continuity Score Weight"),
         &wallCameraContinuityScoreWeight,
         0.01f,
         0.0f,

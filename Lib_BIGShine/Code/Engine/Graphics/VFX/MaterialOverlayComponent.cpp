@@ -143,13 +143,13 @@ void MaterialOverlayComponent::Gui()
 
     ImGui::SeparatorText("Material Overlay");
     bool active_ = overlayActive;
-    if (ImGui::Checkbox("Overlay Active", &active_))
+    if (ImGui::Checkbox(IM_U8("オーバーレイを有効化###Overlay Active"), &active_))
     {
         active_ ? StartOverlay() : StopOverlay();
     }
     ImGui::ProgressBar(GetOverlayWeight(), ImVec2(-1.0f, 0.0f), "Overlay Weight");
-    ImGui::DragFloat("Fade In Duration", &fadeInDuration, 0.01f, 0.0f, 5.0f, "%.2f sec");
-    ImGui::DragFloat("Fade Out Duration", &fadeOutDuration, 0.01f, 0.0f, 5.0f, "%.2f sec");
+    ImGui::DragFloat(IM_U8("フェードイン時間###Fade In Duration"), &fadeInDuration, 0.01f, 0.0f, 5.0f, "%.2f sec");
+    ImGui::DragFloat(IM_U8("フェードアウト時間###Fade Out Duration"), &fadeOutDuration, 0.01f, 0.0f, 5.0f, "%.2f sec");
     ImGui::TextUnformatted("Actions: MaterialOverlay_Start / Stop / Reset");
     ImGui::TextUnformatted("Mesh -1 applies as the fallback for every mesh.");
 

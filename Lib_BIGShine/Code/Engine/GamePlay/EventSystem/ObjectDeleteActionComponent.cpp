@@ -135,15 +135,15 @@ void ObjectDeleteActionComponent::Gui()
     {
         ImGui::PushID(static_cast<int>(index_));
         auto& entry_ = entries[index_];
-        ImGui::InputText("Delete Action", &entry_.actionName);
-        ImGui::InputText("Target Object", &entry_.actorName);
+        ImGui::InputText(IM_U8("削除を実行するアクション###Delete Action"), &entry_.actionName);
+        ImGui::InputText(IM_U8("対象オブジェクト###Target Object"), &entry_.actorName);
         int type_ = static_cast<int>(entry_.type);
-        if (ImGui::Combo("Type", &type_, TYPES, IM_ARRAYSIZE(TYPES)))
+        if (ImGui::Combo(IM_U8("種類###Type"), &type_, TYPES, IM_ARRAYSIZE(TYPES)))
         {
             entry_.type = static_cast<ObjectDeleteActionType>(type_);
         }
-        ImGui::Checkbox("Skip In Preview", &entry_.skipInPreview);
-        ImGui::Checkbox("Include Committed Objects", &entry_.includeCommitted);
+        ImGui::Checkbox(IM_U8("プレビュー中は実行しない###Skip In Preview"), &entry_.skipInPreview);
+        ImGui::Checkbox(IM_U8("確定済みの生成オブジェクトも対象###Include Committed Objects"), &entry_.includeCommitted);
         if (ImGui::Button("Remove"))
         {
             entries.erase(entries.begin() + index_);

@@ -360,5 +360,139 @@
         "SweepIntensity": 0.12,
         "SweepSpeed": 0.11,
         "SweepWidth": 0.1
+    },
+    "HudSkillName": {
+        "ShadowColor": [
+            0.012,
+            0.016,
+            0.032,
+            0.94
+        ],
+        "ShadowOffset": [
+            0.0,
+            1.4
+        ],
+        "ShadowOpacity": 0.85,
+        "ShadowSoftness": 1.1,
+        "GradientTop": [
+            1.0,
+            0.98,
+            0.88,
+            1.0
+        ],
+        "GradientBottom": [
+            0.8,
+            0.6,
+            0.34,
+            1.0
+        ],
+        "GradientStrength": 0.68,
+        "GlowColor": [
+            1.0,
+            0.64,
+            0.3,
+            1.0
+        ],
+        "GlowIntensity": 0.22,
+        "GlowRadius": 2.4,
+        "SweepColor": [
+            1.0,
+            0.9,
+            0.68,
+            1.0
+        ],
+        "SweepIntensity": 0.13,
+        "SweepWidth": 0.13,
+        "SweepSpeed": 0.26
+    },
+    "HudGuideLabel": {
+        "ShadowColor": [
+            0.012,
+            0.016,
+            0.032,
+            0.94
+        ],
+        "ShadowOffset": [
+            0.0,
+            1.4
+        ],
+        "ShadowOpacity": 0.85,
+        "ShadowSoftness": 1.1,
+        "GradientTop": [
+            0.99,
+            1.0,
+            1.0,
+            1.0
+        ],
+        "GradientBottom": [
+            0.65,
+            0.81,
+            0.9,
+            1.0
+        ],
+        "GradientStrength": 0.5,
+        "GlowColor": [
+            0.37,
+            0.7,
+            0.92,
+            1.0
+        ],
+        "GlowIntensity": 0.13,
+        "GlowRadius": 2.0
+    },
+    "HudStatValue": {
+        "ShadowColor": [
+            0.012,
+            0.016,
+            0.032,
+            0.94
+        ],
+        "ShadowOffset": [
+            0.0,
+            1.4
+        ],
+        "ShadowOpacity": 0.85,
+        "ShadowSoftness": 1.1,
+        "GradientTop": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+        ],
+        "GradientBottom": [
+            0.75,
+            0.87,
+            0.94,
+            1.0
+        ],
+        "GradientStrength": 0.43,
+        "OutlineColor": [
+            0.028,
+            0.032,
+            0.055,
+            0.72
+        ],
+        "OutlineWidth": 0.65
+    },
+    "HudControlText": {
+        "OutlineColor": [
+            0.005,
+            0.008,
+            0.014,
+            0.95
+        ],
+        "OutlineWidth": 1.35,
+        "ShadowColor": [
+            0.0,
+            0.0,
+            0.0,
+            0.92
+        ],
+        "ShadowOffset": [
+            0.7,
+            1.8
+        ],
+        "ShadowOpacity": 0.84,
+        "ShadowSoftness": 1.0
     }
 }

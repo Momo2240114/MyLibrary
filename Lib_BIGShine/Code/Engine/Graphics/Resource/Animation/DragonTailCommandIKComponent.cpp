@@ -843,32 +843,32 @@ void DragonTailCommandIKComponent::Gui()
 
     char chainNameBuffer_[64];
     strncpy_s(chainNameBuffer_, chainName.c_str(), sizeof(chainNameBuffer_));
-    if (ImGui::InputText("Chain Name", chainNameBuffer_, sizeof(chainNameBuffer_)))
+    if (ImGui::InputText(IM_U8("IKチェーン名###Chain Name"), chainNameBuffer_, sizeof(chainNameBuffer_)))
     {
         chainName = chainNameBuffer_;
     }
 
-    ImGui::DragFloat3("Local Forward Axis", &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
+    ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
 
     ImGui::SeparatorText("Action");
     char actionCategoryBuffer_[64];
     strncpy_s(actionCategoryBuffer_, actionCategory.c_str(), sizeof(actionCategoryBuffer_));
-    if (ImGui::InputText("Action Category", actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
+    if (ImGui::InputText(IM_U8("アクションのカテゴリ###Action Category"), actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
     {
         actionCategory = actionCategoryBuffer_;
         RegisterActions();
     }
 
-    if (ImGui::Checkbox("Register Global Actions", &registerGlobalActions))
+    if (ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global Actions"), &registerGlobalActions))
     {
         RegisterActions();
     }
 
-    ImGui::DragFloat("Sweep Action Duration", &actionDuration, 0.01f, 0.0f, 30.0f);
-    ImGui::DragFloat("Spin Action Duration", &spinActionDuration, 0.01f, 0.0f, 30.0f);
-    ImGui::DragFloat("Follow Speed", &followSpeed, 0.1f, 0.1f, 30.0f);
-    ImGui::DragFloat("Spin Tip Lag Rate", &spinTipLagRate, 0.01f, 0.0f, 0.8f);
-    ImGui::DragFloat("Spin Tip Lag Start", &spinTipLagStartRate, 0.01f, 0.0f, 0.95f);
+    ImGui::DragFloat(IM_U8("なぎ払いの時間###Sweep Action Duration"), &actionDuration, 0.01f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("回転攻撃の時間###Spin Action Duration"), &spinActionDuration, 0.01f, 0.0f, 30.0f);
+    ImGui::DragFloat(IM_U8("追従速度###Follow Speed"), &followSpeed, 0.1f, 0.1f, 30.0f);
+    ImGui::DragFloat(IM_U8("回転時の先端の遅れ割合###Spin Tip Lag Rate"), &spinTipLagRate, 0.01f, 0.0f, 0.8f);
+    ImGui::DragFloat(IM_U8("先端に遅れを適用し始める位置###Spin Tip Lag Start"), &spinTipLagStartRate, 0.01f, 0.0f, 0.95f);
     ImGui::Text("Target Yaw: %.2f", targetYawDegrees);
     ImGui::Text("Target Pitch: %.2f", targetPitchDegrees);
     ImGui::Text("Target Roll: %.2f", targetRollDegrees);

@@ -140,12 +140,12 @@ void BossNamePresentationComponent::Update(float deltaTime_)
 
 void BossNamePresentationComponent::Gui()
 {
-    ImGui::InputText("Boss Name", &bossName);
-    ImGui::InputText("Sub Name", &subName);
-    ImGui::DragFloat("Display Duration", &displayDuration, 0.01f, 0.0f, 60.0f);
-    ImGui::DragFloat("Fade In Duration", &fadeInDuration, 0.01f, 0.0f, 60.0f);
-    ImGui::DragFloat("Fade Out Duration", &fadeOutDuration, 0.01f, 0.0f, 60.0f);
-    ImGui::Checkbox("Dissolve On Fade Out", &dissolveOnFadeOut);
+    ImGui::InputText(IM_U8("ボス名###Boss Name"), &bossName);
+    ImGui::InputText(IM_U8("副題###Sub Name"), &subName);
+    ImGui::DragFloat(IM_U8("表示時間###Display Duration"), &displayDuration, 0.01f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("フェードイン時間###Fade In Duration"), &fadeInDuration, 0.01f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("フェードアウト時間###Fade Out Duration"), &fadeOutDuration, 0.01f, 0.0f, 60.0f);
+    ImGui::Checkbox(IM_U8("非表示時にディゾルブ###Dissolve On Fade Out"), &dissolveOnFadeOut);
     if (ImGui::Button("Show Boss Name"))
     {
         ShowBossName();

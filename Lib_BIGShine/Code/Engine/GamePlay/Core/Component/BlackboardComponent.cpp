@@ -117,9 +117,9 @@ void BlackboardComponent::Gui()
     static int newType_ = 0;
     const char* typeNames_[] = { "Float", "Int", "Bool", "Vector2", "Vector3", "String", "Trigger" };
 
-    ImGui::InputText("Category", newCategory_, IM_ARRAYSIZE(newCategory_));
-    ImGui::InputText("Key", newKey_, IM_ARRAYSIZE(newKey_));
-    ImGui::Combo("Type", &newType_, typeNames_, IM_ARRAYSIZE(typeNames_));
+    ImGui::InputText(IM_U8("カテゴリ###Category"), newCategory_, IM_ARRAYSIZE(newCategory_));
+    ImGui::InputText(IM_U8("キー###Key"), newKey_, IM_ARRAYSIZE(newKey_));
+    ImGui::Combo(IM_U8("種類###Type"), &newType_, typeNames_, IM_ARRAYSIZE(typeNames_));
 
     if (ImGui::Button("Add Blackboard Value"))
     {

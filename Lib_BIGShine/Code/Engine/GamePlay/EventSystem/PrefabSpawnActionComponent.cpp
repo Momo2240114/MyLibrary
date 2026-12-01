@@ -505,7 +505,7 @@ void PrefabSpawnActionComponent::OnDestroy()
 void PrefabSpawnActionComponent::Gui()
 {
     BS_PROFILE_SCOPE("PrefabSpawnActionComponent::Gui");
-    if (ImGui::Checkbox("Preload Models", &preloadModels))
+    if (ImGui::Checkbox(IM_U8("モデルを事前読み込み###Preload Models"), &preloadModels))
     {
         cachePrepared = false;
     }
@@ -519,18 +519,18 @@ void PrefabSpawnActionComponent::Gui()
     }
     ImGui::Text("Cache Ready: %s", IsLoadReady() ? "yes" : "no");
     ImGui::TextWrapped("%s", lastSpawnStatus.c_str());
-    ImGui::InputText("Commit Action", &commitActionName);
-    ImGui::InputText("Commit Actor", &commitActorName);
+    ImGui::InputText(IM_U8("生成を確定するアクション###Commit Action"), &commitActionName);
+    ImGui::InputText(IM_U8("確定対象のアクター###Commit Actor"), &commitActorName);
     for (std::size_t index_ = 0; index_ < entries.size(); ++index_)
     {
         ImGui::PushID(static_cast<int>(index_));
         auto& entry_ = entries[index_];
-        bool changed_ = ImGui::InputText("Spawn Action", &entry_.actionName);
-        changed_ |= ImGui::InputText("Prefab Name", &entry_.prefabName);
-        changed_ |= ImGui::InputText("Prefab Root Name", &entry_.actorName);
-        changed_ |= ImGui::Checkbox("Suspend Gameplay", &entry_.suspendGameplay);
-        changed_ |= ImGui::Checkbox("Save Spawned Objects", &entry_.saveSpawnedObjects);
-        const bool visibilityChanged_ = ImGui::Checkbox("Show In Hierarchy", &entry_.showInHierarchy);
+        bool changed_ = ImGui::InputText(IM_U8("生成アクション###Spawn Action"), &entry_.actionName);
+        changed_ |= ImGui::InputText(IM_U8("プレハブ名###Prefab Name"), &entry_.prefabName);
+        changed_ |= ImGui::InputText(IM_U8("プレハブのルート名###Prefab Root Name"), &entry_.actorName);
+        changed_ |= ImGui::Checkbox(IM_U8("ゲームプレイを一時停止###Suspend Gameplay"), &entry_.suspendGameplay);
+        changed_ |= ImGui::Checkbox(IM_U8("生成オブジェクトを保存###Save Spawned Objects"), &entry_.saveSpawnedObjects);
+        const bool visibilityChanged_ = ImGui::Checkbox(IM_U8("ヒエラルキーに表示###Show In Hierarchy"), &entry_.showInHierarchy);
         if (changed_)
         {
             cachePrepared = false;

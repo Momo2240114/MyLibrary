@@ -304,16 +304,16 @@ void MenuNavigationComponent::Update(float deltaTime_)
 
 void MenuNavigationComponent::Gui()
 {
-    ImGui::DragFloat("Input Delay", &inputDelay, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Repeat Delay", &repeatDelay, 0.01f, 0.01f, 2.0f);
-    ImGui::DragFloat("Repeat Interval", &repeatInterval, 0.01f, 0.01f, 2.0f);
+    ImGui::DragFloat(IM_U8("入力受付までの待ち時間###Input Delay"), &inputDelay, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("入力リピート開始までの時間###Repeat Delay"), &repeatDelay, 0.01f, 0.01f, 2.0f);
+    ImGui::DragFloat(IM_U8("入力リピート間隔###Repeat Interval"), &repeatInterval, 0.01f, 0.01f, 2.0f);
     for (std::size_t index_ = 0; index_ < items.size(); ++index_)
     {
         ImGui::PushID(static_cast<int>(index_));
         ImGui::TextUnformatted(items[index_].labelObject.c_str());
-        ImGui::Checkbox("Visible", &items[index_].visible);
+        ImGui::Checkbox(IM_U8("表示###Visible"), &items[index_].visible);
         ImGui::SameLine();
-        ImGui::Checkbox("Enabled", &items[index_].enabled);
+        ImGui::Checkbox(IM_U8("有効###Enabled"), &items[index_].enabled);
         ImGui::PopID();
     }
 }

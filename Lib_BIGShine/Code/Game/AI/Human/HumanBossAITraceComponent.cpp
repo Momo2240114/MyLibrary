@@ -493,9 +493,9 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
 void HumanBossAITraceComponent::DrawHistory()
 {
     BS_PROFILE_SCOPE("HumanBossAITraceComponent::DrawHistory");
-    ImGui::Checkbox("Recording", &recordingEnabled);
+    ImGui::Checkbox(IM_U8("記録を有効化###Recording"), &recordingEnabled);
     ImGui::SameLine();
-    ImGui::Checkbox("Follow Latest", &followLatest);
+    ImGui::Checkbox(IM_U8("最新の記録を表示###Follow Latest"), &followLatest);
     ImGui::SameLine();
     if (ImGui::Button("Clear History"))
     {
@@ -572,7 +572,7 @@ void HumanBossAITraceComponent::Gui()
     {
         ImGui::TextWrapped("Attach this component to the same object as HumanBossAIComponent.");
     }
-    ImGui::SliderInt("Maximum Entries", &maxEntries, 32, 1024);
+    ImGui::SliderInt(IM_U8("最大記録数###Maximum Entries"), &maxEntries, 32, 1024);
     while (entries.size() > static_cast<std::size_t>(maxEntries))
     {
         entries.pop_front();

@@ -64,14 +64,14 @@ void UIWidgetComponent::Gui()
 
     char widgetIdBuffer_[128]{};
     strncpy_s(widgetIdBuffer_, sizeof(widgetIdBuffer_), widgetId.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Widget Id", widgetIdBuffer_, sizeof(widgetIdBuffer_)))
+    if (ImGui::InputText(IM_U8("ウィジェットID###Widget Id"), widgetIdBuffer_, sizeof(widgetIdBuffer_)))
     {
         widgetId = widgetIdBuffer_;
     }
 
     char parentWidgetIdBuffer_[128]{};
     strncpy_s(parentWidgetIdBuffer_, sizeof(parentWidgetIdBuffer_), parentWidgetId.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Parent Widget Id", parentWidgetIdBuffer_, sizeof(parentWidgetIdBuffer_)))
+    if (ImGui::InputText(IM_U8("親ウィジェットID###Parent Widget Id"), parentWidgetIdBuffer_, sizeof(parentWidgetIdBuffer_)))
     {
         // 親IDを変えたら参照先とLayout基準が変わるため再解決する。
         parentWidgetId = parentWidgetIdBuffer_;
@@ -79,41 +79,41 @@ void UIWidgetComponent::Gui()
         MarkLayoutDirty();
     }
 
-    if (ImGui::DragFloat2("Anchor Min", &rectTransform.anchorMin.x, 0.01f, 0.0f, 1.0f))
+    if (ImGui::DragFloat2(IM_U8("アンカーの最小位置###Anchor Min"), &rectTransform.anchorMin.x, 0.01f, 0.0f, 1.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat2("Anchor Max", &rectTransform.anchorMax.x, 0.01f, 0.0f, 1.0f))
+    if (ImGui::DragFloat2(IM_U8("アンカーの最大位置###Anchor Max"), &rectTransform.anchorMax.x, 0.01f, 0.0f, 1.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat2("Pivot", &rectTransform.pivot.x, 0.01f, 0.0f, 1.0f))
+    if (ImGui::DragFloat2(IM_U8("回転・拡大の基準点###Pivot"), &rectTransform.pivot.x, 0.01f, 0.0f, 1.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat2("Anchored Position", &rectTransform.anchoredPosition.x, 1.0f))
+    if (ImGui::DragFloat2(IM_U8("アンカーからの位置###Anchored Position"), &rectTransform.anchoredPosition.x, 1.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat2("Size Delta", &rectTransform.sizeDelta.x, 1.0f, 1.0f, 8192.0f))
+    if (ImGui::DragFloat2(IM_U8("アンカー範囲からのサイズ補正###Size Delta"), &rectTransform.sizeDelta.x, 1.0f, 1.0f, 8192.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat2("Local Scale", &rectTransform.localScale.x, 0.01f, 0.01f, 16.0f))
+    if (ImGui::DragFloat2(IM_U8("ローカル拡大率###Local Scale"), &rectTransform.localScale.x, 0.01f, 0.01f, 16.0f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::DragFloat("Local Rotation", &rectTransform.localRotation, 0.5f))
+    if (ImGui::DragFloat(IM_U8("ローカル回転###Local Rotation"), &rectTransform.localRotation, 0.5f))
     {
         MarkLayoutDirty();
     }
-    if (ImGui::InputInt("Z Order", &zOrder))
+    if (ImGui::InputInt(IM_U8("前後の描画順###Z Order"), &zOrder))
     {
         MarkLayoutDirty();
     }
-    ImGui::Checkbox("Visible", &visible);
-    ImGui::Checkbox("Input Enabled", &inputEnabled);
-    ImGui::Checkbox("Raycast Target", &raycastTarget);
+    ImGui::Checkbox(IM_U8("表示###Visible"), &visible);
+    ImGui::Checkbox(IM_U8("入力を受け付ける###Input Enabled"), &inputEnabled);
+    ImGui::Checkbox(IM_U8("ポインター判定の対象###Raycast Target"), &raycastTarget);
 }
 
 void UIWidgetComponent::Serialize(nlohmann::json& json_) const

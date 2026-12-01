@@ -268,12 +268,6 @@ void AttackSystem::HandleHit(
     {
         return;
     }
-    // 暴走の無敵はヒット成立前に判定し、HPだけでなくHitStop・被弾Action・押し出しも発生させない。
-    // 防御側プレイヤーのジャストガード通知と、スタン中のとどめ受付には影響しない。
-    if (const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>(); bossAI_ && bossAI_->IsBerserkInvulnerable())
-    {
-        return;
-    }
     if (!hitBox_.CanHit(target_.get()))
     {
         return;
@@ -282,7 +276,8 @@ void AttackSystem::HandleHit(
     {
         return;
     }
-    if (const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>(); bossAI_ &&
+    const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>();
+    if (bossAI_ &&
         (hitBox_.damage > 0.0f || hitBox_.damageRate > 0.0f || hitBox_.fixedDamage > 0.0f) && bossAI_->TryBeginFinalFinish(attacker_))
     {
         return;
@@ -300,12 +295,12 @@ void AttackSystem::HandleHit(
     hitBox_.RegisterHit(target_.get());
     hurtBox_.RecordHit(hitBox_);
 
+    const bool barrierHit_ = bossAI_ && bossAI_->IsBerserkInvulnerable();
     AttackHitEvent event_;
     event_.attacker = attacker_;
     event_.target = target_;
     event_.hitBox = &hitBox_;
     event_.hurtBox = &hurtBox_;
-    event_.damage = CalculateDamage(attacker_, hitBox_, hurtBox_, event_.attackerAttackPower);
     event_.damageRate = hitBox_.damageRate;
     event_.fixedDamage = hitBox_.fixedDamage;
     event_.damageApplyType = hitBox_.damageApplyType;
@@ -327,6 +322,7 @@ void AttackSystem::HandleHit(
     event_.teamId = hitBox_.teamId;
     event_.attackTag = hitBox_.attackTag;
     event_.hurtTag = hurtBox_.hurtTag;
+    bool barrierFollowUp_ = false;
     if (attacker_->GetLayer() == LayerType::Player)
     {
         if (const auto player_ = attacker_->GetComponent<PlayerControllerComponent>())
@@ -334,10 +330,28 @@ void AttackSystem::HandleHit(
             const auto action_ = player_->GetCurrentAction();
             const auto skill_ = player_->GetSkillDefinition(action_);
             event_.playerRushHit = action_ == PLAYER_ACTION::JUST_DODGE_RUSH || (skill_ && skill_->name == "PhantomRush");
+            barrierFollowUp_ = barrierHit_ && hitBox_.attackSourceType == ATTACK_SOURCE_TYPE::MELEE &&
+                (action_ == PLAYER_ACTION::COUNTER_ATTACK || action_ == PLAYER_ACTION::JUST_DODGE_RUSH);
         }
     }
+
+    if (barrierHit_)
+    {
+        constexpr float FOLLOW_UP_BARRIER_DAMAGE = 12.5f;
+        event_.barrierRemainingRate = bossAI_->HandleBerserkBarrierHit(barrierFollowUp_ ? FOLLOW_UP_BARRIER_DAMAGE : 0.0f);
+        if (!barrierFollowUp_)
+        {
+            frameHitEvents.push_back(std::move(event_));
+            return;
+        }
+    }
+    else
+    {
+        event_.damage = CalculateDamage(attacker_, hitBox_, hurtBox_, event_.attackerAttackPower);
+    }
+
     event_.hitParticleAssetPath = hitBox_.hitParticleAssetPath;
-    if (event_.damage > 0.0f && event_.hitParticleAssetPath.empty() && hitBox_.hitParticleEmitterName.empty() &&
+    if ((event_.damage > 0.0f || barrierFollowUp_) && event_.hitParticleAssetPath.empty() && hitBox_.hitParticleEmitterName.empty() &&
         hitBox_.hitImpactEffectAssetPath.empty() && (IsPlayerObject(target_) || IsPlayerObject(attacker_)))
     {
         event_.hitParticleAssetPath = "Data/Particle/LargeHitSparks_Weak.json";
@@ -373,8 +387,11 @@ void AttackSystem::HandleHit(
 
     const auto health_ = event_.damage > 0.0f ? target_->GetComponent<HealthComponent>() : nullptr;
     const float healthBeforeHit_ = health_ ? health_->GetCurrentHealth() : 0.0f;
-    // 受け手のBlackboardとCameraShakeへ公開し、Health/HitReactionなどはAction側で処理する。
-    PublishHitToBlackboard(event_);
+    // バリアへの追撃は命中演出を再生し、HP・ひるみを処理するOnHitは呼ばない。
+    if (!barrierHit_)
+    {
+        PublishHitToBlackboard(event_);
+    }
     PlayCameraShake(event_);
     // 命中が確定した経路だけで振動し、敵同士の接触ではPadへ通知しない。
     if (event_.feedback.rumbleEnabled && (IsPlayerObject(target_) || IsPlayerObject(attacker_)))
@@ -391,7 +408,7 @@ void AttackSystem::HandleHit(
         }
     }
 
-    if (event_.attackerAirLiftPower > 0.0f)
+    if (!barrierHit_ && event_.attackerAirLiftPower > 0.0f)
     {
         float attackerMassScale_ = 1.0f;
         if (const std::shared_ptr<ColliderComponent> collider_ =

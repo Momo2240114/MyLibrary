@@ -217,6 +217,10 @@ private:
     float continuousAccumulator = 0.0f;        // 連続発生の小数分を次フレームへ持ち越す。
     DirectX::XMUINT2 textureSplitCount = { 1, 1 }; // 旧互換用。現在はsettings側を主に使う。
 
+    bool trailAllocationAttempted = false;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> trailHistorySRV;
+    Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> trailHistoryUAV;
+
     std::vector<EmitParticleData> emitParticles;           // 今フレームGPUへ送る生成予定Particle。
     std::vector<DirectX::XMFLOAT3> meshSpawnPositions;     // Mesh Vertices発生時に使うワールド座標サンプル。
 

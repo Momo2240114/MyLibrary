@@ -777,16 +777,16 @@ void IKMapComponent::Gui()
         ImGui::PushID(static_cast<int>(sphereIndex_) + 10000);
         if (ImGui::TreeNode("Body Collision Sphere"))
         {
-            ImGui::Checkbox("Enabled", &sphere_.enabled);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &sphere_.enabled);
             char sphereNameBuffer_[64];
             strncpy_s(sphereNameBuffer_, sphere_.name.c_str(), sizeof(sphereNameBuffer_));
-            if (ImGui::InputText("Name", sphereNameBuffer_, sizeof(sphereNameBuffer_)))
+            if (ImGui::InputText(IM_U8("名前###Name"), sphereNameBuffer_, sizeof(sphereNameBuffer_)))
             {
                 sphere_.name = sphereNameBuffer_;
             }
 
             const char* nodePreview_ = sphere_.nodeName.empty() ? "Select Node" : sphere_.nodeName.c_str();
-            if (ImGui::BeginCombo("Node", nodePreview_))
+            if (ImGui::BeginCombo(IM_U8("ノード###Node"), nodePreview_))
             {
                 for (const auto& node_ : nodes_)
                 {
@@ -798,11 +798,11 @@ void IKMapComponent::Gui()
                 }
                 ImGui::EndCombo();
             }
-            ImGui::DragFloat3("Offset", &sphere_.offset.x, 0.001f);
-            ImGui::DragFloat("Radius", &sphere_.radius, 0.001f, 0.0f, 10.0f);
+            ImGui::DragFloat3(IM_U8("位置補正###Offset"), &sphere_.offset.x, 0.001f);
+            ImGui::DragFloat(IM_U8("半径###Radius"), &sphere_.radius, 0.001f, 0.0f, 10.0f);
             if (sphereIndex_ + 1 < bodyCollisionSpheres.size())
             {
-                ImGui::Checkbox("Connect To Next", &sphere_.connectToNext);
+                ImGui::Checkbox(IM_U8("次の点と接続###Connect To Next"), &sphere_.connectToNext);
                 ImGui::TextDisabled("Fills the gap to the next sphere with a tapered capsule.");
             }
             if (ImGui::Button("Remove Sphere"))
@@ -856,10 +856,10 @@ void IKMapComponent::Gui()
         }
         if (ImGui::TreeNode(chainTreeLabel_))
         {
-            ImGui::Checkbox("Enabled", &chain_.enabled);
+            ImGui::Checkbox(IM_U8("有効###Enabled"), &chain_.enabled);
             char nameBuffer_[64];
             strncpy_s(nameBuffer_, chain_.name.c_str(), sizeof(nameBuffer_));
-            if (ImGui::InputText("Name", nameBuffer_, sizeof(nameBuffer_)))
+            if (ImGui::InputText(IM_U8("名前###Name"), nameBuffer_, sizeof(nameBuffer_)))
             {
                 chain_.name = nameBuffer_;
             }
@@ -903,7 +903,7 @@ void IKMapComponent::Gui()
                 "Dragon Tail IK",
                 "Shield Block IK"
             };
-            if (ImGui::Combo("IK Type", &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
+            if (ImGui::Combo(IM_U8("IKの種類###IK Type"), &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
             {
                 switch (typeIndex_)
                 {
@@ -937,21 +937,21 @@ void IKMapComponent::Gui()
             if (chain_.type == IK_TYPE::CLOTH_BONE)
             {
                 // Cloth Boneは複数チェーンを横につなぐため、GroupとOrderで隣接関係を決める。
-                if (ImGui::DragInt("Cloth Group", &chain_.clothGroup, 0.1f))
+                if (ImGui::DragInt(IM_U8("布のグループ###Cloth Group"), &chain_.clothGroup, 0.1f))
                 {
                     ResetSimulation();
                 }
-                if (ImGui::DragInt("Cloth Order", &chain_.clothOrder, 0.1f))
+                if (ImGui::DragInt(IM_U8("布の並び順###Cloth Order"), &chain_.clothOrder, 0.1f))
                 {
                     ResetSimulation();
                 }
-                ImGui::SliderFloat("Lateral Stiffness", &chain_.lateralStiffness, 0.0f, 1.0f);
-                ImGui::SliderFloat("Diagonal Stiffness", &chain_.diagonalStiffness, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("横方向の剛性###Lateral Stiffness"), &chain_.lateralStiffness, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("斜め方向の剛性###Diagonal Stiffness"), &chain_.diagonalStiffness, 0.0f, 1.0f);
                 ImGui::TextDisabled("Chains in the same group connect in ascending Cloth Order.");
             }
 
             const char* rootPreview_ = chain_.rootNodeName.empty() ? "Select Root" : chain_.rootNodeName.c_str();
-            if (ImGui::BeginCombo("Root Node", rootPreview_))
+            if (ImGui::BeginCombo(IM_U8("根元のノード###Root Node"), rootPreview_))
             {
                 for (const auto& node_ : nodes_)
                 {
@@ -966,7 +966,7 @@ void IKMapComponent::Gui()
             }
 
             const char* tipPreview_ = chain_.tipNodeName.empty() ? "Select Tip" : chain_.tipNodeName.c_str();
-            if (ImGui::BeginCombo("Tip Node", tipPreview_))
+            if (ImGui::BeginCombo(IM_U8("先端のノード###Tip Node"), tipPreview_))
             {
                 for (const auto& node_ : nodes_)
                 {
@@ -983,7 +983,7 @@ void IKMapComponent::Gui()
             if (chain_.type == IK_TYPE::SPRING_BONE || chain_.type == IK_TYPE::CLOTH_BONE)
             {
                 // 物理系チェーンは揺れや硬さ、体コライダーとの接触をここで調整する。
-                ImGui::DragFloat("Gravity", &chain_.gravity, 0.1f, 0.0f, 100.0f);
+                ImGui::DragFloat(IM_U8("重力###Gravity"), &chain_.gravity, 0.1f, 0.0f, 100.0f);
                 if (ImGui::Button("Apply Rope Preset"))
                 {
                     chain_.damping = 0.96f;
@@ -994,22 +994,22 @@ void IKMapComponent::Gui()
                     chain_.initialized = false;
                 }
 
-                ImGui::DragFloat("Start Lift", &chain_.startLift, 0.001f, -1.0f, 1.0f);
-                ImGui::DragInt("Start Collision Warmup", &chain_.startCollisionWarmup, 0.1f, 0, 16);
-                ImGui::SliderFloat("Damping", &chain_.damping, 0.0f, 0.999f);
-                ImGui::SliderFloat("Animation Stiffness", &chain_.stiffness, 0.0f, 1.0f);
-                ImGui::SliderFloat("Bend Stiffness", &chain_.bendStiffness, 0.0f, 1.0f);
-                ImGui::SliderFloat("Tip Stiffness Scale", &chain_.tipStiffnessScale, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("開始時の持ち上げ量###Start Lift"), &chain_.startLift, 0.001f, -1.0f, 1.0f);
+                ImGui::DragInt(IM_U8("開始時の衝突なじませ時間###Start Collision Warmup"), &chain_.startCollisionWarmup, 0.1f, 0, 16);
+                ImGui::SliderFloat(IM_U8("減衰###Damping"), &chain_.damping, 0.0f, 0.999f);
+                ImGui::SliderFloat(IM_U8("アニメーション姿勢へ戻る強さ###Animation Stiffness"), &chain_.stiffness, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("曲がりにくさ###Bend Stiffness"), &chain_.bendStiffness, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("先端の剛性倍率###Tip Stiffness Scale"), &chain_.tipStiffnessScale, 0.0f, 1.0f);
                 ImGui::TextDisabled("Root uses full stiffness; the tip uses this stiffness scale.");
-                ImGui::SliderFloat("Root Rotation Follow", &chain_.rootRotationFollow, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("根元の回転への追従###Root Rotation Follow"), &chain_.rootRotationFollow, 0.0f, 1.0f);
                 ImGui::TextDisabled("Lower values preserve more turning inertia.");
-                ImGui::DragInt("Solver Substeps", &chain_.solverSubsteps, 0.1f, 1, 8);
-                ImGui::DragInt("Solver Iterations", &chain_.solverIterations, 0.1f, 1, 16);
+                ImGui::DragInt(IM_U8("計算のサブステップ数###Solver Substeps"), &chain_.solverSubsteps, 0.1f, 1, 8);
+                ImGui::DragInt(IM_U8("計算の反復回数###Solver Iterations"), &chain_.solverIterations, 0.1f, 1, 16);
                 ImGui::TextDisabled("More iterations make the chain behave like a tighter rope.");
-                ImGui::Checkbox("Collide With Body Spheres", &chain_.collideWithBodyColliders);
+                ImGui::Checkbox(IM_U8("身体の球判定と衝突###Collide With Body Spheres"), &chain_.collideWithBodyColliders);
                 if (chain_.collideWithBodyColliders)
                 {
-                    ImGui::DragFloat("Collision Radius", &chain_.collisionRadius, 0.001f, 0.0f, 1.0f);
+                    ImGui::DragFloat(IM_U8("衝突判定の半径###Collision Radius"), &chain_.collisionRadius, 0.001f, 0.0f, 1.0f);
                     ImGui::TextDisabled("Keeps spring points outside registered body spheres.");
                 }
             }
@@ -1020,7 +1020,7 @@ void IKMapComponent::Gui()
                 const char* polePreview_ = chain_.footPoleNodeName.empty()
                     ? "Animation Bend Direction"
                     : chain_.footPoleNodeName.c_str();
-                if (ImGui::BeginCombo("Pole Node", polePreview_))
+                if (ImGui::BeginCombo(IM_U8("曲げ方向の基準ノード###Pole Node"), polePreview_))
                 {
                     const bool useAnimationDirection_ = chain_.footPoleNodeName.empty();
                     if (ImGui::Selectable("Animation Bend Direction", useAnimationDirection_))
@@ -1036,45 +1036,45 @@ void IKMapComponent::Gui()
                     }
                     ImGui::EndCombo();
                 }
-                ImGui::SliderFloat("Bend Direction Weight", &chain_.footBendWeight, 0.0f, 1.0f);
-                ImGui::DragFloat("Max Step Up", &chain_.footMaxStepUp, 0.01f, 0.0f, 5.0f);
-                ImGui::DragFloat("Max Step Down", &chain_.footMaxStepDown, 0.01f, 0.0f, 5.0f);
-                ImGui::DragFloat("Foot Height Offset", &chain_.footHeightOffset, 0.001f, -1.0f, 1.0f);
-                ImGui::DragFloat("Position Speed", &chain_.footPositionSpeed, 0.1f, 0.0f, 100.0f);
-                ImGui::DragFloat("Rotation Speed", &chain_.footRotationSpeed, 0.1f, 0.0f, 100.0f);
-                ImGui::DragInt("Foot Solver Iterations", &chain_.footSolverIterations, 0.1f, 1, 32);
-                ImGui::Checkbox("Include Dynamic Ground", &chain_.footIncludeDynamicColliders);
-                ImGui::Checkbox("Align Foot To Ground", &chain_.footAlignToGround);
+                ImGui::SliderFloat(IM_U8("曲げ方向の重み###Bend Direction Weight"), &chain_.footBendWeight, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("足を上げる高さの上限###Max Step Up"), &chain_.footMaxStepUp, 0.01f, 0.0f, 5.0f);
+                ImGui::DragFloat(IM_U8("足を下げる高さの上限###Max Step Down"), &chain_.footMaxStepDown, 0.01f, 0.0f, 5.0f);
+                ImGui::DragFloat(IM_U8("足の高さ補正###Foot Height Offset"), &chain_.footHeightOffset, 0.001f, -1.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("位置の追従速度###Position Speed"), &chain_.footPositionSpeed, 0.1f, 0.0f, 100.0f);
+                ImGui::DragFloat(IM_U8("回転の追従速度###Rotation Speed"), &chain_.footRotationSpeed, 0.1f, 0.0f, 100.0f);
+                ImGui::DragInt(IM_U8("足IKの反復回数###Foot Solver Iterations"), &chain_.footSolverIterations, 0.1f, 1, 32);
+                ImGui::Checkbox(IM_U8("動く足場も判定###Include Dynamic Ground"), &chain_.footIncludeDynamicColliders);
+                ImGui::Checkbox(IM_U8("足の角度を地面に合わせる###Align Foot To Ground"), &chain_.footAlignToGround);
             }
             else if (chain_.type == IK_TYPE::LOOK_AT)
             {
                 // LookAt系は向く軸、角度上限、ブレンド速度を持ち、頭や上半身の追従幅を制御する。
                 ImGui::TextDisabled("Solved by HumanLookAtIKComponent after the animation pose is applied.");
-                ImGui::DragFloat3("Local Forward Axis", &chain_.lookForwardAxis.x, 0.01f, -1.0f, 1.0f);
-                ImGui::DragFloat("Max Yaw Degrees", &chain_.lookMaxYawDegrees, 1.0f, 0.0f, 180.0f);
-                ImGui::DragFloat("Max Pitch Degrees", &chain_.lookMaxPitchDegrees, 1.0f, 0.0f, 89.0f);
-                ImGui::SliderFloat("Root Rotation Weight", &chain_.lookRootWeight, 0.0f, 1.0f);
-                ImGui::SliderFloat("Tip Rotation Weight", &chain_.lookTipWeight, 0.0f, 1.0f);
+                ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &chain_.lookForwardAxis.x, 0.01f, -1.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("左右角の上限（度）###Max Yaw Degrees"), &chain_.lookMaxYawDegrees, 1.0f, 0.0f, 180.0f);
+                ImGui::DragFloat(IM_U8("上下角の上限（度）###Max Pitch Degrees"), &chain_.lookMaxPitchDegrees, 1.0f, 0.0f, 89.0f);
+                ImGui::SliderFloat(IM_U8("根元の回転の重み###Root Rotation Weight"), &chain_.lookRootWeight, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("先端の回転の重み###Tip Rotation Weight"), &chain_.lookTipWeight, 0.0f, 1.0f);
                 ImGui::DragFloat(
-                    "Shield Shoulder Yaw",
+                    IM_U8("盾側の肩の左右角###Shield Shoulder Yaw"),
                     &chain_.lookShieldShoulderYawDegrees,
                     1.0f,
                     -90.0f,
                     90.0f);
-                ImGui::DragFloat("Look Blend Speed", &chain_.lookBlendSpeed, 0.1f, 0.0f, 50.0f);
+                ImGui::DragFloat(IM_U8("注視補正の切り替え速度###Look Blend Speed"), &chain_.lookBlendSpeed, 0.1f, 0.0f, 50.0f);
             }
             else if (chain_.type == IK_TYPE::SHIELD_BLOCK)
             {
                 // 盾ガードIKは肘から手首までの比率と探索範囲を持ち、攻撃方向へ盾を向けるために使う。
                 ImGui::TextDisabled("Solved by ShieldBlockIKComponent after the animation pose is applied.");
-                ImGui::SliderFloat("Elbow Wrist Ratio", &chain_.shieldElbowWristRatio, 0.0f, 1.0f);
-                ImGui::DragFloat("Search Radius", &chain_.shieldSearchRadius, 0.01f, 0.0f, 100.0f);
-                ImGui::DragFloat("Max Yaw Degrees", &chain_.shieldMaxYawDegrees, 1.0f, 0.0f, 180.0f);
-                ImGui::DragFloat("Max Pitch Degrees", &chain_.shieldMaxPitchDegrees, 1.0f, 0.0f, 89.0f);
+                ImGui::SliderFloat(IM_U8("肘と手首の補正配分###Elbow Wrist Ratio"), &chain_.shieldElbowWristRatio, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("探索半径###Search Radius"), &chain_.shieldSearchRadius, 0.01f, 0.0f, 100.0f);
+                ImGui::DragFloat(IM_U8("左右角の上限（度）###Max Yaw Degrees"), &chain_.shieldMaxYawDegrees, 1.0f, 0.0f, 180.0f);
+                ImGui::DragFloat(IM_U8("上下角の上限（度）###Max Pitch Degrees"), &chain_.shieldMaxPitchDegrees, 1.0f, 0.0f, 89.0f);
                 const char* polePreview_ = chain_.shieldPoleNodeName.empty()
                     ? "Animation Bend Direction"
                     : chain_.shieldPoleNodeName.c_str();
-                if (ImGui::BeginCombo("Pole Node", polePreview_))
+                if (ImGui::BeginCombo(IM_U8("曲げ方向の基準ノード###Pole Node"), polePreview_))
                 {
                     const bool useAnimationDirection_ = chain_.shieldPoleNodeName.empty();
                     if (ImGui::Selectable("Animation Bend Direction", useAnimationDirection_))
@@ -1090,7 +1090,7 @@ void IKMapComponent::Gui()
                     }
                     ImGui::EndCombo();
                 }
-                ImGui::DragFloat("Shield Blend Speed", &chain_.shieldBlendSpeed, 0.1f, 0.0f, 50.0f);
+                ImGui::DragFloat(IM_U8("盾補正の切り替え速度###Shield Blend Speed"), &chain_.shieldBlendSpeed, 0.1f, 0.0f, 50.0f);
             }
             else if (chain_.type == IK_TYPE::UPPER_BODY_LEAN)
             {
@@ -1102,7 +1102,7 @@ void IKMapComponent::Gui()
                 // ドラゴン専用IKはCommandコンポーネント側で解き、IKMapでは使用ボーン列だけを定義する。
                 ImGui::TextDisabled("Solved by Dragon command IK components after the animation pose is applied.");
             }
-            ImGui::SliderFloat("Influence", &chain_.influence, 0.0f, 1.0f);
+            ImGui::SliderFloat(IM_U8("影響度###Influence"), &chain_.influence, 0.0f, 1.0f);
             ImGui::Text("Resolved Bones: %d", static_cast<int>(chain_.nodeIndices.size()));
             if (ImGui::Button("Remove Chain"))
             {

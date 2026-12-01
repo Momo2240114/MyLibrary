@@ -85,17 +85,18 @@
             "Data": {
                 "AutoSizeWidget": false,
                 "Color": [
-                    1.0,
-                    1.0,
-                    1.0,
+                    0.96,
+                    0.96,
+                    0.96,
                     1.0
                 ],
                 "FontPath": "Data/Font/NotoSansJP-Regular.otf",
-                "FontSize": 16.0,
-                "FontStrokeWidth": 0.800000011920929,
+                "FontSize": 25,
+                "FontStrokeWidth": 0.46,
                 "HorizontalAlign": "CENTER",
-                "MaxWidth": 200.0,
+                "MaxWidth": 144,
                 "Padding": 3.0,
+                "SingleLine": true,
                 "Text": "攻撃",
                 "Version": 1,
                 "VerticalAlign": "CENTER"
@@ -105,6 +106,20 @@
             "LateUpdatePriority": 0,
             "RequiredForSceneStart": false,
             "TypeName": "UITextComponent",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "PlayOnStart": true,
+                "Preset": "HudControlText",
+                "Settings": {}
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIVisualEffectComponent",
             "UpdateEnabled": true,
             "UpdatePriority": 0
         }

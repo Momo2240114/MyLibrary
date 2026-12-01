@@ -5,6 +5,8 @@
 
 // Particle系Compute Shaderの1グループあたりスレッド数。C++側のNumParticleThreadと合わせる。
 static const uint NumParticleThread = 1024;
+static const uint PARTICLE_TRAIL_HISTORY_COUNT = 8u; // ParticleRessiource.h と合わせる。
+static const float PARTICLE_TRAIL_MIN_DISTANCE_SQ = 0.00000001f;
 
 // Indirect引数バッファ内の各値のバイトオフセット。
 static const uint IndirectArgumentsNumCurrentParticle = 0;
@@ -50,7 +52,7 @@ struct ParticleHeader
     uint alive; // 0なら未使用、1なら生存中。
     uint particleIndex; // Particle配列内の実体番号。
     float depth; // カメラから見た深度。
-    uint dummy; // 16byteアライン用。
+    uint trailState; // 上位:有効点数、下位:次の書き込み位置（履歴点数を基数とする）。
 };
 
 // ParticleSystemConstantsはC++のParticleSystemConstantsと順序を合わせる。
@@ -140,6 +142,10 @@ cbuffer ParticleSystemConstants : register(b9)
     uint shadeGradientDirection;
     float4 randomColorStart;
     float4 randomColorEnd;
+    uint useTrail;
+    float trailDuration;
+    float trailWidthScale;
+    uint trailPadding;
 };
 
 cbuffer ParticleCommonConstants : register(b10)
@@ -173,6 +179,7 @@ struct GS_OUT
     float2 tex : TEXCOORD0;
     float lifeRate : TEXCOORD1;
     float2 localTex : TEXCOORD2;
+    nointerpolation uint isTrail : TEXCOORD3;
 };
 
 #endif

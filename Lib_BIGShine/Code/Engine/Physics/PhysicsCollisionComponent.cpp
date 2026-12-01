@@ -145,7 +145,7 @@ void PhysicsCollisionComponent::Gui()
 {
 
     // --- 基本設定 (変更なし) ---
-    if (ImGui::Checkbox("Is Kinematic", &isKinematic))
+    if (ImGui::Checkbox(IM_U8("キネマティックにする###Is Kinematic"), &isKinematic))
     {
         if (actor)
         {
@@ -153,7 +153,7 @@ void PhysicsCollisionComponent::Gui()
         }
     }
     ImGui::SameLine();
-    if (ImGui::Checkbox("Use Gravity", &useGravity))
+    if (ImGui::Checkbox(IM_U8("重力を適用###Use Gravity"), &useGravity))
     {
         if (actor)
         {
@@ -161,7 +161,7 @@ void PhysicsCollisionComponent::Gui()
         }
     }
 
-    if (ImGui::Checkbox("Is Trigger", &isTrigger))
+    if (ImGui::Checkbox(IM_U8("トリガーとして使用###Is Trigger"), &isTrigger))
     {
         if (actor) {
             physx::PxShape* shapes[1];
@@ -174,7 +174,7 @@ void PhysicsCollisionComponent::Gui()
     ImGui::Separator();
 
     // --- オフセットと回転固定 ---
-    ImGui::DragFloat3("Offset", &collisionOffset.x, 0.05f);
+    ImGui::DragFloat3(IM_U8("位置補正###Offset"), &collisionOffset.x, 0.05f);
 
     ImGui::Text("Lock Rotation:");
     bool changedLock = false;
@@ -197,7 +197,7 @@ void PhysicsCollisionComponent::Gui()
 
     if (shapeType == ShapeType::Box)
     {
-        sizeChanged |= ImGui::DragFloat3("Box Half Size", &boxHalfSize.x, 0.05f, 0.01f, 10.0f);
+        sizeChanged |= ImGui::DragFloat3(IM_U8("ボックスの半分の大きさ###Box Half Size"), &boxHalfSize.x, 0.05f, 0.01f, 10.0f);
         if (sizeChanged && actor) {
             physx::PxShape* shapes[1];
             actor->getShapes(shapes, 1);
@@ -206,7 +206,7 @@ void PhysicsCollisionComponent::Gui()
     }
     else if (shapeType == ShapeType::Sphere)
     {
-        sizeChanged |= ImGui::DragFloat("Sphere Radius", &sphereRadius, 0.05f, 0.01f, 10.0f);
+        sizeChanged |= ImGui::DragFloat(IM_U8("球の半径###Sphere Radius"), &sphereRadius, 0.05f, 0.01f, 10.0f);
         if (sizeChanged && actor) {
             physx::PxShape* shapes[1];
             actor->getShapes(shapes, 1);
@@ -216,8 +216,8 @@ void PhysicsCollisionComponent::Gui()
     }
     else if (shapeType == ShapeType::Capsule)
     {
-        sizeChanged |= ImGui::DragFloat("Capsule Radius", &capsuleRadius, 0.05f, 0.01f, 10.0f);
-        sizeChanged |= ImGui::DragFloat("Capsule Half Height", &capsuleHalfHeight, 0.05f, 0.01f, 10.0f);
+        sizeChanged |= ImGui::DragFloat(IM_U8("カプセルの半径###Capsule Radius"), &capsuleRadius, 0.05f, 0.01f, 10.0f);
+        sizeChanged |= ImGui::DragFloat(IM_U8("カプセルの半分の高さ###Capsule Half Height"), &capsuleHalfHeight, 0.05f, 0.01f, 10.0f);
         if (sizeChanged && actor) {
             physx::PxShape* shapes[1];
             actor->getShapes(shapes, 1);

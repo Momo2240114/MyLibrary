@@ -52,7 +52,7 @@ void GameModeDeathNotifierComponent::Gui()
 {
     int targetIndex_ = static_cast<int>(notifyTarget);
     if (ImGui::Combo(
-        "Notify Target",
+        IM_U8("通知先###Notify Target"),
         &targetIndex_,
         "PHASE_1_BOSS\0PHASE_2_BOSS\0"))
     {

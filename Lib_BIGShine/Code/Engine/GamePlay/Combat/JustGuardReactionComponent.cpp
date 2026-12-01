@@ -84,8 +84,8 @@ void JustGuardReactionComponent::ExecuteReaction()
 
 void JustGuardReactionComponent::Gui()
 {
-    ImGui::Checkbox("React When Attack Is Just Guarded", &attackerReactionEnabled);
-    ImGui::InputText("Attacker Reaction Local Action", &attackerReactionActionName);
+    ImGui::Checkbox(IM_U8("自分の攻撃がジャストガードされたときに反応###React When Attack Is Just Guarded"), &attackerReactionEnabled);
+    ImGui::InputText(IM_U8("攻撃者に実行するローカルアクション###Attacker Reaction Local Action"), &attackerReactionActionName);
     // どのRegistryから反応Actionを選ぶかをEditorで指定する。
     ImGui::TextDisabled("Triggered after the existing OnJustGuard event succeeds.");
 
@@ -96,7 +96,7 @@ void JustGuardReactionComponent::Gui()
     };
 
     int sourceIndex_ = static_cast<int>(selectedActionSource);
-    if (ImGui::Combo("Action Source", &sourceIndex_, sourceNames_, IM_ARRAYSIZE(sourceNames_)))
+    if (ImGui::Combo(IM_U8("アクションの参照元###Action Source"), &sourceIndex_, sourceNames_, IM_ARRAYSIZE(sourceNames_)))
     {
         selectedActionSource =
             static_cast<JUST_GUARD_REACTION_ACTION_SOURCE>(sourceIndex_);
@@ -120,7 +120,7 @@ void JustGuardReactionComponent::Gui()
         ? "Select Category"
         : selectedCategory.c_str();
 
-    if (ImGui::BeginCombo("Action Category", categoryPreview_))
+    if (ImGui::BeginCombo(IM_U8("アクションのカテゴリ###Action Category"), categoryPreview_))
     {
         for (const std::string& category_ : categories_)
         {
@@ -151,7 +151,7 @@ void JustGuardReactionComponent::Gui()
         ? "Select Action"
         : selectedActionName.c_str();
 
-    if (ImGui::BeginCombo("Reaction Action", actionPreview_))
+    if (ImGui::BeginCombo(IM_U8("反応時のアクション###Reaction Action"), actionPreview_))
     {
         for (const std::string& actionName_ : actionNames_)
         {

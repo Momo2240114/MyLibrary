@@ -314,21 +314,21 @@ void CurveComponent::DrawTrackManager()
         {
             char nameBuffer_[64]{};
             strcpy_s(nameBuffer_, tracks[index_].name.c_str());
-            if (ImGui::InputText("Name", nameBuffer_, IM_ARRAYSIZE(nameBuffer_), ImGuiInputTextFlags_EnterReturnsTrue) &&
+            if (ImGui::InputText(IM_U8("名前###Name"), nameBuffer_, IM_ARRAYSIZE(nameBuffer_), ImGuiInputTextFlags_EnterReturnsTrue) &&
                 nameBuffer_[0] != '\0')
             {
                 tracks[index_].name = MakeUniqueTrackName(nameBuffer_, index_);
             }
 
             ImVec4 color_ = ImGui::ColorConvertU32ToFloat4(tracks[index_].color);
-            if (ImGui::ColorEdit4("Color", &color_.x, ImGuiColorEditFlags_NoInputs))
+            if (ImGui::ColorEdit4(IM_U8("色###Color"), &color_.x, ImGuiColorEditFlags_NoInputs))
             {
                 tracks[index_].color = ImGui::ColorConvertFloat4ToU32(color_);
             }
 
             const char* types_[] = { "None", "Discrete", "Linear", "Smooth", "Bezier" };
             int curveType_ = static_cast<int>(tracks[index_].type);
-            if (ImGui::Combo("Type", &curveType_, types_, IM_ARRAYSIZE(types_)))
+            if (ImGui::Combo(IM_U8("種類###Type"), &curveType_, types_, IM_ARRAYSIZE(types_)))
             {
                 tracks[index_].type = static_cast<ImCurveEdit::CurveType>(curveType_);
             }
@@ -401,8 +401,8 @@ void CurveComponent::DrawTrackManager()
     }
 
     ImGui::Separator();
-    ImGui::Checkbox("Show Only Editing", &showOnlyEditingTrack);
-    ImGui::Checkbox("Lock Other Tracks", &lockNonEditingTracks);
+    ImGui::Checkbox(IM_U8("編集中のトラックだけ表示###Show Only Editing"), &showOnlyEditingTrack);
+    ImGui::Checkbox(IM_U8("他のトラックを編集不可にする###Lock Other Tracks"), &lockNonEditingTracks);
 }
 
 void CurveComponent::DrawSelectedPointEditor()
@@ -424,10 +424,10 @@ void CurveComponent::DrawSelectedPointEditor()
             ImVec2 point_ = track_.points[selectedPoint_.pointIndex];
             ImGui::Text("Selected Point  |  Track: %s  |  Index: %d", track_.name.c_str(), selectedPoint_.pointIndex);
             ImGui::SetNextItemWidth(140.0f);
-            bool changed_ = ImGui::DragFloat("Time (X)", &point_.x, 0.001f);
+            bool changed_ = ImGui::DragFloat(IM_U8("時間（X）###Time (X)"), &point_.x, 0.001f);
             ImGui::SameLine();
             ImGui::SetNextItemWidth(140.0f);
-            changed_ |= ImGui::DragFloat("Value (Y)", &point_.y, 0.001f);
+            changed_ |= ImGui::DragFloat(IM_U8("値（Y）###Value (Y)"), &point_.y, 0.001f);
             if (changed_)
             {
                 selectedPoint_.pointIndex = EditPoint(
@@ -445,7 +445,7 @@ void CurveComponent::DrawSelectedPointEditor()
                 int interpolationType_ = static_cast<int>(
                     track_.pointOptions[selectedPoint_.pointIndex].interpolationType);
                 ImGui::SetNextItemWidth(180.0f);
-                if (ImGui::Combo("Interpolation To Next", &interpolationType_,
+                if (ImGui::Combo(IM_U8("次の点までの補間方式###Interpolation To Next"), &interpolationType_,
                     INTERPOLATION_NAMES, IM_ARRAYSIZE(INTERPOLATION_NAMES)))
                 {
                     track_.pointOptions[selectedPoint_.pointIndex].interpolationType =
@@ -462,13 +462,13 @@ void CurveComponent::DrawSelectedPointEditor()
                     float outgoingAngle_ = std::atan(option_.rightTangent) * RADIANS_TO_DEGREES;
                     float incomingAngle_ = std::atan(nextOption_.leftTangent) * RADIANS_TO_DEGREES;
                     ImGui::SetNextItemWidth(150.0f);
-                    if (ImGui::DragFloat("Outgoing Angle", &outgoingAngle_, 0.25f, -89.0f, 89.0f, "%.1f deg"))
+                    if (ImGui::DragFloat(IM_U8("出側の接線角度###Outgoing Angle"), &outgoingAngle_, 0.25f, -89.0f, 89.0f, "%.1f deg"))
                     {
                         option_.rightTangent = std::tan(outgoingAngle_ * DEGREES_TO_RADIANS);
                     }
                     ImGui::SameLine();
                     ImGui::SetNextItemWidth(150.0f);
-                    if (ImGui::DragFloat("Incoming Angle", &incomingAngle_, 0.25f, -89.0f, 89.0f, "%.1f deg"))
+                    if (ImGui::DragFloat(IM_U8("入側の接線角度###Incoming Angle"), &incomingAngle_, 0.25f, -89.0f, 89.0f, "%.1f deg"))
                     {
                         nextOption_.leftTangent = std::tan(incomingAngle_ * DEGREES_TO_RADIANS);
                     }
@@ -534,10 +534,10 @@ void CurveComponent::DrawEditorContent(const ImVec2& size_)
         80.0f,
         (editorWidth_ - ImGui::GetStyle().ItemSpacing.x) * 0.5f);
     ImGui::SetNextItemWidth(boundsWidth_);
-    ImGui::DragFloat2("Min Bounds", &minBounds.x, 0.01f);
+    ImGui::DragFloat2(IM_U8("表示範囲の下限###Min Bounds"), &minBounds.x, 0.01f);
     ImGui::SameLine();
     ImGui::SetNextItemWidth(boundsWidth_);
-    ImGui::DragFloat2("Max Bounds", &maxBounds.x, 0.01f);
+    ImGui::DragFloat2(IM_U8("表示範囲の上限###Max Bounds"), &maxBounds.x, 0.01f);
 
     ImVec2 editorSize_ = size_;
     if (editorSize_.x <= 0.0f || editorSize_.y <= 0.0f)

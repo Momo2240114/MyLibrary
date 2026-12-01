@@ -25,14 +25,14 @@ void CharacterCollider::Gui()
 
     ImGui::SeparatorText("Character Grounding");
     bool recreateController_ = false;
-    recreateController_ |= ImGui::DragFloat("Step Offset", &stepOffset, 0.01f, 0.0f, 5.0f);
-    recreateController_ |= ImGui::DragFloat("Contact Offset", &contactOffset, 0.001f, 0.001f, 1.0f);
-    ImGui::DragFloat("Ground Snap Distance", &groundSnapDistance, 0.01f, 0.0f, 5.0f);
-    ImGui::Checkbox("Limit Horizontal Lift", &limitHorizontalLift);
-    ImGui::DragFloat("Max Horizontal Lift", &maxHorizontalLift, 0.01f, 0.0f, 5.0f);
-    ImGui::Checkbox("Slide Off Non Ground", &slideOffNonGround);
-    ImGui::DragFloat("Non Ground Slide Speed", &nonGroundSlideSpeed, 0.01f, 0.0f, 20.0f);
-    ImGui::DragFloat("Non Ground Lift", &nonGroundLift, 0.001f, 0.0f, 1.0f);
+    recreateController_ |= ImGui::DragFloat(IM_U8("乗り越えられる段差の高さ###Step Offset"), &stepOffset, 0.01f, 0.0f, 5.0f);
+    recreateController_ |= ImGui::DragFloat(IM_U8("接触判定の余裕###Contact Offset"), &contactOffset, 0.001f, 0.001f, 1.0f);
+    ImGui::DragFloat(IM_U8("地面に吸着する距離###Ground Snap Distance"), &groundSnapDistance, 0.01f, 0.0f, 5.0f);
+    ImGui::Checkbox(IM_U8("移動時の浮き上がりを制限###Limit Horizontal Lift"), &limitHorizontalLift);
+    ImGui::DragFloat(IM_U8("移動時に許容する浮き上がり###Max Horizontal Lift"), &maxHorizontalLift, 0.01f, 0.0f, 5.0f);
+    ImGui::Checkbox(IM_U8("地面以外の接触面から滑り落ちる###Slide Off Non Ground"), &slideOffNonGround);
+    ImGui::DragFloat(IM_U8("地面以外での滑り速度###Non Ground Slide Speed"), &nonGroundSlideSpeed, 0.01f, 0.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("地面以外との接触時の浮き補正###Non Ground Lift"), &nonGroundLift, 0.001f, 0.0f, 1.0f);
 
     stepOffset = (std::max)(stepOffset, 0.0f);
     contactOffset = (std::max)(contactOffset, 0.001f);

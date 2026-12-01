@@ -198,7 +198,7 @@ void UIWorldAnchorComponent::Gui()
 
     int currentTargetMode_ = static_cast<int>(targetMode);
     if (ImGui::Combo(
-        "Target Mode",
+        IM_U8("対象の選択方式###Target Mode"),
         &currentTargetMode_,
         UI_WORLD_ANCHOR_TARGET_MODE_NAMES,
         UI_WORLD_ANCHOR_TARGET_MODE_COUNT))
@@ -209,7 +209,7 @@ void UIWorldAnchorComponent::Gui()
 
     int currentRotationMode_ = static_cast<int>(rotationMode);
     if (ImGui::Combo(
-        "Rotation Mode",
+        IM_U8("回転方式###Rotation Mode"),
         &currentRotationMode_,
         UI_WORLD_ANCHOR_ROTATION_MODE_NAMES,
         UI_WORLD_ANCHOR_ROTATION_MODE_COUNT))
@@ -219,7 +219,7 @@ void UIWorldAnchorComponent::Gui()
 
     char targetObjectNameBuffer_[128]{};
     strncpy_s(targetObjectNameBuffer_, sizeof(targetObjectNameBuffer_), targetObjectName.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Target Object", targetObjectNameBuffer_, sizeof(targetObjectNameBuffer_)))
+    if (ImGui::InputText(IM_U8("対象オブジェクト###Target Object"), targetObjectNameBuffer_, sizeof(targetObjectNameBuffer_)))
     {
         targetObjectName = targetObjectNameBuffer_;
         targetObject.reset();
@@ -231,7 +231,7 @@ void UIWorldAnchorComponent::Gui()
         sizeof(lockOnSourceObjectNameBuffer_),
         lockOnSourceObjectName.c_str(),
         _TRUNCATE);
-    if (ImGui::InputText("Lock On Source", lockOnSourceObjectNameBuffer_, sizeof(lockOnSourceObjectNameBuffer_)))
+    if (ImGui::InputText(IM_U8("ロックオンの参照元###Lock On Source"), lockOnSourceObjectNameBuffer_, sizeof(lockOnSourceObjectNameBuffer_)))
     {
         lockOnSourceObjectName = lockOnSourceObjectNameBuffer_;
         targetObject.reset();
@@ -239,27 +239,27 @@ void UIWorldAnchorComponent::Gui()
 
     char cameraObjectNameBuffer_[128]{};
     strncpy_s(cameraObjectNameBuffer_, sizeof(cameraObjectNameBuffer_), cameraObjectName.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Camera Object", cameraObjectNameBuffer_, sizeof(cameraObjectNameBuffer_)))
+    if (ImGui::InputText(IM_U8("カメラオブジェクト###Camera Object"), cameraObjectNameBuffer_, sizeof(cameraObjectNameBuffer_)))
     {
         cameraObjectName = cameraObjectNameBuffer_;
     }
 
-    ImGui::DragFloat3("World Offset", &worldOffset.x, 0.05f);
-    ImGui::DragFloat2("Screen Offset", &screenOffset.x, 1.0f);
-    if (ImGui::DragFloat2("Screen Size", &screenSize.x, 1.0f, 1.0f, 8192.0f))
+    ImGui::DragFloat3(IM_U8("ワールド座標の位置補正###World Offset"), &worldOffset.x, 0.05f);
+    ImGui::DragFloat2(IM_U8("画面上の位置補正###Screen Offset"), &screenOffset.x, 1.0f);
+    if (ImGui::DragFloat2(IM_U8("画面上の大きさ###Screen Size"), &screenSize.x, 1.0f, 1.0f, 8192.0f))
     {
         NormalizeSettings();
     }
-    if (ImGui::DragFloat("Rotation Sample Length", &rotationSampleLength, 0.05f, 0.01f, 100.0f))
+    if (ImGui::DragFloat(IM_U8("回転方向を求める基準距離###Rotation Sample Length"), &rotationSampleLength, 0.05f, 0.01f, 100.0f))
     {
         NormalizeSettings();
     }
 
-    ImGui::Checkbox("Use LockOn Focus Position", &useLockOnFocusPosition);
-    ImGui::Checkbox("Hide Target Missing", &hideWhenTargetMissing);
-    ImGui::Checkbox("Hide Behind Camera", &hideWhenBehindCamera);
-    ImGui::Checkbox("Hide Outside Screen", &hideWhenOutsideScreen);
-    ImGui::Checkbox("Clamp To Screen", &clampToScreen);
+    ImGui::Checkbox(IM_U8("ロックオンの注視位置を使う###Use LockOn Focus Position"), &useLockOnFocusPosition);
+    ImGui::Checkbox(IM_U8("対象がなければ非表示###Hide Target Missing"), &hideWhenTargetMissing);
+    ImGui::Checkbox(IM_U8("カメラの背後では非表示###Hide Behind Camera"), &hideWhenBehindCamera);
+    ImGui::Checkbox(IM_U8("画面外では非表示###Hide Outside Screen"), &hideWhenOutsideScreen);
+    ImGui::Checkbox(IM_U8("画面内に収める###Clamp To Screen"), &clampToScreen);
 }
 
 void UIWorldAnchorComponent::Serialize(nlohmann::json& json_) const

@@ -46,11 +46,24 @@ float2 GetShadeGradientUV(float lifeRate_)
 
 float4 main(GS_OUT input) : SV_TARGET
 {
-    float4 base_ = g_texture.Sample(g_sampler, input.tex);
+    const bool isTrail_ = input.isTrail != 0u;
+    float4 base_ = float4(1.0f, 1.0f, 1.0f, 1.0f);
     float mask_ = 1.0f;
-    if (useMaskTexture != 0)
+    if (isTrail_)
     {
-        mask_ = g_maskTexture.Sample(g_sampler, input.tex).r;
+        // リボンの中央に濃さを残し、両縁と尾の先端だけをぼかす。
+        const float across_ = abs(input.localTex.x * 2.0f - 1.0f);
+        const float edgeMask_ = 1.0f - smoothstep(0.55f, 1.0f, across_);
+        const float tailMask_ = 1.0f - smoothstep(0.70f, 1.0f, input.localTex.y);
+        mask_ = edgeMask_ * tailMask_;
+    }
+    else
+    {
+        base_ = g_texture.Sample(g_sampler, input.tex);
+        if (useMaskTexture != 0)
+        {
+            mask_ = g_maskTexture.Sample(g_sampler, input.tex).r;
+        }
     }
 
     float4 color_ = input.color;
@@ -73,7 +86,7 @@ float4 main(GS_OUT input) : SV_TARGET
 
     color_.a *= mask_;
 
-    if (useFresnel != 0)
+    if (!isTrail_ && useFresnel != 0)
     {
         float2 centeredUV_ = input.localTex * 2.0f - 1.0f;
         float normalZ_ = sqrt(saturate(1.0f - dot(centeredUV_, centeredUV_)));

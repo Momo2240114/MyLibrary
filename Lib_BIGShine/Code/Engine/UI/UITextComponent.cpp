@@ -223,16 +223,17 @@ void UITextComponent::Gui()
     // 文字列、Font、色、Layout設定をEditorから変更する。
     DrawTextInput("Text", text, changed_);
     DrawTextInput("Font Path", fontPath, changed_);
-    changed_ |= ImGui::DragFloat("Font Size", &fontSize, 1.0f, 4.0f, 256.0f);
-    changed_ |= ImGui::DragFloat("Text Weight (px)", &fontStrokeWidth, 0.05f, 0.0f, 2.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("文字サイズ###Font Size"), &fontSize, 1.0f, 4.0f, 256.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("文字の太さ（px）###Text Weight (px)"), &fontStrokeWidth, 0.05f, 0.0f, 2.0f);
     changed_ |= ImGuiColorEditor::DrawColorEdit4("Color", &color.x);
-    changed_ |= ImGui::DragFloat("Max Width", &maxWidth, 1.0f, 0.0f, 4096.0f);
-    changed_ |= ImGui::DragFloat("Padding", &padding, 1.0f, 0.0f, 256.0f);
-    changed_ |= ImGui::Checkbox("Auto Size Widget", &autoSizeWidget);
+    changed_ |= ImGui::DragFloat(IM_U8("最大幅###Max Width"), &maxWidth, 1.0f, 0.0f, 4096.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("余白###Padding"), &padding, 1.0f, 0.0f, 256.0f);
+    changed_ |= ImGui::Checkbox(IM_U8("一行に収める###Single Line"), &singleLine);
+    changed_ |= ImGui::Checkbox(IM_U8("文字に合わせてサイズを調整###Auto Size Widget"), &autoSizeWidget);
 
     int horizontalAlignIndex_ = static_cast<int>(horizontalAlign);
     if (ImGui::Combo(
-        "Horizontal Align",
+        IM_U8("左右の揃え方###Horizontal Align"),
         &horizontalAlignIndex_,
         UI_TEXT_HORIZONTAL_ALIGN_NAMES,
         UI_TEXT_HORIZONTAL_ALIGN_COUNT))
@@ -243,7 +244,7 @@ void UITextComponent::Gui()
 
     int verticalAlignIndex_ = static_cast<int>(verticalAlign);
     if (ImGui::Combo(
-        "Vertical Align",
+        IM_U8("上下の揃え方###Vertical Align"),
         &verticalAlignIndex_,
         UI_TEXT_VERTICAL_ALIGN_NAMES,
         UI_TEXT_VERTICAL_ALIGN_COUNT))
@@ -282,6 +283,10 @@ void UITextComponent::Serialize(nlohmann::json& json_) const
     json_["FontStrokeWidth"] = fontStrokeWidth;
     json_["Color"] = { color.x, color.y, color.z, color.w };
     json_["MaxWidth"] = maxWidth;
+    if (singleLine)
+    {
+        json_["SingleLine"] = true;
+    }
     json_["Padding"] = padding;
     json_["AutoSizeWidget"] = autoSizeWidget;
     json_["HorizontalAlign"] = ToString(horizontalAlign);
@@ -304,6 +309,8 @@ void UITextComponent::Deserialize(const nlohmann::json& json_)
         color.w = json_["Color"][3].get<float>();
     }
     maxWidth = json_.value("MaxWidth", maxWidth);
+    singleLine = json_.value("SingleLine", false);
+    runtimeHorizontalAlign.reset();
     padding = json_.value("Padding", padding);
     autoSizeWidget = json_.value("AutoSizeWidget", autoSizeWidget);
     horizontalAlign = HorizontalAlignFromString(json_.value("HorizontalAlign", std::string(ToString(horizontalAlign))));
@@ -326,6 +333,15 @@ void UITextComponent::SetText(const std::string& text_)
 void UITextComponent::MarkDirty()
 {
     dirty = true;
+}
+
+void UITextComponent::SetRuntimeHorizontalAlign(UI_TEXT_HORIZONTAL_ALIGN align_)
+{
+    if (runtimeHorizontalAlign != align_)
+    {
+        runtimeHorizontalAlign = align_;
+        MarkDirty();
+    }
 }
 
 void UITextComponent::ResolveTargets()
@@ -359,7 +375,12 @@ void UITextComponent::RebuildTextTexture()
         return;
     }
 
-    const std::wstring text_ = ConvertUtf8ToWide(text);
+    std::wstring text_ = ConvertUtf8ToWide(text);
+    if (singleLine)
+    {
+        std::replace(text_.begin(),text_.end(),L'\r',L' ');
+        std::replace(text_.begin(),text_.end(),L'\n',L' ');
+    }
     const std::wstring fontPath_ = ResolveFontPath();
 
     // 同じFontを使うText間で解析結果を共有し、失敗時のArialへのフォールバックを維持する。
@@ -369,8 +390,16 @@ void UITextComponent::RebuildTextTexture()
 
     Gdiplus::Font font_(fontFamily_, fontSize, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
     Gdiplus::StringFormat stringFormat_;
-    stringFormat_.SetFormatFlags(Gdiplus::StringFormatFlagsNoClip);
-    stringFormat_.SetAlignment(ToGdiHorizontalAlign(horizontalAlign));
+    if (singleLine)
+    {
+        stringFormat_.SetFormatFlags(Gdiplus::StringFormatFlagsNoWrap);
+        stringFormat_.SetTrimming(Gdiplus::StringTrimmingNone);
+    }
+    else
+    {
+        stringFormat_.SetFormatFlags(Gdiplus::StringFormatFlagsNoClip);
+    }
+    stringFormat_.SetAlignment(ToGdiHorizontalAlign(runtimeHorizontalAlign.value_or(horizontalAlign)));
     stringFormat_.SetLineAlignment(ToGdiVerticalAlign(verticalAlign));
 
     Gdiplus::Bitmap measureBitmap_(1, 1, PixelFormat32bppARGB);
@@ -379,7 +408,7 @@ void UITextComponent::RebuildTextTexture()
 
     // 先に文字列を計測し、必要なTexture Sizeを決める。
     const float layoutWidth_ = maxWidth > 0.0f ? maxWidth : 4096.0f;
-    Gdiplus::RectF measureLayout_(0.0f, 0.0f, layoutWidth_, 4096.0f);
+    Gdiplus::RectF measureLayout_(0.0f, 0.0f, singleLine ? 32768.0f : layoutWidth_, 4096.0f);
     Gdiplus::RectF measuredBounds_{};
     measureGraphics_.MeasureString(
         text_.c_str(),
@@ -389,12 +418,20 @@ void UITextComponent::RebuildTextTexture()
         &stringFormat_,
         &measuredBounds_);
 
+    // 固定幅のHUDでは末尾を省略せず、収まらない文字列だけ字の大きさを調整する。
+    const float fittedSize_ = singleLine && maxWidth > 0.0f && measuredBounds_.Width > maxWidth ?
+        (std::max)(1.0f,fontSize * (std::max)(1.0f,maxWidth - 2.0f) / measuredBounds_.Width) : fontSize;
+    std::optional<Gdiplus::Font> fittedFont_;
+    if (fittedSize_ < fontSize)
+    {
+        fittedFont_.emplace(fontFamily_, fittedSize_, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    }
     const int textureWidth_ = (std::max)(
         1,
         static_cast<int>(std::ceil((maxWidth > 0.0f ? maxWidth : measuredBounds_.Width) + padding * 2.0f)));
     const int textureHeight_ = (std::max)(
         1,
-        static_cast<int>(std::ceil(measuredBounds_.Height + padding * 2.0f)));
+        static_cast<int>(std::ceil((singleLine ? font_.GetHeight(&measureGraphics_) : measuredBounds_.Height) + padding * 2.0f)));
 
     // 透明背景のBitmapへTextを描画する。
     Gdiplus::Bitmap bitmap_(textureWidth_, textureHeight_, PixelFormat32bppARGB);
@@ -413,7 +450,7 @@ void UITextComponent::RebuildTextTexture()
         padding,
         (std::max)(1.0f, static_cast<float>(textureWidth_) - padding * 2.0f),
         (std::max)(1.0f, static_cast<float>(textureHeight_) - padding * 2.0f));
-    graphics_.DrawString(text_.c_str(), -1, &font_, drawLayout_, &stringFormat_, &brush_);
+    graphics_.DrawString(text_.c_str(), -1, fittedFont_ ? &*fittedFont_ : &font_, drawLayout_, &stringFormat_, &brush_);
 
     // GDI+ BitmapからBGRA Pixelを取り出し、D3D Texture作成用の連続配列へコピーする。
     Gdiplus::BitmapData bitmapData_{};

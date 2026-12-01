@@ -1162,42 +1162,42 @@ void AttackEmitterComponent::Gui()
             {
                 removeTemplateIndex_ = templateIndex_;
             }
-            ImGui::InputText("Name", &template_.name);
-            if (ImGui::InputText("Action Name", &template_.actionName))
+            ImGui::InputText(IM_U8("名前###Name"), &template_.name);
+            if (ImGui::InputText(IM_U8("アクション名###Action Name"), &template_.actionName))
             {
                 RegisterActions();
             }
             int shapeType_ = static_cast<int>(template_.shapeType);
-            if (ImGui::Combo("Shape Type", &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
+            if (ImGui::Combo(IM_U8("形状の種類###Shape Type"), &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
             {
                 template_.shapeType = static_cast<ATTACK_EMITTER_SHAPE_TYPE>(shapeType_);
             }
-            ImGui::InputText("Source Node Name", &template_.sourceNodeName);
-            ImGui::DragFloat3("Local Offset", &template_.localOffset.x, 0.01f);
-            ImGui::DragFloat3("Local Rotation", &template_.localRotation.x, 0.1f);
-            ImGui::DragFloat3("Local Scale", &template_.localScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::Checkbox("Leave Fire Ground Mark", &template_.leaveFireGroundMark);
-            ImGui::DragFloat("Range", &template_.range, 0.1f, 0.01f, 1000.0f);
-            ImGui::DragFloat("Radius", &template_.radius, 0.01f, 0.01f, 100.0f);
-            ImGui::DragFloat("Speed", &template_.speed, 0.1f, 0.0f, 1000.0f);
-            ImGui::DragFloat("Life Time", &template_.lifeTime, 0.01f, 0.01f, 120.0f);
+            ImGui::InputText(IM_U8("発生元ノード名###Source Node Name"), &template_.sourceNodeName);
+            ImGui::DragFloat3(IM_U8("ローカル位置補正###Local Offset"), &template_.localOffset.x, 0.01f);
+            ImGui::DragFloat3(IM_U8("ローカル回転###Local Rotation"), &template_.localRotation.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("ローカル拡大率###Local Scale"), &template_.localScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::Checkbox(IM_U8("地面に炎の跡を残す###Leave Fire Ground Mark"), &template_.leaveFireGroundMark);
+            ImGui::DragFloat(IM_U8("最大距離###Range"), &template_.range, 0.1f, 0.01f, 1000.0f);
+            ImGui::DragFloat(IM_U8("半径###Radius"), &template_.radius, 0.01f, 0.01f, 100.0f);
+            ImGui::DragFloat(IM_U8("移動速度###Speed"), &template_.speed, 0.1f, 0.0f, 1000.0f);
+            ImGui::DragFloat(IM_U8("寿命###Life Time"), &template_.lifeTime, 0.01f, 0.01f, 120.0f);
             if (template_.shapeType == ATTACK_EMITTER_SHAPE_TYPE::BEAM)
             {
-                ImGui::Checkbox("Fit Beam Visual To Hit Shape", &template_.fitBeamVisualToHitShape);
+                ImGui::Checkbox(IM_U8("ビームの見た目を判定形状に合わせる###Fit Beam Visual To Hit Shape"), &template_.fitBeamVisualToHitShape);
             }
             if (template_.shapeType == ATTACK_EMITTER_SHAPE_TYPE::PROJECTILE)
             {
-                ImGui::Checkbox("Projectile Motion", &template_.projectileMotionEnabled);
-                ImGui::DragFloat("Projectile Acceleration", &template_.projectileAcceleration, 0.1f, -1000.0f, 1000.0f);
-                ImGui::DragFloat("Projectile Gravity", &template_.projectileGravity, 0.1f, 0.0f, 1000.0f);
-                ImGui::DragFloat("Projectile Max Speed", &template_.projectileMaxSpeed, 0.1f, 0.0f, 1000.0f);
+                ImGui::Checkbox(IM_U8("飛び道具の移動方式###Projectile Motion"), &template_.projectileMotionEnabled);
+                ImGui::DragFloat(IM_U8("飛び道具の加速度###Projectile Acceleration"), &template_.projectileAcceleration, 0.1f, -1000.0f, 1000.0f);
+                ImGui::DragFloat(IM_U8("飛び道具の重力###Projectile Gravity"), &template_.projectileGravity, 0.1f, 0.0f, 1000.0f);
+                ImGui::DragFloat(IM_U8("飛び道具の最高速度###Projectile Max Speed"), &template_.projectileMaxSpeed, 0.1f, 0.0f, 1000.0f);
             }
             if (template_.shapeType == ATTACK_EMITTER_SHAPE_TYPE::FAN)
             {
-                ImGui::DragFloat("Fan Angle", &template_.fanAngleDegrees, 0.5f, 0.0f, 180.0f);
-                ImGui::SliderInt("Fan Samples", &template_.fanSampleCount, 1, 31);
-                ImGui::SliderInt("Fan Range Steps", &template_.fanRangeSteps, 1, 16);
-                ImGui::SliderInt("Fan Visual Samples", &template_.fanVisualSampleCount, 1, 31);
+                ImGui::DragFloat(IM_U8("扇形の角度###Fan Angle"), &template_.fanAngleDegrees, 0.5f, 0.0f, 180.0f);
+                ImGui::SliderInt(IM_U8("扇形の角度方向の分割数###Fan Samples"), &template_.fanSampleCount, 1, 31);
+                ImGui::SliderInt(IM_U8("扇形の距離方向の分割数###Fan Range Steps"), &template_.fanRangeSteps, 1, 16);
+                ImGui::SliderInt(IM_U8("扇形の描画用分割数###Fan Visual Samples"), &template_.fanVisualSampleCount, 1, 31);
             }
 
             if (ImGui::TreeNode("Entries"))
@@ -1209,9 +1209,9 @@ void AttackEmitterComponent::Gui()
                     ImGui::PushID(entryIndex_);
                     if (ImGui::TreeNode("Entry", "%d: %s", entryIndex_, GetEntryTypeName(entry_.type)))
                     {
-                        ImGui::Checkbox("Enabled", &entry_.enabled);
+                        ImGui::Checkbox(IM_U8("有効###Enabled"), &entry_.enabled);
                         int entryType_ = static_cast<int>(entry_.type);
-                        if (ImGui::Combo("Type", &entryType_, entryTypeNames_, IM_ARRAYSIZE(entryTypeNames_)))
+                        if (ImGui::Combo(IM_U8("種類###Type"), &entryType_, entryTypeNames_, IM_ARRAYSIZE(entryTypeNames_)))
                         {
                             entry_.type = static_cast<ATTACK_EMITTER_ENTRY_TYPE>(entryType_);
                             entry_.assetPath.clear();
@@ -1219,23 +1219,23 @@ void AttackEmitterComponent::Gui()
                         AssetSlotGui::Draw("Effect JSON", AssetSlotType::JSON, entry_.assetPath);
                         if (entry_.type == ATTACK_EMITTER_ENTRY_TYPE::PARTICLE)
                         {
-                            ImGui::InputText("Emitter Name", &entry_.emitterName);
+                            ImGui::InputText(IM_U8("エミッター名###Emitter Name"), &entry_.emitterName);
                         }
-                        ImGui::DragFloat3("Local Offset", &entry_.localOffset.x, 0.01f);
-                        ImGui::DragFloat3("Local Rotation", &entry_.localRotation.x, 0.1f);
-                        ImGui::DragFloat3("Local Scale", &entry_.localScale.x, 0.01f, 0.001f, 100.0f);
-                        ImGui::DragFloat("Life Time", &entry_.lifeTime, 0.01f, 0.01f, 120.0f);
-                        ImGui::DragFloat("Normal Offset", &entry_.normalOffset, 0.001f, -100.0f, 100.0f);
-                        ImGui::DragFloat("Playback Speed", &entry_.playbackSpeed, 0.01f, 0.0f, 10.0f);
+                        ImGui::DragFloat3(IM_U8("ローカル位置補正###Local Offset"), &entry_.localOffset.x, 0.01f);
+                        ImGui::DragFloat3(IM_U8("ローカル回転###Local Rotation"), &entry_.localRotation.x, 0.1f);
+                        ImGui::DragFloat3(IM_U8("ローカル拡大率###Local Scale"), &entry_.localScale.x, 0.01f, 0.001f, 100.0f);
+                        ImGui::DragFloat(IM_U8("寿命###Life Time"), &entry_.lifeTime, 0.01f, 0.01f, 120.0f);
+                        ImGui::DragFloat(IM_U8("法線方向の位置補正###Normal Offset"), &entry_.normalOffset, 0.001f, -100.0f, 100.0f);
+                        ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &entry_.playbackSpeed, 0.01f, 0.0f, 10.0f);
                         if (entry_.type == ATTACK_EMITTER_ENTRY_TYPE::MESH_VFX)
                         {
-                            ImGui::Checkbox("Override Color Ramp", &entry_.overrideMeshVFXColorRamp);
+                            ImGui::Checkbox(IM_U8("色のグラデーションを上書き###Override Color Ramp"), &entry_.overrideMeshVFXColorRamp);
                             if (entry_.overrideMeshVFXColorRamp)
                             {
                                 AssetSlotGui::Draw("Color Ramp", AssetSlotType::TEXTURE, entry_.colorRampTexturePath);
                             }
-                            ImGui::Checkbox("Force Additive Blend", &entry_.forceAdditiveBlend);
-                            ImGui::DragFloat("Glow Multiplier", &entry_.glowMultiplier, 0.05f, 0.0f, 20.0f);
+                            ImGui::Checkbox(IM_U8("加算合成を強制###Force Additive Blend"), &entry_.forceAdditiveBlend);
+                            ImGui::DragFloat(IM_U8("発光倍率###Glow Multiplier"), &entry_.glowMultiplier, 0.05f, 0.0f, 20.0f);
                         }
                         if (ImGui::Button("Remove Entry"))
                         {
@@ -1272,33 +1272,33 @@ void AttackEmitterComponent::Gui()
 
             if (ImGui::TreeNode("Hit"))
             {
-                ImGui::Checkbox("Spawn Hit", &template_.spawnHit);
-                ImGui::Checkbox("Enabled", &template_.hit.enabled);
-                ImGui::DragFloat("Damage", &template_.hit.damage, 0.1f, 0.0f, 10000.0f);
-                ImGui::DragFloat("Impact Power", &template_.hit.impactPower, 0.1f, 0.0f, 10000.0f);
-                ImGui::DragFloat("Knock Back Power", &template_.hit.knockBackPower, 0.1f, 0.0f, 10000.0f);
-                ImGui::DragFloat("Target Air Lift", &template_.hit.targetAirLiftPower, 0.1f, -1000.0f, 1000.0f);
-                ImGui::DragFloat("Attacker Air Lift", &template_.hit.attackerAirLiftPower, 0.1f, -1000.0f, 1000.0f);
-                ImGui::DragFloat("Hit Stop Duration", &template_.hit.hitStopDuration, 0.001f, 0.0f, 10.0f);
-                ImGui::DragFloat("Hit Stop Scale", &template_.hit.hitStopScale, 0.01f, 0.0f, 1.0f);
-                ImGui::InputScalar("Hit Group ID", ImGuiDataType_U32, &template_.hit.hitGroupId);
-                ImGui::Checkbox("Allow Multi Hit", &template_.hit.allowMultiHit);
-                ImGui::Checkbox("Can Hit Owner", &template_.hit.canHitOwner);
-                ImGui::Checkbox("Destroy On Hit", &template_.hit.destroyOnHit);
-                ImGui::InputText("Just Guarded Action", &template_.hit.justGuardedActionName);
+                ImGui::Checkbox(IM_U8("攻撃判定を生成###Spawn Hit"), &template_.spawnHit);
+                ImGui::Checkbox(IM_U8("有効###Enabled"), &template_.hit.enabled);
+                ImGui::DragFloat(IM_U8("ダメージ###Damage"), &template_.hit.damage, 0.1f, 0.0f, 10000.0f);
+                ImGui::DragFloat(IM_U8("衝撃値###Impact Power"), &template_.hit.impactPower, 0.1f, 0.0f, 10000.0f);
+                ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &template_.hit.knockBackPower, 0.1f, 0.0f, 10000.0f);
+                ImGui::DragFloat(IM_U8("対象を打ち上げる力###Target Air Lift"), &template_.hit.targetAirLiftPower, 0.1f, -1000.0f, 1000.0f);
+                ImGui::DragFloat(IM_U8("攻撃者を浮かせる力###Attacker Air Lift"), &template_.hit.attackerAirLiftPower, 0.1f, -1000.0f, 1000.0f);
+                ImGui::DragFloat(IM_U8("ヒットストップ時間###Hit Stop Duration"), &template_.hit.hitStopDuration, 0.001f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"), &template_.hit.hitStopScale, 0.01f, 0.0f, 1.0f);
+                ImGui::InputScalar(IM_U8("ヒットグループID###Hit Group ID"), ImGuiDataType_U32, &template_.hit.hitGroupId);
+                ImGui::Checkbox(IM_U8("多段ヒットを許可###Allow Multi Hit"), &template_.hit.allowMultiHit);
+                ImGui::Checkbox(IM_U8("攻撃の所有者にも当たる###Can Hit Owner"), &template_.hit.canHitOwner);
+                ImGui::Checkbox(IM_U8("命中時に消去###Destroy On Hit"), &template_.hit.destroyOnHit);
+                ImGui::InputText(IM_U8("ジャストガードされたときのアクション###Just Guarded Action"), &template_.hit.justGuardedActionName);
                 AssetSlotGui::Draw("Hit Particle", AssetSlotType::JSON, template_.hit.hitParticleAssetPath);
-                ImGui::InputText("Hit Emitter Name", &template_.hit.hitParticleEmitterName);
-                ImGui::DragFloat("Hit Particle Life Time", &template_.hit.hitParticleLifeTime, 0.01f, 0.0f, 30.0f);
-                ImGui::DragFloat("Hit Particle Normal Offset", &template_.hit.hitParticleNormalOffset, 0.01f, -10.0f, 10.0f);
-                ImGui::Checkbox("Use Particle Impact Axis", &template_.hit.hitParticleUseImpactAxis);
+                ImGui::InputText(IM_U8("命中時のエミッター名###Hit Emitter Name"), &template_.hit.hitParticleEmitterName);
+                ImGui::DragFloat(IM_U8("命中パーティクルの寿命###Hit Particle Life Time"), &template_.hit.hitParticleLifeTime, 0.01f, 0.0f, 30.0f);
+                ImGui::DragFloat(IM_U8("命中パーティクルの法線方向補正###Hit Particle Normal Offset"), &template_.hit.hitParticleNormalOffset, 0.01f, -10.0f, 10.0f);
+                ImGui::Checkbox(IM_U8("パーティクルを衝突方向へ向ける###Use Particle Impact Axis"), &template_.hit.hitParticleUseImpactAxis);
                 ImGui::BeginDisabled(!template_.hit.hitParticleUseImpactAxis);
-                ImGui::SliderFloat("Axis To Attacker Blend", &template_.hit.hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("攻撃者方向への補正率###Axis To Attacker Blend"), &template_.hit.hitParticleAxisToAttackerBlend, 0.0f, 1.0f);
                 ImGui::EndDisabled();
-                ImGui::Checkbox("Use Particle Target Pull", &template_.hit.hitParticleUseTargetAttraction);
+                ImGui::Checkbox(IM_U8("パーティクルを対象へ引き寄せる###Use Particle Target Pull"), &template_.hit.hitParticleUseTargetAttraction);
                 ImGui::BeginDisabled(!template_.hit.hitParticleUseTargetAttraction);
-                ImGui::DragFloat("Target Pull Strength", &template_.hit.hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
-                ImGui::DragFloat("Target Pull Range", &template_.hit.hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
-                ImGui::DragFloat("Target Pull Falloff", &template_.hit.hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
+                ImGui::DragFloat(IM_U8("引き寄せの強さ###Target Pull Strength"), &template_.hit.hitParticleTargetAttractionStrength, 0.01f, -100.0f, 100.0f);
+                ImGui::DragFloat(IM_U8("引き寄せの範囲###Target Pull Range"), &template_.hit.hitParticleTargetAttractionRange, 0.01f, 0.0f, 100.0f);
+                ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Pull Falloff"), &template_.hit.hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
                 ImGui::EndDisabled();
                 AssetSlotGui::Draw("Hit Mesh VFX", AssetSlotType::JSON, template_.hit.hitMeshVFXAssetPath);
                 AssetSlotGui::Draw(
@@ -1307,13 +1307,13 @@ void AttackEmitterComponent::Gui()
                     template_.hit.hitImpactEffectAssetPath,
                     nullptr,
                     "Data/ImpactEffect");
-                ImGui::Checkbox("Camera Shake", &template_.hit.cameraShakeEnabled);
-                ImGui::DragFloat("Shake Duration", &template_.hit.cameraShakeReceiveDuration, 0.001f, 0.0f, 10.0f);
-                ImGui::DragFloat("Shake Position", &template_.hit.cameraShakeReceivePositionStrength, 0.001f, 0.0f, 10.0f);
-                ImGui::DragFloat("Shake Rotation", &template_.hit.cameraShakeReceiveRotationStrength, 0.001f, 0.0f, 10.0f);
-                ImGui::DragFloat("Shake Attack Scale", &template_.hit.cameraShakeAttackScale, 0.01f, 0.0f, 10.0f);
-                ImGui::DragFloat("Shake Frequency", &template_.hit.cameraShakeFrequency, 0.1f, 0.0f, 240.0f);
-                ImGui::InputInt("Shake Priority", &template_.hit.cameraShakePriority);
+                ImGui::Checkbox(IM_U8("カメラシェイク###Camera Shake"), &template_.hit.cameraShakeEnabled);
+                ImGui::DragFloat(IM_U8("揺れの時間###Shake Duration"), &template_.hit.cameraShakeReceiveDuration, 0.001f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("位置の揺れの強さ###Shake Position"), &template_.hit.cameraShakeReceivePositionStrength, 0.001f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("回転の揺れの強さ###Shake Rotation"), &template_.hit.cameraShakeReceiveRotationStrength, 0.001f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("攻撃側の揺れ倍率###Shake Attack Scale"), &template_.hit.cameraShakeAttackScale, 0.01f, 0.0f, 10.0f);
+                ImGui::DragFloat(IM_U8("揺れの周波数###Shake Frequency"), &template_.hit.cameraShakeFrequency, 0.1f, 0.0f, 240.0f);
+                ImGui::InputInt(IM_U8("揺れの優先度###Shake Priority"), &template_.hit.cameraShakePriority);
                 ImGui::TreePop();
             }
             ImGui::TreePop();

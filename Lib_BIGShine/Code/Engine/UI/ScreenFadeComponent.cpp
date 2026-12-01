@@ -93,10 +93,10 @@ void ScreenFadeComponent::Update(float deltaTime_)
 
 void ScreenFadeComponent::Gui()
 {
-    ImGui::Checkbox("Fade In On Start", &fadeInOnStart);
-    ImGui::DragFloat("Fade In Duration", &fadeInDuration, 0.01f, 0.001f, 10.0f);
-    ImGui::DragFloat("Fade Out Delay", &fadeOutDelay, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Fade Out Duration", &fadeOutDuration, 0.01f, 0.001f, 10.0f);
+    ImGui::Checkbox(IM_U8("開始時にフェードイン###Fade In On Start"), &fadeInOnStart);
+    ImGui::DragFloat(IM_U8("フェードイン時間###Fade In Duration"), &fadeInDuration, 0.01f, 0.001f, 10.0f);
+    ImGui::DragFloat(IM_U8("フェードアウト開始までの待ち時間###Fade Out Delay"), &fadeOutDelay, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("フェードアウト時間###Fade Out Duration"), &fadeOutDuration, 0.01f, 0.001f, 10.0f);
 }
 
 void ScreenFadeComponent::Serialize(nlohmann::json& json_) const

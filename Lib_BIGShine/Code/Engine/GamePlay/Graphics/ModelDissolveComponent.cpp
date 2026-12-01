@@ -122,17 +122,17 @@ void ModelDissolveComponent::Update(float deltaTime_)
 
 void ModelDissolveComponent::Gui()
 {
-    ImGui::Checkbox("Start Visible", &startVisible);
-    ImGui::DragFloat("Disappear Duration", &disappearDuration, 0.05f, 0.0f, 60.0f);
-    ImGui::DragFloat("Reveal Duration", &revealDuration, 0.05f, 0.0f, 60.0f);
-    ImGui::ColorEdit4("Edge Color", &settings.edgeColor.x);
-    ImGui::DragFloat("Edge Width", &settings.edgeWidth, 0.005f, 0.001f, 1.0f);
-    ImGui::DragFloat("Edge Emission", &settings.edgeEmission, 0.1f, 0.0f, 50.0f);
-    ImGui::DragFloat("Noise Scale", &settings.noiseScale, 0.1f, 0.01f, 100.0f);
-    ImGui::DragFloat3("Dissolve Direction", &settings.direction.x, 0.05f);
-    ImGui::SliderFloat("Directional Weight", &settings.directionalWeight, 0.0f, 1.0f);
-    ImGui::DragFloat("Direction Extent", &settings.directionExtent, 0.1f, 0.01f, 200.0f);
-    if (ImGui::InputText("Noise Texture", &noiseTexturePath))
+    ImGui::Checkbox(IM_U8("開始時に表示###Start Visible"), &startVisible);
+    ImGui::DragFloat(IM_U8("消えるまでの時間###Disappear Duration"), &disappearDuration, 0.05f, 0.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("現れるまでの時間###Reveal Duration"), &revealDuration, 0.05f, 0.0f, 60.0f);
+    ImGui::ColorEdit4(IM_U8("境界の色###Edge Color"), &settings.edgeColor.x);
+    ImGui::DragFloat(IM_U8("境界の幅###Edge Width"), &settings.edgeWidth, 0.005f, 0.001f, 1.0f);
+    ImGui::DragFloat(IM_U8("境界の発光###Edge Emission"), &settings.edgeEmission, 0.1f, 0.0f, 50.0f);
+    ImGui::DragFloat(IM_U8("ノイズの拡大率###Noise Scale"), &settings.noiseScale, 0.1f, 0.01f, 100.0f);
+    ImGui::DragFloat3(IM_U8("ディゾルブの方向###Dissolve Direction"), &settings.direction.x, 0.05f);
+    ImGui::SliderFloat(IM_U8("方向の影響度###Directional Weight"), &settings.directionalWeight, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("方向に沿った変化範囲###Direction Extent"), &settings.directionExtent, 0.1f, 0.01f, 200.0f);
+    if (ImGui::InputText(IM_U8("ノイズテクスチャ###Noise Texture"), &noiseTexturePath))
     {
         noiseMaterial.SetTexture(ModelMaterial::TextureSlot::NORMAL, noiseTexturePath);
     }

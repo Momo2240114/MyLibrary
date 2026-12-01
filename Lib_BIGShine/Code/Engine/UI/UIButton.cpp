@@ -80,7 +80,7 @@ void UIButton::Gui()
     auto categories = reg.GetCategories();
 
     // 1. カテゴリ選択
-    if (ImGui::BeginCombo("Category", selectedCategory.empty() ? "Select Category" : selectedCategory.c_str())) {
+    if (ImGui::BeginCombo(IM_U8("カテゴリ###Category"), selectedCategory.empty() ? "Select Category" : selectedCategory.c_str())) {
         for (const auto& cat : categories) {
             if (ImGui::Selectable(cat.c_str(), selectedCategory == cat)) {
                 selectedCategory = cat;
@@ -97,7 +97,7 @@ void UIButton::Gui()
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
     }
 
-    if (ImGui::BeginCombo("Action", selectedActionName.empty() ? "Select Action" : selectedActionName.c_str())) {
+    if (ImGui::BeginCombo(IM_U8("アクション###Action"), selectedActionName.empty() ? "Select Action" : selectedActionName.c_str())) {
         if (canSelectAction) {
             auto names = reg.GetActionNames(selectedCategory);
             for (auto& name : names) {

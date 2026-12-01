@@ -115,15 +115,15 @@ void JustDodgeCollider::Gui()
         Deactivate();
     }
 
-    ImGui::Checkbox("Can React To Owner Attack", &canReactToOwnerAttack);
-    ImGui::Checkbox("Once Per Attack Activation", &oncePerAttackActivation);
-    ImGui::DragInt("Team ID", &teamId, 1, 0, 999);
+    ImGui::Checkbox(IM_U8("所有者自身の攻撃にも反応###Can React To Owner Attack"), &canReactToOwnerAttack);
+    ImGui::Checkbox(IM_U8("攻撃の有効化ごとに1回###Once Per Attack Activation"), &oncePerAttackActivation);
+    ImGui::DragInt(IM_U8("チームID###Team ID"), &teamId, 1, 0, 999);
 
     ImGui::SeparatorText("Actions");
 
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
-    if (ImGui::InputText("Action Prefix", actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
+    if (ImGui::InputText(IM_U8("アクション名の接頭辞###Action Prefix"), actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
     {
         actionPrefix = actionPrefixBuffer_;
     }

@@ -88,14 +88,14 @@ bool LockOnTargetComponent::IsAvailable() const
 
 void LockOnTargetComponent::Gui()
 {
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    if (ImGui::InputText("Combat Owner", &combatOwnerName))
+    ImGui::DragFloat3(IM_U8("位置補正###Offset"), &offset.x, 0.05f);
+    if (ImGui::InputText(IM_U8("戦闘上の所有オブジェクト###Combat Owner"), &combatOwnerName))
     {
         combatOwner.reset();
     }
-    ImGui::Checkbox("Lock On Enabled", &lockOnEnabled);
-    ImGui::Checkbox("Default Target", &defaultTarget);
-    ImGui::DragFloat("Priority", &priority, 0.05f, 0.0f, 100.0f);
+    ImGui::Checkbox(IM_U8("ロックオン可能###Lock On Enabled"), &lockOnEnabled);
+    ImGui::Checkbox(IM_U8("既定のロックオン対象###Default Target"), &defaultTarget);
+    ImGui::DragFloat(IM_U8("優先度###Priority"), &priority, 0.05f, 0.0f, 100.0f);
 }
 
 void LockOnTargetComponent::Serialize(nlohmann::json& json_) const

@@ -472,32 +472,32 @@ void DangerAreaComponent::Gui()
                 removeTemplateIndex_ = templateIndex_;
             }
 
-            ImGui::InputText("Name", &template_.name);
-            if (ImGui::InputText("Action Name", &template_.actionName))
+            ImGui::InputText(IM_U8("名前###Name"), &template_.name);
+            if (ImGui::InputText(IM_U8("アクション名###Action Name"), &template_.actionName))
             {
                 RegisterActions();
             }
             int shapeType_ = static_cast<int>(template_.shapeType);
-            if (ImGui::Combo("Shape Type", &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
+            if (ImGui::Combo(IM_U8("形状の種類###Shape Type"), &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
             {
                 template_.shapeType = static_cast<DangerAreaShapeType>(shapeType_);
             }
             AssetSlotGui::Draw("VFX Material", AssetSlotType::MATERIAL, template_.materialPath, nullptr, "Data/VFXMaterials");
-            ImGui::InputText("Source Node Name", &template_.sourceNodeName);
-            ImGui::DragFloat3("Local Offset", &template_.localOffset.x, 0.01f);
-            ImGui::DragFloat3("Local Rotation", &template_.localRotation.x, 0.1f);
-            ImGui::DragFloat3("Local Scale", &template_.localScale.x, 0.01f, 0.001f, 100.0f);
-            ImGui::DragFloat("Radius", &template_.radius, 0.01f, 0.01f, 100.0f);
-            ImGui::DragFloat("Length / Range", &template_.length, 0.05f, 0.0f, 1000.0f);
+            ImGui::InputText(IM_U8("基準ノード名###Source Node Name"), &template_.sourceNodeName);
+            ImGui::DragFloat3(IM_U8("ローカル位置補正###Local Offset"), &template_.localOffset.x, 0.01f);
+            ImGui::DragFloat3(IM_U8("ローカル回転###Local Rotation"), &template_.localRotation.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("ローカル拡大率###Local Scale"), &template_.localScale.x, 0.01f, 0.001f, 100.0f);
+            ImGui::DragFloat(IM_U8("半径###Radius"), &template_.radius, 0.01f, 0.01f, 100.0f);
+            ImGui::DragFloat(IM_U8("長さ・距離###Length / Range"), &template_.length, 0.05f, 0.0f, 1000.0f);
             if (template_.shapeType == DangerAreaShapeType::FAN)
             {
-                ImGui::DragFloat("Fan Angle", &template_.fanAngleDegrees, 0.5f, 0.1f, 360.0f);
+                ImGui::DragFloat(IM_U8("扇形の角度###Fan Angle"), &template_.fanAngleDegrees, 0.5f, 0.1f, 360.0f);
             }
-            ImGui::DragFloat("Life Time", &template_.lifeTime, 0.01f, 0.01f, 120.0f);
-            ImGui::DragFloat("Ground Offset", &template_.groundOffset, 0.001f, -10.0f, 10.0f);
-            ImGui::DragFloat("Playback Speed", &template_.playbackSpeed, 0.01f, 0.0f, 10.0f);
-            ImGui::Checkbox("Project To Owner Ground", &template_.projectToOwnerGround);
-            ImGui::Checkbox("Follow Owner", &template_.followOwner);
+            ImGui::DragFloat(IM_U8("寿命###Life Time"), &template_.lifeTime, 0.01f, 0.01f, 120.0f);
+            ImGui::DragFloat(IM_U8("地面からの高さ補正###Ground Offset"), &template_.groundOffset, 0.001f, -10.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &template_.playbackSpeed, 0.01f, 0.0f, 10.0f);
+            ImGui::Checkbox(IM_U8("所有者の足元へ投影###Project To Owner Ground"), &template_.projectToOwnerGround);
+            ImGui::Checkbox(IM_U8("所有者に追従###Follow Owner"), &template_.followOwner);
             ImGui::TreePop();
         }
         ImGui::PopID();

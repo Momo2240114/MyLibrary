@@ -302,7 +302,7 @@ void Easing::StartEasing(EasingType easingType, float timeSpeed, float target)
 
 void Easing::Gui()
 {
-	ImGui::InputFloat("Ratio", &m_Ratio);
-	ImGui::InputFloat("Time", &m_Time);
-	ImGui::InputFloat("StartValue", &m_StartValue);
+	ImGui::InputFloat(IM_U8("割合###Ratio"), &m_Ratio);
+	ImGui::InputFloat(IM_U8("時間###Time"), &m_Time);
+	ImGui::InputFloat(IM_U8("開始値###StartValue"), &m_StartValue);
 }

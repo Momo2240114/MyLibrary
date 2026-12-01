@@ -237,14 +237,14 @@ void UIAnimationPlayerComponent::Gui()
 
     char pathBuffer_[260]{};
     strncpy_s(pathBuffer_, sizeof(pathBuffer_), animationAssetPath.c_str(), _TRUNCATE);
-    if (ImGui::InputText("Animation Asset", pathBuffer_, sizeof(pathBuffer_)))
+    if (ImGui::InputText(IM_U8("アニメーションアセット###Animation Asset"), pathBuffer_, sizeof(pathBuffer_)))
     {
         animationAssetPath = pathBuffer_;
     }
 
-    ImGui::Checkbox("Loop", &loop);
-    ImGui::DragFloat("Playback Speed", &playbackSpeed, 0.01f, 0.0f, 8.0f);
-    ImGui::Checkbox("Register Actions", &registerGlobalActions);
+    ImGui::Checkbox(IM_U8("ループ再生###Loop"), &loop);
+    ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &playbackSpeed, 0.01f, 0.0f, 8.0f);
+    ImGui::Checkbox(IM_U8("アクションを登録###Register Actions"), &registerGlobalActions);
 
     if (ImGui::Button("Load"))
     {

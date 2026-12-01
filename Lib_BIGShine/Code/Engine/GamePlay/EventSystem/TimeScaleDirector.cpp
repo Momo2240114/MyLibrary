@@ -153,11 +153,11 @@ void TimeScaleDirector::Gui()
         if (ImGui::TreeNode(("Time Scale " + std::to_string(index_)).c_str()))
         {
             // 1つのWaypointで「Scaleへ移動 -> 維持 -> 戻す」までの一連の時間を調整する。
-            ImGui::SliderFloat("Target Scale", &wayPoint_.targetScale, 0.0f, 2.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold Duration", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
-            ImGui::SliderFloat("Default Scale", &wayPoint_.defaultScale, 0.0f, 2.0f);
+            ImGui::SliderFloat(IM_U8("目標の時間倍率###Target Scale"), &wayPoint_.targetScale, 0.0f, 2.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold Duration"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
+            ImGui::SliderFloat(IM_U8("既定の時間倍率###Default Scale"), &wayPoint_.defaultScale, 0.0f, 2.0f);
 
             wayPoint_.layerMask = SanitizeTimeScaleLayerMask(wayPoint_.layerMask);
 

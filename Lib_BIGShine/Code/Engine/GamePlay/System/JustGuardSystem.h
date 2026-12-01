@@ -34,6 +34,7 @@ struct JustGuardEvent
     DirectX::XMFLOAT3 guardPosition = { 0.0f, 0.0f, 0.0f };
     DirectX::XMFLOAT3 attackNormal = { 0.0f, 1.0f, 0.0f };
     bool hasContact = false;
+    float barrierRemainingRate = -1.0f;
 
     uint32_t attackInstanceId = 0u;
     uint32_t hitGroupId = 0u;
@@ -86,9 +87,9 @@ private:
 
     // 成立情報をBlackboardに公開し、OnJustGuardとReactionを呼ぶ。
     void PublishJustGuardToBlackboard(const JustGuardEvent& event_);
-    void PublishJustGuardToAttacker(const JustGuardEvent& event_);
+    void PublishJustGuardToAttacker(JustGuardEvent& event_);
     // Projectile反射など、HitBox側に設定された既存の攻撃別Actionを維持する。
-    void PublishJustGuardToAttackHitBox(const JustGuardEvent& event_);
+    void PublishJustGuardToAttackHitBox(JustGuardEvent& event_);
     std::shared_ptr<GameObject> FindBlackboardReceiver(std::shared_ptr<GameObject> object_) const;
 
 private:

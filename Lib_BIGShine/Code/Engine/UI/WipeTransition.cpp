@@ -18,5 +18,5 @@ void WipeTransition::Gui(TransitionParameters& parameters_)
 {
     DrawEdges(parameters_);
     DrawDirection(parameters_);
-    ImGui::DragFloat("Boundary Curve", &parameters_.boundaryCurve,0.01f,-0.3f,0.3f);
+    ImGui::DragFloat(IM_U8("境界の曲がり具合###Boundary Curve"), &parameters_.boundaryCurve,0.01f,-0.3f,0.3f);
 }

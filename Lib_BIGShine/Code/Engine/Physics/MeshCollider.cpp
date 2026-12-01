@@ -53,7 +53,7 @@ void MeshCollider::Gui()
     ImGui::TextDisabled("Uses the GltfModel meshes on this GameObject.");
     ImGui::TextDisabled("Triangle Mesh is static-only. Use Convex for moving objects.");
     ImGui::TextDisabled("Animated/skinned deformation is not rebuilt automatically.");
-    if (ImGui::Checkbox("Convex Mesh", &convex))
+    if (ImGui::Checkbox(IM_U8("凸形状のメッシュを使用###Convex Mesh"), &convex))
     {
         if (!convex)
         {

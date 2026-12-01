@@ -96,7 +96,7 @@ void RadialBlurDirector::ResetToDefault()
 void RadialBlurDirector::Gui()
 {
     // Default値は演出終了後に戻る基準としてEditorで調整できる。
-    ImGui::DragFloat("Default Radius", &defaultParams.blurRadius, 0.001f, 0.0f, 0.5f);
+    ImGui::DragFloat(IM_U8("既定の半径###Default Radius"), &defaultParams.blurRadius, 0.001f, 0.0f, 0.5f);
     if (ImGui::Button("Capture Radial Blur"))
     {
         // 現在のRenderSystem設定をWaypointとして保存し、Actionから再生できるようにする。
@@ -117,13 +117,13 @@ void RadialBlurDirector::Gui()
         if (ImGui::TreeNode(("Radial Blur " + std::to_string(index_)).c_str()))
         {
             // Waypointごとに目標値と遷移時間を調整する。
-            ImGui::DragFloat("Radius", &wayPoint_.target.blurRadius, 0.001f, 0.0f, 0.5f);
-            ImGui::SliderInt("Samples", &wayPoint_.target.blurSamplingCount, 4, 32);
-            ImGui::DragFloat2("Center", &wayPoint_.target.blurCenter.x, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Mask Radius", &wayPoint_.target.blurMaskRadius, 0.01f, 0.0f, 2.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("半径###Radius"), &wayPoint_.target.blurRadius, 0.001f, 0.0f, 0.5f);
+            ImGui::SliderInt(IM_U8("サンプル数###Samples"), &wayPoint_.target.blurSamplingCount, 4, 32);
+            ImGui::DragFloat2(IM_U8("中心位置###Center"), &wayPoint_.target.blurCenter.x, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat(IM_U8("マスクの半径###Mask Radius"), &wayPoint_.target.blurMaskRadius, 0.01f, 0.0f, 2.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
             if (ImGui::Button("Play"))
             {
                 Play(wayPoint_);

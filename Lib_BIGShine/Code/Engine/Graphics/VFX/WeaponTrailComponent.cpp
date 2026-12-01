@@ -451,7 +451,7 @@ void WeaponTrailComponent::Gui()
     const char* objectPreview_ = targetGameObjectName.empty()
         ? "(Owner)"
         : targetGameObjectName.c_str();
-    if (ImGui::BeginCombo("Target GameObject", objectPreview_))
+    if (ImGui::BeginCombo(IM_U8("対象オブジェクト###Target GameObject"), objectPreview_))
     {
         ImGui::SetNextItemWidth(-1.0f);
         ImGui::InputTextWithHint("##ObjectSearch", "Search GameObject...", &targetObjectSearchText);
@@ -540,13 +540,13 @@ void WeaponTrailComponent::Gui()
     drawNodeCombo_(
         "End Node", targetEndNodeName, targetEndNodeSearchText, targetEndNodeIndex);
 
-    ImGui::DragFloat3("Blade Start Offset", &rootOffset.x, 0.01f);
-    ImGui::DragFloat("Blade Length", &bladeLength, 0.01f, 0.0f, 10000.0f);
-    ImGui::DragFloat3("Blade Rotation Offset", &rotationOffsetDegrees.x, 0.25f);
-    ImGui::Checkbox("Show Blade Capsule", &showBladeGuide);
+    ImGui::DragFloat3(IM_U8("刃の始点の位置補正###Blade Start Offset"), &rootOffset.x, 0.01f);
+    ImGui::DragFloat(IM_U8("刃の長さ###Blade Length"), &bladeLength, 0.01f, 0.0f, 10000.0f);
+    ImGui::DragFloat3(IM_U8("刃の角度補正###Blade Rotation Offset"), &rotationOffsetDegrees.x, 0.25f);
+    ImGui::Checkbox(IM_U8("刃のカプセルを表示###Show Blade Capsule"), &showBladeGuide);
     if (showBladeGuide)
     {
-        ImGui::DragFloat("Blade Capsule Radius", &bladeGuideRadius, 0.005f, 0.001f, 10.0f);
+        ImGui::DragFloat(IM_U8("刃のカプセル半径###Blade Capsule Radius"), &bladeGuideRadius, 0.005f, 0.001f, 10.0f);
     }
     ImGui::TextDisabled("Rotation is in degrees. The base blade axis is local +Z.");
     ImGui::TextDisabled("Valid Start + End Nodes override offset, length, and rotation.");

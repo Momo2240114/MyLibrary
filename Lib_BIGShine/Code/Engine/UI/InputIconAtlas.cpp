@@ -257,7 +257,7 @@ void InputIconAtlas::Gui(InputDisplayDevice device_) const
         const float ratio_ = static_cast<float>(sheet_.description.Height) / static_cast<float>(sheet_.description.Width);
         ImGui::Image(reinterpret_cast<void*>(sheet_.texture.Get()),ImVec2(300,300 * ratio_));
         static int code_ = VK_SPACE;
-        ImGui::InputInt("Input Code (VK / PadCode)",&code_);
+        ImGui::InputInt(IM_U8("入力コード（VK・PadCode）###Input Code (VK / PadCode)"),&code_);
         const auto region_ = Resolve(device_,code_);
         if (region_.valid)
         {

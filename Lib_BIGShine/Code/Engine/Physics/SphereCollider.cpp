@@ -8,8 +8,8 @@
 
 void SphereCollider::Gui() {
     ColliderComponent::Gui();
-    ImGui::Checkbox("Is Trigger", &isTrigger);
-    ImGui::DragFloat("Radius", &radius, 0.01f, 0.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("トリガーとして使用###Is Trigger"), &isTrigger);
+    ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.01f, 0.0f, 10.0f);
 }
 
 void SphereCollider::Update(float dt) {

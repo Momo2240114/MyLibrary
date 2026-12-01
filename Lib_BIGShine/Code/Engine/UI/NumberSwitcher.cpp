@@ -47,7 +47,7 @@ void NumberSwitcher::SetDigit(int num_)
 
 void NumberSwitcher::Gui() 
 {
-    if (ImGui::InputInt("Current Digit", &currentDigit)) {
+    if (ImGui::InputInt(IM_U8("現在の数字###Current Digit"), &currentDigit)) {
         // Editorで値を変えたら即座にUVへ反映する。
         SetDigit(currentDigit);
     }
@@ -55,7 +55,7 @@ void NumberSwitcher::Gui()
     ImGui::Separator();
     ImGui::Text("Settings");
 
-    if (ImGui::InputInt("Max Columns", &maxColumns)) {
+    if (ImGui::InputInt(IM_U8("最大列数###Max Columns"), &maxColumns)) {
         if (maxColumns < 1)
         {
             maxColumns = 1;
@@ -63,7 +63,7 @@ void NumberSwitcher::Gui()
         SetDigit(currentDigit);
     }
 
-    if (ImGui::InputInt("Max Rows", &maxRows)) {
+    if (ImGui::InputInt(IM_U8("最大行数###Max Rows"), &maxRows)) {
         if (maxRows < 1)
         {
             maxRows = 1;
@@ -71,7 +71,7 @@ void NumberSwitcher::Gui()
         SetDigit(currentDigit);
     }
 
-    if (ImGui::DragFloat2("Digit Size", &digitSize.x, 1.0f)) {
+    if (ImGui::DragFloat2(IM_U8("数字の表示サイズ###Digit Size"), &digitSize.x, 1.0f)) {
         SetDigit(currentDigit);
     }
 }

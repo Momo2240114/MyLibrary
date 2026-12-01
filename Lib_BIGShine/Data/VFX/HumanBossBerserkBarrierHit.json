@@ -1,0 +1,37 @@
+{
+    "AssetType": "MeshVFX",
+    "AssetVersion": 1,
+    "MeshVFX": {
+        "IsPlaying": false,
+        "Parts": [
+            {
+                "ModelPath": "__InternalMeshCapsule__",
+                "MeshIndex": 0,
+                "RenderEnabled": true,
+                "InternalMeshCylinderRadius": 1.05,
+                "InternalMeshSettings": {
+                    "CapsuleLength": 3.0,
+                    "Segments": 32
+                },
+                "Rotation": [90.0, 0.0, 0.0],
+                "Duration": 0.20,
+                "Loop": false,
+                "AnimateScale": true,
+                "ScaleStart": [0.96, 0.96, 0.96],
+                "ScaleEnd": [1.12, 1.12, 1.05],
+                "AnimateAlpha": true,
+                "AlphaStart": 1.0,
+                "AlphaEnd": 0.0,
+                "Alpha": 1.0,
+                "BlendMode": 1,
+                "Color": [0.42, 0.5, 1.0, 0.14],
+                "UseFresnel": true,
+                "FresnelPower": 3.0,
+                "FresnelStrength": 0.85,
+                "EmissiveStrength": 0.9,
+                "UseMaterialBaseTexture": false,
+                "UseMaterialNormalTexture": false
+            }
+        ]
+    }
+}

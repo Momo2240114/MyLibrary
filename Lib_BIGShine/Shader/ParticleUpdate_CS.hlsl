@@ -4,6 +4,7 @@ RWStructuredBuffer<Particle> particleDataBuffer : register(u0);
 AppendStructuredBuffer<uint> unusedIndexBuffer : register(u1);
 RWByteAddressBuffer indirectDataBuffer : register(u2);
 RWStructuredBuffer<ParticleHeader> particleHeaderBuffer : register(u3);
+RWStructuredBuffer<float4> trailHistoryBuffer : register(u4);
 
 float Hash11(float n)
 {
@@ -77,7 +78,7 @@ void main(uint3 dispatchThreadID : SV_DispatchThreadID)
 
         header.alive = 0;
         header.depth = -3.402823466e+38f;
-        header.dummy = 0;
+        header.trailState = 0;
 
         particleDataBuffer[dataIndex] = data;
         particleHeaderBuffer[headerIndex] = header;
@@ -160,6 +161,34 @@ void main(uint3 dispatchThreadID : SV_DispatchThreadID)
     if (drag > 0.0f)
     {
         data.velocity.xyz *= exp(-drag * elapsedTime);
+    }
+
+    if (useTrail == 0)
+    {
+        header.trailState = 0;
+    }
+    else if (elapsedTime > 0.0f)
+    {
+        // ソートされるHeaderの位置ではなく、粒子本体の番号で履歴領域を参照する。
+        const uint baseIndex_ = dataIndex * PARTICLE_TRAIL_HISTORY_COUNT;
+        uint sampleCount_ = header.trailState / PARTICLE_TRAIL_HISTORY_COUNT;
+        const uint nextIndex_ = header.trailState % PARTICLE_TRAIL_HISTORY_COUNT;
+        const float previousAge_ = max(0.0f, age - elapsedTime);
+        bool shouldRecord_ = sampleCount_ == 0;
+        if (!shouldRecord_)
+        {
+            const uint newestIndex_ = (nextIndex_ + PARTICLE_TRAIL_HISTORY_COUNT - 1u) % PARTICLE_TRAIL_HISTORY_COUNT;
+            const float newestAge_ = trailHistoryBuffer[baseIndex_ + newestIndex_].w;
+            const float interval_ = trailDuration / PARTICLE_TRAIL_HISTORY_COUNT;
+            shouldRecord_ = previousAge_ - newestAge_ >= interval_;
+        }
+        if (shouldRecord_)
+        {
+            trailHistoryBuffer[baseIndex_ + nextIndex_] = float4(data.position.xyz, previousAge_);
+            sampleCount_ = min(sampleCount_ + 1u, PARTICLE_TRAIL_HISTORY_COUNT);
+            header.trailState = sampleCount_ * PARTICLE_TRAIL_HISTORY_COUNT +
+                (nextIndex_ + 1u) % PARTICLE_TRAIL_HISTORY_COUNT;
+        }
     }
 
     data.position.xyz += data.velocity.xyz * elapsedTime;

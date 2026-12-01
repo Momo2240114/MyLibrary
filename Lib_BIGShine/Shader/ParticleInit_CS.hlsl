@@ -23,7 +23,7 @@ void main(uint3 dispatchThreadID : SV_DispatchThreadID)
     header.alive = 0;
     header.particleIndex = index;
     header.depth = 0.0f;
-    header.dummy = 0;
+    header.trailState = 0;
     particleHeaderBuffer[index] = header;
 
     unusedIndexBuffer.Append(index);

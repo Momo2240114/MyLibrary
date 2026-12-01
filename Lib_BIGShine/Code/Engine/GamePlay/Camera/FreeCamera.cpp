@@ -164,9 +164,9 @@ void CameraFreeController::Gui()
 {
     // ImGuiの機能を用いて現在のステートを表示・変更可能にする
     ImGui::Text("Camera Body Free Settings");
-    ImGui::DragFloat("Base Speed", &moveSpeed, 0.5f, 0.1f, 100.0f, "%.1f");
-    ImGui::DragFloat("Look Sensitivity", &lookSpeed, 0.01f, 0.01f, 2.0f, "%.2f");
-    ImGui::SliderFloat("Speed Multiplier (Wheel)", &speedMultiplier, 0.1f, 10.0f, "%.2f");
+    ImGui::DragFloat(IM_U8("基準速度###Base Speed"), &moveSpeed, 0.5f, 0.1f, 100.0f, "%.1f");
+    ImGui::DragFloat(IM_U8("視点操作の感度###Look Sensitivity"), &lookSpeed, 0.01f, 0.01f, 2.0f, "%.2f");
+    ImGui::SliderFloat(IM_U8("ホイールで調整する速度倍率###Speed Multiplier (Wheel)"), &speedMultiplier, 0.1f, 10.0f, "%.2f");
 
     ImGui::Separator();
     ImGui::Text("Current Yaw  : %.2f", currentYaw);

@@ -124,8 +124,8 @@ void ExitComponent::Update(float et)
 
 void ExitComponent::Gui()
 {
-	ImGui::Checkbox("Goal",&m_GoalFlag);
-	ImGui::DragInt("GoalConditions", &m_GoalConditions);
+	ImGui::Checkbox(IM_U8("ゴール###Goal"),&m_GoalFlag);
+	ImGui::DragInt(IM_U8("ゴールの達成条件###GoalConditions"), &m_GoalConditions);
 }
 
 bool ExitComponent::GetIsGoal()

@@ -107,25 +107,25 @@ void ProjectileMotionComponent::Gui()
 {
     BS_PROFILE_SCOPE("ProjectileMotionComponent::Gui");
 
-    ImGui::Checkbox("Homing", &homingEnabled);
-    ImGui::Checkbox("Orbit While Waiting", &orbitEnabled);
-    ImGui::DragFloat("Orbit Radius", &orbitRadius, 0.05f, 0.1f, 10.0f);
-    ImGui::DragFloat("Orbit Height", &orbitHeight, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Orbit Tilt", &orbitTilt, 0.5f, -75.0f, 75.0f);
-    ImGui::DragFloat("Orbit Degrees/Sec", &orbitAngularSpeed, 1.0f, -720.0f, 720.0f);
-    ImGui::DragFloat("Orbit Initial Phase", &orbitPhase, 1.0f);
-    ImGui::DragFloat("Orbit Yaw", &orbitYaw, 1.0f);
-    ImGui::DragFloat("Homing Wait", &homingWaitTime, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Homing Turn Degrees/Sec", &homingTurnSpeed, 0.1f, 0.0f, 180.0f);
-    ImGui::DragFloat("Homing Collision Radius", &homingCollisionRadius, 0.01f, 0.01f, 5.0f);
+    ImGui::Checkbox(IM_U8("追尾を有効化###Homing"), &homingEnabled);
+    ImGui::Checkbox(IM_U8("待機中は周回###Orbit While Waiting"), &orbitEnabled);
+    ImGui::DragFloat(IM_U8("周回半径###Orbit Radius"), &orbitRadius, 0.05f, 0.1f, 10.0f);
+    ImGui::DragFloat(IM_U8("周回の高さ###Orbit Height"), &orbitHeight, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("周回軌道の傾き###Orbit Tilt"), &orbitTilt, 0.5f, -75.0f, 75.0f);
+    ImGui::DragFloat(IM_U8("周回速度（度/秒）###Orbit Degrees/Sec"), &orbitAngularSpeed, 1.0f, -720.0f, 720.0f);
+    ImGui::DragFloat(IM_U8("周回の初期位相###Orbit Initial Phase"), &orbitPhase, 1.0f);
+    ImGui::DragFloat(IM_U8("周回軌道の左右角###Orbit Yaw"), &orbitYaw, 1.0f);
+    ImGui::DragFloat(IM_U8("追尾開始までの待ち時間###Homing Wait"), &homingWaitTime, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("追尾の旋回速度（度/秒）###Homing Turn Degrees/Sec"), &homingTurnSpeed, 0.1f, 0.0f, 180.0f);
+    ImGui::DragFloat(IM_U8("追尾中の衝突半径###Homing Collision Radius"), &homingCollisionRadius, 0.01f, 0.01f, 5.0f);
     ImGui::Text("Homing elapsed %.2f / target %s", homingElapsed,
         homingTarget.expired() ? "missing" : "active");
-    ImGui::DragFloat3("Direction", &direction.x, 0.01f);
-    ImGui::DragFloat3("Velocity", &velocity.x, 0.01f);
-    ImGui::DragFloat("Speed", &speed, 0.1f, 0.0f);
-    ImGui::DragFloat("Acceleration", &acceleration, 0.1f);
-    ImGui::DragFloat("Gravity", &gravity, 0.1f, 0.0f);
-    ImGui::DragFloat("Max Speed", &maxSpeed, 0.1f, 0.0f);
+    ImGui::DragFloat3(IM_U8("方向###Direction"), &direction.x, 0.01f);
+    ImGui::DragFloat3(IM_U8("速度ベクトル###Velocity"), &velocity.x, 0.01f);
+    ImGui::DragFloat(IM_U8("速度###Speed"), &speed, 0.1f, 0.0f);
+    ImGui::DragFloat(IM_U8("加速度###Acceleration"), &acceleration, 0.1f);
+    ImGui::DragFloat(IM_U8("重力###Gravity"), &gravity, 0.1f, 0.0f);
+    ImGui::DragFloat(IM_U8("最高速度###Max Speed"), &maxSpeed, 0.1f, 0.0f);
 }
 
 void ProjectileMotionComponent::Serialize(nlohmann::json& json_) const

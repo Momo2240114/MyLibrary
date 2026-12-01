@@ -192,7 +192,7 @@ void UIProgressBarComponent::Gui()
     DrawWidgetIdInput("Edge Highlight Widget Id", edgeHighlightWidgetId);
 
     int sourceIndex_ = static_cast<int>(source);
-    if (ImGui::Combo("Source", &sourceIndex_, UI_PROGRESS_SOURCE_NAMES, UI_PROGRESS_SOURCE_COUNT))
+    if (ImGui::Combo(IM_U8("参照元###Source"), &sourceIndex_, UI_PROGRESS_SOURCE_NAMES, UI_PROGRESS_SOURCE_COUNT))
     {
         source = static_cast<UI_PROGRESS_SOURCE>(sourceIndex_);
     }
@@ -200,15 +200,15 @@ void UIProgressBarComponent::Gui()
     if (source == UI_PROGRESS_SOURCE::MANUAL)
     {
         // Manual時だけEditorから直接Targetを動かせる。
-        ImGui::DragFloat("Target Rate", &targetRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("目標の割合###Target Rate"), &targetRate, 0.01f, 0.0f, 1.0f);
     }
-    ImGui::DragFloat("Decrease Delay Speed", &decreaseDelaySpeed, 0.01f, 0.01f, 10.0f);
-    ImGui::DragFloat("Damage Delay Duration", &damageDelayDuration, 0.01f, 0.0f, 3.0f);
-    ImGui::Checkbox("Crop Fill UV", &cropFillUV);
-    ImGui::DragFloat("Increase Delay Speed", &increaseDelaySpeed, 0.01f, 0.01f, 10.0f);
-    ImGui::DragFloat("Flash Duration", &flashDuration, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Edge Highlight Width", &edgeHighlightWidth, 0.5f, 1.0f, 64.0f);
-    ImGui::DragFloat("Edge Highlight Base Alpha", &edgeHighlightBaseAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("減少時の遅延ゲージの追従速度###Decrease Delay Speed"), &decreaseDelaySpeed, 0.01f, 0.01f, 10.0f);
+    ImGui::DragFloat(IM_U8("被弾時の遅延ゲージの待ち時間###Damage Delay Duration"), &damageDelayDuration, 0.01f, 0.0f, 3.0f);
+    ImGui::Checkbox(IM_U8("ゲージのUVを残量に合わせて切り取る###Crop Fill UV"), &cropFillUV);
+    ImGui::DragFloat(IM_U8("増加時の遅延ゲージの追従速度###Increase Delay Speed"), &increaseDelaySpeed, 0.01f, 0.01f, 10.0f);
+    ImGui::DragFloat(IM_U8("フラッシュの時間###Flash Duration"), &flashDuration, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat(IM_U8("境界ハイライトの幅###Edge Highlight Width"), &edgeHighlightWidth, 0.5f, 1.0f, 64.0f);
+    ImGui::DragFloat(IM_U8("境界ハイライトの基準不透明度###Edge Highlight Base Alpha"), &edgeHighlightBaseAlpha, 0.01f, 0.0f, 1.0f);
     ImGuiColorEditor::DrawColorEdit4("Damage Flash Color", &damageFlashColor.x);
     ImGuiColorEditor::DrawColorEdit4("Heal Flash Color", &healFlashColor.x);
     ImGuiColorEditor::DrawColorEdit4("Edge Highlight Color", &edgeHighlightColor.x);

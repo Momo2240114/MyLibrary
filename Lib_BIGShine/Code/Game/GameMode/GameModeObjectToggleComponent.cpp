@@ -150,13 +150,13 @@ void GameModeObjectToggleComponent::ApplyEnabledStates(bool enabled_)
 
 void GameModeObjectToggleComponent::Gui()
 {
-    if (ImGui::Checkbox("Start Enabled", &startEnabled))
+    if (ImGui::Checkbox(IM_U8("開始時に有効###Start Enabled"), &startEnabled))
     {
         SetObjectEnabled(startEnabled);
     }
-    ImGui::Checkbox("Normal Components", &includeNormalComponents);
-    ImGui::Checkbox("Collider Components", &includeColliderComponents);
-    if (ImGui::Checkbox("Register Global Actions", &registeredGlobalActions))
+    ImGui::Checkbox(IM_U8("通常コンポーネントを対象###Normal Components"), &includeNormalComponents);
+    ImGui::Checkbox(IM_U8("コライダーを対象###Collider Components"), &includeColliderComponents);
+    if (ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global Actions"), &registeredGlobalActions))
     {
         RegisterActions();
     }

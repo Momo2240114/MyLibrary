@@ -358,7 +358,7 @@ void ContainmentVolumeComponent::Gui()
     // 変更時は即座にPhysXを触らずDirtyにし、通常Updateの流れで安全に再構築する。
     const char* shapeNames_[] = { "Cylinder", "Capsule" };
     int shapeIndex_ = static_cast<int>(shape);
-    if (ImGui::Combo("Shape", &shapeIndex_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
+    if (ImGui::Combo(IM_U8("形状###Shape"), &shapeIndex_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
     {
         shape = static_cast<CONTAINMENT_SHAPE>(shapeIndex_);
         MarkPhysicsDirty();
@@ -369,41 +369,41 @@ void ContainmentVolumeComponent::Gui()
         ImGui::TextDisabled("Capsule currently uses the same inward cylinder wall.");
     }
 
-    if (ImGui::DragFloat("Radius", &radius, 0.05f, 0.01f, 1000.0f))
+    if (ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.05f, 0.01f, 1000.0f))
     {
         MarkPhysicsDirty();
     }
-    if (ImGui::DragFloat("Half Height", &halfHeight, 0.05f, 0.01f, 1000.0f))
+    if (ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &halfHeight, 0.05f, 0.01f, 1000.0f))
     {
         MarkPhysicsDirty();
     }
 
-    if (ImGui::Checkbox("Constrain Height", &constrainHeight))
+    if (ImGui::Checkbox(IM_U8("上下方向も制限###Constrain Height"), &constrainHeight))
     {
         MarkPhysicsDirty();
     }
-    if (ImGui::DragInt("Segments", &segments, 1.0f, 8, 128))
+    if (ImGui::DragInt(IM_U8("分割数###Segments"), &segments, 1.0f, 8, 128))
     {
         segments = std::clamp(segments, 8, 128);
         MarkPhysicsDirty();
     }
 
-    if (ImGui::Checkbox("Ignore Camera Collision", &ignoreCameraCollision))
+    if (ImGui::Checkbox(IM_U8("カメラの衝突判定から除外###Ignore Camera Collision"), &ignoreCameraCollision))
     {
         MarkPhysicsDirty();
     }
 
     ImGui::Separator();
-    ImGui::Checkbox("Debug Shape", &showDebugShape);
+    ImGui::Checkbox(IM_U8("デバッグ形状を表示###Debug Shape"), &showDebugShape);
     if (showDebugShape)
     {
-        ImGui::ColorEdit4("Debug Shape Color", &debugShapeColor.x);
+        ImGui::ColorEdit4(IM_U8("デバッグ形状の色###Debug Shape Color"), &debugShapeColor.x);
     }
 
     ImGui::Separator();
     ImGui::TextDisabled("PhysX wall mode does not manually move target objects.");
-    ImGui::DragFloat("Legacy Target Radius", &targetRadius, 0.01f, 0.0f, 100.0f);
-    ImGui::InputScalar("Legacy Target Mask", ImGuiDataType_U32, &targetMask);
+    ImGui::DragFloat(IM_U8("旧形式の対象半径###Legacy Target Radius"), &targetRadius, 0.01f, 0.0f, 100.0f);
+    ImGui::InputScalar(IM_U8("旧形式の対象マスク###Legacy Target Mask"), ImGuiDataType_U32, &targetMask);
 }
 
 void ContainmentVolumeComponent::Serialize(nlohmann::json& json_) const

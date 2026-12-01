@@ -143,14 +143,14 @@ void ParticleComponent::Gui()
     ImGui::Checkbox(IM_U8("HPに応じて放出数を変える###Scale Emission By Health"), &scaleEmissionByHealth);
     if (scaleEmissionByHealth)
     {
-        ImGui::InputText("Health Owner (empty = self)", &healthOwnerName);
+        ImGui::InputText(IM_U8("HPの参照先（空欄で自分）###Health Owner (empty = self)"), &healthOwnerName);
         ImGui::DragFloat(IM_U8("満タン時の放出倍率###Full HP Emission Multiplier"), &healthyEmissionMultiplier, 0.05f, 0.0f, 10.0f);
         ImGui::DragFloat(IM_U8("低HP時の放出倍率###Low HP Emission Multiplier"), &lowHealthEmissionMultiplier, 0.05f, 0.0f, 10.0f);
     }
     ImGui::InputText(IM_U8("放出元のメッシュ###Mesh Source Object"), &meshSourceObjectName);
     ImGui::InputText(IM_U8("引き寄せ先###Attraction Target Object"), &attractionTargetName);
-    ImGui::Checkbox("Emit Near Dissolve Direction Boundary", &emitDissolveBoundary);
-    ImGui::DragFloat("Boundary Band", &dissolveBoundaryBand, 0.01f, 0.01f, 1.0f);
+    ImGui::Checkbox(IM_U8("ディゾルブ境界付近に放出###Emit Near Dissolve Direction Boundary"), &emitDissolveBoundary);
+    ImGui::DragFloat(IM_U8("境界からの放出幅###Boundary Band"), &dissolveBoundaryBand, 0.01f, 0.01f, 1.0f);
     ImGui::SeparatorText("Particle Asset");
     ImGui::InputText(IM_U8("アセット名###Asset Name"), assetNameBuffer, IM_ARRAYSIZE(assetNameBuffer));
     ImGui::Text("Current: %s", assetPath.empty() ? "Unsaved" : assetPath.c_str());
@@ -542,19 +542,19 @@ void ParticleComponent::Gui()
             ImGui::DragFloat2(IM_U8("開始時・終了時の大きさ###Size Start/End"), &s.emissionSize.x, 0.02f, 0.01f, 100.0f);
             ImGui::DragFloat(IM_U8("大きさの変化時間（秒）###Size Transition (sec)"), &s.sizeTransitionDuration, 0.001f, 0.0f, 10.0f, "%.3f");
             bool randomizeBurstRotation_ = s.randomizeBurstRotation != 0;
-            if (ImGui::Checkbox("Randomize Burst Rotation", &randomizeBurstRotation_))
+            if (ImGui::Checkbox(IM_U8("一斉放出時の回転をランダム化###Randomize Burst Rotation"), &randomizeBurstRotation_))
             {
                 s.randomizeBurstRotation = randomizeBurstRotation_ ? 1u : 0u;
             }
             bool useRandomSize_ = s.useRandomSize != 0;
-            if (ImGui::Checkbox("Random Spawn Size", &useRandomSize_))
+            if (ImGui::Checkbox(IM_U8("生成サイズをランダム化###Random Spawn Size"), &useRandomSize_))
             {
                 s.useRandomSize = useRandomSize_ ? 1u : 0u;
             }
             if (s.useRandomSize != 0)
             {
-                ImGui::DragFloat2("Start Size Random", &s.sizeRandomStart.x, 0.01f, 0.01f, 20.0f, "%.2f");
-                ImGui::DragFloat2("End Size Random", &s.sizeRandomEnd.x, 0.01f, 0.01f, 20.0f, "%.2f");
+                ImGui::DragFloat2(IM_U8("初期サイズのばらつき###Start Size Random"), &s.sizeRandomStart.x, 0.01f, 0.01f, 20.0f, "%.2f");
+                ImGui::DragFloat2(IM_U8("終了サイズのばらつき###End Size Random"), &s.sizeRandomEnd.x, 0.01f, 0.01f, 20.0f, "%.2f");
                 if (s.sizeRandomStart.x > s.sizeRandomStart.y)
                 {
                     std::swap(s.sizeRandomStart.x, s.sizeRandomStart.y);
@@ -740,7 +740,7 @@ void ParticleComponent::Gui()
                 ImGui::SliderFloat(IM_U8("グラデーションの開始UV###Gradient Start UV"), &s.gradientStartUv, 0.0f, 1.0f);
                 ImGui::SliderFloat(IM_U8("グラデーションの終了UV###Gradient End UV"), &s.gradientEndUv, 0.0f, 1.0f);
             }
-            if (ImGui::Checkbox("Use Shade Gradient Texture", &useShadeGradient_))
+            if (ImGui::Checkbox(IM_U8("陰影グラデーションテクスチャを使用###Use Shade Gradient Texture"), &useShadeGradient_))
             {
                 s.useShadeGradientTexture = useShadeGradient_ ? 1u : 0u;
             }
@@ -748,31 +748,31 @@ void ParticleComponent::Gui()
             {
                 int sampleMode_ = static_cast<int>(s.shadeGradientSampleMode);
                 const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
-                if (ImGui::Combo("Shade Gradient Sample Mode", &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
+                if (ImGui::Combo(IM_U8("陰影グラデーションのサンプル方式###Shade Gradient Sample Mode"), &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
                 {
                     s.shadeGradientSampleMode = static_cast<uint32_t>(sampleMode_);
                 }
                 int direction_ = static_cast<int>(s.shadeGradientDirection);
                 const char* directionNames_[] = { "Forward", "Reverse" };
-                if (ImGui::Combo("Shade Gradient Direction", &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
+                if (ImGui::Combo(IM_U8("陰影グラデーションの方向###Shade Gradient Direction"), &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
                 {
                     s.shadeGradientDirection = static_cast<uint32_t>(direction_);
                 }
-                ImGui::SliderFloat("Shade Gradient Fixed UV", &s.shadeGradientFixedUv, 0.0f, 1.0f);
-                ImGui::SliderFloat("Shade Gradient Start UV", &s.shadeGradientStartUv, 0.0f, 1.0f);
-                ImGui::SliderFloat("Shade Gradient End UV", &s.shadeGradientEndUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("陰影グラデーションの固定UV###Shade Gradient Fixed UV"), &s.shadeGradientFixedUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("陰影グラデーションの開始UV###Shade Gradient Start UV"), &s.shadeGradientStartUv, 0.0f, 1.0f);
+                ImGui::SliderFloat(IM_U8("陰影グラデーションの終了UV###Shade Gradient End UV"), &s.shadeGradientEndUv, 0.0f, 1.0f);
             }
 
             ImGui::SeparatorText("Sprite Sheet");
             int splitCount_[2] = { static_cast<int>(s.textureSplitCount.x), static_cast<int>(s.textureSplitCount.y) };
-            if (ImGui::InputInt2("Columns / Rows", splitCount_))
+            if (ImGui::InputInt2(IM_U8("列数・行数###Columns / Rows"), splitCount_))
             {
                 s.textureSplitCount.x = static_cast<uint32_t>((std::max)(1, splitCount_[0]));
                 s.textureSplitCount.y = static_cast<uint32_t>((std::max)(1, splitCount_[1]));
             }
 
             int spriteIndex_[2] = { static_cast<int>(s.spriteSheetIndex.x), static_cast<int>(s.spriteSheetIndex.y) };
-            if (ImGui::InputInt2("Cell X / Y", spriteIndex_))
+            if (ImGui::InputInt2(IM_U8("セルの列・行###Cell X / Y"), spriteIndex_))
             {
                 s.spriteSheetIndex.x = static_cast<uint32_t>((std::clamp)(spriteIndex_[0], 0, static_cast<int>(s.textureSplitCount.x) - 1));
                 s.spriteSheetIndex.y = static_cast<uint32_t>((std::clamp)(spriteIndex_[1], 0, static_cast<int>(s.textureSplitCount.y) - 1));
@@ -780,21 +780,21 @@ void ParticleComponent::Gui()
 
             const uint32_t totalCells_ = s.textureSplitCount.x * s.textureSplitCount.y;
             bool useSpriteAnimation_ = s.useSpriteAnimation != 0;
-            if (ImGui::Checkbox("Animate Sprite Index", &useSpriteAnimation_))
+            if (ImGui::Checkbox(IM_U8("スプライト番号をアニメーション###Animate Sprite Index"), &useSpriteAnimation_))
             {
                 s.useSpriteAnimation = useSpriteAnimation_ ? 1u : 0u;
             }
             if (s.useSpriteAnimation != 0)
             {
                 int animationRange_[2] = { static_cast<int>(s.spriteAnimationStartIndex), static_cast<int>(s.spriteAnimationEndIndex) };
-                if (ImGui::InputInt2("Start / End Index", animationRange_))
+                if (ImGui::InputInt2(IM_U8("開始・終了番号###Start / End Index"), animationRange_))
                 {
                     s.spriteAnimationStartIndex = static_cast<uint32_t>((std::clamp)(animationRange_[0], 0, static_cast<int>(totalCells_) - 1));
                     s.spriteAnimationEndIndex = static_cast<uint32_t>((std::clamp)(animationRange_[1], 0, static_cast<int>(totalCells_) - 1));
                 }
                 ImGui::DragFloat(IM_U8("毎秒のフレーム数###Frames Per Second"), &s.spriteAnimationFps, 0.1f, 0.0f, 120.0f, "%.1f");
                 bool spriteAnimationLoop_ = s.spriteAnimationLoop != 0;
-                if (ImGui::Checkbox("Loop Sprite Animation", &spriteAnimationLoop_))
+                if (ImGui::Checkbox(IM_U8("スプライトアニメーションをループ###Loop Sprite Animation"), &spriteAnimationLoop_))
                 {
                     s.spriteAnimationLoop = spriteAnimationLoop_ ? 1u : 0u;
                 }
@@ -810,8 +810,21 @@ void ParticleComponent::Gui()
             ImGui::Combo(IM_U8("描画方式###Render Type"), reinterpret_cast<int*>(&s.type), renderTypes, IM_ARRAYSIZE(renderTypes));
             if (s.type == 1)
             {
-                ImGui::DragFloat("Stretch Scale", &s.stretchScale, 0.001f, 0.0f, 2.0f, "%.3f");
-                ImGui::DragFloat("Stretch Max", &s.stretchMax, 0.1f, 0.01f, 1000.0f);
+                ImGui::DragFloat(IM_U8("伸びの倍率###Stretch Scale"), &s.stretchScale, 0.001f, 0.0f, 2.0f, "%.3f");
+                ImGui::DragFloat(IM_U8("伸びの上限###Stretch Max"), &s.stretchMax, 0.1f, 0.01f, 1000.0f);
+            }
+
+            bool useTrail_ = s.useTrail != 0;
+            if (ImGui::Checkbox(IM_U8("トレイルを表示###Use Trail"), &useTrail_))
+            {
+                s.useTrail = useTrail_ ? 1u : 0u;
+            }
+            if (useTrail_)
+            {
+                ImGui::DragFloat(IM_U8("トレイルの表示時間（秒）###Trail Duration"), &s.trailDuration,
+                    0.005f, MIN_PARTICLE_TRAIL_DURATION, MAX_PARTICLE_TRAIL_DURATION, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+                ImGui::DragFloat(IM_U8("トレイルの幅倍率###Trail Width Scale"), &s.trailWidthScale,
+                    0.01f, MIN_PARTICLE_TRAIL_WIDTH_SCALE, MAX_PARTICLE_TRAIL_WIDTH_SCALE, "%.2f", ImGuiSliderFlags_AlwaysClamp);
             }
 
             const char* blendModes_[] = { "Alpha", "Additive" };
@@ -844,7 +857,7 @@ void ParticleComponent::Gui()
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.55f, 0.22f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.14f, 0.72f, 0.29f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.42f, 0.17f, 1.0f));
-    if (ImGui::Button("APPLY CHANGES", ImVec2(-1.0f, 38.0f)))
+    if (ImGui::Button(IM_U8("変更の適応##Particle_APPLY CHANGES"), ImVec2(-1.0f, 38.0f)))
     {
         const bool wasPlaying_ = isPlaying;
         RebuildEmitterResources();
@@ -1894,6 +1907,9 @@ void ParticleComponent::Serialize(nlohmann::json& j) const
         ej["TargetAttractionFalloff"] = s.targetAttractionFalloff;
         ej["StretchScale"] = s.stretchScale;
         ej["StretchMax"] = s.stretchMax;
+        ej["UseTrail"] = s.useTrail != 0;
+        ej["TrailDuration"] = s.trailDuration;
+        ej["TrailWidthScale"] = s.trailWidthScale;
         ej["Color"] = { s.manualColor.x, s.manualColor.y, s.manualColor.z, s.manualColor.w };
         ej["ColorStart"] = { s.colorStart.x, s.colorStart.y, s.colorStart.z, s.colorStart.w };
         ej["ColorEnd"] = { s.colorEnd.x, s.colorEnd.y, s.colorEnd.z, s.colorEnd.w };
@@ -2054,6 +2070,11 @@ void ParticleComponent::Deserialize(const nlohmann::json& j)
             s.targetAttractionFalloff = (std::max)(ej.value("TargetAttractionFalloff", 1.0f), 0.001f);
             s.stretchScale = ej.value("StretchScale", 0.04f);
             s.stretchMax = ej.value("StretchMax", 100.0f);
+            s.useTrail = ej.value("UseTrail", false) ? 1u : 0u;
+            s.trailDuration = (std::clamp)(ej.value("TrailDuration", s.trailDuration),
+                MIN_PARTICLE_TRAIL_DURATION, MAX_PARTICLE_TRAIL_DURATION);
+            s.trailWidthScale = (std::clamp)(ej.value("TrailWidthScale", s.trailWidthScale),
+                MIN_PARTICLE_TRAIL_WIDTH_SCALE, MAX_PARTICLE_TRAIL_WIDTH_SCALE);
             s.type = ej.value("RenderType", 0u);
             track.blendMode = static_cast<ParticleBlendMode>(
                 std::clamp(ej.value("BlendMode", 0), 0, 1));

@@ -198,7 +198,7 @@ void UIMotionComponent::Gui()
         LoadPreset(preset);
         Play(true);
     }
-    ImGui::Checkbox("Play On Start",&playOnStart);
+    ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
     const auto number_ = [&](const char* key_,float fallback_,float minimum_,float maximum_)
     {
         float value_ = UIPresentationPresets::Number(settings,key_,fallback_,minimum_,maximum_);
@@ -214,7 +214,7 @@ void UIMotionComponent::Gui()
     number_("Cycles",1,0,30);
     constexpr const char* EASINGS[] = {"LINEAR","EASE_IN_CUBIC","EASE_OUT_CUBIC","EASE_IN_OUT_CUBIC","EASE_OUT_EXPO","EASE_OUT_BACK"};
     int easing_ = static_cast<int>(UIPresentationPresets::Number(settings,"Easing",3,0,5));
-    if (ImGui::Combo("Easing",&easing_,EASINGS,6))
+    if (ImGui::Combo(IM_U8("イージング###Easing"),&easing_,EASINGS,6))
     {
         settings["Easing"] = easing_;
     }
@@ -257,7 +257,7 @@ void UIMotionComponent::Gui()
     {
         Stop();
     }
-    ImGui::InputText("Save Name",&saveName);
+    ImGui::InputText(IM_U8("保存名###Save Name"),&saveName);
     if (ImGui::Button("Save Motion Preset"))
     {
         if (!saveName.empty())

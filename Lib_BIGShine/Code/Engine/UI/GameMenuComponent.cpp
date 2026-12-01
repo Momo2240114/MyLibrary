@@ -140,13 +140,13 @@ void GameMenuComponent::RenderMenu(SpriteRenderSystem& sprites_)
 
 void GameMenuComponent::Gui()
 {
-    ImGui::InputText("Title",&title);
-    ImGui::InputText("First Label",&firstLabel);
-    ImGui::InputText("Second Label",&secondLabel);
-    ImGui::InputText("First Action",&firstAction);
-    ImGui::InputText("Second Action",&secondAction);
-    ImGui::Checkbox("Pause World",&pauseWorld);
-    ImGui::InputText("Toggle Input Action", &toggleInputAction);
+    ImGui::InputText(IM_U8("タイトル###Title"),&title);
+    ImGui::InputText(IM_U8("1番目の表示ラベル###First Label"),&firstLabel);
+    ImGui::InputText(IM_U8("2番目の表示ラベル###Second Label"),&secondLabel);
+    ImGui::InputText(IM_U8("1番目のアクション###First Action"),&firstAction);
+    ImGui::InputText(IM_U8("2番目のアクション###Second Action"),&secondAction);
+    ImGui::Checkbox(IM_U8("メニュー表示中にゲームを一時停止###Pause World"),&pauseWorld);
+    ImGui::InputText(IM_U8("メニューを開閉する入力アクション###Toggle Input Action"), &toggleInputAction);
     if (ImGui::Button("Open Menu"))
     {
         Open();

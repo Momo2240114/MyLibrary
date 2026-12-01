@@ -95,13 +95,13 @@ void DebugHitHistoryResetComponent::Rearm()
 // デバッグ用HitBoxの攻撃値と再有効化間隔を編集するImGuiを描画する。
 void DebugHitHistoryResetComponent::Gui()
 {
-    ImGui::Checkbox("Auto Activate", &autoActivate);
-    ImGui::DragFloat("Damage", &damage, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Impact Power", &impactPower, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Hit Stop Duration", &hitStopDuration, 0.001f, 0.0f, 10.0f);
-    ImGui::DragFloat("Hit Stop Scale", &hitStopScale, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Knock Back Power", &knockBackPower, 0.1f, 0.0f, 99999.0f);
-    ImGui::DragFloat("Rearm Interval", &rearmInterval, 0.01f, 0.01f, 30.0f);
+    ImGui::Checkbox(IM_U8("自動で有効化###Auto Activate"), &autoActivate);
+    ImGui::DragFloat(IM_U8("ダメージ###Damage"), &damage, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("衝撃値###Impact Power"), &impactPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("ヒットストップ時間###Hit Stop Duration"), &hitStopDuration, 0.001f, 0.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"), &hitStopScale, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &knockBackPower, 0.1f, 0.0f, 99999.0f);
+    ImGui::DragFloat(IM_U8("判定の再有効化間隔###Rearm Interval"), &rearmInterval, 0.01f, 0.01f, 30.0f);
     if (ImGui::Button("Rearm Now"))
     {
         Rearm();

@@ -4,6 +4,7 @@
 
 #include <DirectXMath.h>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -44,6 +45,7 @@ public:
 
     // Textを変更し、次回UpdateでTextureを再生成する。
     void SetText(const std::string& text_);
+    void SetRuntimeHorizontalAlign(UI_TEXT_HORIZONTAL_ALIGN align_);
     // Text Textureの再生成が必要な状態にする。
     void MarkDirty();
 
@@ -74,9 +76,11 @@ private:
     DirectX::XMFLOAT4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
     float maxWidth = 0.0f;
     float padding = 4.0f;
+    bool singleLine = false;
     // trueなら生成したText TextureのSizeにUIWidgetを合わせる。
     bool autoSizeWidget = true;
     UI_TEXT_HORIZONTAL_ALIGN horizontalAlign = UI_TEXT_HORIZONTAL_ALIGN::CENTER;
+    std::optional<UI_TEXT_HORIZONTAL_ALIGN> runtimeHorizontalAlign;
     UI_TEXT_VERTICAL_ALIGN verticalAlign = UI_TEXT_VERTICAL_ALIGN::CENTER;
     // trueならTexture再生成が必要。
     bool dirty = true;

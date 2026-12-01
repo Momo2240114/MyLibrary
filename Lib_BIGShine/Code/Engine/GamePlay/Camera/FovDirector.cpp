@@ -286,7 +286,7 @@ void FovDirector::Gui()
         return;
     }
 
-    ImGui::DragFloat("Default FOV", &defaultFov, 0.5f, 1.0f, 170.0f);
+    ImGui::DragFloat(IM_U8("既定の画角###Default FOV"), &defaultFov, 0.5f, 1.0f, 170.0f);
 
     if (ImGui::Button("Capture Current FOV"))
     {
@@ -314,15 +314,15 @@ void FovDirector::Gui()
 
         if (ImGui::TreeNode(label_.c_str()))
         {
-            ImGui::DragFloat("Target FOV", &wayPoint_.fov, 0.5f, 1.0f, 170.0f);
-            ImGui::DragFloat("Time To Target", &wayPoint_.duration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Hold", &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
-            ImGui::DragFloat("Time To Default", &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("目標の画角###Target FOV"), &wayPoint_.fov, 0.5f, 1.0f, 170.0f);
+            ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.duration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
+            ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
 
             if (ImGui::TreeNode("Special Peak Settings"))
             {
-                ImGui::SliderFloat("Peak Rate", &wayPoint_.peakRate, 0.0f, 1.0f);
-                ImGui::DragFloat("Peak Value", &wayPoint_.peakValue, 0.5f, 1.0f, 170.0f);
+                ImGui::SliderFloat(IM_U8("ピークに達する進行割合###Peak Rate"), &wayPoint_.peakRate, 0.0f, 1.0f);
+                ImGui::DragFloat(IM_U8("ピーク値###Peak Value"), &wayPoint_.peakValue, 0.5f, 1.0f, 170.0f);
                 ImGui::TreePop();
             }
 

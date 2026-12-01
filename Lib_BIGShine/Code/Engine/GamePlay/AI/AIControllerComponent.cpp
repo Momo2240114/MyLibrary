@@ -111,14 +111,14 @@ void AIControllerComponent::Gui()
 {
     EnsureBlackboard();
 
-    ImGui::Checkbox("Run AI##AIControllerComponent_RunAiCheckbox", &isRunning);
+    ImGui::Checkbox(IM_U8("AIを実行###Run AI##AIControllerComponent_RunAiCheckbox"), &isRunning);
     ImGui::SameLine();
     if (ImGui::Button("Reset Tree##AIControllerComponent_ResetTreeButton"))
     {
         ResetTree();
     }
 
-    ImGui::InputText("Graph Asset##AIControllerComponent_GraphAssetInput", &graphAssetPath);
+    ImGui::InputText(IM_U8("グラフアセット###Graph Asset##AIControllerComponent_GraphAssetInput"), &graphAssetPath);
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload_ = ImGui::AcceptDragDropPayload(AssetBrowserPayload::JSON))
@@ -160,15 +160,15 @@ void AIControllerComponent::Gui()
     }
 
     ImGui::SeparatorText("Enemy AI");
-    ImGui::InputText("Target Name", &targetName);
-    ImGui::DragFloat("Detect Range", &detectRange, 0.1f, 0.0f, 9999.0f);
-    ImGui::DragFloat("Attack Range", &attackRange, 0.1f, 0.0f, 9999.0f);
-    ImGui::DragFloat("Lost Range", &lostRange, 0.1f, 0.0f, 9999.0f);
-    ImGui::DragFloat("Return Stop Distance", &returnStopDistance, 0.05f, 0.0f, 9999.0f);
-    ImGui::DragFloat("Chase Speed", &chaseSpeed, 0.05f, 0.0f, 9999.0f);
-    ImGui::DragFloat("Return Speed", &returnSpeed, 0.05f, 0.0f, 9999.0f);
-    ImGui::DragFloat3("Spawn Position", &spawnPosition.x, 0.1f);
-    ImGui::Checkbox("Write Debug Blackboard", &writeDebugBlackboard);
+    ImGui::InputText(IM_U8("対象名###Target Name"), &targetName);
+    ImGui::DragFloat(IM_U8("検知距離###Detect Range"), &detectRange, 0.1f, 0.0f, 9999.0f);
+    ImGui::DragFloat(IM_U8("攻撃距離###Attack Range"), &attackRange, 0.1f, 0.0f, 9999.0f);
+    ImGui::DragFloat(IM_U8("対象を見失う距離###Lost Range"), &lostRange, 0.1f, 0.0f, 9999.0f);
+    ImGui::DragFloat(IM_U8("帰還を止める距離###Return Stop Distance"), &returnStopDistance, 0.05f, 0.0f, 9999.0f);
+    ImGui::DragFloat(IM_U8("追跡速度###Chase Speed"), &chaseSpeed, 0.05f, 0.0f, 9999.0f);
+    ImGui::DragFloat(IM_U8("帰還速度###Return Speed"), &returnSpeed, 0.05f, 0.0f, 9999.0f);
+    ImGui::DragFloat3(IM_U8("生成位置###Spawn Position"), &spawnPosition.x, 0.1f);
+    ImGui::Checkbox(IM_U8("ブラックボードにデバッグ情報を書き込む###Write Debug Blackboard"), &writeDebugBlackboard);
     ImGui::TextDisabled("Edit the graph from the AI Behavior Graph workspace.");
 }
 

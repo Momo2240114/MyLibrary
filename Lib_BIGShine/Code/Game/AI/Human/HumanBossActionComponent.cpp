@@ -2935,7 +2935,7 @@ void HumanBossActionComponent::DrawShadowTrajectoryPreview()
 {
     BS_PROFILE_SCOPE("HumanBossActionComponent::DrawShadowTrajectoryPreview");
     const char* MODE_NAMES[] = { "BACK", "SIDE", "BEHIND", "APPROACH" };
-    ImGui::Combo("Trajectory Preview Mode", &shadowPreviewMode, MODE_NAMES, IM_ARRAYSIZE(MODE_NAMES));
+    ImGui::Combo(IM_U8("軌道のプレビュー方式###Trajectory Preview Mode"), &shadowPreviewMode, MODE_NAMES, IM_ARRAYSIZE(MODE_NAMES));
     ImGui::BeginDisabled(execution.IsActive());
     if (ImGui::Button("Preview Shadow Trajectory"))
     {
@@ -3000,54 +3000,54 @@ void HumanBossActionComponent::DrawShadowTrajectoryPreview()
 
 void HumanBossActionComponent::Gui()
 {
-    ImGui::DragFloat("ShadowApproachDistance", &shadowApproachDistance, 0.01f, 0.1f, 32.0f);
-    ImGui::DragFloat("ShadowBackDistance", &shadowBackDistance, 0.01f, 0.1f, 24.0f);
-    ImGui::DragFloat("ShadowSideDistance", &shadowSideDistance, 0.01f, 0.1f, 24.0f);
-    ImGui::DragFloat("ShadowMaximumPathDistance", &shadowMaximumPathDistance, 0.01f, 1.0f, 40.0f);
-    ImGui::DragFloat("ShadowReappearDuration", &shadowReappearDuration, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("ShadowEffectInterval", &shadowEffectInterval, 0.01f, 0.05f, 0.3f);
-    ImGui::DragFloat("ShadowEffectSpacing", &shadowEffectSpacing, 0.01f, 0.5f, 3.0f);
-    ImGui::DragFloat("ShadowMoveSpeed", &shadowMoveSpeed, 0.01f, 1.0f, 60.0f);
-    ImGui::DragFloat("ShadowMoveStartTime", &shadowMoveStartTime, 0.01f, 0.0f, 0.5f);
-    ImGui::DragFloat("ShadowMoveEndTime", &shadowMoveEndTime, 0.01f, 0.1f, 4.0f);
+    ImGui::DragFloat(IM_U8("影で接近する距離###ShadowApproachDistance"), &shadowApproachDistance, 0.01f, 0.1f, 32.0f);
+    ImGui::DragFloat(IM_U8("影で後退する距離###ShadowBackDistance"), &shadowBackDistance, 0.01f, 0.1f, 24.0f);
+    ImGui::DragFloat(IM_U8("影で横移動する距離###ShadowSideDistance"), &shadowSideDistance, 0.01f, 0.1f, 24.0f);
+    ImGui::DragFloat(IM_U8("影の移動経路の最大距離###ShadowMaximumPathDistance"), &shadowMaximumPathDistance, 0.01f, 1.0f, 40.0f);
+    ImGui::DragFloat(IM_U8("影から再出現するまでの時間###ShadowReappearDuration"), &shadowReappearDuration, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("影エフェクトの生成間隔###ShadowEffectInterval"), &shadowEffectInterval, 0.01f, 0.05f, 0.3f);
+    ImGui::DragFloat(IM_U8("影エフェクトの配置間隔###ShadowEffectSpacing"), &shadowEffectSpacing, 0.01f, 0.5f, 3.0f);
+    ImGui::DragFloat(IM_U8("影の移動速度###ShadowMoveSpeed"), &shadowMoveSpeed, 0.01f, 1.0f, 60.0f);
+    ImGui::DragFloat(IM_U8("影移動の開始時刻###ShadowMoveStartTime"), &shadowMoveStartTime, 0.01f, 0.0f, 0.5f);
+    ImGui::DragFloat(IM_U8("影移動の終了時刻###ShadowMoveEndTime"), &shadowMoveEndTime, 0.01f, 0.1f, 4.0f);
     if (ImGui::TreeNode("Shadow Trajectory"))
     {
-        ImGui::Checkbox("Enable Sway", &shadowSwayEnabled);
-        ImGui::DragFloat("Maximum Sway Width", &shadowSwayWidth, 0.01f, 0.0f, 2.0f);
+        ImGui::Checkbox(IM_U8("軌道の蛇行を有効化###Enable Sway"), &shadowSwayEnabled);
+        ImGui::DragFloat(IM_U8("蛇行の最大幅###Maximum Sway Width"), &shadowSwayWidth, 0.01f, 0.0f, 2.0f);
         const char* MODE_NAMES[] = { "BACK Strength", "SIDE Strength", "BEHIND Strength", "APPROACH Strength" };
         for (int index_ = 0; index_ < 4; ++index_)
         {
             ImGui::DragFloat(MODE_NAMES[index_], &shadowSwayStrength[index_], 0.01f, 0.0f, 1.0f);
         }
-        ImGui::DragFloat("Sway Cycles", &shadowSwayCycles, 0.01f, 0.5f, 2.5f);
-        ImGui::DragFloat("Sway Randomness", &shadowSwayRandomness, 0.01f, 0.0f, 0.5f);
-        ImGui::DragFloat("Sway Side Bias", &shadowSwayBias, 0.01f, -1.0f, 1.0f);
-        ImGui::DragFloat("Endpoint Convergence", &shadowConvergence, 0.01f, 1.5f, 4.0f);
-        ImGui::InputText("Sway Strength Curve", &shadowSwayCurve);
-        ImGui::InputText("Movement Speed Curve", &shadowSpeedCurve);
+        ImGui::DragFloat(IM_U8("蛇行の回数###Sway Cycles"), &shadowSwayCycles, 0.01f, 0.5f, 2.5f);
+        ImGui::DragFloat(IM_U8("蛇行のばらつき###Sway Randomness"), &shadowSwayRandomness, 0.01f, 0.0f, 0.5f);
+        ImGui::DragFloat(IM_U8("蛇行を左右に偏らせる量###Sway Side Bias"), &shadowSwayBias, 0.01f, -1.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("終点に向けて蛇行を収める強さ###Endpoint Convergence"), &shadowConvergence, 0.01f, 1.5f, 4.0f);
+        ImGui::InputText(IM_U8("蛇行の強さカーブ###Sway Strength Curve"), &shadowSwayCurve);
+        ImGui::InputText(IM_U8("移動速度カーブ###Movement Speed Curve"), &shadowSpeedCurve);
         DrawShadowTrajectoryPreview();
         ImGui::TreePop();
     }
-    ImGui::Checkbox("Hide Models During Shadow Shift", &shadowHideModels);
-    ImGui::InputText("Shadow Danger Material", &shadowDangerMaterial);
+    ImGui::Checkbox(IM_U8("影移動中はモデルを非表示###Hide Models During Shadow Shift"), &shadowHideModels);
+    ImGui::InputText(IM_U8("影の危険範囲のマテリアル###Shadow Danger Material"), &shadowDangerMaterial);
     shadowMoveEndTime = (std::max)(shadowMoveStartTime + 0.05f, shadowMoveEndTime);
-    ImGui::DragFloat("Shadow Landing Track Time", &shadowLandingTrackTime, 0.01f, 0.0f, 0.5f);
-    ImGui::Checkbox("Attack Assist Enabled", &attackAssistEnabled);
+    ImGui::DragFloat(IM_U8("影の着地点を追従する時間###Shadow Landing Track Time"), &shadowLandingTrackTime, 0.01f, 0.0f, 0.5f);
+    ImGui::Checkbox(IM_U8("攻撃補正を有効化###Attack Assist Enabled"), &attackAssistEnabled);
     ImGui::Text("Planned RootMotion: %.3f / Required Warp: %.3f", debugPlannedDistance, debugRequiredCorrection);
-    ImGui::DragFloat("Flinch Armor", &flinchArmor, 0.5f, 0.0f, 400.0f);
-    ImGui::DragFloat("Guard Execution Reach", &guardExecutionReach, 0.05f, 0.8f, 4.0f);
+    ImGui::DragFloat(IM_U8("ひるみを防ぐアーマー###Flinch Armor"), &flinchArmor, 0.5f, 0.0f, 400.0f);
+    ImGui::DragFloat(IM_U8("ガード後のつかみ攻撃のリーチ###Guard Execution Reach"), &guardExecutionReach, 0.05f, 0.8f, 4.0f);
     guardExecutionReach = std::clamp(guardExecutionReach, 0.8f, 4.0f);
     if (ImGui::TreeNode("Execution Presentation"))
     {
-        ImGui::InputText("Camera Action", &executionCameraAction);
-        ImGui::DragFloat("Grab Slow Scale", &executionSlowScale, 0.01f, 0.05f, 1.0f);
-        ImGui::DragFloat("Grab Slow Hold", &executionSlowHoldDuration, 0.01f, 0.0f, 1.0f);
-        ImGui::SliderFloat("Grab Rumble Strength", &executionGrabRumbleStrength, 0.0f, 1.0f);
-        ImGui::DragFloat("Slam Shake Strength", &executionSlamShakeStrength, 0.005f, 0.0f, 0.5f);
-        ImGui::DragFloat("Slam Damage", &executionSlamDamage, 1.0f, 0.0f, 99999.0f);
+        ImGui::InputText(IM_U8("カメラアクション###Camera Action"), &executionCameraAction);
+        ImGui::DragFloat(IM_U8("つかみ中の時間倍率###Grab Slow Scale"), &executionSlowScale, 0.01f, 0.05f, 1.0f);
+        ImGui::DragFloat(IM_U8("つかみスローの維持時間###Grab Slow Hold"), &executionSlowHoldDuration, 0.01f, 0.0f, 1.0f);
+        ImGui::SliderFloat(IM_U8("つかみ時の振動強度###Grab Rumble Strength"), &executionGrabRumbleStrength, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("たたきつけ時のカメラシェイク強度###Slam Shake Strength"), &executionSlamShakeStrength, 0.005f, 0.0f, 0.5f);
+        ImGui::DragFloat(IM_U8("たたきつけのダメージ###Slam Damage"), &executionSlamDamage, 1.0f, 0.0f, 99999.0f);
         executionSlamDamage = std::clamp(executionSlamDamage, 0.0f, 99999.0f);
-        ImGui::DragFloat("Slam Shake Duration", &executionSlamShakeDuration, 0.01f, 0.05f, 1.0f);
-        ImGui::DragFloat("Slam Shake Frequency", &executionSlamShakeFrequency, 0.5f, 1.0f, 60.0f);
+        ImGui::DragFloat(IM_U8("たたきつけ時の揺れ時間###Slam Shake Duration"), &executionSlamShakeDuration, 0.01f, 0.05f, 1.0f);
+        ImGui::DragFloat(IM_U8("たたきつけ時の揺れ周波数###Slam Shake Frequency"), &executionSlamShakeFrequency, 0.5f, 1.0f, 60.0f);
         executionSlowScale = std::clamp(executionSlowScale, 0.05f, 1.0f);
         executionSlowHoldDuration = std::clamp(executionSlowHoldDuration, 0.0f, 1.0f);
         executionGrabRumbleStrength = std::clamp(executionGrabRumbleStrength, 0.0f, 1.0f);

@@ -545,41 +545,41 @@ void CombatObservationSystem::DrawPlayerActionObservationDebug(const std::string
         return;
     }
     auto& cache_ = found_->second;
-    if (ImGui::Checkbox("Override player perception", &cache_.overrideEnabled) && cache_.overrideEnabled)
+    if (ImGui::Checkbox(IM_U8("プレイヤーの観測値を上書き###Override player perception"), &cache_.overrideEnabled) && cache_.overrideEnabled)
     {
         cache_.debugValue = cache_.value;
     }
     auto& value_ = cache_.debugValue;
-    ImGui::DragFloat("History window seconds", &observationHistorySeconds, 0.1f, 1.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("観測履歴の集計時間（秒）###History window seconds"), &observationHistorySeconds, 0.1f, 1.0f, 20.0f);
     if (!cache_.overrideEnabled)
     {
         return;
     }
-    ImGui::InputInt("Observed Action ID", &value_.action);
+    ImGui::InputInt(IM_U8("観測したアクションID###Observed Action ID"), &value_.action);
     const char* PHASES[] = { "NONE", "STARTUP", "ACTIVE", "RECOVERY" };
     int phase_ = static_cast<int>(value_.attackPhase);
-    if (ImGui::Combo("Observed Attack Phase", &phase_, PHASES, 4))
+    if (ImGui::Combo(IM_U8("観測した攻撃段階###Observed Attack Phase"), &phase_, PHASES, 4))
     {
         value_.attackPhase = static_cast<ObservedAttackPhase>(phase_);
     }
-    ImGui::Checkbox("Observed Weak Attack", &value_.weakAttack);
-    ImGui::Checkbox("Observed Heavy Attack", &value_.heavyAttack);
-    ImGui::Checkbox("Observed Guard", &value_.guarding);
-    ImGui::Checkbox("Observed Dodge", &value_.dodging);
-    ImGui::Checkbox("Observed attack made contact", &value_.attackMadeContact);
-    ImGui::SliderFloat("Attack Frequency", &value_.attackFrequency, 0.0f, 1.0f);
-    ImGui::SliderFloat("Weak Attack Rate", &value_.weakAttackRate, 0.0f, 1.0f);
-    ImGui::SliderFloat("Heavy Attack Rate", &value_.heavyAttackRate, 0.0f, 1.0f);
-    ImGui::SliderFloat("Guard Frequency", &value_.guardFrequency, 0.0f, 1.0f);
-    ImGui::SliderFloat("Dodge Frequency", &value_.dodgeFrequency, 0.0f, 1.0f);
-    ImGui::DragFloat("Attack Age", &value_.attackAge, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Time Until Hit", &value_.timeUntilHit, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Guard Hold Time", &value_.guardHoldTime, 0.05f, 0.0f, 10.0f);
-    ImGui::InputInt("Same Action Count", &value_.sameActionCount);
-    ImGui::InputInt("Consecutive Dodges", &value_.consecutiveDodges);
+    ImGui::Checkbox(IM_U8("弱攻撃を観測###Observed Weak Attack"), &value_.weakAttack);
+    ImGui::Checkbox(IM_U8("強攻撃を観測###Observed Heavy Attack"), &value_.heavyAttack);
+    ImGui::Checkbox(IM_U8("ガードを観測###Observed Guard"), &value_.guarding);
+    ImGui::Checkbox(IM_U8("回避を観測###Observed Dodge"), &value_.dodging);
+    ImGui::Checkbox(IM_U8("攻撃の接触を観測###Observed attack made contact"), &value_.attackMadeContact);
+    ImGui::SliderFloat(IM_U8("攻撃頻度###Attack Frequency"), &value_.attackFrequency, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("弱攻撃の割合###Weak Attack Rate"), &value_.weakAttackRate, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("強攻撃の割合###Heavy Attack Rate"), &value_.heavyAttackRate, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("ガード頻度###Guard Frequency"), &value_.guardFrequency, 0.0f, 1.0f);
+    ImGui::SliderFloat(IM_U8("回避頻度###Dodge Frequency"), &value_.dodgeFrequency, 0.0f, 1.0f);
+    ImGui::DragFloat(IM_U8("攻撃開始からの経過時間###Attack Age"), &value_.attackAge, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("命中までの時間###Time Until Hit"), &value_.timeUntilHit, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("ガードの維持時間###Guard Hold Time"), &value_.guardHoldTime, 0.05f, 0.0f, 10.0f);
+    ImGui::InputInt(IM_U8("同じ行動の回数###Same Action Count"), &value_.sameActionCount);
+    ImGui::InputInt(IM_U8("連続回避回数###Consecutive Dodges"), &value_.consecutiveDodges);
     const char* DIRECTIONS[] = { "NONE", "LEFT", "RIGHT", "BACK", "FORWARD" };
     int direction_ = static_cast<int>(value_.dodgeDirection);
-    if (ImGui::Combo("Observed Dodge Direction", &direction_, DIRECTIONS, 5))
+    if (ImGui::Combo(IM_U8("観測した回避方向###Observed Dodge Direction"), &direction_, DIRECTIONS, 5))
     {
         value_.dodgeDirection = static_cast<ObservedDodgeDirection>(direction_);
     }

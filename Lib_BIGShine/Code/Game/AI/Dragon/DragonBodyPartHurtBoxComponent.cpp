@@ -117,7 +117,7 @@ void DragonBodyPartHurtBoxComponent::Gui()
 
     int bodyPartIndex_ = static_cast<int>(bodyPart);
     if (ImGui::Combo(
-        "Body Part",
+        IM_U8("部位###Body Part"),
         &bodyPartIndex_,
         bodyPartNames_,
         IM_ARRAYSIZE(bodyPartNames_)))
@@ -131,7 +131,7 @@ void DragonBodyPartHurtBoxComponent::Gui()
         combatOwnerObjectName.c_str(),
         sizeof(ownerNameBuffer_));
     if (ImGui::InputText(
-        "Combat Owner",
+        IM_U8("戦闘上の所有オブジェクト###Combat Owner"),
         ownerNameBuffer_,
         sizeof(ownerNameBuffer_)))
     {

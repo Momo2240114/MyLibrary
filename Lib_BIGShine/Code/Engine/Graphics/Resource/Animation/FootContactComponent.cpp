@@ -178,18 +178,18 @@ void FootContactComponent::LateUpdate(float deltaTime_)
 
 void FootContactComponent::Gui()
 {
-    if (ImGui::Checkbox("Foot Contact Enabled", &contactEnabled))
+    if (ImGui::Checkbox(IM_U8("足の接触判定を有効化###Foot Contact Enabled"), &contactEnabled))
     {
         for (auto& foot_ : feet)
         {
             foot_.hasSample = false;
         }
     }
-    ImGui::DragFloat("Contact Distance", &contactDistance, 0.01f, 0.0f, 5.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Release Distance", &releaseDistance, 0.01f, 0.0f, 5.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("接触とみなす距離###Contact Distance"), &contactDistance, 0.01f, 0.0f, 5.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("離れたとみなす距離###Release Distance"), &releaseDistance, 0.01f, 0.0f, 5.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
     releaseDistance = (std::max)(contactDistance, releaseDistance);
-    ImGui::DragFloat("Minimum Impact Speed", &minimumImpactSpeed, 0.05f, 0.0f, 100.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
-    ImGui::DragFloat("Effect Cooldown (s)", &effectCooldown, 0.01f, 0.0f, 5.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("エフェクトを出す最小接触速度###Minimum Impact Speed"), &minimumImpactSpeed, 0.05f, 0.0f, 100.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+    ImGui::DragFloat(IM_U8("エフェクトの再発生間隔（秒）###Effect Cooldown (s)"), &effectCooldown, 0.01f, 0.0f, 5.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
 
     if (ImGui::Button("Add Foot"))
     {
@@ -203,16 +203,16 @@ void FootContactComponent::Gui()
         bool remove_ = false;
         if (ImGui::TreeNode("Foot", "%s", label_))
         {
-            if (ImGui::Checkbox("Enabled", &foot_.enabled))
+            if (ImGui::Checkbox(IM_U8("有効###Enabled"), &foot_.enabled))
             {
                 foot_.hasSample = false;
             }
-            if (ImGui::InputText("Bone Name", &foot_.boneName))
+            if (ImGui::InputText(IM_U8("ボーン名###Bone Name"), &foot_.boneName))
             {
                 foot_.hasSample = false;
             }
-            ImGui::InputText("Particle Effect", &foot_.particleEffect);
-            ImGui::DragFloat("Effect Scale", &foot_.effectScale, 0.05f, 0.01f, 20.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+            ImGui::InputText(IM_U8("パーティクルエフェクト###Particle Effect"), &foot_.particleEffect);
+            ImGui::DragFloat(IM_U8("エフェクトの拡大率###Effect Scale"), &foot_.effectScale, 0.05f, 0.01f, 20.0f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
             ImGui::Text("Bone: %s | Contact: %s", foot_.boneFound ? "Found" : "Unavailable", foot_.grounded ? "Grounded" : "Airborne");
             ImGui::Text("Y Speed: %.2f | Last Impact: %.2f | Effects: %u", foot_.velocityY, foot_.lastImpactSpeed, foot_.effectCount);
             remove_ = ImGui::Button("Remove Foot");

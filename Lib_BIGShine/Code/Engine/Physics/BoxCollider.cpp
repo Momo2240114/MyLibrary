@@ -14,8 +14,8 @@ void BoxCollider::Start()
 
 void BoxCollider::Gui() {
     ColliderComponent::Gui();
-    ImGui::Checkbox("UsedNaviMeshSystemFlg", &usedNaviMeshSystemFlg);
-    ImGui::DragFloat3("halfSize", &halfSize.x, 0.01f);
+    ImGui::Checkbox(IM_U8("ナビメッシュに使用###UsedNaviMeshSystemFlg"), &usedNaviMeshSystemFlg);
+    ImGui::DragFloat3(IM_U8("半分の大きさ###halfSize"), &halfSize.x, 0.01f);
 }
 
 // BoxCollider::Update の例

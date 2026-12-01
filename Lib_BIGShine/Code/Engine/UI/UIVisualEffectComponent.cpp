@@ -297,7 +297,7 @@ void UIVisualEffectComponent::Gui()
         LoadPreset(preset);
         Play(true);
     }
-    ImGui::Checkbox("Play On Start",&playOnStart);
+    ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
     if (ImGui::TreeNode("Mask Texture (MeshVFX Asset Slot)"))
     {
         if (UIPresentationPresets::DrawTexture(settings,"MaskTexture","Dissolve / Burn Mask"))
@@ -307,17 +307,17 @@ void UIVisualEffectComponent::Gui()
         auto scale_ = parameters.maskScale;
         auto offset_ = parameters.maskOffset;
         bool invert_ = parameters.maskInvert;
-        if (ImGui::DragFloat2("Mask Scale",&scale_.x,.01f,.01f,100))
+        if (ImGui::DragFloat2(IM_U8("マスクの拡大率###Mask Scale"),&scale_.x,.01f,.01f,100))
         {
             settings["MaskScale"] = {scale_.x,scale_.y};
             Normalize();
         }
-        if (ImGui::DragFloat2("Mask Offset",&offset_.x,.01f,-100,100))
+        if (ImGui::DragFloat2(IM_U8("マスクの位置補正###Mask Offset"),&offset_.x,.01f,-100,100))
         {
             settings["MaskOffset"] = {offset_.x,offset_.y};
             Normalize();
         }
-        if (ImGui::Checkbox("Invert Mask",&invert_))
+        if (ImGui::Checkbox(IM_U8("マスクを反転###Invert Mask"),&invert_))
         {
             settings["MaskInvert"] = invert_;
             Normalize();
@@ -365,7 +365,7 @@ void UIVisualEffectComponent::Gui()
         number_("ShadowSoftness",2,0,16);
         color_("ShadowColor",parameters.shadowColor);
         auto offset_ = parameters.shadowOffset;
-        if (ImGui::DragFloat2("Shadow Offset",&offset_.x,0.1f,-64,64))
+        if (ImGui::DragFloat2(IM_U8("影の位置補正###Shadow Offset"),&offset_.x,0.1f,-64,64))
         {
             settings["ShadowOffset"] = {offset_.x,offset_.y};
             Normalize();
@@ -389,7 +389,7 @@ void UIVisualEffectComponent::Gui()
         number_("NoiseScale",12,1,80);
         color_("BurnColor",parameters.burnColor);
         auto scroll_ = parameters.uvScroll;
-        if (ImGui::DragFloat2("UV Scroll",&scroll_.x,0.01f,-5,5))
+        if (ImGui::DragFloat2(IM_U8("UVスクロール速度###UV Scroll"),&scroll_.x,0.01f,-5,5))
         {
             settings["UVScroll"] = {scroll_.x,scroll_.y};
             Normalize();
@@ -419,7 +419,7 @@ void UIVisualEffectComponent::Gui()
     number_("Speed",1,0.05f,10);
     number_("Easing",3,0,5);
     float progress_ = progress;
-    if (ImGui::SliderFloat("Effect Progress",&progress_,0,1))
+    if (ImGui::SliderFloat(IM_U8("エフェクトの進行度###Effect Progress"),&progress_,0,1))
     {
         SetProgress(progress_);
     }
@@ -437,7 +437,7 @@ void UIVisualEffectComponent::Gui()
     {
         Stop();
     }
-    ImGui::InputText("Save Name",&saveName);
+    ImGui::InputText(IM_U8("保存名###Save Name"),&saveName);
     if (ImGui::Button("Save Effect Preset"))
     {
         if (!saveName.empty())

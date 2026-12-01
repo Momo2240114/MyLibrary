@@ -9,9 +9,9 @@ void CylinderCollider::Gui()
     ColliderComponent::Gui();
 
     bool changed_ = false;
-    changed_ |= ImGui::DragFloat("Radius", &radius, 0.01f, 0.01f, 1000.0f);
-    changed_ |= ImGui::DragFloat("Half Height", &halfHeight, 0.01f, 0.01f, 1000.0f);
-    changed_ |= ImGui::SliderInt("Segments", &segments, 6, 64);
+    changed_ |= ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.01f, 0.01f, 1000.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &halfHeight, 0.01f, 0.01f, 1000.0f);
+    changed_ |= ImGui::SliderInt(IM_U8("分割数###Segments"), &segments, 6, 64);
     if (changed_)
     {
         RecreatePhysXActor();

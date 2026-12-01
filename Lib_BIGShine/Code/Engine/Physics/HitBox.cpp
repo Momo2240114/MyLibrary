@@ -351,7 +351,7 @@ void HitBox::Gui()
     // 攻撃判定のDamage、HitStop、VFX、SE、CameraShake、Action名、Blackboard参照先をEditorで調整する。
     CapsuleCollider::Gui();
     ImGui::SeparatorText("Attack");
-    ImGui::DragFloat("Sector Range (0 = disabled)", &sectorRange, 0.1f, 0.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("扇形の最大距離（0で無効）###Sector Range (0 = disabled)"), &sectorRange, 0.1f, 0.0f, 100.0f);
     sectorRange = (std::max)(0.0f, sectorRange);
     ImGui::DragFloat(IM_U8("扇形の最小距離###Sector Min Range"), &sectorMinRange, 0.1f, 0.0f, sectorRange);
     sectorMinRange = std::clamp(sectorMinRange, 0.0f, sectorRange);

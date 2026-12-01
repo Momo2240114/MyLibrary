@@ -6,7 +6,7 @@
 //
 //void SpinComponent::Gui()
 //{
-//	ImGui::DragFloat3("SpinVec", &SpinVec.x);
+//	ImGui::DragFloat3(IM_U8("回転ベクトル###SpinVec"), &SpinVec.x);
 //}
 //
 //void SpinComponent::Update(float et)

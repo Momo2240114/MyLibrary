@@ -9,6 +9,7 @@
 #include "Engine/Graphics/Resource/Animation/AnimationControllerComponent.h"
 #include "Engine/Graphics/Resource/Animation/AnimationGraphBridgeComponent.h"
 #include "Engine/GamePlay/Core/Component/BlackboardComponent.h"
+#include "Engine/GamePlay/Core/Component/CharacterMovementComponent.h"
 #include "Engine/Graphics/Particle/ParticleComponent.h"
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/GamePlay/System/TimeManager.h"
@@ -19,11 +20,16 @@
 #include "Game/GameMode/GameModeManager.h"
 #include "Engine/GamePlay/Transform/ModelAttachmentComponent.h"
 #include "Engine/Graphics/Resource/GlTFModel.h"
+#include <algorithm>
 #include <limits>
 #include <cmath>
 
 namespace
 {
+    constexpr std::array<float, 3> BERSERK_HP_THRESHOLDS{0.25f, 0.15f, 0.05f};
+    constexpr std::array<float, 3> BERSERK_BARRIER_VALUES{200.0f, 500.0f, 1000.0f};
+    constexpr float JUST_GUARD_BARRIER_DAMAGE = 50.0f;
+
     // 武器Trailと子HitBoxも本体の時計へ合わせ、姿勢だけ高速になるずれを防ぐ。
     void SetHierarchyPlaybackRate(const std::shared_ptr<GameObject>& object_, float rate_)
     {
@@ -465,6 +471,7 @@ void HumanBossAIComponent::ResetBerserk()
     berserkPending.fill(false);
     berserkUsed.fill(false);
     berserkStage = -1;
+    berserkBarrier = 0.0f;
     berserkStartedCount = 0;
     berserkAttackInFlight = false;
     berserkStunned = false;
@@ -472,33 +479,30 @@ void HumanBossAIComponent::ResetBerserk()
     finishRequested = false;
     berserkTimer = 0.0f;
     berserkFailureTime = 0.0f;
+    playerCounterProtectionTimer = 0.0f;
+    playerCounterStarted = false;
     berserkStartReason = "Waiting for HP threshold";
 }
 
 float HumanBossAIComponent::ConstrainBattleDamage(float damage_)
 {
     BS_PROFILE_SCOPE("HumanBossAIComponent::ConstrainBattleDamage");
+    // HitBoxを経由しない直接ダメージも、暴走中はHPへ通さない。
+    if (finishRequested || (IsBerserkInvulnerable() && damage_ > 0.0f))
+    {
+        return 0.0f;
+    }
     const auto owner_ = GetGameObject();
     const auto health_ = owner_ ? owner_->GetComponent<HealthComponent>() : nullptr;
     if (!health_ || health_->GetMaxHealth() <= 0.0f || !CanRunBerserkBattle())
     {
         return damage_;
     }
-    if (finishRequested)
-    {
-        return 0.0f;
-    }
-    // HitBoxを経由しない直接ダメージも遮断する。0の呼び出しでは実HPからの閾値確認を維持する。
-    if (IsBerserkInvulnerable() && damage_ > 0.0f)
-    {
-        return 0.0f;
-    }
-    constexpr float THRESHOLDS[] = {0.25f,0.10f,0.05f};
     const float rate_ = (health_->GetCurrentHealth()-(std::max)(damage_,0.0f)) / health_->GetMaxHealth();
     // 大ダメージでも通過した閾値を記録する。5％到達時は未実行の下位予約を統合する。
     for (int index_ = 0; index_ < 3; ++index_)
     {
-        if (rate_ <= THRESHOLDS[index_] && !berserkUsed[index_])
+        if (rate_ <= BERSERK_HP_THRESHOLDS[index_] && !berserkUsed[index_])
         {
             berserkPending[index_] = true;
         }
@@ -604,7 +608,7 @@ bool HumanBossAIComponent::TryStartBerserk()
     }
     if (next_ < 0)
     {
-        berserkStartReason = "Waiting for an unused HP threshold (25 / 10 / 5%)";
+        berserkStartReason = "Waiting for an unused HP threshold";
         return false;
     }
     // IsActiveの終了待ちは行わない。通常Skillが長いコンボや通知待ちでも確実に開始できるよう、
@@ -613,6 +617,7 @@ bool HumanBossAIComponent::TryStartBerserk()
     StopBloodEye();
     hitTimer = 0.0f;
     berserkStage = next_;
+    berserkBarrier = BERSERK_BARRIER_VALUES[next_];
     berserkUsed[next_] = true;
     berserkPending[next_] = false;
     berserkStartedCount = 0;
@@ -666,7 +671,7 @@ bool HumanBossAIComponent::UpdateBerserk(float deltaTime_)
             return true;
         }
         berserkTimer -= deltaTime_;
-        if (berserkTimer > 0.0f)
+        if (berserkTimer > 0.0f || playerCounterProtectionTimer > 0.0f)
         {
             return true;
         }
@@ -684,6 +689,17 @@ bool HumanBossAIComponent::UpdateBerserk(float deltaTime_)
         return true;
     }
     executor_->UpdateHitProtection(deltaTime_);
+    if (playerCounterProtectionTimer > 0.0f)
+    {
+        // 回避で抜けた連撃を閉じ、次の行動と残った踏み込みを追撃の終了まで止める。
+        FinishBerserkAttack();
+        if (const auto movement_ = owner_->GetComponent<CharacterMovementComponent>())
+        {
+            movement_->ClearRootMotionDelta();
+            movement_->StopHorizontalMovementImmediately();
+        }
+        return true;
+    }
     if (berserkAttackInFlight)
     {
         executor_->Tick(deltaTime_);
@@ -799,14 +815,51 @@ void HumanBossAIComponent::FinishBerserkAttack()
         executor_->Stop();
     }
     currentAction = -1;
-    if (berserkStartedCount >= berserkAttackCounts[berserkStage])
+    // 最後の連撃でも、ジャスト防御で得た追撃猶予を消化してからダウンを判定する。
+    berserkTimer = berserkStartedCount >= berserkAttackCounts[berserkStage]
+        ? 0.0f : berserkActionGap * berserkSpeeds[berserkStage];
+}
+
+float HumanBossAIComponent::NotifyBerserkJustGuard()
+{
+    const float remainingRate_ = HandleBerserkBarrierHit(JUST_GUARD_BARRIER_DAMAGE);
+    OnBerserkJustGuarded();
+    return remainingRate_;
+}
+
+float HumanBossAIComponent::HandleBerserkBarrierHit(float barrierDamage_)
+{
+    if (!IsBerserkInvulnerable())
+    {
+        return -1.0f;
+    }
+    const auto owner_ = GetGameObject();
+    if (!owner_ || !owner_->manager || !owner_->transform)
+    {
+        return -1.0f;
+    }
+
+    berserkBarrier = (std::max)(0.0f, berserkBarrier - barrierDamage_);
+    auto center_ = owner_->transform->GetWorldPosition();
+    center_.y += 1.25f;
+    auto& effects_ = owner_->GetManager().GetEffectManager();
+    if (berserkBarrier == 0.0f)
     {
         EnterBerserkStun();
+        ParticleSpawnRequest request_;
+        request_.assetPath = "Data/Particle/HumanBossBerserkBarrierBreak.json";
+        request_.position = center_;
+        request_.lifeTime = 0.85f;
+        effects_.SpawnParticle(request_);
+        return 0.0f;
     }
-    else
-    {
-        berserkTimer = berserkActionGap*berserkSpeeds[berserkStage];
-    }
+
+    MeshVFXSpawnRequest request_;
+    request_.assetPath = "Data/VFX/HumanBossBerserkBarrierHit.json";
+    request_.position = center_;
+    request_.lifeTime = 0.20f;
+    effects_.SpawnMeshVFX(request_);
+    return berserkBarrier / BERSERK_BARRIER_VALUES[berserkStage];
 }
 
 void HumanBossAIComponent::OnBerserkJustGuarded()
@@ -818,10 +871,6 @@ void HumanBossAIComponent::OnBerserkJustGuarded()
     }
     // 最初の通知で受付を閉じてからSkillのSequenceと全所有HitBoxを終了し、再入を防ぐ。
     FinishBerserkAttack();
-    if (berserkStunned)
-    {
-        return;
-    }
     berserkTimer = berserkParryDelay*berserkSpeeds[berserkStage];
     if (const auto owner_ = GetGameObject())
     {
@@ -841,9 +890,11 @@ void HumanBossAIComponent::EnterBerserkStun()
         return;
     }
     berserkStunned = true;
+    berserkBarrier = 0.0f;
     berserkAttackInFlight = false;
     // スタンへの遷移と同時に無敵表示を消し、有効な反撃時間を視覚的にも区別する。
     StopBerserkAura();
+    RestoreBerserkEntrance();
     berserkTimer = berserkStunDurations[berserkStage];
     SetHierarchyPlaybackRate(owner_,1.0f);
     // ダメージは受けるが、被弾遷移でスタン姿勢や待ち状態を上書きしない。
@@ -891,7 +942,8 @@ void HumanBossAIComponent::DrawBerserkGui()
     for (int index_ = 0; index_ < 3; ++index_)
     {
         ImGui::PushID(index_);
-        ImGui::Text("HP %s / queued %d / used %d",index_==0?"25%":index_==1?"10%":"5%",berserkPending[index_],berserkUsed[index_]);
+        ImGui::Text("HP %.0f%% / barrier %.0f / queued %d / used %d",
+            BERSERK_HP_THRESHOLDS[index_] * 100.0f, BERSERK_BARRIER_VALUES[index_], berserkPending[index_], berserkUsed[index_]);
         ImGui::DragInt("AI actions",&berserkAttackCounts[index_],1,1,30);
         ImGui::DragFloat("Common timeline speed",&berserkSpeeds[index_],0.05f,1.0f,2.5f);
         ImGui::DragFloat("Stun seconds (final waits for hit)",&berserkStunDurations[index_],0.1f,0.5f,20.0f);
@@ -905,6 +957,10 @@ void HumanBossAIComponent::DrawBerserkGui()
     ImGui::DragFloat("Berserk entrance seconds",&berserkEntranceDuration,0.01f,0.2f,1.5f);
     ImGui::DragFloat("Berserk entrance blur",&berserkEntranceBlur,0.001f,0.0f,0.08f);
     ImGui::Text("Invulnerable: %s / aura: %s",IsBerserkInvulnerable()?"YES":"NO",berserkAuraEffect.expired()?"MISSING":"ACTIVE");
+    if (IsBerserkInvulnerable())
+    {
+        ImGui::Text("Barrier remaining: %.1f", berserkBarrier);
+    }
     ImGui::TextWrapped("Entrance status: %s",berserkStartReason.c_str());
     ImGui::Text("LateUpdate: %s / entrance remaining: %.2f",ShouldLateUpdate()?"ON":"OFF",berserkEntranceRemaining);
     if (const auto owner_ = GetGameObject(); owner_ && owner_->manager)

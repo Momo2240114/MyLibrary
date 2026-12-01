@@ -21,6 +21,6 @@ void DiamondTransition::Gui(TransitionParameters& parameters_)
     BS_PROFILE_SCOPE("DiamondTransition::Gui");
     DrawEdges(parameters_);
     DrawDirection(parameters_);
-    ImGui::SliderFloat2("Center Position",&parameters_.centerPosition.x,0,1);
+    ImGui::SliderFloat2(IM_U8("中心位置###Center Position"),&parameters_.centerPosition.x,0,1);
     DrawShapeMask(parameters_);
 }

@@ -91,11 +91,12 @@
                     1.0
                 ],
                 "FontPath": "Data/Font/NotoSansJP-Bold.otf",
-                "FontSize": 22.0,
+                "FontSize": 19.0,
                 "FontStrokeWidth": 0.0,
                 "HorizontalAlign": "LEFT",
                 "MaxWidth": 254.0,
                 "Padding": 3.0,
+                "SingleLine": true,
                 "Text": "カウンター",
                 "Version": 1,
                 "VerticalAlign": "CENTER"
@@ -131,7 +132,15 @@
                         2.0
                     ],
                     "ShadowOpacity": 0.8,
-                    "ShadowSoftness": 1.5
+                    "ShadowSoftness": 1.5,
+                    "GlowColor": [
+                        1.0,
+                        0.66,
+                        0.35,
+                        1.0
+                    ],
+                    "GlowIntensity": 0.23,
+                    "GlowRadius": 2.8
                 }
             },
             "Enabled": true,

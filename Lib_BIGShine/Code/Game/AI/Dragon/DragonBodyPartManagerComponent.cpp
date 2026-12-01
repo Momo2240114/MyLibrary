@@ -521,37 +521,37 @@ void DragonBodyPartManagerComponent::Gui()
     ResolveHealthComponent();
 
     ImGui::Text("Health Component: %s", health ? "Ready" : "None");
-    ImGui::Checkbox("Debug Log", &debugLogEnabled);
-    ImGui::Checkbox("Damage Reaction", &reactionEnabled);
-    ImGui::DragFloat("Reaction Cooldown", &reactionCooldownTime, 0.1f, 0.0f, 30.0f);
+    ImGui::Checkbox(IM_U8("デバッグログを表示###Debug Log"), &debugLogEnabled);
+    ImGui::Checkbox(IM_U8("被弾反応の方式###Damage Reaction"), &reactionEnabled);
+    ImGui::DragFloat(IM_U8("反応のクールダウン###Reaction Cooldown"), &reactionCooldownTime, 0.1f, 0.0f, 30.0f);
     ImGui::Text("Reaction Cooldown Timer: %.2f", reactionCooldownTimer);
     char reactionActionBuffer_[128]{};
     strncpy_s(reactionActionBuffer_, reactionActionName.c_str(), sizeof(reactionActionBuffer_));
-    if (ImGui::InputText("Reaction Action", reactionActionBuffer_, sizeof(reactionActionBuffer_)))
+    if (ImGui::InputText(IM_U8("被弾反応のアクション###Reaction Action"), reactionActionBuffer_, sizeof(reactionActionBuffer_)))
     {
         reactionActionName = reactionActionBuffer_;
     }
     char reductionCategoryBuffer_[128]{};
     strncpy_s(reductionCategoryBuffer_, damageReductionBlackboardCategory.c_str(), sizeof(reductionCategoryBuffer_));
-    if (ImGui::InputText("Damage Reduction Category", reductionCategoryBuffer_, sizeof(reductionCategoryBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージ軽減のカテゴリ###Damage Reduction Category"), reductionCategoryBuffer_, sizeof(reductionCategoryBuffer_)))
     {
         damageReductionBlackboardCategory = reductionCategoryBuffer_;
     }
     char reductionActiveKeyBuffer_[128]{};
     strncpy_s(reductionActiveKeyBuffer_, damageReductionActiveKey.c_str(), sizeof(reductionActiveKeyBuffer_));
-    if (ImGui::InputText("Damage Reduction Active Key", reductionActiveKeyBuffer_, sizeof(reductionActiveKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージ軽減の有効状態キー###Damage Reduction Active Key"), reductionActiveKeyBuffer_, sizeof(reductionActiveKeyBuffer_)))
     {
         damageReductionActiveKey = reductionActiveKeyBuffer_;
     }
     char reductionRateKeyBuffer_[128]{};
     strncpy_s(reductionRateKeyBuffer_, damageReductionRateKey.c_str(), sizeof(reductionRateKeyBuffer_));
-    if (ImGui::InputText("Damage Reduction Rate Key", reductionRateKeyBuffer_, sizeof(reductionRateKeyBuffer_)))
+    if (ImGui::InputText(IM_U8("ダメージ軽減率のキー###Damage Reduction Rate Key"), reductionRateKeyBuffer_, sizeof(reductionRateKeyBuffer_)))
     {
         damageReductionRateKey = reductionRateKeyBuffer_;
     }
     char commonBrokenActionBuffer_[128]{};
     strncpy_s(commonBrokenActionBuffer_, commonBrokenActionName.c_str(), sizeof(commonBrokenActionBuffer_));
-    if (ImGui::InputText("Common Broken Action", commonBrokenActionBuffer_, sizeof(commonBrokenActionBuffer_)))
+    if (ImGui::InputText(IM_U8("部位破壊時の共通アクション###Common Broken Action"), commonBrokenActionBuffer_, sizeof(commonBrokenActionBuffer_)))
     {
         commonBrokenActionName = commonBrokenActionBuffer_;
     }
@@ -642,23 +642,23 @@ void DragonBodyPartManagerComponent::Gui()
                 status_.currentStagger,
                 status_.currentMaxStagger,
                 ImVec4(0.95f, 0.64f, 0.18f, 1.0f));
-            ImGui::DragFloat("Max Durability", &status_.maxDurability, 1.0f, 1.0f, 99999.0f);
+            ImGui::DragFloat(IM_U8("最大耐久値###Max Durability"), &status_.maxDurability, 1.0f, 1.0f, 99999.0f);
             status_.currentDurability = (std::clamp)(
                 status_.currentDurability,
                 0.0f,
                 status_.maxDurability);
-            ImGui::DragFloat("Current Durability", &status_.currentDurability, 1.0f, 0.0f, status_.maxDurability);
-            ImGui::DragFloat("Health Damage Rate", &status_.healthDamageRate, 0.05f, 0.0f, 10.0f);
-            ImGui::DragFloat("Broken Health Rate", &status_.brokenHealthDamageRate, 0.05f, 0.0f, 10.0f);
-            ImGui::DragFloat("Durability Damage Rate", &status_.durabilityDamageRate, 0.05f, 0.0f, 10.0f);
-            ImGui::DragFloat("Base Max Stagger", &status_.baseMaxStagger, 1.0f, 0.0f, 99999.0f);
-            ImGui::DragFloat("Current Max Stagger", &status_.currentMaxStagger, 1.0f, 0.0f, 99999.0f);
-            ImGui::DragFloat("Current Stagger", &status_.currentStagger, 1.0f, 0.0f, 99999.0f);
-            ImGui::DragFloat("Stagger Damage Rate", &status_.staggerDamageRate, 0.05f, 0.0f, 10.0f);
-            ImGui::DragFloat("Stagger Recovery Base Multiplier", &status_.staggerRecoveryBaseMultiplier, 0.01f, 1.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("現在の耐久値###Current Durability"), &status_.currentDurability, 1.0f, 0.0f, status_.maxDurability);
+            ImGui::DragFloat(IM_U8("本体へのダメージ倍率###Health Damage Rate"), &status_.healthDamageRate, 0.05f, 0.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("部位破壊後の本体ダメージ倍率###Broken Health Rate"), &status_.brokenHealthDamageRate, 0.05f, 0.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("耐久値へのダメージ倍率###Durability Damage Rate"), &status_.durabilityDamageRate, 0.05f, 0.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("ひるみ蓄積上限の基準値###Base Max Stagger"), &status_.baseMaxStagger, 1.0f, 0.0f, 99999.0f);
+            ImGui::DragFloat(IM_U8("現在のひるみ蓄積上限###Current Max Stagger"), &status_.currentMaxStagger, 1.0f, 0.0f, 99999.0f);
+            ImGui::DragFloat(IM_U8("現在のひるみ蓄積値###Current Stagger"), &status_.currentStagger, 1.0f, 0.0f, 99999.0f);
+            ImGui::DragFloat(IM_U8("ひるみ蓄積の倍率###Stagger Damage Rate"), &status_.staggerDamageRate, 0.05f, 0.0f, 10.0f);
+            ImGui::DragFloat(IM_U8("ひるみ回復の基礎倍率###Stagger Recovery Base Multiplier"), &status_.staggerRecoveryBaseMultiplier, 0.01f, 1.0f, 10.0f);
             char brokenActionBuffer_[128]{};
             strncpy_s(brokenActionBuffer_, status_.brokenActionName.c_str(), sizeof(brokenActionBuffer_));
-            if (ImGui::InputText("Broken Action", brokenActionBuffer_, sizeof(brokenActionBuffer_)))
+            if (ImGui::InputText(IM_U8("部位破壊時のアクション###Broken Action"), brokenActionBuffer_, sizeof(brokenActionBuffer_)))
             {
                 status_.brokenActionName = brokenActionBuffer_;
             }

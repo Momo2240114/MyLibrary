@@ -397,9 +397,9 @@ void DragonAIComponent::Gui()
     {
         BS_PROFILE_SCOPE("DragonAI GUI::Status");
 
-        ImGui::Checkbox("Auto Decision", &autoDecisionEnabled);
+        ImGui::Checkbox(IM_U8("自動で行動を選択###Auto Decision"), &autoDecisionEnabled);
         ImGui::SameLine();
-        ImGui::Checkbox("Behavior Graph", &behaviorGraphEnabled);
+        ImGui::Checkbox(IM_U8("行動グラフ###Behavior Graph"), &behaviorGraphEnabled);
         ImGui::SameLine();
         ImGui::TextDisabled("Weighted is Debug/Fallback");
 
@@ -468,7 +468,7 @@ void DragonAIComponent::Gui()
         ImGui::SeparatorText("Action Test");
         int debugActionIndex_ = static_cast<int>(debugAction);
         ImGui::SetNextItemWidth(240.0f);
-        if (ImGui::BeginCombo("Selected Action", GetDragonActionName(debugAction)))
+        if (ImGui::BeginCombo(IM_U8("選択したアクション###Selected Action"), GetDragonActionName(debugAction)))
         {
             for (int actionIndex_ = 0; actionIndex_ < DRAGON_ACTION_COUNT; ++actionIndex_)
             {
@@ -557,51 +557,51 @@ void DragonAIComponent::Gui()
     {
         BS_PROFILE_SCOPE("DragonAI GUI::Tuning");
 
-        ImGui::InputText("Player Object", &playerObjectName);
-        ImGui::InputText("Action Category", &actionCategory);
-        ImGui::InputText("Blackboard Category", &blackboardCategory);
-        ImGui::Checkbox("Use Debug HP Rate", &useDebugHpRate);
-        ImGui::DragFloat("Debug HP Rate", &debugHpRate, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Weighted Debug Interval", &decisionInterval, 0.01f, 0.0f, 5.0f);
-        ImGui::DragFloat("Graph Tick Interval", &behaviorGraphTickInterval, 0.01f, 0.01f, 2.0f);
-        ImGui::DragFloat("Front Angle", &frontAngleDegrees, 0.5f, 1.0f, 180.0f);
-        ImGui::DragFloat("Side Angle", &sideAngleDegrees, 0.5f, 1.0f, 180.0f);
-        ImGui::DragFloat("Under Body Distance", &underBodyDistance, 0.1f, 0.0f, 30.0f);
-        ImGui::DragFloat("Bite Distance", &biteDistance, 0.1f, 0.0f, 50.0f);
-        ImGui::DragFloat("Approach End Distance", &approachEndDistance, 0.1f, 0.0f, 50.0f);
-        ImGui::DragFloat("Medium Distance", &mediumDistance, 0.1f, 0.0f, 80.0f);
-        ImGui::DragFloat("Far Distance", &farDistance, 0.1f, 0.0f, 120.0f);
-        ImGui::DragFloat("TakeOff Back Speed", &takeOffBackSpeed, 0.1f, 0.0f, 40.0f);
-        ImGui::DragFloat("Ground Move Turn Speed", &groundMoveTurnSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Air Forward Speed", &airForwardSpeed, 0.1f, 0.0f, 40.0f);
-        ImGui::DragFloat("Air Attack Back Speed", &airAttackBackSpeed, 0.1f, 0.0f, 40.0f);
-        ImGui::DragFloat("Air Turn Speed", &airTurnSpeed, 1.0f, 0.0f, 360.0f);
-        ImGui::DragFloat("Air Hover Height", &airHoverHeight, 0.1f, 0.0f, 80.0f);
-        ImGui::DragFloat("Air Hover Adjust Speed", &airHoverAdjustSpeed, 0.1f, 0.0f, 80.0f);
-        ImGui::DragFloat("Air Landing Start Height", &airLandingAnimationStartHeight, 0.01f, 0.0f, 10.0f);
-        ImGui::DragFloat("Air Landing Descend Speed", &airLandingDescendSpeed, 0.1f, 0.0f, 80.0f);
-        ImGui::DragFloat("Air Hover Height Tolerance", &airHoverHeightTolerance, 0.01f, 0.0f, 5.0f);
-        ImGui::DragInt("Max Air Attack Count", &maxAirAttackCount, 1.0f, 0, 5);
-        ImGui::DragFloat("First Ultimate HP Rate", &firstUltimateHpRate, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Second Ultimate HP Rate", &secondUltimateHpRate, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Ultimate Damage Rate", &ultimateDamageRate, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Turn Speed", &turnSpeed, 0.1f, 0.0f, 30.0f);
-        ImGui::DragFloat("Walk Speed", &walkSpeed, 0.1f, 0.0f, 30.0f);
-        ImGui::DragFloat("Run Speed", &runSpeed, 0.1f, 0.0f, 60.0f);
-        ImGui::DragFloat("Animation Blend", &animationBlendDuration, 0.01f, 0.0f, 2.0f);
-        ImGui::Checkbox("Limit Turn RootMotion", &limitTurnRootMotion);
-        ImGui::DragFloat("Turn RootMotion Padding", &turnRootMotionLimitPaddingDegrees, 0.1f, 0.0f, 30.0f);
-        ImGui::DragFloat("Spin Tail Rotation Degrees", &spinTailRotationDegrees, 1.0f, 0.0f, 360.0f);
+        ImGui::InputText(IM_U8("プレイヤーオブジェクト###Player Object"), &playerObjectName);
+        ImGui::InputText(IM_U8("アクションのカテゴリ###Action Category"), &actionCategory);
+        ImGui::InputText(IM_U8("ブラックボードのカテゴリ###Blackboard Category"), &blackboardCategory);
+        ImGui::Checkbox(IM_U8("デバッグ用のHP割合を使用###Use Debug HP Rate"), &useDebugHpRate);
+        ImGui::DragFloat(IM_U8("デバッグ用HP割合###Debug HP Rate"), &debugHpRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("デバッグ時の重み付き選択間隔###Weighted Debug Interval"), &decisionInterval, 0.01f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("行動グラフの更新間隔###Graph Tick Interval"), &behaviorGraphTickInterval, 0.01f, 0.01f, 2.0f);
+        ImGui::DragFloat(IM_U8("前方判定の角度###Front Angle"), &frontAngleDegrees, 0.5f, 1.0f, 180.0f);
+        ImGui::DragFloat(IM_U8("側面判定の角度###Side Angle"), &sideAngleDegrees, 0.5f, 1.0f, 180.0f);
+        ImGui::DragFloat(IM_U8("胴体の下と判定する距離###Under Body Distance"), &underBodyDistance, 0.1f, 0.0f, 30.0f);
+        ImGui::DragFloat(IM_U8("かみつきの距離###Bite Distance"), &biteDistance, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat(IM_U8("接近を止める距離###Approach End Distance"), &approachEndDistance, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat(IM_U8("中距離判定の距離###Medium Distance"), &mediumDistance, 0.1f, 0.0f, 80.0f);
+        ImGui::DragFloat(IM_U8("遠距離判定の距離###Far Distance"), &farDistance, 0.1f, 0.0f, 120.0f);
+        ImGui::DragFloat(IM_U8("離陸時の後退速度###TakeOff Back Speed"), &takeOffBackSpeed, 0.1f, 0.0f, 40.0f);
+        ImGui::DragFloat(IM_U8("地上移動の旋回速度###Ground Move Turn Speed"), &groundMoveTurnSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat(IM_U8("空中での前進速度###Air Forward Speed"), &airForwardSpeed, 0.1f, 0.0f, 40.0f);
+        ImGui::DragFloat(IM_U8("空中攻撃中の後退速度###Air Attack Back Speed"), &airAttackBackSpeed, 0.1f, 0.0f, 40.0f);
+        ImGui::DragFloat(IM_U8("空中での旋回速度###Air Turn Speed"), &airTurnSpeed, 1.0f, 0.0f, 360.0f);
+        ImGui::DragFloat(IM_U8("空中で静止するときの高さ###Air Hover Height"), &airHoverHeight, 0.1f, 0.0f, 80.0f);
+        ImGui::DragFloat(IM_U8("空中で静止するときの高さ補正速度###Air Hover Adjust Speed"), &airHoverAdjustSpeed, 0.1f, 0.0f, 80.0f);
+        ImGui::DragFloat(IM_U8("着地動作を始める高さ###Air Landing Start Height"), &airLandingAnimationStartHeight, 0.01f, 0.0f, 10.0f);
+        ImGui::DragFloat(IM_U8("着地時の下降速度###Air Landing Descend Speed"), &airLandingDescendSpeed, 0.1f, 0.0f, 80.0f);
+        ImGui::DragFloat(IM_U8("空中静止の高さの許容差###Air Hover Height Tolerance"), &airHoverHeightTolerance, 0.01f, 0.0f, 5.0f);
+        ImGui::DragInt(IM_U8("空中攻撃の最大回数###Max Air Attack Count"), &maxAirAttackCount, 1.0f, 0, 5);
+        ImGui::DragFloat(IM_U8("1回目の大技を出すHP割合###First Ultimate HP Rate"), &firstUltimateHpRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("2回目の大技を出すHP割合###Second Ultimate HP Rate"), &secondUltimateHpRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("大技のダメージ倍率###Ultimate Damage Rate"), &ultimateDamageRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("旋回速度###Turn Speed"), &turnSpeed, 0.1f, 0.0f, 30.0f);
+        ImGui::DragFloat(IM_U8("歩行速度###Walk Speed"), &walkSpeed, 0.1f, 0.0f, 30.0f);
+        ImGui::DragFloat(IM_U8("走行速度###Run Speed"), &runSpeed, 0.1f, 0.0f, 60.0f);
+        ImGui::DragFloat(IM_U8("アニメーションのブレンド時間###Animation Blend"), &animationBlendDuration, 0.01f, 0.0f, 2.0f);
+        ImGui::Checkbox(IM_U8("旋回のルートモーションを制限###Limit Turn RootMotion"), &limitTurnRootMotion);
+        ImGui::DragFloat(IM_U8("旋回補正の余裕###Turn RootMotion Padding"), &turnRootMotionLimitPaddingDegrees, 0.1f, 0.0f, 30.0f);
+        ImGui::DragFloat(IM_U8("回転尻尾攻撃の角度（度）###Spin Tail Rotation Degrees"), &spinTailRotationDegrees, 1.0f, 0.0f, 360.0f);
         ImGui::SeparatorText("Monster Tactics");
-        ImGui::DragFloat("Cracked Aggression", &crackedAggressionMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Dark Leak Aggression", &darkLeakAggressionMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Collapse Aggression", &collapseAggressionMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Repeat Action Penalty", &repeatActionPenaltyRate, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Under Body Punish", &underBodyPunishMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Side Punish", &sidePunishMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Behind Punish", &behindPunishMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::DragFloat("Long Range Pressure", &longRangePressureMultiplier, 0.01f, 0.1f, 5.0f);
-        ImGui::Checkbox("Animation Graph Driven", &animationGraphDriven);
+        ImGui::DragFloat(IM_U8("亀裂段階の攻撃性###Cracked Aggression"), &crackedAggressionMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("闇漏出段階の攻撃性###Dark Leak Aggression"), &darkLeakAggressionMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("崩壊段階の攻撃性###Collapse Aggression"), &collapseAggressionMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("同じ行動を繰り返す際の減点###Repeat Action Penalty"), &repeatActionPenaltyRate, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("胴体下にいる相手への行動補正###Under Body Punish"), &underBodyPunishMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("側面にいる相手への行動補正###Side Punish"), &sidePunishMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("背後にいる相手への行動補正###Behind Punish"), &behindPunishMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloat(IM_U8("遠距離での攻撃頻度の補正###Long Range Pressure"), &longRangePressureMultiplier, 0.01f, 0.1f, 5.0f);
+        ImGui::Checkbox(IM_U8("アニメーショングラフで制御###Animation Graph Driven"), &animationGraphDriven);
     }
 
     if (ImGui::CollapsingHeader("Debug Action", ImGuiTreeNodeFlags_None))
@@ -676,14 +676,14 @@ void DragonAIComponent::Gui()
                 RequestAction(definition_.action);
             }
             ImGui::SameLine();
-            ImGui::InputText("Skill Name (optional)", &definition_.skillName);
-            ImGui::Checkbox("Timeout", &definition_.useActionTimeout);
-            ImGui::Checkbox("History", &definition_.useHistory);
-            ImGui::DragFloat("Base Weight", &definition_.selectionWeight, 0.05f, 0.0f, 100.0f);
-            ImGui::DragFloat("Cooldown", &definition_.cooldownTime, 0.25f, 0.0f, 300.0f);
+            ImGui::InputText(IM_U8("スキル名（任意）###Skill Name (optional)"), &definition_.skillName);
+            ImGui::Checkbox(IM_U8("タイムアウト###Timeout"), &definition_.useActionTimeout);
+            ImGui::Checkbox(IM_U8("行動履歴###History"), &definition_.useHistory);
+            ImGui::DragFloat(IM_U8("基本の重み###Base Weight"), &definition_.selectionWeight, 0.05f, 0.0f, 100.0f);
+            ImGui::DragFloat(IM_U8("クールダウン###Cooldown"), &definition_.cooldownTime, 0.25f, 0.0f, 300.0f);
             ImGui::SameLine();
             ImGui::SetNextItemWidth(80.0f);
-            ImGui::DragFloat("Sec", &definition_.actionTimeout, 0.05f, 0.0f, 30.0f);
+            ImGui::DragFloat(IM_U8("秒###Sec"), &definition_.actionTimeout, 0.05f, 0.0f, 30.0f);
             ImGui::PopID();
         }
     }
@@ -4396,12 +4396,12 @@ void DragonAIComponent::DrawHistoryDebug()
     {
         return;
     }
-    ImGui::Checkbox("Enable History", &historyEnabled);
-    ImGui::DragFloat("Recent Use Modifier", &repeatActionPenaltyRate, 0.01f, 0.0f, 1.0f);
-    ImGui::DragInt("History Recovery Count", &historyRecoveryCount, 1.0f, 1, 20);
-    ImGui::DragInt("History Starvation Count", &historyStarvationCount, 1.0f, 1, 30);
-    ImGui::DragFloat("History Max Bonus", &historyMaxBonus, 0.1f, 1.0f, 20.0f);
-    ImGui::DragFloat("Attack Cooldown Multiplier", &attackCooldownMultiplier, 0.25f, 0.0f, 10.0f);
+    ImGui::Checkbox(IM_U8("行動履歴を使う###Enable History"), &historyEnabled);
+    ImGui::DragFloat(IM_U8("直近で使った行動への補正###Recent Use Modifier"), &repeatActionPenaltyRate, 0.01f, 0.0f, 1.0f);
+    ImGui::DragInt(IM_U8("履歴補正を元に戻すまでの回数###History Recovery Count"), &historyRecoveryCount, 1.0f, 1, 20);
+    ImGui::DragInt(IM_U8("未使用ボーナスを加えるまでの回数###History Starvation Count"), &historyStarvationCount, 1.0f, 1, 30);
+    ImGui::DragFloat(IM_U8("履歴による最大ボーナス###History Max Bonus"), &historyMaxBonus, 0.1f, 1.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("攻撃クールダウンの倍率###Attack Cooldown Multiplier"), &attackCooldownMultiplier, 0.25f, 0.0f, 10.0f);
     ImGui::Text("Last selection candidates / order %d / previous %s", attackExecutionOrder, GetDragonActionName(lastExecutedAttack));
     if (!ImGui::BeginTable("ActionHistory", 7, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX))
     {

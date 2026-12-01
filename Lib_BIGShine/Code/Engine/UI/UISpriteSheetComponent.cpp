@@ -42,15 +42,15 @@ void UISpriteSheetComponent::Gui()
 
     bool changed_ = false;
     // SpriteSheetの分割数、表示Index、Atlas余白をEditorから調整する。
-    changed_ |= ImGui::DragInt("Column Count", &columnCount, 1.0f, 1, 256);
-    changed_ |= ImGui::DragInt("Row Count", &rowCount, 1.0f, 1, 256);
-    changed_ |= ImGui::DragInt("Column Index", &columnIndex, 1.0f, 0, 255);
-    changed_ |= ImGui::DragInt("Row Index", &rowIndex, 1.0f, 0, 255);
-    changed_ |= ImGui::DragFloat("Padding Left", &paddingLeft, 0.25f, 0.0f, 4096.0f);
-    changed_ |= ImGui::DragFloat("Padding Top", &paddingTop, 0.25f, 0.0f, 4096.0f);
-    changed_ |= ImGui::DragFloat("Padding Right", &paddingRight, 0.25f, 0.0f, 4096.0f);
-    changed_ |= ImGui::DragFloat("Padding Bottom", &paddingBottom, 0.25f, 0.0f, 4096.0f);
-    ImGui::Checkbox("Apply Every Frame", &applyEveryFrame);
+    changed_ |= ImGui::DragInt(IM_U8("列数###Column Count"), &columnCount, 1.0f, 1, 256);
+    changed_ |= ImGui::DragInt(IM_U8("行数###Row Count"), &rowCount, 1.0f, 1, 256);
+    changed_ |= ImGui::DragInt(IM_U8("列番号###Column Index"), &columnIndex, 1.0f, 0, 255);
+    changed_ |= ImGui::DragInt(IM_U8("行番号###Row Index"), &rowIndex, 1.0f, 0, 255);
+    changed_ |= ImGui::DragFloat(IM_U8("左の余白###Padding Left"), &paddingLeft, 0.25f, 0.0f, 4096.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("上の余白###Padding Top"), &paddingTop, 0.25f, 0.0f, 4096.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("右の余白###Padding Right"), &paddingRight, 0.25f, 0.0f, 4096.0f);
+    changed_ |= ImGui::DragFloat(IM_U8("下の余白###Padding Bottom"), &paddingBottom, 0.25f, 0.0f, 4096.0f);
+    ImGui::Checkbox(IM_U8("毎フレーム適用###Apply Every Frame"), &applyEveryFrame);
 
     if (changed_)
     {

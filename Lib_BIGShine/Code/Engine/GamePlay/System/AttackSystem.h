@@ -38,6 +38,7 @@ struct AttackHitEvent
     // Health、HitReaction、CameraShake などに渡す攻撃結果パラメータ。
     float damage = 0.0f;
     float appliedHealthDamage = 0.0f;
+    float barrierRemainingRate = -1.0f; // 負値は通常命中。バリア命中時は被弾直後の残存率。
     float attackerAttackPower = 0.0f;
     float damageRate = 1.0f;
     float fixedDamage = 0.0f;

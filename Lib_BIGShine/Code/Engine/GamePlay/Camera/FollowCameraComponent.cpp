@@ -70,19 +70,19 @@ void FollowCameraComponent::Gui()
     ImGui::Text("Camera Settings");
 
     // ピッチの制限設定（上下回転）
-    changed |= ImGui::SliderFloat("Pitch (Up/Down)", &cameraAngle.x, cameraMinPitch, cameraMaxPitch, "%.2f");
+    changed |= ImGui::SliderFloat(IM_U8("上下角###Pitch (Up/Down)"), &cameraAngle.x, cameraMinPitch, cameraMaxPitch, "%.2f");
     // ヨーの制限設定（左右回転）
-    changed |= ImGui::SliderFloat("Yaw (Left/Right)", &cameraAngle.y, -DirectX::XM_PI, DirectX::XM_PI, "%.2f");
+    changed |= ImGui::SliderFloat(IM_U8("左右角###Yaw (Left/Right)"), &cameraAngle.y, -DirectX::XM_PI, DirectX::XM_PI, "%.2f");
 
     // カメラの距離設定（ターゲットからの距離）
-    changed |= ImGui::SliderFloat("Camera Distance", &cameraDistance, 1.0f, 50.0f, "%.2f");
+    changed |= ImGui::SliderFloat(IM_U8("カメラ距離###Camera Distance"), &cameraDistance, 1.0f, 50.0f, "%.2f");
 
     // ピッチ速度、ヨー速度（カメラの回転速度）
-    changed |= ImGui::SliderFloat("Pitch Speed", &cameraPitchSpeed, 0.001f, 0.05f, "%.4f");
-    changed |= ImGui::SliderFloat("Yaw Speed", &cameraYawSpeed, 0.001f, 0.05f, "%.4f");
+    changed |= ImGui::SliderFloat(IM_U8("上下の回転速度###Pitch Speed"), &cameraPitchSpeed, 0.001f, 0.05f, "%.4f");
+    changed |= ImGui::SliderFloat(IM_U8("左右の回転速度###Yaw Speed"), &cameraYawSpeed, 0.001f, 0.05f, "%.4f");
 
     // カメラオフセット設定（ターゲットからの位置）
-    changed |= ImGui::SliderFloat("Camera Height Offset", &offset.y, 0.0f, 10.0f, "%.2f");
+    changed |= ImGui::SliderFloat(IM_U8("カメラの高さ補正###Camera Height Offset"), &offset.y, 0.0f, 10.0f, "%.2f");
 
     if (changed)
     {

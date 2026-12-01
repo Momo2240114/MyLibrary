@@ -70,28 +70,28 @@ void LightBlinkerComponent::RestartIntensityEasing()
 
 void LightBlinkerComponent::Gui()
 {
-    ImGui::Checkbox("Active", &active);
+    ImGui::Checkbox(IM_U8("有効###Active"), &active);
 
     if (ImGui::TreeNode("Intensity Settings")) {
-        if (ImGui::DragFloat("Base Intensity", &baseIntensity, 0.1f)) {
+        if (ImGui::DragFloat(IM_U8("基準の明るさ###Base Intensity"), &baseIntensity, 0.1f)) {
             if (!active)
             {
                 light->intensity = baseIntensity; // 非実行時は即反映
             }
         }
-        ImGui::DragFloat("Multiplier", &intensityMultiplier, 0.05f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("明るさの倍率###Multiplier"), &intensityMultiplier, 0.05f, 0.0f, 5.0f);
         ImGui::TreePop();
     }
 
     if (ImGui::TreeNode("Range Settings")) {
-        ImGui::Checkbox("Use Range Blink", &useRangeBlink);
-        if (ImGui::DragFloat("Base Range", &baseRange, 0.1f)) {
+        ImGui::Checkbox(IM_U8("照射範囲も変化させる###Use Range Blink"), &useRangeBlink);
+        if (ImGui::DragFloat(IM_U8("基準の照射範囲###Base Range"), &baseRange, 0.1f)) {
             if (!active)
             {
                 light->range = baseRange;
             }
         }
-        ImGui::DragFloat("Range Multiplier", &rangeMultiplier, 0.05f, 0.0f, 5.0f);
+        ImGui::DragFloat(IM_U8("照射範囲の倍率###Range Multiplier"), &rangeMultiplier, 0.05f, 0.0f, 5.0f);
         ImGui::TreePop();
     }
 
@@ -99,7 +99,7 @@ void LightBlinkerComponent::Gui()
 
     // 最小・最大速度をまとめて設定できるようにする
     float speeds[2] = { minSpeed, maxSpeed };
-    if (ImGui::DragFloat2("Speed Range (Min/Max)", speeds, 0.01f, 0.01f, 10.0f)) {
+    if (ImGui::DragFloat2(IM_U8("変化速度の最小・最大###Speed Range (Min/Max)"), speeds, 0.01f, 0.01f, 10.0f)) {
         minSpeed = speeds[0];
         maxSpeed = speeds[1];
 
@@ -114,7 +114,7 @@ void LightBlinkerComponent::Gui()
 
     const char* easingNames[] = { "None", "Lerp", "OutLerp", "OutQuint", "InExpo", "OutExpo" };
     int typeIdx = static_cast<int>(type);
-    if (ImGui::Combo("Easing Type", &typeIdx, easingNames, 6)) {
+    if (ImGui::Combo(IM_U8("イージングの種類###Easing Type"), &typeIdx, easingNames, 6)) {
         type = static_cast<EasingType>(typeIdx);
     }
 }
