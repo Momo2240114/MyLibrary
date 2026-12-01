@@ -59,7 +59,7 @@ void UISpriteSheetComponent::Gui()
         ApplySlice();
     }
 
-    if (ImGui::Button("Apply Slice"))
+    if (ImGui::Button(IM_U8("切り出し範囲を適用###Apply Slice")))
     {
         ResolveSpriteRenderer();
         NormalizeSettings();

@@ -112,7 +112,7 @@ void ModelMaterialComponent::Gui()
 {
     BS_PROFILE_SCOPE("ModelMaterialComponent::Gui");
     UpdateLoadState();
-    ImGui::TextUnformatted("Priority: part > target material > all materials > original model.");
+    ImGui::TextUnformatted(IM_U8("適用順はパーツ指定、対象マテリアル指定、全マテリアル指定、元モデルです。"));
     const auto owner_ = GetGameObject();
     const auto model_ = owner_ ? owner_->GetComponent<GltfModelCommponennt>() : nullptr;
 
@@ -210,15 +210,15 @@ void ModelMaterialComponent::Gui()
     ImGui::EndDisabled();
     if (!model_ || !model_->IsModelReady())
     {
-        ImGui::TextDisabled("Owner model is not ready.");
+        ImGui::TextDisabled(IM_U8("所有者のモデルが準備できていません。"));
     }
 
     ModelMaterial& material_ = selectedMeshIndex >= 0
         ? GetMeshMaterial(selectedMeshIndex) : GetMaterial(selectedMaterialIndex);
     // 単独マップは元モデルの係数に影響されず、各物性の値として直接使用する。
-    ImGui::TextDisabled("Separate maps use the selected channel directly; unset maps use the packed map.");
-    ImGui::TextDisabled("Base Color / Emissive: sRGB. Normal / AO / Metallic / Roughness: Linear.");
-    ImGui::TextDisabled("Channel settings apply to the assigned override texture. A without alpha usually reads 1.");
+    ImGui::TextDisabled(IM_U8("個別マップは指定したチャンネルを使います。未設定の場合はパック済みマップを使います。"));
+    ImGui::TextDisabled(IM_U8("ベース色と発光はsRGB、法線・AO・金属度・粗さはリニアで扱います。"));
+    ImGui::TextDisabled(IM_U8("チャンネル設定は上書きテクスチャに適用します。アルファがない場合、Aは通常1になります。"));
     // 結合マップと単独マップの各物性に、参照する成分を割り当てる。
     const auto drawChannel_ = [&](const char* label_, ModelMaterial::MaterialValue value_)
     {
@@ -252,15 +252,15 @@ void ModelMaterialComponent::Gui()
         }
         if (material_.HasTextureFailure(slot_))
         {
-            ImGui::TextDisabled("Texture load failed. Using fallback texture.");
+            ImGui::TextDisabled(IM_U8("テクスチャを読み込めなかったため、代替テクスチャを使用します。"));
         }
     }
-    if (ImGui::Button("Reload Textures"))
+    if (ImGui::Button(IM_U8("テクスチャを再読み込み###Reload Textures")))
     {
         material_.ReloadTextures();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear Material Override"))
+    if (ImGui::Button(IM_U8("マテリアルの上書きを解除###Clear Material Override")))
     {
         if (selectedMeshIndex >= 0)
         {
@@ -271,7 +271,7 @@ void ModelMaterialComponent::Gui()
             RemoveMaterial(selectedMaterialIndex);
         }
     }
-    if (ImGui::Button("Reload All Overrides"))
+    if (ImGui::Button(IM_U8("上書き設定をすべて再読み込み###Reload All Overrides")))
     {
         for (auto& entry_ : materials)
         {
@@ -283,7 +283,7 @@ void ModelMaterialComponent::Gui()
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear All Overrides"))
+    if (ImGui::Button(IM_U8("上書きをすべて解除###Clear All Overrides")))
     {
         materials.clear();
         meshMaterials.clear();

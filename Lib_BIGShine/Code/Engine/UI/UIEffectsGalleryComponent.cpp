@@ -313,20 +313,20 @@ void UIEffectsGalleryComponent::Gui()
     BS_PROFILE_SCOPE("UIEffectsGalleryComponent::Gui");
     if (pages.empty())
     {
-        ImGui::TextUnformatted("No gallery pages.");
+        ImGui::TextUnformatted(IM_U8("ギャラリーにページがありません。"));
         return;
     }
-    if (ImGui::Button("Previous Page"))
+    if (ImGui::Button(IM_U8("前のページ###Previous Page")))
     {
         SelectPage(currentPage - 1);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Next Page"))
+    if (ImGui::Button(IM_U8("次のページ###Next Page")))
     {
         SelectPage(currentPage + 1);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Replay Page"))
+    if (ImGui::Button(IM_U8("このページを再生###Replay Page")))
     {
         SelectPage(currentPage);
     }
@@ -337,11 +337,11 @@ void UIEffectsGalleryComponent::Gui()
             SelectPage(index_);
         }
     }
-    if (ImGui::Button("Use Current Page On Start"))
+    if (ImGui::Button(IM_U8("開始時にこのページを表示###Use Current Page On Start")))
     {
         initialPage = currentPage;
     }
-    if (ImGui::Button("Return To Gallery"))
+    if (ImGui::Button(IM_U8("ギャラリーへ戻る###Return To Gallery")))
     {
         focusClosing = true;
     }

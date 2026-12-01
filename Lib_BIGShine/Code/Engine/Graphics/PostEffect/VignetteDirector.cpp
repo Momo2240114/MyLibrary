@@ -99,7 +99,7 @@ void VignetteDirector::Gui()
     ImGui::Checkbox(IM_U8("既定で有効###Default Enabled"), &defaultParams.enabled);
     ImGui::ColorEdit4(IM_U8("既定の色###Default Color"), &defaultParams.color.x);
     ImGui::DragFloat(IM_U8("既定の強度###Default Intensity"), &defaultParams.intensity, 0.01f, 0.0f, 4.0f);
-    if (ImGui::Button("Capture Vignette"))
+    if (ImGui::Button(IM_U8("現在の周辺減光を取り込む###Capture Vignette")))
     {
         // 現在のRenderSystem設定をWaypointとして保存し、Actionから再生できるようにする。
         VignetteWayPoint wayPoint_;
@@ -108,7 +108,7 @@ void VignetteDirector::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Vignette"))
+    if (ImGui::Button(IM_U8("周辺減光をリセット###Reset Vignette")))
     {
         ResetToDefault();
     }
@@ -116,7 +116,7 @@ void VignetteDirector::Gui()
     {
         ImGui::PushID(index_);
         VignetteWayPoint& wayPoint_ = editorWaypoints[index_];
-        if (ImGui::TreeNode(("Vignette " + std::to_string(index_)).c_str()))
+        if (ImGui::TreeNode(("Vignette " + std::to_string(index_)).c_str(), IM_U8("周辺減光 %d"), index_))
         {
             // Waypointごとに目標値と遷移時間を調整する。
             ImGui::Checkbox(IM_U8("有効###Enabled"), &wayPoint_.target.enabled);
@@ -128,7 +128,7 @@ void VignetteDirector::Gui()
             ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 Play(wayPoint_);
             }

@@ -76,7 +76,8 @@
                 "DamageApplyType": 0,
                 "DamageHitInterval": 0.0,
                 "DamageKey": "Damage",
-                "DamageRate": 0.09000000357627869,
+                "AttackPowerScale": 0.09000000357627869,
+                "DamageRate": 1.0,
                 "DamageRateKey": "DamageRate",
                 "DeactivateActionName": "DisableHitBox",
                 "DebugPrimitiveColor": [

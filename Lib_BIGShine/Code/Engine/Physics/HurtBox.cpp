@@ -58,7 +58,7 @@ bool HurtBox::CanReceiveHit(const HitBox& hitBox_) const
     }
 
     const auto receivedIterator_ = receivedActivationIds.find(&hitBox_);
-    if (hitBox_.hitOncePerActivation &&
+    if (hitBox_.IsHitOncePerActivation() &&
         receivedIterator_ != receivedActivationIds.end() &&
         receivedIterator_->second == hitBox_.GetActivationId())
     {
@@ -104,9 +104,9 @@ void HurtBox::Gui()
 {
     // 被弾倍率、無敵時間、CharacterCollider同期の状態をEditor上で確認・調整する。
     CapsuleCollider::Gui();
-    ImGui::SeparatorText("Damage Reception");
-    ImGui::Text("Temporary Invincibility: %s", temporaryInvincible ? "ON" : "OFF");
-    ImGui::Text("Granted Invincibility: %.3f sec", grantedInvincibilityTimer);
+    ImGui::SeparatorText(IM_U8("ダメージの受け方###Damage Reception"));
+    ImGui::Text(IM_U8("一時無敵 %s"), temporaryInvincible ? "ON" : "OFF");
+    ImGui::Text(IM_U8("付与された無敵時間 %.3f 秒"), grantedInvincibilityTimer);
     ImGui::Checkbox(
         IM_U8("キャラクターのコライダー形状に合わせる###Sync Character Collider Shape"),
         &syncCharacterColliderShape);
@@ -124,7 +124,7 @@ void HurtBox::Gui()
             : 0.0f,
         ImVec2(-1.0f, 0.0f),
         invincibilityTimer > 0.0f ? "INVINCIBLE" : "READY");
-    if (ImGui::Button("Reset Hit History"))
+    if (ImGui::Button(IM_U8("命中履歴をリセット###Reset Hit History")))
     {
         ResetHitHistory();
     }

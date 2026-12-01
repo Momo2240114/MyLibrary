@@ -50,9 +50,9 @@ void MeshCollider::Gui()
     // MeshColliderのPhysX制約をEditor上で明示し、Convex切り替えや手動再構築を行う。
     ColliderComponent::Gui();
 
-    ImGui::TextDisabled("Uses the GltfModel meshes on this GameObject.");
-    ImGui::TextDisabled("Triangle Mesh is static-only. Use Convex for moving objects.");
-    ImGui::TextDisabled("Animated/skinned deformation is not rebuilt automatically.");
+    ImGui::TextDisabled(IM_U8("このオブジェクトのGltfModelのメッシュを使います。"));
+    ImGui::TextDisabled(IM_U8("三角形メッシュは静止物専用です。移動する物体には凸形状を使用してください。"));
+    ImGui::TextDisabled(IM_U8("アニメーションやスキニングによる変形に合わせた自動再生成は行いません。"));
     if (ImGui::Checkbox(IM_U8("凸形状のメッシュを使用###Convex Mesh"), &convex))
     {
         if (!convex)
@@ -61,7 +61,7 @@ void MeshCollider::Gui()
         }
         RecreatePhysXActor();
     }
-    if (ImGui::Button("Rebuild Mesh Collider"))
+    if (ImGui::Button(IM_U8("メッシュコライダーを再生成###Rebuild Mesh Collider")))
     {
         RecreatePhysXActor();
     }

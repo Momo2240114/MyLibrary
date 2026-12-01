@@ -83,11 +83,11 @@ void ToonShader::Update(const RenderContext& rc, const GltfModelCommponennt::Mes
 
 void ToonShader::Gui()
 {
-    if (ImGui::SliderFloat4("Toon_Shade Thresholds", &shadeSteps.x, 0.001f, 1.0f))
+    if (ImGui::SliderFloat4(IM_U8("トゥーン陰影のしきい値###Toon_Shade Thresholds"), &shadeSteps.x, 0.001f, 1.0f))
     {
         SortShadeSteps(shadeSteps);
     }
-    ImGui::SliderFloat4("Toon_Shade Feather", &shadeFeathers.x, 0.001f, 1.0f);
+    ImGui::SliderFloat4(IM_U8("トゥーン陰影の境界のぼかし幅###Toon_Shade Feather"), &shadeFeathers.x, 0.001f, 1.0f);
 }
 
 void ToonShader::SetShadeSettings(const DirectX::XMFLOAT4& shadeSteps_, DirectX::XMFLOAT4 shadeFeather_)

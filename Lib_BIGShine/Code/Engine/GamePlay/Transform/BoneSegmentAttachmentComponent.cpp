@@ -273,12 +273,12 @@ void BoneSegmentAttachmentComponent::Gui()
 
     ImGui::Checkbox(IM_U8("パーティクルを線状に配置###Apply Particle Line"), &applyParticleLine);
     ImGui::InputText(IM_U8("パーティクルのエミッター###Particle Emitter"), &particleEmitterName);
-    ImGui::TextDisabled("Leave emitter empty to apply to every emitter.");
+    ImGui::TextDisabled(IM_U8("エミッターを空欄にすると、すべてのエミッターに適用します。"));
 
     ImGui::Checkbox(IM_U8("カプセルの形状を更新###Apply Capsule"), &applyCapsule);
     ImGui::DragFloat(IM_U8("カプセルの半径###Capsule Radius"), &capsuleRadius, 0.01f, 0.0f, 100.0f);
 
-    if (ImGui::Button("Resolve Again"))
+    if (ImGui::Button(IM_U8("再取得###Resolve Again")))
     {
         targetModel.reset();
         startNodeIndex = -1;

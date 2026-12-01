@@ -358,7 +358,7 @@ private:
     float breathVFXInterval = 0.08f;
     float breathVFXTimer = 0.0f;
     float breathDamage = 18.0f;
-    float breathDamageRate = 0.18f;
+    float breathDamageRate = 1.0f;
     float breathFixedDamage = 0.0f;
     float breathHitInterval = 0.25f;
     float breathImpactPower = 12.0f;
@@ -385,7 +385,7 @@ private:
     float biteLifeTime = 0.25f;
     float biteVFXLifeTime = 0.35f;
     float biteDamage = 20.0f;
-    float biteDamageRate = 0.20f;
+    float biteDamageRate = 1.0f;
     float biteFixedDamage = 0.0f;
     float biteImpactPower = 16.0f;
     float biteKnockBackPower = 6.0f;
@@ -396,9 +396,9 @@ private:
     float tailSweepLifeTime = 1.2f;
     float spinSweepLifeTime = 1.8f;
     float tailDamage = 22.0f;
-    float tailDamageRate = 0.22f;
+    float tailDamageRate = 1.0f;
     float spinDamage = 30.0f;
-    float spinDamageRate = 0.30f;
+    float spinDamageRate = 1.0f;
     float tailFixedDamage = 0.0f;
     float tailHitInterval = 0.35f;
     float tailImpactPower = 18.0f;
@@ -417,7 +417,7 @@ private:
     float stampLifeTime = 0.5f;
     float stampDangerLifeTime = 1.8f;
     float stampDamage = 28.0f;
-    float stampDamageRate = 0.28f;
+    float stampDamageRate = 1.0f;
     float stampFixedDamage = 0.0f;
     float stampImpactPower = 26.0f;
     float stampKnockBackPower = 12.0f;

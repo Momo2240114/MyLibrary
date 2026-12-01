@@ -288,8 +288,8 @@ void CameraShakeComponent::Gui()
 {
     // Presetの追加、試し再生、Action名変更をEditorから行う。
     ImGui::Text(playing ? "Playing" : "Idle");
-    ImGui::Text("Elapsed: %.3f", elapsed);
-    if (ImGui::Button("Add Shake"))
+    ImGui::Text(IM_U8("経過時間 %.3f"), elapsed);
+    if (ImGui::Button(IM_U8("カメラシェイクを追加###Add Shake")))
     {
         CameraShakePreset preset_;
         preset_.actionName = "NewShake";
@@ -297,7 +297,7 @@ void CameraShakeComponent::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         StopShake(false);
     }
@@ -323,12 +323,12 @@ void CameraShakeComponent::Gui()
             ImGui::DragFloat(IM_U8("フェードアウトの割合###Fade Out Rate"), &preset_.fadeOutRate, 0.01f, 0.0f, 1.0f);
             ImGui::DragInt(IM_U8("優先度###Priority"), &preset_.priority);
             ImGui::Checkbox(IM_U8("時間倍率の影響を受けない###Use Unscaled Time"), &preset_.useUnscaledTime);
-            if (ImGui::Button("Play Preview"))
+            if (ImGui::Button(IM_U8("プレビュー再生###Play Preview")))
             {
                 PlayShakeByIndex(index_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Delete") && presets.size() > 1)
+            if (ImGui::Button(IM_U8("削除###Delete")) && presets.size() > 1)
             {
                 const std::string actionName_ = preset_.actionName;
                 presets.erase(presets.begin() + index_);

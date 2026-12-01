@@ -117,7 +117,7 @@ bool UIPresentationPresets::DrawPicker(const nlohmann::json& catalog_,std::strin
             names_.push_back(entry_.key());
         }
     }
-    if (ImGui::BeginCombo("Preset",name_.c_str()))
+    if (ImGui::BeginCombo(IM_U8("プリセット###Preset"),name_.c_str()))
     {
         for (const auto& candidate_ : names_)
         {
@@ -132,12 +132,12 @@ bool UIPresentationPresets::DrawPicker(const nlohmann::json& catalog_,std::strin
     const auto found_ = std::find(names_.begin(),names_.end(),name_);
     int index_ = found_ == names_.end() ? -1 : static_cast<int>(found_ - names_.begin());
     int step_ = 0;
-    if (ImGui::Button("Previous Preset"))
+    if (ImGui::Button(IM_U8("前のプリセット###Previous Preset")))
     {
         step_ = -1;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Next Preset"))
+    if (ImGui::Button(IM_U8("次のプリセット###Next Preset")))
     {
         step_ = 1;
     }
@@ -203,7 +203,7 @@ bool UIPresentationPresets::DrawTexture(nlohmann::json& settings_,const char* ke
     }
     if (!path_.empty() && found_ != texturePreviews.end() && !found_->second)
     {
-        ImGui::TextDisabled("Texture unavailable: choose a readable image.");
+        ImGui::TextDisabled(IM_U8("テクスチャを読み込めません。読み込み可能な画像を選択してください。"));
     }
     return changed_;
 }

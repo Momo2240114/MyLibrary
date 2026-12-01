@@ -104,7 +104,7 @@ void MovementComponent::Gui()
 	ImGui::InputFloat3(IM_U8("回転###Rotation"), &offsetRotation.x);
 	ImGui::InputFloat3(IM_U8("角度###Angle"), &angle.x);
 	ImGui::Separator();
-	ImGui::Text("Rotation Limit");
+	ImGui::Text(IM_U8("回転制限"));
 	ImGui::Checkbox(IM_U8("上下角を制限###Enable Pitch Limit"), &m_IsPitchLimit);
 	if (m_IsPitchLimit)
 	{

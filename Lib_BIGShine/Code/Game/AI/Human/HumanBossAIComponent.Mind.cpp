@@ -538,21 +538,28 @@ float HumanBossAIComponent::GetIntentActionModifier(std::size_t index_) const
 
 void HumanBossAIComponent::DrawMindGui()
 {
-    constexpr const char* REACTION_NAMES[] = { "BACK_DODGE", "SIDE_DODGE", "GUARD", "JUST_GUARD" };
-    const char* reactionName_ = lastReaction >= 2 && lastReaction <= 5 ? REACTION_NAMES[lastReaction - 2] : "NONE";
-    ImGui::Text("Intent: %s / Last Reaction: %s x%d", GetHumanBossIntentName(intent), reactionName_, reactionStreak);
-    ImGui::Text("Attack %.2f / Weak %.2f / Heavy %.2f", playerObservation.attackFrequency, playerObservation.weakAttackRate, playerObservation.heavyAttackRate);
-    ImGui::Text("Guard %.2f / Dodge %.2f / Same %d / Dodge streak %d", guardFrequency, dodgeFrequency, sameActionRepeatCount, playerObservation.consecutiveDodges);
-    ImGui::Text("Air heavy pattern: %d / Pressure %.2f / Memory %.2f", airHeavyAttackChain, airHeavyPressureTimer, airHeavyMemoryTimer);
-    ImGui::Text("Budget %.2f / Delay %.2f / Lock %.2f", reactionBudget, reactionDelayRemaining, intentLockTimer);
-    ImGui::Text("Heavy just-guard priority: %s / Guard hold: %.2f / Grab threshold: %.2f",
+    const char* REACTION_NAMES[] = { IM_U8("後方回避"), IM_U8("横回避"), IM_U8("ガード"), IM_U8("ジャストガード") };
+    const char* INTENT_LABELS[] = {
+        IM_U8("なし"), IM_U8("観察"), IM_U8("攻める"), IM_U8("誘う"), IM_U8("隙を狙う"), IM_U8("防御"),
+        IM_U8("位置を調整"), IM_U8("距離を取る"), IM_U8("追跡"), IM_U8("ガード崩し"), IM_U8("回避を狩る"), IM_U8("反撃")
+    };
+    const int intentIndex_ = static_cast<int>(intent);
+    const char* intentLabel_ = intentIndex_ >= 0 && intentIndex_ < IM_ARRAYSIZE(INTENT_LABELS)
+        ? INTENT_LABELS[intentIndex_] : INTENT_LABELS[0];
+    const char* reactionName_ = lastReaction >= 2 && lastReaction <= 5 ? REACTION_NAMES[lastReaction - 2] : IM_U8("なし");
+    ImGui::Text(IM_U8("行動方針 %s / 直近の反応 %s ×%d"), intentLabel_, reactionName_, reactionStreak);
+    ImGui::Text(IM_U8("攻撃 %.2f / 弱攻撃 %.2f / 強攻撃 %.2f"), playerObservation.attackFrequency, playerObservation.weakAttackRate, playerObservation.heavyAttackRate);
+    ImGui::Text(IM_U8("ガード %.2f / 回避 %.2f / 同じ行動 %d回 / 連続回避 %d回"), guardFrequency, dodgeFrequency, sameActionRepeatCount, playerObservation.consecutiveDodges);
+    ImGui::Text(IM_U8("空中強攻撃のパターン %d / 対応の強さ %.2f / 記憶 %.2f"), airHeavyAttackChain, airHeavyPressureTimer, airHeavyMemoryTimer);
+    ImGui::Text(IM_U8("反応余力 %.2f / 遅延 %.2f / 固定時間 %.2f"), reactionBudget, reactionDelayRemaining, intentLockTimer);
+    ImGui::Text(IM_U8("強攻撃へのジャストガード優先 %s / ガード維持 %.2f / つかみのしきい値 %.2f"),
         IsHeavyJustGuardReady() ? "ON" : "OFF", playerObservation.guardHoldTime, mindSettings.guardExecutionHoldThreshold);
     const auto justGuardIndex_ = static_cast<std::size_t>(HumanBossActionType::JUST_GUARD);
-    ImGui::Text("Just guard cooldown: %.2f / Lead: %.2f / Heavy: %s / Contact: %s",
+    ImGui::Text(IM_U8("ジャストガードのクールダウン %.2f / 先行時間 %.2f / 強攻撃 %s / 接触 %s"),
         justGuardIndex_ < cooldowns.size() ? cooldowns[justGuardIndex_] : 0.0f, justGuardLead,
         playerObservation.heavyAttack ? "YES" : "NO", playerObservation.attackMadeContact ? "YES" : "NO");
-    ImGui::Text("Approach %.2f / Retreat %.2f / Whiff %.2f / Feint %.2f", approachTendency, retreatTendency, whiffTimer, feintTimer);
-    ImGui::Text("Ranged pressure %.2f / Charge weight %.2f / Orb weight %.2f", rangedPressureTime,
+    ImGui::Text(IM_U8("接近 %.2f / 後退 %.2f / 空振り対応 %.2f / フェイント %.2f"), approachTendency, retreatTendency, whiffTimer, feintTimer);
+    ImGui::Text(IM_U8("遠距離での攻め %.2f / 突進の重み %.2f / オーブの重み %.2f"), rangedPressureTime,
         GetGraphActionWeight("HumanBoss_SHADOW_CHARGE"), GetGraphActionWeight("HumanBoss_SHADOW_ORB"));
     std::array<int, 5> directions_{};
     for (const auto& action_ : playerObservation.history)
@@ -562,8 +569,8 @@ void HumanBossAIComponent::DrawMindGui()
             ++directions_[std::clamp(static_cast<int>(action_.dodgeDirection), 0, 4)];
         }
     }
-    ImGui::Text("Dodge directions L:%d R:%d B:%d F:%d", directions_[1], directions_[2], directions_[3], directions_[4]);
-    ImGui::TextWrapped("Reason: %s", intentReason.c_str());
+    ImGui::Text(IM_U8("回避方向　左 %d　右 %d　後ろ %d　前 %d"), directions_[1], directions_[2], directions_[3], directions_[4]);
+    ImGui::TextWrapped(IM_U8("理由 %s"), intentReason.c_str());
     ImGui::SliderFloat(IM_U8("攻撃性###Aggression"), &aggression, 0.0f, 1.0f);
     ImGui::SliderFloat(IM_U8("行動選択の確信度###Confidence"), &confidence, 0.0f, 1.0f);
     ImGui::SliderFloat(IM_U8("反応予算のデバッグ値###Reaction Budget Debug"), &reactionBudget, 0.0f, mindSettings.reactionBudgetMax);
@@ -576,19 +583,18 @@ void HumanBossAIComponent::DrawMindGui()
     }
     if (debugForceIntent)
     {
-        const char* NAMES[] = { "NONE", "OBSERVE", "PRESSURE", "BAIT", "PUNISH", "DEFEND", "REPOSITION", "DISENGAGE", "CHASE", "BREAK_GUARD", "PUNISH_DODGE", "COUNTER_ATTACK" };
         int value_ = static_cast<int>(intent);
-        if (ImGui::Combo(IM_U8("強制する行動方針###Forced Intent"), &value_, NAMES, 12))
+        if (ImGui::Combo(IM_U8("強制する行動方針###Forced Intent"), &value_, INTENT_LABELS, IM_ARRAYSIZE(INTENT_LABELS)))
         {
             intent = static_cast<HumanBossIntent>(value_);
         }
     }
-    if (ImGui::TreeNode("Mind Settings"))
+    if (ImGui::TreeNode(IM_U8("判断基準の設定###Mind Settings")))
     {
         mindSettings.Gui();
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Manager Player Observation Debug"))
+    if (ImGui::TreeNode(IM_U8("プレイヤー観測のデバッグ###Manager Player Observation Debug")))
     {
         const auto owner_ = GetGameObject();
         if (owner_ && owner_->manager)

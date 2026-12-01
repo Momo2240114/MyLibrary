@@ -67,7 +67,7 @@ void FollowCameraComponent::Gui()
     bool changed = false;
 
     // === Camera Settings ===
-    ImGui::Text("Camera Settings");
+    ImGui::Text(IM_U8("カメラ設定"));
 
     // ピッチの制限設定（上下回転）
     changed |= ImGui::SliderFloat(IM_U8("上下角###Pitch (Up/Down)"), &cameraAngle.x, cameraMinPitch, cameraMaxPitch, "%.2f");
@@ -97,7 +97,7 @@ void FollowCameraComponent::Gui()
         auto camTransform = camGO->transform;
         if (camTransform)
         {
-            ImGui::Text("Camera Position: (%.2f, %.2f, %.2f)", camTransform->localPosition.x, camTransform->localPosition.y, camTransform->localPosition.z);
+            ImGui::Text(IM_U8("カメラ位置（%.2f, %.2f, %.2f）"), camTransform->localPosition.x, camTransform->localPosition.y, camTransform->localPosition.z);
         }
     }
 
@@ -106,13 +106,13 @@ void FollowCameraComponent::Gui()
         auto tgtTransform = tgtGO->transform;
         if (tgtTransform)
         {
-            ImGui::Text("Camera Target: (%.2f, %.2f, %.2f)", tgtTransform->GetWorldPosition().x, tgtTransform->GetWorldPosition().y, tgtTransform->GetWorldPosition().z);
+            ImGui::Text(IM_U8("カメラの対象位置（%.2f, %.2f, %.2f）"), tgtTransform->GetWorldPosition().x, tgtTransform->GetWorldPosition().y, tgtTransform->GetWorldPosition().z);
         }
     }
 
     // カメラの回転状態
-    ImGui::Text("Camera Angle (Pitch, Yaw): (%.2f, %.2f)", cameraAngle.x, cameraAngle.y);
-    ImGui::Text("Camera Distance: %.2f", cameraDistance);
+    ImGui::Text(IM_U8("カメラ角度（上下・左右） %.2f, %.2f"), cameraAngle.x, cameraAngle.y);
+    ImGui::Text(IM_U8("カメラ距離 %.2f"), cameraDistance);
 }
 
 void FollowCameraComponent::RegisterDefaultInputBindings()

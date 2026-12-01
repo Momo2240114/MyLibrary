@@ -228,7 +228,7 @@ void HealthComponent::Gui()
 {
     BS_PROFILE_SCOPE("HealthComponent::Gui");
 
-    ImGui::Text("Health: %.1f / %.1f", currentHealth, maxHealth);
+    ImGui::Text(IM_U8("HP %.1f / %.1f"), currentHealth, maxHealth);
     const ImVec4 healthColor_ = IsDead()
         ? ImVec4(0.85f, 0.18f, 0.12f, 1.0f)
         : ImVec4(0.20f, 0.72f, 0.32f, 1.0f);
@@ -252,32 +252,32 @@ void HealthComponent::Gui()
         currentHealth = (std::clamp)(currentHealth, 0.0f, maxHealth);
         PublishToBlackboard();
     }
-    if (ImGui::Button("Damage 100"))
+    if (ImGui::Button(IM_U8("100ダメージ###Damage 100")))
     {
         ApplyDamage(100.0f);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Heal 100"))
+    if (ImGui::Button(IM_U8("100回復###Heal 100")))
     {
         Heal(100.0f);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Health"))
+    if (ImGui::Button(IM_U8("HPをリセット###Reset Health")))
     {
         ResetHealth();
     }
     ImGui::InputFloat(IM_U8("デバッグ用の増減量###Debug Health Amount"), &debugHealthAmount, 10.0f, 100.0f);
     debugHealthAmount = (std::max)(debugHealthAmount, 0.0f);
-    if (ImGui::Button("Damage Custom"))
+    if (ImGui::Button(IM_U8("指定値のダメージ###Damage Custom")))
     {
         ApplyDamage(debugHealthAmount);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Heal Custom"))
+    if (ImGui::Button(IM_U8("指定値を回復###Heal Custom")))
     {
         Heal(debugHealthAmount);
     }
-    ImGui::Text("Dead: %s", IsDead() ? "Yes" : "No");
+    ImGui::Text(IM_U8("死亡状態 %s"), IsDead() ? "Yes" : "No");
 }
 
 void HealthComponent::Serialize(nlohmann::json& json_) const

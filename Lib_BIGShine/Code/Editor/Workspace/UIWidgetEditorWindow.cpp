@@ -212,13 +212,13 @@ void UIWidgetEditorWindow::DrawToolbar()
 {
     BS_PROFILE_SCOPE("UIWidgetEditorWindow::DrawToolbar");
 
-    if (ImGui::MenuItem("Refresh"))
+    if (ImGui::MenuItem(IM_U8("一覧を更新###Refresh")))
     {
         RefreshCache();
     }
-    ImGui::MenuItem("Auto Refresh", nullptr, &autoRefresh);
+    ImGui::MenuItem(IM_U8("一覧を自動更新###Auto Refresh"), nullptr, &autoRefresh);
 
-    if (ImGui::MenuItem("Add Board To Selected"))
+    if (ImGui::MenuItem(IM_U8("選択したオブジェクトにボードを追加###Add Board To Selected")))
     {
         // Scene選択中ObjectをUI Boardとして使えるようにする。
         if (gameObjectManager && gameObjectManager->GetSelectedObject())
@@ -228,7 +228,7 @@ void UIWidgetEditorWindow::DrawToolbar()
         }
     }
 
-    if (ImGui::MenuItem("Make Selected Widget"))
+    if (ImGui::MenuItem(IM_U8("選択したオブジェクトをウィジェット化###Make Selected Widget")))
     {
         // Scene選択中ObjectへUI Widgetに必要なComponentをまとめて追加する。
         EnsureWidgetObject();
@@ -243,7 +243,7 @@ void UIWidgetEditorWindow::DrawHierarchyPanel()
     DrawSelectedObjectTools();
     ImGui::Separator();
 
-    ImGui::Text("Boards");
+    ImGui::Text(IM_U8("ボード一覧"));
     // BoardはCanvas単位なので、Widget一覧とは別に先頭へ表示する。
     for (const std::shared_ptr<GameObject>& boardObject_ : boardObjects)
     {
@@ -259,7 +259,7 @@ void UIWidgetEditorWindow::DrawHierarchyPanel()
     }
 
     ImGui::Separator();
-    ImGui::Text("Widgets");
+    ImGui::Text(IM_U8("ウィジェット一覧"));
     for (WidgetEntry& entry_ : widgets)
     {
         if (!entry_.object || !entry_.widget)
@@ -305,9 +305,9 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
     designSize_.x = (std::max)(1.0f, designSize_.x);
     designSize_.y = (std::max)(1.0f, designSize_.y);
 
-    ImGui::Text("Canvas %.0fx%.0f", designSize_.x, designSize_.y);
+    ImGui::Text(IM_U8("キャンバス %.0f × %.0f"), designSize_.x, designSize_.y);
     ImGui::SameLine();
-    if (ImGui::SmallButton("Fit"))
+    if (ImGui::SmallButton(IM_U8("表示範囲に合わせる###Fit")))
     {
         previewAutoFit = true;
     }
@@ -319,14 +319,14 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
         previewAutoFit = false;
     }
     ImGui::SameLine();
-    if (ImGui::SmallButton("Center"))
+    if (ImGui::SmallButton(IM_U8("中央に移動###Center")))
     {
         previewPan = ImVec2(0.0f, 0.0f);
         previewAutoFit = false;
     }
     ImGui::SameLine();
     ImGui::SetNextItemWidth(120.0f);
-    if (ImGui::SliderFloat("Zoom", &previewZoom, 0.05f, 4.0f, "%.2fx"))
+    if (ImGui::SliderFloat(IM_U8("表示倍率###Zoom"), &previewZoom, 0.05f, 4.0f, "%.2fx"))
     {
         previewAutoFit = false;
     }
@@ -480,12 +480,12 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
     std::shared_ptr<GameObject> selectedObject_ = selectedObject.lock();
     if (!selectedObject_)
     {
-        ImGui::TextUnformatted("No UI object selected");
+        ImGui::TextUnformatted(IM_U8("UIオブジェクトが選択されていません"));
         return;
     }
 
-    ImGui::Text("Object: %s", selectedObject_->GetName().c_str());
-    if (ImGui::Button("Select In Scene"))
+    ImGui::Text(IM_U8("オブジェクト %s"), selectedObject_->GetName().c_str());
+    if (ImGui::Button(IM_U8("シーンで選択###Select In Scene")))
     {
         // Inspectorで見ているObjectを通常Scene選択にも反映する。
         gameObjectManager->SetSelectedObject(selectedObject_);
@@ -494,7 +494,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
 
     if (std::shared_ptr<WidgetBoardComponent> board_ = selectedObject_->GetComponent<WidgetBoardComponent>())
     {
-        if (ImGui::CollapsingHeader("Widget Board", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(IM_U8("ウィジェットボード###Widget Board"), ImGuiTreeNodeFlags_DefaultOpen))
         {
             board_->DrawGuiProfiled();
         }
@@ -502,7 +502,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
 
     if (std::shared_ptr<UIWidgetComponent> widget_ = selectedObject_->GetComponent<UIWidgetComponent>())
     {
-        if (ImGui::CollapsingHeader("UI Widget", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(IM_U8("UIウィジェット###UI Widget"), ImGuiTreeNodeFlags_DefaultOpen))
         {
             widget_->DrawGuiProfiled();
         }
@@ -510,7 +510,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
 
     if (std::shared_ptr<SpriteRenderer> sprite_ = selectedObject_->GetComponent<SpriteRenderer>())
     {
-        if (ImGui::CollapsingHeader("Sprite Renderer"))
+        if (ImGui::CollapsingHeader(IM_U8("スプライト描画設定###Sprite Renderer")))
         {
             sprite_->DrawGuiProfiled();
         }
@@ -518,7 +518,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
 
     if (std::shared_ptr<UIVertexModifierComponent> vertexModifier_ = selectedObject_->GetComponent<UIVertexModifierComponent>())
     {
-        if (ImGui::CollapsingHeader("Vertex Modifier", ImGuiTreeNodeFlags_DefaultOpen))
+        if (ImGui::CollapsingHeader(IM_U8("頂点補正設定###Vertex Modifier"), ImGuiTreeNodeFlags_DefaultOpen))
         {
             vertexModifier_->DrawGuiProfiled();
         }
@@ -526,7 +526,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
 
     if (std::shared_ptr<UIAnimationPlayerComponent> animationPlayer_ = selectedObject_->GetComponent<UIAnimationPlayerComponent>())
     {
-        if (ImGui::CollapsingHeader("Animation Player"))
+        if (ImGui::CollapsingHeader(IM_U8("アニメーション再生設定###Animation Player")))
         {
             animationPlayer_->DrawGuiProfiled();
         }
@@ -540,7 +540,7 @@ void UIWidgetEditorWindow::DrawAnimationPanel()
     std::shared_ptr<GameObject> selectedObject_ = selectedObject.lock();
     if (!selectedObject_)
     {
-        ImGui::TextUnformatted("Select a widget to edit animation playback.");
+        ImGui::TextUnformatted(IM_U8("アニメーション再生を編集するウィジェットを選択してください。"));
         return;
     }
 
@@ -549,7 +549,7 @@ void UIWidgetEditorWindow::DrawAnimationPanel()
     if (!animationPlayer_)
     {
         // AnimationComponentが無いWidgetには、このPanelから追加できる。
-        if (ImGui::Button("Add Animation Player"))
+        if (ImGui::Button(IM_U8("アニメーション再生コンポーネントを追加###Add Animation Player")))
         {
             selectedObject_->AddComponent<UIAnimationPlayerComponent>();
             RefreshCache();
@@ -570,16 +570,16 @@ void UIWidgetEditorWindow::DrawSelectedObjectTools()
     std::shared_ptr<GameObject> sceneSelected_ = gameObjectManager->GetSelectedObject();
     if (!sceneSelected_)
     {
-        ImGui::TextUnformatted("Scene selection: none");
+        ImGui::TextUnformatted(IM_U8("シーンでの選択なし"));
         return;
     }
 
-    ImGui::Text("Scene selection: %s", sceneSelected_->GetName().c_str());
-    if (ImGui::Button("Use Selection"))
+    ImGui::Text(IM_U8("シーンでの選択 %s"), sceneSelected_->GetName().c_str());
+    if (ImGui::Button(IM_U8("選択中のオブジェクトを使用###Use Selection")))
     {
         SelectObject(sceneSelected_);
     }
-    if (ImGui::Button("Add Missing UI Components"))
+    if (ImGui::Button(IM_U8("不足しているUIコンポーネントを追加###Add Missing UI Components")))
     {
         // 選択ObjectをUI編集可能な構成へ揃える。
         EnsureWidgetObject();

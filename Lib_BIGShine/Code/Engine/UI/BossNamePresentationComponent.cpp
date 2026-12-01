@@ -146,7 +146,7 @@ void BossNamePresentationComponent::Gui()
     ImGui::DragFloat(IM_U8("フェードイン時間###Fade In Duration"), &fadeInDuration, 0.01f, 0.0f, 60.0f);
     ImGui::DragFloat(IM_U8("フェードアウト時間###Fade Out Duration"), &fadeOutDuration, 0.01f, 0.0f, 60.0f);
     ImGui::Checkbox(IM_U8("非表示時にディゾルブ###Dissolve On Fade Out"), &dissolveOnFadeOut);
-    if (ImGui::Button("Show Boss Name"))
+    if (ImGui::Button(IM_U8("ボス名を表示###Show Boss Name")))
     {
         ShowBossName();
     }

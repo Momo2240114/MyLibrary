@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <vector>
 #include <unordered_map>
-#include <unordered_set>
 
 enum class ATTACK_SOURCE_TYPE
 {
@@ -25,7 +24,8 @@ class HitBox : public CapsuleCollider
 public:
     // Combat側から流し込まれる攻撃結果データ。Health、HitReaction、VFX生成の入力になる。
     float damage = 1.0f; // 旧データ互換用の直接Damage。
-    float damageRate = 0.01f; // 攻撃者のAttackPowerへ掛ける技倍率。
+    float damageRate = 1.0f; // 基礎ダメージに掛ける技倍率。
+    float attackPowerScale = 0.01f; // 攻撃力を使う場合の基礎ダメージ換算係数。
     float fixedDamage = 0.0f; // 倍率計算後に加算する固定Damage。
     DAMAGE_APPLY_TYPE damageApplyType = DAMAGE_APPLY_TYPE::SINGLE_HIT;
     float damageHitInterval = 0.0f; // 多段/継続Damageで同一対象へ再Hitできる間隔。
@@ -108,6 +108,7 @@ public:
     }
 
     void Start() override;
+    void Update(float deltaTime_) override;
     void Activate();
     void Deactivate();
     // アニメーション判定窓内の途中姿勢を、そのフレームの共通戦闘判定へ渡す。
@@ -130,6 +131,8 @@ public:
     void SetDamageApplyType(DAMAGE_APPLY_TYPE damageApplyType_);
     void SetDamageHitInterval(float damageHitInterval_);
     void SetMaxHitCount(int maxHitCount_);
+    void SetTemplateWeaponMultiHit(bool enabled_) { templateWeaponMultiHit = enabled_; }
+    bool IsHitOncePerActivation() const { return hitOncePerActivation && !templateWeaponMultiHit; }
     void SetImpactPower(float impactPower_);
     void SetKnockBackPower(float knockBackPower_);
     bool ShouldNotifyAttackerOnGuard() const;
@@ -155,7 +158,7 @@ public:
 
     bool HasRegisteredHit() const
     {
-        return !alreadyHitTargets.empty();
+        return !hitTargets.empty();
     }
 
     bool CanHit(GameObject* target_) const;
@@ -195,7 +198,13 @@ private:
     uint64_t activationId = 0;
     bool hitEffectBlackboardOverrideEnabled = true;
     bool attackDataBlackboardOverrideEnabled = true;
-    std::unordered_set<GameObject*> alreadyHitTargets;
-    std::unordered_map<GameObject*, int> hitTargetCounts;
+    struct HitTarget
+    {
+        int count = 0;
+        float nextHitTime = 0.0f;
+    };
+    std::unordered_map<GameObject*, HitTarget> hitTargets;
+    bool templateWeaponMultiHit = false;
+    float activationTime = 0.0f;
 };
 

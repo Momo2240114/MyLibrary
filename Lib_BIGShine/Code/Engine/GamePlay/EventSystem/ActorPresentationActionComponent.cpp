@@ -804,18 +804,18 @@ void ActorPresentationActionComponent::SetActorFrozen(const std::shared_ptr<Game
 
 void ActorPresentationActionComponent::Gui()
 {
-    ImGui::SeparatorText("Spawn Points");
-    ImGui::TextUnformatted("Spawn points are saved separately from current actor transforms.");
-    if (ImGui::Button("Capture Current Positions"))
+    ImGui::SeparatorText(IM_U8("生成位置###Spawn Points"));
+    ImGui::TextUnformatted(IM_U8("生成位置はアクターの現在の姿勢とは別に保存されます。"));
+    if (ImGui::Button(IM_U8("現在位置を取り込む###Capture Current Positions")))
     {
         CaptureSpawnPoints();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Restore Spawn Positions"))
+    if (ImGui::Button(IM_U8("生成時の位置へ戻す###Restore Spawn Positions")))
     {
         RestoreSpawnPoints();
     }
-    ImGui::TextUnformatted("Capture the intended layout, then save the scene.");
+    ImGui::TextUnformatted(IM_U8("使いたい配置を取り込んでからシーンを保存してください。"));
     for (int index_ = 0; index_ < static_cast<int>(spawnPoints.size()); ++index_)
     {
         ImGui::PushID(index_);
@@ -824,7 +824,7 @@ void ActorPresentationActionComponent::Gui()
         {
             ImGui::DragFloat3(IM_U8("生成位置###Spawn Position"), &point_.position.x, 0.05f);
             ImGui::DragFloat3(IM_U8("生成時の回転###Spawn Rotation"), &point_.rotation.x, 0.5f);
-            if (ImGui::Button("Capture This Actor"))
+            if (ImGui::Button(IM_U8("このアクターを取り込む###Capture This Actor")))
             {
                 const auto owner_ = GetGameObject();
                 const auto actor_ = owner_ ? owner_->GetManager().Find(point_.actorName) : nullptr;
@@ -838,7 +838,7 @@ void ActorPresentationActionComponent::Gui()
         }
         ImGui::PopID();
     }
-    ImGui::SeparatorText("Actor Actions");
+    ImGui::SeparatorText(IM_U8("アクターのアクション###Actor Actions"));
     const char* TYPES[] = { "Play Animation", "Face Target", "Release Animation", "Move From Offset",
         "Play Mesh VFX", "Stop Mesh VFX", "Play Particle", "Stop Particle", "Move To Marker",
         "Show Model", "Hide Model", "Freeze Actor", "Release Actor", "Play Audio", "Stop Audio",
@@ -883,11 +883,11 @@ void ActorPresentationActionComponent::Gui()
         ImGui::Separator();
         ImGui::PopID();
     }
-    if (ImGui::Button("Add Actor Action"))
+    if (ImGui::Button(IM_U8("アクターのアクションを追加###Add Actor Action")))
     {
         presets.emplace_back();
     }
-    if (ImGui::Button("Register Actor Actions"))
+    if (ImGui::Button(IM_U8("アクターのアクションを登録###Register Actor Actions")))
     {
         RegisterActions();
     }

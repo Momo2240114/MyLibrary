@@ -52,11 +52,11 @@ void AIActionComponent::Gui()
 {
     EnsureBlackboard();
     ImGui::InputText(IM_U8("スキルライブラリ###Skill Library"), &skillDefinitionsPath);
-    if (ImGui::Button("Reload Skills"))
+    if (ImGui::Button(IM_U8("スキルを再読み込み###Reload Skills")))
     {
         ReloadSkillDefinitions(skillDefinitionsPath);
     }
-    if (skillActionRunning && ImGui::Button("Stop Skill"))
+    if (skillActionRunning && ImGui::Button(IM_U8("スキルを停止###Stop Skill")))
     {
         StopSkill();
     }
@@ -94,7 +94,7 @@ void AIActionComponent::Gui()
             selectedActionIndex = index_;
         }
         ImGui::SameLine();
-        if (ImGui::SmallButton("Remove"))
+        if (ImGui::SmallButton(IM_U8("削除###Remove")))
         {
             removeIndex_ = index_;
         }
@@ -119,7 +119,7 @@ void AIActionComponent::Gui()
     ImGui::InputText(IM_U8("AIアクション名##AIActionComponent_AiActionNameInput"), &definition_.aiActionName);
     ImGui::InputText(IM_U8("実行アクション名##AIActionComponent_ExecuteActionNameInput"), &definition_.executeActionName);
 
-    const char* targetNames_[] = { "Owner", "Global" };
+    const char* targetNames_[] = { IM_U8("所有者"), IM_U8("グローバル") };
     int target_ = static_cast<int>(definition_.executeTarget);
     if (ImGui::Combo(IM_U8("実行対象##AIActionComponent_ExecuteTargetCombo"), &target_, targetNames_, IM_ARRAYSIZE(targetNames_)))
     {
@@ -136,7 +136,7 @@ void AIActionComponent::Gui()
     ImGui::InputText(IM_U8("ActionEndedキー##AIActionComponent_ActionEndedKeyInput"), &definition_.actionEndedKey);
     ImGui::InputText(IM_U8("IsActingキー##AIActionComponent_IsActingKeyInput"), &definition_.isActingKey);
 
-    ImGui::SeparatorText("Animation Graph");
+    ImGui::SeparatorText(IM_U8("アニメーショングラフ###Animation Graph"));
     ImGui::InputText(IM_U8("スキル名（任意）###Skill Name (optional)"), &definition_.skillName);
     ImGui::InputText(IM_U8("トリガー###Trigger"), &definition_.animationTriggerName);
     ImGui::InputText(IM_U8("ステート###State"), &definition_.animationStateName);

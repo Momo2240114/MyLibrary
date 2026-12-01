@@ -298,9 +298,9 @@ void UIVisualEffectComponent::Gui()
         Play(true);
     }
     ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
-    if (ImGui::TreeNode("Mask Texture (MeshVFX Asset Slot)"))
+    if (ImGui::TreeNode(IM_U8("マスクテクスチャ（MeshVFXアセット枠）###Mask Texture (MeshVFX Asset Slot)")))
     {
-        if (UIPresentationPresets::DrawTexture(settings,"MaskTexture","Dissolve / Burn Mask"))
+        if (UIPresentationPresets::DrawTexture(settings,"MaskTexture",IM_U8("ディゾルブ・焼け跡マスク###Dissolve / Burn Mask")))
         {
             Normalize();
         }
@@ -322,48 +322,48 @@ void UIVisualEffectComponent::Gui()
             settings["MaskInvert"] = invert_;
             Normalize();
         }
-        ImGui::TextWrapped("Dissolve uses the mask red channel; an empty slot uses procedural noise.");
+        ImGui::TextWrapped(IM_U8("ディゾルブにはマスクの赤チャンネルを使います。空欄の場合は生成したノイズを使います。"));
         ImGui::TreePop();
     }
-    const auto number_ = [&](const char* key_,float fallback_,float minimum_,float maximum_)
+    const auto number_ = [&](const char* key_,const char* label_,float fallback_,float minimum_,float maximum_)
     {
         float value_ = UIPresentationPresets::Number(settings,key_,fallback_,minimum_,maximum_);
-        if (ImGui::DragFloat(key_,&value_,0.01f,minimum_,maximum_))
+        if (ImGui::DragFloat(label_,&value_,0.01f,minimum_,maximum_))
         {
             settings[key_] = value_;
             Normalize();
         }
     };
-    const auto color_ = [&](const char* key_,DirectX::XMFLOAT4 fallback_)
+    const auto color_ = [&](const char* key_,const char* label_,DirectX::XMFLOAT4 fallback_)
     {
         auto value_ = UIPresentationPresets::Color(settings,key_,fallback_);
-        if (ImGui::ColorEdit4(key_,&value_.x))
+        if (ImGui::ColorEdit4(label_,&value_.x))
         {
             settings[key_] = {value_.x,value_.y,value_.z,value_.w};
             Normalize();
         }
     };
-    if (ImGui::TreeNode("Tone / Sampling"))
+    if (ImGui::TreeNode(IM_U8("色調・サンプリング###Tone / Sampling")))
     {
-        number_("Grayscale",0,0,1);
-        number_("Sepia",0,0,1);
-        number_("Invert",0,0,1);
-        number_("PixelSize",1,1,64);
-        number_("BlurRadius",0,0,12);
-        number_("PaintStrength",0,0,1);
-        number_("InkStrength",0,0,1);
+        number_("Grayscale",IM_U8("白黒の強さ###Grayscale"),0,0,1);
+        number_("Sepia",IM_U8("セピアの強さ###Sepia"),0,0,1);
+        number_("Invert",IM_U8("色反転の強さ###Invert"),0,0,1);
+        number_("PixelSize",IM_U8("ピクセルの大きさ###PixelSize"),1,1,64);
+        number_("BlurRadius",IM_U8("ぼかしの半径###BlurRadius"),0,0,12);
+        number_("PaintStrength",IM_U8("絵画風の強さ###PaintStrength"),0,0,1);
+        number_("InkStrength",IM_U8("インク風の強さ###InkStrength"),0,0,1);
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Glow / Outline / Shadow"))
+    if (ImGui::TreeNode(IM_U8("発光・輪郭・影###Glow / Outline / Shadow")))
     {
-        number_("GlowIntensity",0,0,5);
-        number_("GlowRadius",8,0,32);
-        color_("GlowColor",parameters.glowColor);
-        number_("OutlineWidth",0,0,12);
-        color_("OutlineColor",parameters.outlineColor);
-        number_("ShadowOpacity",0,0,1);
-        number_("ShadowSoftness",2,0,16);
-        color_("ShadowColor",parameters.shadowColor);
+        number_("GlowIntensity",IM_U8("発光の強さ###GlowIntensity"),0,0,5);
+        number_("GlowRadius",IM_U8("発光の半径###GlowRadius"),8,0,32);
+        color_("GlowColor",IM_U8("発光色###GlowColor"),parameters.glowColor);
+        number_("OutlineWidth",IM_U8("輪郭線の幅###OutlineWidth"),0,0,12);
+        color_("OutlineColor",IM_U8("輪郭線の色###OutlineColor"),parameters.outlineColor);
+        number_("ShadowOpacity",IM_U8("影の不透明度###ShadowOpacity"),0,0,1);
+        number_("ShadowSoftness",IM_U8("影のぼかし幅###ShadowSoftness"),2,0,16);
+        color_("ShadowColor",IM_U8("影の色###ShadowColor"),parameters.shadowColor);
         auto offset_ = parameters.shadowOffset;
         if (ImGui::DragFloat2(IM_U8("影の位置補正###Shadow Offset"),&offset_.x,0.1f,-64,64))
         {
@@ -372,22 +372,22 @@ void UIVisualEffectComponent::Gui()
         }
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Shine / Pulse / Gradient / Dissolve"))
+    if (ImGui::TreeNode(IM_U8("光沢・明滅・グラデーション・ディゾルブ###Shine / Pulse / Gradient / Dissolve")))
     {
-        number_("SweepIntensity",0,0,5);
-        number_("SweepWidth",0.15f,0.01f,1);
-        number_("SweepAngle",-30,-360,360);
-        number_("SweepSpeed",0.6f,-5,5);
-        color_("SweepColor",parameters.sweepColor);
-        number_("PulseAmount",0,0,3);
-        number_("PulseSpeed",1,0,10);
-        number_("GradientStrength",0,0,1);
-        color_("GradientTop",parameters.gradientTop);
-        color_("GradientBottom",parameters.gradientBottom);
-        number_("Dissolve",0,0,1);
-        number_("EdgeWidth",0.06f,0.001f,0.25f);
-        number_("NoiseScale",12,1,80);
-        color_("BurnColor",parameters.burnColor);
+        number_("SweepIntensity",IM_U8("光沢の強さ###SweepIntensity"),0,0,5);
+        number_("SweepWidth",IM_U8("光沢の幅###SweepWidth"),0.15f,0.01f,1);
+        number_("SweepAngle",IM_U8("光沢の角度###SweepAngle"),-30,-360,360);
+        number_("SweepSpeed",IM_U8("光沢の移動速度###SweepSpeed"),0.6f,-5,5);
+        color_("SweepColor",IM_U8("光沢の色###SweepColor"),parameters.sweepColor);
+        number_("PulseAmount",IM_U8("明滅の強さ###PulseAmount"),0,0,3);
+        number_("PulseSpeed",IM_U8("明滅速度###PulseSpeed"),1,0,10);
+        number_("GradientStrength",IM_U8("グラデーションの強さ###GradientStrength"),0,0,1);
+        color_("GradientTop",IM_U8("グラデーションの上側###GradientTop"),parameters.gradientTop);
+        color_("GradientBottom",IM_U8("グラデーションの下側###GradientBottom"),parameters.gradientBottom);
+        number_("Dissolve",IM_U8("ディゾルブの進行度###Dissolve"),0,0,1);
+        number_("EdgeWidth",IM_U8("境界の幅###EdgeWidth"),0.06f,0.001f,0.25f);
+        number_("NoiseScale",IM_U8("ノイズの拡大率###NoiseScale"),12,1,80);
+        color_("BurnColor",IM_U8("焼け跡の色###BurnColor"),parameters.burnColor);
         auto scroll_ = parameters.uvScroll;
         if (ImGui::DragFloat2(IM_U8("UVスクロール速度###UV Scroll"),&scroll_.x,0.01f,-5,5))
         {
@@ -396,49 +396,54 @@ void UIVisualEffectComponent::Gui()
         }
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Afterimage"))
+    if (ImGui::TreeNode(IM_U8("残像###Afterimage")))
     {
-        number_("TrailCount",0,0,6);
-        number_("TrailLifetime",0.25f,0.03f,1);
-        number_("TrailInterval",0.035f,0.01f,0.5f);
-        number_("TrailScale",1,0.5f,2);
-        color_("TrailColor",parameters.trailColor);
+        number_("TrailCount",IM_U8("残像の数###TrailCount"),0,0,6);
+        number_("TrailLifetime",IM_U8("残像の寿命###TrailLifetime"),0.25f,0.03f,1);
+        number_("TrailInterval",IM_U8("残像の間隔###TrailInterval"),0.035f,0.01f,0.5f);
+        number_("TrailScale",IM_U8("残像の拡大率###TrailScale"),1,0.5f,2);
+        color_("TrailColor",IM_U8("残像の色###TrailColor"),parameters.trailColor);
         ImGui::TreePop();
     }
-    for (const auto key_ : {"TweenStrength","Loop","PingPong"})
+    const char* const BOOLEAN_OPTIONS[][2] = {
+        { "TweenStrength", IM_U8("効果の強さを時間で変える###TweenStrength") },
+        { "Loop", IM_U8("ループ再生###Loop") },
+        { "PingPong", IM_U8("往復再生###PingPong") },
+    };
+    for (const auto& [key_, label_] : BOOLEAN_OPTIONS)
     {
         bool value_ = UIPresentationPresets::Boolean(settings,key_,std::string(key_) == "Loop");
-        if (ImGui::Checkbox(key_,&value_))
+        if (ImGui::Checkbox(label_,&value_))
         {
             settings[key_] = value_;
             Normalize();
         }
     }
-    number_("Duration",1,0.01f,30);
-    number_("Delay",0,0,30);
-    number_("Speed",1,0.05f,10);
-    number_("Easing",3,0,5);
+    number_("Duration",IM_U8("持続時間###Duration"),1,0.01f,30);
+    number_("Delay",IM_U8("開始までの待ち時間###Delay"),0,0,30);
+    number_("Speed",IM_U8("再生速度###Speed"),1,0.05f,10);
+    number_("Easing",IM_U8("イージング番号###Easing"),3,0,5);
     float progress_ = progress;
     if (ImGui::SliderFloat(IM_U8("エフェクトの進行度###Effect Progress"),&progress_,0,1))
     {
         SetProgress(progress_);
     }
-    if (ImGui::Button("Preview / Restart"))
+    if (ImGui::Button(IM_U8("プレビュー・先頭から再生###Preview / Restart")))
     {
         Play(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Pause / Resume"))
+    if (ImGui::Button(IM_U8("一時停止・再開###Pause / Resume")))
     {
         paused = !paused;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop / Restore"))
+    if (ImGui::Button(IM_U8("停止・元に戻す###Stop / Restore")))
     {
         Stop();
     }
     ImGui::InputText(IM_U8("保存名###Save Name"),&saveName);
-    if (ImGui::Button("Save Effect Preset"))
+    if (ImGui::Button(IM_U8("エフェクトプリセットを保存###Save Effect Preset")))
     {
         if (!saveName.empty())
         {
@@ -447,7 +452,7 @@ void UIVisualEffectComponent::Gui()
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload Effect Presets"))
+    if (ImGui::Button(IM_U8("エフェクトプリセットを再読み込み###Reload Effect Presets")))
     {
         catalog = UIPresentationPresets::Load(CATALOG_PATH);
     }

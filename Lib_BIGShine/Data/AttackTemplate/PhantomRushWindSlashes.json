@@ -5,7 +5,8 @@
     "displayName": "PhantomRushWindSlashes",
     "attack": {
         "damage": 24.0,
-        "damageRate": 0.24,
+        "attackPowerScale": 0.24,
+        "damageRate": 1.0,
         "allowMultiHit": true,
         "maxHitCount": 1,
         "damageApplyType": 0,

@@ -83,12 +83,12 @@ namespace
     {
         ImGui::PushID(label_);
         bool changed_ = ImGui::InputText(label_, &value_);
-        if (owner_ && ImGui::BeginCombo("Registered Actions", value_.c_str()))
+        if (owner_ && ImGui::BeginCombo(IM_U8("登録済みアクション###Registered Actions"), value_.c_str()))
         {
-            const auto drawRegistry_ = [&](ActionRegistry& registry_, const char* source_)
+            const auto drawRegistry_ = [&](ActionRegistry& registry_, const char* source_, const char* sourceLabel_)
             {
                 ImGui::PushID(source_);
-                ImGui::TextDisabled("%s", source_);
+                ImGui::TextDisabled("%s", sourceLabel_);
                 const auto categories_ = category_ ? std::vector<std::string>{ category_ } : registry_.GetCategories();
                 for (const auto& categoryName_ : categories_)
                 {
@@ -105,10 +105,10 @@ namespace
                 }
                 ImGui::PopID();
             };
-            drawRegistry_(owner_->GetLocalRegistry(), "Owner");
+            drawRegistry_(owner_->GetLocalRegistry(), "Owner", IM_U8("所有者"));
             if (!category_)
             {
-                drawRegistry_(ActionRegistry::Instance(), "Global");
+                drawRegistry_(ActionRegistry::Instance(), "Global", IM_U8("グローバル"));
             }
             ImGui::EndCombo();
         }
@@ -386,13 +386,13 @@ void SkillWorkspaceWindow::Draw()
             {
                 sequence_->DrawEditorGui();
             }
-            else if (target_ && ImGui::Button("Add ActionSequence"))
+            else if (target_ && ImGui::Button(IM_U8("ActionSequenceを追加###Add ActionSequence")))
             {
                 target_->GetOrAddComponent<ActionSequence>();
             }
             else
             {
-                ImGui::TextDisabled("Select an actor to edit timed actions.");
+                ImGui::TextDisabled(IM_U8("時間指定アクションを編集するアクターを選択してください。"));
             }
             ImGui::EndTabItem();
         }
@@ -421,39 +421,39 @@ void SkillWorkspaceWindow::Draw()
 void SkillWorkspaceWindow::DrawToolbar()
 {
     ImGui::SetNextItemWidth(420.0f);
-    ImGui::InputText("Library", &libraryPath);
+    ImGui::InputText(IM_U8("ライブラリ###Library"), &libraryPath);
     ImGui::SameLine();
-    if (ImGui::Button("Load"))
+    if (ImGui::Button(IM_U8("読み込み###Load")))
     {
         LoadLibrary();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Save"))
+    if (ImGui::Button(IM_U8("保存###Save")))
     {
         SaveLibrary();
     }
     ImGui::SameLine();
-    ImGui::Checkbox("Simulate Scene", &simulateScene);
+    ImGui::Checkbox(IM_U8("シーンを試しに再生###Simulate Scene"), &simulateScene);
     ImGui::SameLine();
-    if (ImGui::Button("Save & Play"))
+    if (ImGui::Button(IM_U8("保存して再生###Save & Play")))
     {
         PlaySelected();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         StopSelected();
     }
     if (dirty)
     {
         ImGui::SameLine();
-        ImGui::TextUnformatted("Unsaved");
+        ImGui::TextUnformatted(IM_U8("未保存"));
     }
-    ImGui::Checkbox("Grid", &showGrid);
+    ImGui::Checkbox(IM_U8("グリッド###Grid"), &showGrid);
     ImGui::SameLine();
-    ImGui::Checkbox("Free Camera", &editorCamera.enablePreviewFreeCamera);
+    ImGui::Checkbox(IM_U8("自由視点###Free Camera"), &editorCamera.enablePreviewFreeCamera);
     ImGui::SameLine();
-    if (ImGui::Button("Reset Camera"))
+    if (ImGui::Button(IM_U8("カメラをリセット###Reset Camera")))
     {
         editorCamera.ResetPreviewCamera(previewCamera);
     }
@@ -462,12 +462,12 @@ void SkillWorkspaceWindow::DrawToolbar()
 
 void SkillWorkspaceWindow::DrawLibraryPanel()
 {
-    if (ImGui::Button("New Skill"))
+    if (ImGui::Button(IM_U8("スキルを新規作成###New Skill")))
     {
         AddSkill(false);
     }
     ImGui::SameLine();
-    if (selectedSkill >= 0 && ImGui::Button("Copy"))
+    if (selectedSkill >= 0 && ImGui::Button(IM_U8("複製###Copy")))
     {
         AddSkill(true);
     }
@@ -481,7 +481,7 @@ void SkillWorkspaceWindow::DrawLibraryPanel()
         }
         ImGui::PopID();
     }
-    if (selectedSkill >= 0 && ImGui::Button("Remove Skill"))
+    if (selectedSkill >= 0 && ImGui::Button(IM_U8("スキルを削除###Remove Skill")))
     {
         document["Skills"].erase(document["Skills"].begin() + selectedSkill);
         selectedSkill = -1;
@@ -493,9 +493,9 @@ void SkillWorkspaceWindow::DrawLibraryPanel()
             SelectSkill(0);
         }
     }
-    ImGui::SeparatorText("Target Actor");
+    ImGui::SeparatorText(IM_U8("対象アクター###Target Actor"));
     const auto target_ = targetObject.lock();
-    if (gameObjectManager && ImGui::BeginCombo("Actor", target_ ? target_->GetName().c_str() : "Select"))
+    if (gameObjectManager && ImGui::BeginCombo(IM_U8("アクター###Actor"), target_ ? target_->GetName().c_str() : IM_U8("選択")))
     {
         for (const auto& object_ : gameObjectManager->GetObjects())
         {
@@ -519,19 +519,24 @@ void SkillWorkspaceWindow::DrawInspector()
 {
     if (selectedSkill < 0)
     {
-        ImGui::TextDisabled("Create or select a skill.");
+        ImGui::TextDisabled(IM_U8("スキルを作成するか、一覧から選択してください。"));
         return;
     }
-    dirty |= ImGui::InputText("Name", &draft.name);
-    dirty |= ImGui::Checkbox("Enabled", &draft.enabled);
-    dirty |= ImGui::DragFloat("Cooldown", &draft.cooldown, 0.05f, 0.0f, 300.0f);
-    dirty |= DrawActionField("Cleanup Action", draft.cleanupAction, targetObject.lock());
-    if (ImGui::BeginCombo("Category", GetSkillCategoryName(draft.category)))
+    dirty |= ImGui::InputText(IM_U8("名前###Name"), &draft.name);
+    dirty |= ImGui::Checkbox(IM_U8("有効###Enabled"), &draft.enabled);
+    dirty |= ImGui::DragFloat(IM_U8("クールダウン###Cooldown"), &draft.cooldown, 0.05f, 0.0f, 300.0f);
+    dirty |= DrawActionField(IM_U8("終了時の後処理アクション###Cleanup Action"), draft.cleanupAction, targetObject.lock());
+    const char* CATEGORY_LABELS[] = {
+        IM_U8("攻撃"), IM_U8("ラッシュ"), IM_U8("打ち上げ"), IM_U8("飛び道具"),
+        IM_U8("回復"), IM_U8("強化"), IM_U8("カウンター"), IM_U8("その他")
+    };
+    const int categoryIndex_ = std::clamp(static_cast<int>(draft.category), 0, IM_ARRAYSIZE(CATEGORY_LABELS) - 1);
+    if (ImGui::BeginCombo(IM_U8("カテゴリ###Category"), CATEGORY_LABELS[categoryIndex_]))
     {
-        for (int index_ = 0; index_ <= static_cast<int>(SkillCategory::UTILITY); ++index_)
+        for (int index_ = 0; index_ < IM_ARRAYSIZE(CATEGORY_LABELS); ++index_)
         {
             const auto category_ = static_cast<SkillCategory>(index_);
-            if (ImGui::Selectable(GetSkillCategoryName(category_), draft.category == category_))
+            if (ImGui::Selectable(CATEGORY_LABELS[index_], draft.category == category_))
             {
                 draft.category = category_;
                 dirty = true;
@@ -539,10 +544,10 @@ void SkillWorkspaceWindow::DrawInspector()
         }
         ImGui::EndCombo();
     }
-    dirty |= ImGui::Checkbox("Can Use On Ground", &draft.canUseOnGround);
-    dirty |= ImGui::Checkbox("Can Use In Air", &draft.canUseInAir);
-    ImGui::SeparatorText("Phases");
-    if (ImGui::Button("Add Phase"))
+    dirty |= ImGui::Checkbox(IM_U8("地上で使用可能###Can Use On Ground"), &draft.canUseOnGround);
+    dirty |= ImGui::Checkbox(IM_U8("空中で使用可能###Can Use In Air"), &draft.canUseInAir);
+    ImGui::SeparatorText(IM_U8("スキルの段階###Phases"));
+    if (ImGui::Button(IM_U8("段階を追加###Add Phase")))
     {
         draft.phases.push_back(SkillPhase());
         selectedPhase = static_cast<int>(draft.phases.size()) - 1;
@@ -570,11 +575,11 @@ void SkillWorkspaceWindow::DrawPhaseInspector()
     auto& phase_ = draft.phases[selectedPhase];
     const auto target_ = targetObject.lock();
     const auto animation_ = target_ ? target_->GetComponent<AnimationControllerComponent>() : nullptr;
-    dirty |= ImGui::InputText("Animation", &phase_.animationState);
+    dirty |= ImGui::InputText(IM_U8("アニメーション###Animation"), &phase_.animationState);
     // 未指定なら通常Animationを使い、保存済みの空中発動設定もここで編集できるようにする。
-    dirty |= ImGui::InputText("Air Animation (Optional)", &phase_.airAnimationState);
-    dirty |= ImGui::InputText("Motion Warp Preset", &phase_.motionWarpPreset);
-    if (animation_ && ImGui::BeginCombo("Actor Animations", phase_.animationState.c_str()))
+    dirty |= ImGui::InputText(IM_U8("空中アニメーション（任意）###Air Animation (Optional)"), &phase_.airAnimationState);
+    dirty |= ImGui::InputText(IM_U8("モーションワープのプリセット###Motion Warp Preset"), &phase_.motionWarpPreset);
+    if (animation_ && ImGui::BeginCombo(IM_U8("アクターのアニメーション###Actor Animations"), phase_.animationState.c_str()))
     {
         for (const auto& [name_, state_] : animation_->GetStates())
         {
@@ -587,22 +592,22 @@ void SkillWorkspaceWindow::DrawPhaseInspector()
         ImGui::EndCombo();
     }
     int end_ = static_cast<int>(phase_.endCondition);
-    const char* endNames_[] = { "Animation End", "Duration", "Action End", "Ground Contact" };
-    if (ImGui::Combo("End", &end_, endNames_, 4))
+    const char* endNames_[] = { IM_U8("アニメーション終了"), IM_U8("指定時間の経過"), IM_U8("アクション終了"), IM_U8("接地") };
+    if (ImGui::Combo(IM_U8("終了条件###End"), &end_, endNames_, 4))
     {
         phase_.endCondition = static_cast<SkillPhaseEnd>(end_);
         dirty = true;
     }
     if (phase_.endCondition == SkillPhaseEnd::DURATION || phase_.endCondition == SkillPhaseEnd::GROUND_CONTACT)
     {
-        dirty |= ImGui::DragFloat("Duration", &phase_.duration, 0.01f, 0.0f, 120.0f);
+        dirty |= ImGui::DragFloat(IM_U8("持続時間###Duration"), &phase_.duration, 0.01f, 0.0f, 120.0f);
     }
-    dirty |= ImGui::DragFloat("Maximum Duration", &phase_.maximumDuration, 0.1f, 0.1f, 300.0f);
-    dirty |= ImGui::DragFloat("Blend Duration", &phase_.blendDuration, 0.01f, 0.0f, 10.0f);
-    dirty |= ImGui::DragFloat("Forward Speed", &phase_.forwardSpeed, 0.1f, -100.0f, 100.0f);
-    dirty |= ImGui::InputText("Forward Speed Curve", &phase_.forwardSpeedCurveName);
+    dirty |= ImGui::DragFloat(IM_U8("最長時間###Maximum Duration"), &phase_.maximumDuration, 0.1f, 0.1f, 300.0f);
+    dirty |= ImGui::DragFloat(IM_U8("ブレンド時間###Blend Duration"), &phase_.blendDuration, 0.01f, 0.0f, 10.0f);
+    dirty |= ImGui::DragFloat(IM_U8("前進速度###Forward Speed"), &phase_.forwardSpeed, 0.1f, -100.0f, 100.0f);
+    dirty |= ImGui::InputText(IM_U8("前進速度カーブ###Forward Speed Curve"), &phase_.forwardSpeedCurveName);
     const auto curve_ = target_ ? target_->GetComponent<CurveComponent>() : nullptr;
-    if (curve_ && ImGui::BeginCombo("Movement Curves", phase_.forwardSpeedCurveName.c_str()))
+    if (curve_ && ImGui::BeginCombo(IM_U8("移動カーブ###Movement Curves"), phase_.forwardSpeedCurveName.c_str()))
     {
         if (ImGui::Selectable("(None)", phase_.forwardSpeedCurveName.empty()))
         {
@@ -619,31 +624,31 @@ void SkillWorkspaceWindow::DrawPhaseInspector()
         }
         ImGui::EndCombo();
     }
-    dirty |= ImGui::DragFloat("Warp Height", &phase_.warpHeight, 0.1f, 0.0f, 100.0f);
-    dirty |= ImGui::DragFloat("Vertical Impulse", &phase_.verticalImpulse, 0.1f, -100.0f, 100.0f);
-    dirty |= ImGui::Checkbox("Suspend Gravity", &phase_.suspendGravity);
+    dirty |= ImGui::DragFloat(IM_U8("ワープ時の高さ###Warp Height"), &phase_.warpHeight, 0.1f, 0.0f, 100.0f);
+    dirty |= ImGui::DragFloat(IM_U8("上下方向の初速###Vertical Impulse"), &phase_.verticalImpulse, 0.1f, -100.0f, 100.0f);
+    dirty |= ImGui::Checkbox(IM_U8("重力を一時停止###Suspend Gravity"), &phase_.suspendGravity);
     if (phase_.suspendGravity)
     {
-        dirty |= ImGui::DragFloat("Vertical Speed", &phase_.verticalSpeed, 0.1f, -100.0f, 100.0f);
+        dirty |= ImGui::DragFloat(IM_U8("上下速度###Vertical Speed"), &phase_.verticalSpeed, 0.1f, -100.0f, 100.0f);
     }
     if (phase_.suspendGravity)
     {
-        dirty |= ImGui::InputText("Vertical Speed Curve (seconds)", &phase_.verticalSpeedCurveName);
+        dirty |= ImGui::InputText(IM_U8("上下速度カーブ（横軸は秒）###Vertical Speed Curve (seconds)"), &phase_.verticalSpeedCurveName);
     }
     else
     {
         phase_.verticalSpeed = 0.0f;
         phase_.verticalSpeedCurveName.clear();
     }
-    dirty |= DrawActionField("Sequence", phase_.sequence, target_, "Sequence");
-    dirty |= DrawActionField("Enter Action", phase_.enterAction, target_);
-    dirty |= DrawActionField("Exit Action", phase_.exitAction, target_);
-    dirty |= ImGui::Checkbox("Dodge Cancel", &phase_.canDodgeCancel);
-    dirty |= ImGui::Checkbox("Action Branch", &phase_.canActionBranch);
-    dirty |= ImGui::Checkbox("Buffer Input", &phase_.canBufferInput);
-    dirty |= ImGui::Checkbox("Enable Guard", &phase_.enableGuard);
-    dirty |= ImGui::Checkbox("Prevent Flinch", &phase_.preventFlinch);
-    if (animation_ && ImGui::Button("Edit Animation Events"))
+    dirty |= DrawActionField(IM_U8("シーケンス###Sequence"), phase_.sequence, target_, "Sequence");
+    dirty |= DrawActionField(IM_U8("開始時のアクション###Enter Action"), phase_.enterAction, target_);
+    dirty |= DrawActionField(IM_U8("終了時のアクション###Exit Action"), phase_.exitAction, target_);
+    dirty |= ImGui::Checkbox(IM_U8("回避キャンセルを許可###Dodge Cancel"), &phase_.canDodgeCancel);
+    dirty |= ImGui::Checkbox(IM_U8("アクション分岐を許可###Action Branch"), &phase_.canActionBranch);
+    dirty |= ImGui::Checkbox(IM_U8("入力予約を許可###Buffer Input"), &phase_.canBufferInput);
+    dirty |= ImGui::Checkbox(IM_U8("ガード判定を有効化###Enable Guard"), &phase_.enableGuard);
+    dirty |= ImGui::Checkbox(IM_U8("ひるみを防ぐ###Prevent Flinch"), &phase_.preventFlinch);
+    if (animation_ && ImGui::Button(IM_U8("アニメーションイベントを編集###Edit Animation Events")))
     {
         if (animation_->SelectStateForEditing(phase_.animationState))
         {
@@ -654,7 +659,7 @@ void SkillWorkspaceWindow::DrawPhaseInspector()
             statusText = "Animation State not found: " + phase_.animationState;
         }
     }
-    if (ImGui::Button("Remove Phase"))
+    if (ImGui::Button(IM_U8("段階を削除###Remove Phase")))
     {
         CommitDraft();
         auto& rawPhases_ = document["Skills"][selectedSkill]["Phases"];
@@ -671,10 +676,10 @@ void SkillWorkspaceWindow::DrawInputBindings()
     auto& inputs_ = document["Inputs"];
     if (!inputs_.is_array())
     {
-        ImGui::TextDisabled("Inputs must be an array.");
+        ImGui::TextDisabled(IM_U8("入力設定は配列で指定してください。"));
         return;
     }
-    if (ImGui::Button("Add Input Binding"))
+    if (ImGui::Button(IM_U8("入力の割り当てを追加###Add Input Binding")))
     {
         inputs_.push_back({ { "Slot", 1 }, { "ModifierAction", "Player.SkillModifier" },
             { "TriggerAction", "Player.StrongAttack" }, { "Priority", 100 } });
@@ -689,10 +694,10 @@ void SkillWorkspaceWindow::DrawInputBindings()
         std::string modifier_ = json_.value("ModifierAction", std::string());
         std::string trigger_ = json_.value("TriggerAction", std::string());
         int priority_ = json_.value("Priority", 100);
-        bool changed_ = ImGui::InputInt("SkillSlot (0..3)", &slotIndex_);
-        changed_ |= ImGui::InputText("Modifier Hold", &modifier_);
-        changed_ |= ImGui::InputText("Trigger Action", &trigger_);
-        changed_ |= ImGui::InputInt("Priority", &priority_);
+        bool changed_ = ImGui::InputInt(IM_U8("スキルスロット（0～3）###SkillSlot (0..3)"), &slotIndex_);
+        changed_ |= ImGui::InputText(IM_U8("同時に押し続ける入力###Modifier Hold"), &modifier_);
+        changed_ |= ImGui::InputText(IM_U8("発動する入力アクション###Trigger Action"), &trigger_);
+        changed_ |= ImGui::InputInt(IM_U8("優先度###Priority"), &priority_);
         if (changed_)
         {
             json_["Slot"] = (std::clamp)(slotIndex_, 0, static_cast<int>(PlayerSkillLoadout::SLOT_COUNT) - 1);
@@ -702,7 +707,7 @@ void SkillWorkspaceWindow::DrawInputBindings()
             json_.erase("Action");
             dirty = true;
         }
-        if (ImGui::Button("Remove Binding"))
+        if (ImGui::Button(IM_U8("入力の割り当てを削除###Remove Binding")))
         {
             remove_ = index_;
         }
@@ -769,8 +774,8 @@ void SkillWorkspaceWindow::DrawTimeline()
         return;
     }
     SyncPhaseFrames();
-    ImGui::TextUnformatted("Sequential phases / 60 FPS");
-    ImGui::TextDisabled("Move bars to reorder. Resize a bar to use Duration. Animation / Action End widths are estimates.");
+    ImGui::TextUnformatted(IM_U8("段階のタイムライン（60FPS換算）"));
+    ImGui::TextDisabled(IM_U8("バーを移動して順序を変えられます。長さを変えると終了条件が時間指定になります。アニメーション終了・アクション終了の長さは目安です。"));
     PhaseTimelineAdapter adapter_(*this);
     ImSequencer::Sequencer(&adapter_, &timelineFrame, &timelineExpanded, &selectedPhase,
         &timelineFirstFrame, ImSequencer::SEQUENCER_EDIT_STARTEND);
@@ -781,20 +786,20 @@ void SkillWorkspaceWindow::DrawExecutionPanel()
     const auto target_ = targetObject.lock();
     if (!target_)
     {
-        ImGui::TextDisabled("Select a target actor.");
+        ImGui::TextDisabled(IM_U8("対象のアクターを選択してください。"));
         return;
     }
-    ImGui::Text("Actor: %s", target_->GetName().c_str());
+    ImGui::Text(IM_U8("アクター %s"), target_->GetName().c_str());
     const auto dragon_ = target_->GetComponent<DragonAIComponent>();
     const auto player_ = target_->GetComponent<PlayerControllerComponent>();
     const auto ai_ = target_->GetComponent<AIActionComponent>();
     if (player_)
     {
         player_->DrawSkillLoadoutGui();
-        ImGui::TextDisabled("Save the scene to keep the equipped skills.");
-        const char* slotNames_[] = { "SkillSlot0 (Square)", "SkillSlot1 (Triangle)", "SkillSlot2 (Circle)", "SkillSlot3 (Cross)" };
-        ImGui::Combo("Equip / Preview Slot", &selectedPlayerSlot, slotNames_, static_cast<int>(PlayerSkillLoadout::SLOT_COUNT));
-        if (ImGui::Button("Reset Skill Cooldowns"))
+        ImGui::TextDisabled(IM_U8("装備したスキルを保持するにはシーンを保存してください。"));
+        const char* slotNames_[] = { IM_U8("スロット0（四角）"), IM_U8("スロット1（三角）"), IM_U8("スロット2（丸）"), IM_U8("スロット3（バツ）") };
+        ImGui::Combo(IM_U8("装備・プレビュー用スロット###Equip / Preview Slot"), &selectedPlayerSlot, slotNames_, static_cast<int>(PlayerSkillLoadout::SLOT_COUNT));
+        if (ImGui::Button(IM_U8("スキルのクールダウンをリセット###Reset Skill Cooldowns")))
         {
             player_->ResetSkillCooldowns();
         }
@@ -806,7 +811,7 @@ void SkillWorkspaceWindow::DrawExecutionPanel()
         {
             selectedDragonAction = 0;
         }
-        if (!actions_.empty() && ImGui::BeginCombo("Dragon Action", GetDragonActionName(actions_[selectedDragonAction].action)))
+        if (!actions_.empty() && ImGui::BeginCombo(IM_U8("ドラゴンのアクション###Dragon Action"), GetDragonActionName(actions_[selectedDragonAction].action)))
         {
             for (int index_ = 0; index_ < static_cast<int>(actions_.size()); ++index_)
             {
@@ -820,8 +825,8 @@ void SkillWorkspaceWindow::DrawExecutionPanel()
     }
     else
     {
-        ImGui::InputText("AI Action Name", &aiActionName);
-        if (ai_ && ImGui::BeginCombo("Existing AI Actions", aiActionName.c_str()))
+        ImGui::InputText(IM_U8("AIアクション名###AI Action Name"), &aiActionName);
+        if (ai_ && ImGui::BeginCombo(IM_U8("登録済みのAIアクション###Existing AI Actions"), aiActionName.c_str()))
         {
             for (const auto& action_ : ai_->GetActions())
             {
@@ -832,12 +837,12 @@ void SkillWorkspaceWindow::DrawExecutionPanel()
             }
             ImGui::EndCombo();
         }
-        if (!ai_ && ImGui::Button("Add AIActionComponent"))
+        if (!ai_ && ImGui::Button(IM_U8("AIActionComponentを追加###Add AIActionComponent")))
         {
             target_->GetOrAddComponent<AIActionComponent>();
         }
     }
-    if (selectedSkill >= 0 && ImGui::Button("Save & Apply Binding"))
+    if (selectedSkill >= 0 && ImGui::Button(IM_U8("割り当てを保存して適用###Save & Apply Binding")))
     {
         if (SaveLibrary() && ApplyBinding())
         {
@@ -857,7 +862,7 @@ void SkillWorkspaceWindow::DrawExecutionPanel()
         blackboard_->GetInt("Skill", "Phase", phase_);
         blackboard_->GetFloat("Skill", "PhaseTime", time_);
         blackboard_->GetInt("Skill", "Result", result_);
-        ImGui::Text("Current Skill: %s / Active: %s / Phase: %d / %.2f sec / Result: %d",
+        ImGui::Text(IM_U8("現在のスキル %s / 実行中 %s / 段階 %d / %.2f 秒 / 結果 %d"),
             name_.c_str(), active_ ? "true" : "false", phase_, time_, result_);
     }
 }
@@ -992,7 +997,7 @@ void SkillWorkspaceWindow::DrawPreviewPanel()
 {
     BS_PROFILE_SCOPE("SkillWorkspaceWindow::DrawPreviewPanel");
 
-    ImGui::TextUnformatted("Skill Preview");
+    ImGui::TextUnformatted(IM_U8("スキルプレビュー"));
     ImGui::Separator();
 
     ImVec2 previewSize_ = ImGui::GetContentRegionAvail();
@@ -1014,7 +1019,7 @@ void SkillWorkspaceWindow::DrawPreviewPanel()
     }
     else
     {
-        ImGui::Button("Preview Not Ready", previewSize_);
+        ImGui::Button(IM_U8("プレビューの準備ができていません###Preview Not Ready"), previewSize_);
     }
 
     if (previewHovered_)

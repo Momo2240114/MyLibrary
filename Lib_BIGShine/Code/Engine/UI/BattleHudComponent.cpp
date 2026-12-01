@@ -1214,7 +1214,7 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
         {
             style_ = DamagePopupStyle::RECEIVED;
         }
-        else if (hit_.hurtTag == "HEAD" || hit_.playerRushHit)
+        else if (hit_.hurtTag == "HEAD" || hit_.emphasizeDamagePopup)
         {
             style_ = DamagePopupStyle::EMPHASIZED;
         }
@@ -1509,18 +1509,23 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
 void BattleHudComponent::Gui()
 {
     BS_PROFILE_SCOPE("BattleHudComponent::Gui");
-    ImGui::Text("Active Device: %s",InputIconAtlas::GetDeviceName(KeyConfig::Instance().GetActiveDevice()));
-    ImGui::Text("Controller: %s",ControllerInput::Instance().IsConnected() ? ControllerInput::Instance().GetName().c_str() : "Disconnected");
-    ImGui::Combo(IM_U8("コントローラーアイコンの種類###Controller Icon Type"),&controllerIconType,"AUTO\0XBOX\0PLAYSTATION\0");
-    ImGui::Combo(IM_U8("ガイドのプレビュー###Guide Preview"),&previewDevice,"Live input\0Keyboard & Mouse\0Xbox\0PlayStation\0");
+    ImGui::Text(IM_U8("使用中の入力機器 %s"),InputIconAtlas::GetDeviceName(KeyConfig::Instance().GetActiveDevice()));
+    ImGui::Text(IM_U8("コントローラー %s"),ControllerInput::Instance().IsConnected() ? ControllerInput::Instance().GetName().c_str() : "Disconnected");
+    ImGui::Combo(IM_U8("コントローラーアイコンの種類###Controller Icon Type"),&controllerIconType,IM_U8("自動\0Xbox\0PlayStation\0"));
+    ImGui::Combo(IM_U8("ガイドのプレビュー###Guide Preview"),&previewDevice,IM_U8("現在の入力機器\0キーボード・マウス\0Xbox\0PlayStation\0"));
     ImGui::Checkbox(IM_U8("スキルパレットをプレビュー###Preview Skill Palette"),&previewSkillPalette);
-    ImGui::Text("Displayed Device: %s",InputIconAtlas::GetDeviceName(guideDevice));
+    ImGui::Text(IM_U8("表示中の入力機器 %s"),InputIconAtlas::GetDeviceName(guideDevice));
     inputAtlas.Initialize();
     inputAtlas.Gui(previewDevice > 0 ? static_cast<InputDisplayDevice>(previewDevice - 1) : guideDevice);
     ImGui::Checkbox(IM_U8("HUDを表示###HUD Visible"),&requestedVisible);
     ImGui::SliderFloat(IM_U8("低HPの表情へ切り替える割合###Portrait Low HP Rate"), &portraitLowHealthRate, 0.01f, 0.9f);
     ImGui::SliderFloat(IM_U8("表情を維持する時間###Portrait Reaction Hold"), &portraitHoldDuration, 0.1f, 2.0f);
-    const char* PORTRAIT_LABELS[] = { "Normal Cell", "Damage Cell", "Critical / Parried Cell", "Heal / Just Guard Cell", "Skill / Counter Cell" };
+    const char* PORTRAIT_LABELS[] = {
+        IM_U8("通常の表情セル###Normal Cell"), IM_U8("被弾の表情セル###Damage Cell"),
+        IM_U8("会心・弾かれ時の表情セル###Critical / Parried Cell"),
+        IM_U8("回復・ジャストガードの表情セル###Heal / Just Guard Cell"),
+        IM_U8("スキル・カウンターの表情セル###Skill / Counter Cell")
+    };
     for (std::size_t index_ = 0; index_ < portraitColumns.size(); ++index_)
     {
         if (ImGui::InputInt(PORTRAIT_LABELS[index_], &portraitColumns[index_]))

@@ -192,7 +192,8 @@ void UIProgressBarComponent::Gui()
     DrawWidgetIdInput("Edge Highlight Widget Id", edgeHighlightWidgetId);
 
     int sourceIndex_ = static_cast<int>(source);
-    if (ImGui::Combo(IM_U8("参照元###Source"), &sourceIndex_, UI_PROGRESS_SOURCE_NAMES, UI_PROGRESS_SOURCE_COUNT))
+    const char* UI_PROGRESS_SOURCE_LABELS[] = { IM_U8("手動"), IM_U8("プレイヤーのHP割合"), IM_U8("ボスのHP割合") };
+    if (ImGui::Combo(IM_U8("参照元###Source"), &sourceIndex_, UI_PROGRESS_SOURCE_LABELS, IM_ARRAYSIZE(UI_PROGRESS_SOURCE_LABELS)))
     {
         source = static_cast<UI_PROGRESS_SOURCE>(sourceIndex_);
     }
@@ -209,11 +210,11 @@ void UIProgressBarComponent::Gui()
     ImGui::DragFloat(IM_U8("フラッシュの時間###Flash Duration"), &flashDuration, 0.01f, 0.0f, 3.0f);
     ImGui::DragFloat(IM_U8("境界ハイライトの幅###Edge Highlight Width"), &edgeHighlightWidth, 0.5f, 1.0f, 64.0f);
     ImGui::DragFloat(IM_U8("境界ハイライトの基準不透明度###Edge Highlight Base Alpha"), &edgeHighlightBaseAlpha, 0.01f, 0.0f, 1.0f);
-    ImGuiColorEditor::DrawColorEdit4("Damage Flash Color", &damageFlashColor.x);
-    ImGuiColorEditor::DrawColorEdit4("Heal Flash Color", &healFlashColor.x);
-    ImGuiColorEditor::DrawColorEdit4("Edge Highlight Color", &edgeHighlightColor.x);
+    ImGuiColorEditor::DrawColorEdit4(IM_U8("被弾フラッシュの色###Damage Flash Color"), &damageFlashColor.x);
+    ImGuiColorEditor::DrawColorEdit4(IM_U8("回復フラッシュの色###Heal Flash Color"), &healFlashColor.x);
+    ImGuiColorEditor::DrawColorEdit4(IM_U8("境界ハイライトの色###Edge Highlight Color"), &edgeHighlightColor.x);
 
-    if (ImGui::Button("Resolve Widgets"))
+    if (ImGui::Button(IM_U8("ウィジェットを再取得###Resolve Widgets")))
     {
         ResolveWidgets();
     }

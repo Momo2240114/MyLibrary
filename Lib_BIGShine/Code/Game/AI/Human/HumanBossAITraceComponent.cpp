@@ -363,21 +363,21 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
 {
     const auto reason_ = snapshot_.value("Reason", std::string{});
     const auto suspension_ = snapshot_.value("Suspension", std::string{});
-    ImGui::TextWrapped("Action: %s | Intent: %s", snapshot_.value("Action", std::string{}).c_str(), snapshot_.value("Intent", std::string{}).c_str());
-    ImGui::TextWrapped("Decision: %s", reason_.c_str());
+    ImGui::TextWrapped(IM_U8("アクション %s / 行動方針 %s"), snapshot_.value("Action", std::string{}).c_str(), snapshot_.value("Intent", std::string{}).c_str());
+    ImGui::TextWrapped(IM_U8("判断 %s"), reason_.c_str());
     if (!suspension_.empty())
     {
         ImGui::TextColored(ImVec4(1.0f, 0.7f, 0.3f, 1.0f), "Suspended: %s", suspension_.c_str());
     }
-    ImGui::TextWrapped("Threat: %s", snapshot_.value("ThreatReason", std::string{}).c_str());
+    ImGui::TextWrapped(IM_U8("脅威 %s"), snapshot_.value("ThreatReason", std::string{}).c_str());
     const auto& mode_ = snapshot_["GameMode"];
-    ImGui::TextWrapped("GameMode: %s | Battle phase: %d | Sequence: %s", mode_.value("State", std::string("Unavailable")).c_str(),
+    ImGui::TextWrapped(IM_U8("ゲームモード %s / 戦闘段階 %d / シーケンス %s"), mode_.value("State", std::string("Unavailable")).c_str(),
         mode_.value("BattlePhase", 0), mode_.value("Sequence", std::string{}).c_str());
-    ImGui::Text("AI lock: %d | GlobalBB lock: %d | Gameplay lock: %d | Presentation: %d | Paused: %d",
+    ImGui::Text(IM_U8("AIロック %d / グローバルブラックボードのロック %d / ゲームプレイのロック %d / 演出再生中 %d / 一時停止中 %d"),
         mode_.value("EnemyAILocked", false), mode_.value("BlackboardEnemyAILocked", false), mode_.value("GameplayLocked", false),
         mode_.value("PresentationPlaying", false), mode_.value("BattlePaused", false));
     const auto& ai_ = snapshot_["AI"];
-    ImGui::Text("AI phase %d | Distance %.2f | Reaction budget %.2f | Reaction delay %.2f | Wait %.2f",
+    ImGui::Text(IM_U8("AIの段階 %d / 距離 %.2f / 反応余力 %.2f / 反応遅延 %.2f / 待ち時間 %.2f"),
         ai_.value("Phase", 0), ai_.value("Distance", 0.0f), ai_.value("ReactionBudget", 0.0f), ai_.value("ReactionDelay", 0.0f), ai_.value("WaitRemaining", 0.0f));
     if (mode_.value("Available", false) && !mode_.value("BlackboardLockPresent", false))
     {
@@ -387,17 +387,17 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
     {
         ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.25f, 1.0f), "GameMode AI lock differs from the GlobalBlackboard consumed by normal AI.");
     }
-    ImGui::TextWrapped("Normal AI reads GlobalBlackboard.EnemyAILocked; Berserk also checks presentation, gameplay and pause locks.");
-    ImGui::TextWrapped("Candidate weights describe the actual evaluated branches. Unevaluated branches were not tested. Positive weight does not guarantee selection.");
-    ImGui::TextWrapped("Candidate and route rows belong to the latest graph evaluation; GameMode or player state may change before the next graph tick.");
-    if (ImGui::CollapsingHeader("Evaluated Action Candidates", ImGuiTreeNodeFlags_DefaultOpen))
+    ImGui::TextWrapped(IM_U8("通常AIはGlobalBlackboard.EnemyAILockedを参照します。暴走中は演出、ゲームプレイ、一時停止のロックも確認します。"));
+    ImGui::TextWrapped(IM_U8("候補の重みは実際に評価した分岐のものです。未評価の分岐は判定していません。重みが正でも選ばれるとは限りません。"));
+    ImGui::TextWrapped(IM_U8("候補と経路は直近のグラフ評価結果です。次の更新までにゲームモードやプレイヤーの状態が変わることがあります。"));
+    if (ImGui::CollapsingHeader(IM_U8("評価したアクション候補###Evaluated Action Candidates"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         if (ImGui::BeginTable("Candidates", 4, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
         {
-            ImGui::TableSetupColumn("Action");
-            ImGui::TableSetupColumn("Runtime");
-            ImGui::TableSetupColumn("Effective draw weight");
-            ImGui::TableSetupColumn("Eligibility reason");
+            ImGui::TableSetupColumn(IM_U8("アクション"));
+            ImGui::TableSetupColumn(IM_U8("実行時の重み"));
+            ImGui::TableSetupColumn(IM_U8("抽選に使った重み"));
+            ImGui::TableSetupColumn(IM_U8("候補の判定理由"));
             ImGui::TableHeadersRow();
             for (const auto& candidate_ : snapshot_["Candidates"])
             {
@@ -413,7 +413,7 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
                 }
                 else
                 {
-                    ImGui::TextUnformatted("No individual draw weight");
+                    ImGui::TextUnformatted(IM_U8("個別の抽選重みなし"));
                 }
                 ImGui::TableSetColumnIndex(3);
                 ImGui::TextWrapped("%s", candidate_.value("Reason", std::string{}).c_str());
@@ -421,13 +421,13 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
             ImGui::EndTable();
         }
     }
-    if (ImGui::CollapsingHeader("Player History Used by AI", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("AIが参照したプレイヤーの行動履歴###Player History Used by AI"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         const auto& player_ = snapshot_["Player"];
-        ImGui::Text("Attack %.2f | Heavy %.2f | Guard %.2f | Dodge %.2f | Same action %d",
+        ImGui::Text(IM_U8("攻撃 %.2f / 強攻撃 %.2f / ガード %.2f / 回避 %.2f / 同じ行動 %d回"),
             player_.value("AttackFrequency", 0.0f), player_.value("HeavyRate", 0.0f), player_.value("GuardFrequency", 0.0f),
             player_.value("DodgeFrequency", 0.0f), player_.value("SameActionCount", 0));
-        ImGui::TextWrapped("Times below use the CombatObservation clock; trace times use time since Clear History.");
+        ImGui::TextWrapped(IM_U8("下の時刻はCombatObservation基準です。トレース時刻は履歴をクリアしてからの経過時間です。"));
         if (ImGui::BeginTable("Player History", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
         {
             for (const char* column_ : { "Observation time", "Action", "Attack", "Guard", "Dodge", "Direction" })
@@ -435,7 +435,7 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
                 ImGui::TableSetupColumn(column_);
             }
             ImGui::TableHeadersRow();
-            constexpr const char* DIRECTIONS[] = { "None", "Left", "Right", "Back", "Forward" };
+            const char* DIRECTIONS[] = { IM_U8("なし"), IM_U8("左"), IM_U8("右"), IM_U8("後ろ"), IM_U8("前") };
             for (const auto& action_ : snapshot_["PlayerHistory"])
             {
                 ImGui::TableNextRow();
@@ -456,9 +456,9 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
             ImGui::EndTable();
         }
     }
-    if (ImGui::CollapsingHeader("Evaluated Conditions and Route", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("評価した条件と経路###Evaluated Conditions and Route"), ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::Text("Evaluation complete: %s | Snapshot captured %d ms after evaluation started",
+        ImGui::Text(IM_U8("評価完了 %s / 評価開始から%dミリ秒後に記録"),
             snapshot_.value("GraphEvaluationComplete", false) ? "Yes" : "No / action start in progress", snapshot_.value("GraphEvaluationAgeMs", -1));
         if (ImGui::BeginTable("Evaluation Route", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable))
         {
@@ -484,7 +484,7 @@ void HumanBossAITraceComponent::DrawSnapshot(const nlohmann::json& snapshot_)
             ImGui::EndTable();
         }
     }
-    if (ImGui::CollapsingHeader("Snapshot Details (GameMode / AI / Berserk / Settings)"))
+    if (ImGui::CollapsingHeader(IM_U8("スナップショット詳細（ゲームモード・AI・暴走・設定）###Snapshot Details (GameMode / AI / Berserk / Settings)")))
     {
         DrawSnapshotFields(snapshot_);
     }
@@ -497,11 +497,11 @@ void HumanBossAITraceComponent::DrawHistory()
     ImGui::SameLine();
     ImGui::Checkbox(IM_U8("最新の記録を表示###Follow Latest"), &followLatest);
     ImGui::SameLine();
-    if (ImGui::Button("Clear History"))
+    if (ImGui::Button(IM_U8("履歴をクリア###Clear History")))
     {
         ClearHistory();
     }
-    ImGui::Text("Recorded: %d / %d (oldest entries are discarded)", static_cast<int>(entries.size()), maxEntries);
+    ImGui::Text(IM_U8("記録数 %d / %d（古い記録から破棄）"), static_cast<int>(entries.size()), maxEntries);
     historyFilter.Draw("Filter", 280.0f);
     if (followLatest && !entries.empty())
     {
@@ -570,19 +570,19 @@ void HumanBossAITraceComponent::Gui()
     const auto owner_ = GetGameObject();
     if (!owner_ || !owner_->GetComponent<HumanBossAIComponent>())
     {
-        ImGui::TextWrapped("Attach this component to the same object as HumanBossAIComponent.");
+        ImGui::TextWrapped(IM_U8("HumanBossAIComponentと同じオブジェクトにこのコンポーネントを追加してください。"));
     }
     ImGui::SliderInt(IM_U8("最大記録数###Maximum Entries"), &maxEntries, 32, 1024);
     while (entries.size() > static_cast<std::size_t>(maxEntries))
     {
         entries.pop_front();
     }
-    if (ImGui::Button("Open Trace Window"))
+    if (ImGui::Button(IM_U8("トレースウィンドウを開く###Open Trace Window")))
     {
         showWindow = true;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Export Trace JSON..."))
+    if (ImGui::Button(IM_U8("トレースをJSONで出力...###Export Trace JSON...")))
     {
         const std::string path_ = WindowsDialogHelper::SaveJsonDialog(L"Save Human Boss AI Trace", "Data/Debug/HumanBossAITrace.json");
         if (!path_.empty())

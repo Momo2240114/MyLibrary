@@ -122,7 +122,8 @@ struct SlashEffectSpawnSetting
     float hitBoxRadius = 0.5f;
     float hitBoxHalfHeight = 1.0f;
     float damage = 10.0f;
-    float damageRate = 0.1f;
+    float damageRate = 1.0f;
+    float attackPowerScale = 0.1f;
     float fixedDamage = 0.0f;
     DAMAGE_APPLY_TYPE damageApplyType = DAMAGE_APPLY_TYPE::SINGLE_HIT;
     float damageHitInterval = 0.0f;

@@ -136,25 +136,25 @@ void ModelDissolveComponent::Gui()
     {
         noiseMaterial.SetTexture(ModelMaterial::TextureSlot::NORMAL, noiseTexturePath);
     }
-    if (ImGui::Button("Dissolve Out"))
+    if (ImGui::Button(IM_U8("ディゾルブで消す###Dissolve Out")))
     {
         Play(false);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Dissolve In"))
+    if (ImGui::Button(IM_U8("ディゾルブで表示###Dissolve In")))
     {
         Play(true);
     }
-    if (ImGui::Button("Reset Visible"))
+    if (ImGui::Button(IM_U8("表示状態に戻す###Reset Visible")))
     {
         Reset(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Hidden"))
+    if (ImGui::Button(IM_U8("非表示状態に戻す###Reset Hidden")))
     {
         Reset(false);
     }
-    ImGui::Text("Progress: %.3f", progress);
+    ImGui::Text(IM_U8("進行度 %.3f"), progress);
 }
 
 void ModelDissolveComponent::Serialize(nlohmann::json& json_) const

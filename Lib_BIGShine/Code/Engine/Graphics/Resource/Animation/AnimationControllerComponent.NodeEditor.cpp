@@ -505,7 +505,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
         };
 
     ImGui::SetNextItemWidth(220.0f);
-    ImGui::InputText("Graph Asset", &graphAssetFilePath);
+    ImGui::InputText(IM_U8("グラフアセット###Graph Asset"), &graphAssetFilePath);
 
     if (ImGui::BeginDragDropTarget())
     {
@@ -525,7 +525,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Browse Graph..."))
+    if (ImGui::Button(IM_U8("グラフを参照...###Browse Graph...")))
     {
         const std::string selectedPath_ = WindowsDialogHelper::OpenJsonDialog(
             L"Open Animation Graph",
@@ -540,12 +540,12 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Save Graph")) {
+    if (ImGui::Button(IM_U8("グラフを保存###Save Graph"))) {
         SaveGraphAsset(graphAssetFilePath);
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Load Graph")) {
+    if (ImGui::Button(IM_U8("グラフを読み込む###Load Graph"))) {
         const bool loaded_ = LoadGraphAsset(graphAssetFilePath);
         graphAssetStatus = loaded_
             ? "Loaded Graph: " + graphAssetFilePath
@@ -561,13 +561,13 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
             static_cast<int>(graphTransitions.size()));
     }
 
-    if (ImGui::Button("Focus All"))
+    if (ImGui::Button(IM_U8("全ノードを表示###Focus All")))
     {
         ed::NavigateToContent();
     }
 
     ImGui::SameLine();
-    if (ImGui::Button("Back") && !graphScopeStack.empty())
+    if (ImGui::Button(IM_U8("戻る###Back")) && !graphScopeStack.empty())
     {
         for (auto& node : graphNodes)
         {
@@ -582,9 +582,9 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
     }
 
     ImGui::SameLine();
-    ImGui::Text("Scope: %s", currentScopeName().c_str());
+    ImGui::Text(IM_U8("編集中の階層 %s"), currentScopeName().c_str());
     ImGui::SameLine();
-    ImGui::TextDisabled("Double-click SubGraph to enter / Right-click: Add node");
+    ImGui::TextDisabled(IM_U8("サブグラフを開くにはダブルクリック、ノードを追加するには右クリックします。"));
 
     const bool isUnityStyleConnectionMode_ = connectionMode_ == ANIM_GRAPH_CONNECTION_MODE::UNITY_STYLE;
     if (isUnityStyleConnectionMode_)
@@ -1210,7 +1210,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
             ImGui::Begin("SubGraph Properties");
 
             std::string newName_ = subGraphIt_->stateName;
-            if (ImGui::InputText("Name", &newName_))
+            if (ImGui::InputText(IM_U8("名前###Name"), &newName_))
             {
                 const bool isEmpty_ = newName_.empty();
                 const bool isSpecialName_ = IsSpecialGraphNodeName(newName_) ||
@@ -1243,8 +1243,8 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
                 }
             }
 
-            ImGui::TextDisabled("Internal Scope: %s", subGraphIt_->childScopeId.c_str());
-            ImGui::TextDisabled("Double-click the node to edit its internal graph.");
+            ImGui::TextDisabled(IM_U8("内部の階層 %s"), subGraphIt_->childScopeId.c_str());
+            ImGui::TextDisabled(IM_U8("ノードをダブルクリックすると内部のグラフを編集できます。"));
 
             ImGui::End();
 
@@ -1266,7 +1266,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
     ed::Suspend();
     if (ImGui::BeginPopup("Create New Node"))
     {
-        ImGui::Text("Create State Node");
+        ImGui::Text(IM_U8("ステートノードを作成"));
         ImGui::Separator();
         ImGui::SetNextItemWidth(260.0f);
         ImGui::InputTextWithHint("##GraphStateSearch", "Search states...", &graphStateSearchText);
@@ -1306,7 +1306,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
         }
 
         ImGui::Separator();
-        if (ImGui::MenuItem("Create Empty State"))
+        if (ImGui::MenuItem(IM_U8("空のステートを作成###Create Empty State")))
         {
             std::string newName = "NewState_" + std::to_string(graphNodes.size());
             AddState(newName, 0);
@@ -1322,7 +1322,7 @@ void AnimationControllerComponent::DrawNodeEditorContent(ANIM_GRAPH_CONNECTION_M
             useTransitionGraph = true;
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Create SubGraph"))
+        if (ImGui::MenuItem(IM_U8("サブグラフを作成###Create SubGraph")))
         {
             std::string baseName = "SubGraph";
             int index = 1;
@@ -1376,14 +1376,14 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
     if (transitionIterator_ == graphTransitions.end())
     {
         selectedTransitionLinkId = ed::LinkId(0);
-        ImGui::TextUnformatted("Transition Inspector");
+        ImGui::TextUnformatted(IM_U8("遷移の設定"));
         ImGui::Separator();
-        ImGui::TextDisabled("Select a transition link.");
+        ImGui::TextDisabled(IM_U8("遷移リンクを選択してください。"));
         return;
     }
 
     AnimTransition& transition_ = *transitionIterator_;
-    ImGui::TextUnformatted("Transition Inspector");
+    ImGui::TextUnformatted(IM_U8("遷移の設定"));
     ImGui::Separator();
 
     auto* fromNode_ = FindNodeByName(transition_.fromStateName);
@@ -1400,23 +1400,23 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
     ImGui::Separator();
     if (transition_.blackboardRequestRoute)
     {
-        ImGui::TextDisabled("Blackboard request route: playback timing comes from the request.");
+        ImGui::TextDisabled(IM_U8("ブラックボード経由の遷移では、要求側で再生タイミングを指定します。"));
     }
-    if (ImGui::DragFloat("Fade Duration", &transition_.duration, 0.01f, 0.0f, 2.0f))
+    if (ImGui::DragFloat(IM_U8("フェード時間###Fade Duration"), &transition_.duration, 0.01f, 0.0f, 2.0f))
     {
         useTransitionGraph = true;
     }
 
     if (transition_.fromStateName == START_NODE_NAME)
     {
-        ImGui::TextDisabled("Start transitions are used only to choose the first state.");
+        ImGui::TextDisabled(IM_U8("開始ノードからの遷移は、最初のステートを選ぶために使います。"));
     }
     else
     {
         ImGui::TextColored(ImVec4(0, 1, 1, 1), "Conditions");
         int logic_ = static_cast<int>(transition_.logic);
-        const char* logicItems_[] = { "AND", "OR" };
-        if (ImGui::Combo("Logic", &logic_, logicItems_, IM_ARRAYSIZE(logicItems_)))
+        const char* logicItems_[] = { IM_U8("すべて満たす"), IM_U8("いずれかを満たす") };
+        if (ImGui::Combo(IM_U8("条件の組み合わせ###Logic"), &logic_, logicItems_, IM_ARRAYSIZE(logicItems_)))
         {
             transition_.logic = static_cast<TransitionLogic>(logic_);
             useTransitionGraph = true;
@@ -1435,9 +1435,9 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
             ImGui::PushID(conditionIndex_);
             AnimCondition& condition_ = transition_.conditions[conditionIndex_];
 
-            const char* conditionTypes_[] = { "Variable", "AnimationEnd", "Trigger" };
+            const char* conditionTypes_[] = { IM_U8("変数"), IM_U8("アニメーション終了"), IM_U8("トリガー") };
             int typeIndex_ = static_cast<int>(condition_.type);
-            if (ImGui::Combo("Type", &typeIndex_, conditionTypes_, IM_ARRAYSIZE(conditionTypes_)))
+            if (ImGui::Combo(IM_U8("種類###Type"), &typeIndex_, conditionTypes_, IM_ARRAYSIZE(conditionTypes_)))
             {
                 condition_.type = static_cast<ConditionType>(typeIndex_);
                 useTransitionGraph = true;
@@ -1464,13 +1464,13 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
                     }
 
                     ImGui::SetNextItemWidth(160.0f);
-                    if (ImGui::Combo("Parameter", &currentIndex_, keys_.data(), static_cast<int>(keys_.size())))
+                    if (ImGui::Combo(IM_U8("パラメーター###Parameter"), &currentIndex_, keys_.data(), static_cast<int>(keys_.size())))
                     {
                         condition_.parameterName = keys_[currentIndex_];
                         useTransitionGraph = true;
                     }
                 }
-                else if (ImGui::InputText("Parameter", &condition_.parameterName))
+                else if (ImGui::InputText(IM_U8("パラメーター###Parameter"), &condition_.parameterName))
                 {
                     useTransitionGraph = true;
                 }
@@ -1481,18 +1481,18 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
                 const char* operators_[] = { "==", "!=", ">", "<" };
                 int operatorIndex_ = static_cast<int>(condition_.op);
                 ImGui::SetNextItemWidth(60.0f);
-                if (ImGui::Combo("Op", &operatorIndex_, operators_, IM_ARRAYSIZE(operators_)))
+                if (ImGui::Combo(IM_U8("比較演算子###Op"), &operatorIndex_, operators_, IM_ARRAYSIZE(operators_)))
                 {
                     condition_.op = static_cast<ConditionOp>(operatorIndex_);
                     useTransitionGraph = true;
                 }
-                if (ImGui::DragFloat("Threshold", &condition_.threshold, 0.1f))
+                if (ImGui::DragFloat(IM_U8("しきい値###Threshold"), &condition_.threshold, 0.1f))
                 {
                     useTransitionGraph = true;
                 }
             }
 
-            if (ImGui::Button("Remove Condition"))
+            if (ImGui::Button(IM_U8("条件を削除###Remove Condition")))
             {
                 removeConditionIndex_ = conditionIndex_;
             }
@@ -1510,7 +1510,7 @@ void AnimationControllerComponent::DrawTransitionInspectorContent()
     }
 
     ImGui::Separator();
-    if (ImGui::Button("Delete Transition"))
+    if (ImGui::Button(IM_U8("遷移を削除###Delete Transition")))
     {
         graphTransitions.erase(transitionIterator_);
         selectedTransitionLinkId = ed::LinkId(0);

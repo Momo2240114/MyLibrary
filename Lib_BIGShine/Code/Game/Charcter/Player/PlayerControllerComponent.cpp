@@ -3452,21 +3452,21 @@ bool PlayerControllerComponent::IsJustDodgeColliderActive() const
 
 void PlayerControllerComponent::Gui()
 {
-    ImGui::Text("Enemy execution: %s / %.2f sec", enemyExecutionRecoilActive ? "RECOIL" : enemyExecutionCaptured ? "CAPTURED" : enemyExecutionRecovering ? "RECOVERING" : "OFF", enemyExecutionElapsed);
+    ImGui::Text(IM_U8("敵のつかみ攻撃 %s / %.2f 秒"), enemyExecutionRecoilActive ? "RECOIL" : enemyExecutionCaptured ? "CAPTURED" : enemyExecutionRecovering ? "RECOVERING" : "OFF", enemyExecutionElapsed);
     // Runtime状態と調整値をEditor上で確認・変更するためのDebug UI。
-    ImGui::Text("State: %s", stateMachine.GetCurrentStateName());
-    ImGui::Text("Current Action: %s", GetPlayerActionName(GetCurrentAction()));
+    ImGui::Text(IM_U8("状態 %s"), stateMachine.GetCurrentStateName());
+    ImGui::Text(IM_U8("現在のアクション %s"), GetPlayerActionName(GetCurrentAction()));
 
     // 共通Stateの実行状況を既存Player GUIへまとめて表示する。
     const auto* skillState_ = stateMachine.GetCurrentStateAs<PlayerSkillState>();
-    ImGui::SeparatorText("Skill");
-    ImGui::Text("Skill Active: %s", skillState_ && skillState_->IsActive() ? "true" : "false");
-    ImGui::Text("Current Skill: %s", skillState_ ? skillState_->GetSkillName().c_str() : "");
-    ImGui::Text("Current Phase: %d", skillState_ ? skillState_->GetPhaseIndex() : -1);
+    ImGui::SeparatorText(IM_U8("スキル###Skill"));
+    ImGui::Text(IM_U8("スキル実行中 %s"), skillState_ && skillState_->IsActive() ? "true" : "false");
+    ImGui::Text(IM_U8("現在のスキル %s"), skillState_ ? skillState_->GetSkillName().c_str() : "");
+    ImGui::Text(IM_U8("現在の段階 %d"), skillState_ ? skillState_->GetPhaseIndex() : -1);
     const auto owner_ = GetGameObject();
     const auto animation_ = owner_ ? owner_->GetComponent<AnimationControllerComponent>() : nullptr;
     const auto* currentAnimation_ = animation_ ? animation_->GetCurrentState() : nullptr;
-    ImGui::Text("Current Animation: %s", currentAnimation_ ? currentAnimation_->name.c_str() : "None");
+    ImGui::Text(IM_U8("現在のアニメーション %s"), currentAnimation_ ? currentAnimation_->name.c_str() : "None");
     // プレイヤーのInspectorから、通常攻撃とスキルの補正を同じスイッチで比較する。
     if (const auto warp_ = owner_ ? owner_->GetComponent<MotionWarpComponent>() : nullptr)
     {
@@ -3474,39 +3474,39 @@ void PlayerControllerComponent::Gui()
     }
     for (const auto& binding_ : skillInputs)
     {
-        ImGui::Text("Skill Input: %s + %s -> SkillSlot%d (priority %d)", binding_.modifierAction.c_str(),
+        ImGui::Text(IM_U8("スキル入力 %s + %s でスロット%dを発動（優先度%d）"), binding_.modifierAction.c_str(),
             binding_.triggerAction.c_str(), binding_.slotIndex, binding_.priority);
     }
-    ImGui::Text("Skill Definitions: %s", skillDefinitionsPath.c_str());
+    ImGui::Text(IM_U8("スキル定義 %s"), skillDefinitionsPath.c_str());
     for (const auto& definition_ : skillDefinitions)
     {
         ImGui::Text("%s: %.2f / %.2f sec", definition_.name.c_str(),
             GetRemainingSkillCooldown(definition_.name), definition_.cooldown);
     }
     DrawSkillLoadoutGui();
-    if (ImGui::Button("Reset Skill Cooldowns"))
+    if (ImGui::Button(IM_U8("スキルのクールダウンをリセット###Reset Skill Cooldowns")))
     {
         ResetSkillCooldowns();
     }
 
-    ImGui::SeparatorText("Runtime");
+    ImGui::SeparatorText(IM_U8("実行時の状態###Runtime"));
 
-    ImGui::Text("Dodge Cancel Gate: %s", actionRuntime.canDodgeCancel ? "true" : "false");
-    ImGui::Text("Action Branch Gate: %s", actionRuntime.canActionBranch ? "true" : "false");
-    ImGui::Text("Can Buffer Input: %s", actionRuntime.canBufferInput ? "true" : "false");
-    ImGui::Text("Can Combo: %s", actionRuntime.canCombo ? "true" : "false");
-    ImGui::Text("Action Ended: %s", actionRuntime.actionEnded ? "true" : "false");
-    ImGui::Text("Combo Index: %d", comboIndex);
-    ImGui::Text("Buffered Action: %s", GetPlayerActionName(actionRuntime.bufferedAction));
-    ImGui::Text("Ground Dodge Cooldown: %.2f", groundDodgeCooldownTimer);
-    ImGui::Text("Air Dodge Consumed: %s", airDodgeConsumed ? "true" : "false");
+    ImGui::Text(IM_U8("回避キャンセルの受付 %s"), actionRuntime.canDodgeCancel ? IM_U8("受付中") : IM_U8("受付外"));
+    ImGui::Text(IM_U8("アクション分岐の受付 %s"), actionRuntime.canActionBranch ? IM_U8("受付中") : IM_U8("受付外"));
+    ImGui::Text(IM_U8("入力予約が可能 %s"), actionRuntime.canBufferInput ? IM_U8("可") : IM_U8("不可"));
+    ImGui::Text(IM_U8("コンボ受付中 %s"), actionRuntime.canCombo ? IM_U8("受付中") : IM_U8("受付外"));
+    ImGui::Text(IM_U8("アクション終了 %s"), actionRuntime.actionEnded ? IM_U8("終了済み") : IM_U8("未終了"));
+    ImGui::Text(IM_U8("コンボ段数 %d"), comboIndex);
+    ImGui::Text(IM_U8("予約したアクション %s"), GetPlayerActionName(actionRuntime.bufferedAction));
+    ImGui::Text(IM_U8("地上回避のクールダウン %.2f"), groundDodgeCooldownTimer);
+    ImGui::Text(IM_U8("空中回避を消費済み %s"), airDodgeConsumed ? IM_U8("消費済み") : IM_U8("未消費"));
 
-    ImGui::SeparatorText("Cancel Transitions");
-    ImGui::Text("Dodge Cancel Routes: %zu", dodgeCancelTransitions.size());
-    ImGui::Text("Action Branch Routes: %zu", actionBranchTransitions.size());
-    ImGui::TextWrapped("Edit routes in the Player State Graph workspace.");
+    ImGui::SeparatorText(IM_U8("キャンセル遷移###Cancel Transitions"));
+    ImGui::Text(IM_U8("回避キャンセルの経路数 %zu"), dodgeCancelTransitions.size());
+    ImGui::Text(IM_U8("アクション分岐の経路数 %zu"), actionBranchTransitions.size());
+    ImGui::TextWrapped(IM_U8("分岐経路はPlayer State Graphのワークスペースで編集します。"));
 
-    ImGui::SeparatorText("Debug Change Action");
+    ImGui::SeparatorText(IM_U8("デバッグ用のアクション切り替え###Debug Change Action"));
 
     if (ImGui::BeginCombo(IM_U8("アクション###Action"), GetPlayerActionName(debugSelectedAction)))
     {
@@ -3550,35 +3550,35 @@ void PlayerControllerComponent::Gui()
         ImGui::EndCombo();
     }
 
-    if (ImGui::Button("Force Change Action"))
+    if (ImGui::Button(IM_U8("アクションを強制切り替え###Force Change Action")))
     {
         ForceChangeAction(debugSelectedAction);
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Notify Action End"))
+    if (ImGui::Button(IM_U8("アクションの終了を通知###Notify Action End")))
     {
         NotifyActionEnd();
     }
 
-    ImGui::SeparatorText("Runtime Command");
+    ImGui::SeparatorText(IM_U8("実行時の操作###Runtime Command"));
 
-    if (ImGui::Button("Cancel On"))
+    if (ImGui::Button(IM_U8("キャンセルを有効化###Cancel On")))
     {
         SetCanCancel(true);
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Cancel Off"))
+    if (ImGui::Button(IM_U8("キャンセルを無効化###Cancel Off")))
     {
         SetCanCancel(false);
     }
 
-    ImGui::SeparatorText("Params");
+    ImGui::SeparatorText(IM_U8("パラメーター###Params"));
 
-    ImGui::TextUnformatted("Input: KeyConfig Player.* actions / axes");
+    ImGui::TextUnformatted(IM_U8("入力はKeyConfigのPlayer.*アクションと軸を使います。"));
     ImGui::DragFloat(IM_U8("移動速度###Move Speed"), &moveSpeed, 0.1f, 0.0f, 100.0f);
     // 地上移動の応答とグラフのブレンド時間を同じInspectorで調整する。
     ImGui::DragFloat(IM_U8("地上加速度###Ground Acceleration (units/s^2)"), &groundAcceleration, 1.0f, 0.01f, 2000.00f);
@@ -3600,13 +3600,13 @@ void PlayerControllerComponent::Gui()
     const char* groundPhaseName_ = groundMovePhase == PLAYER_LOCOMOTION_PHASE::RUN_START ? "Start"
         : groundMovePhase == PLAYER_LOCOMOTION_PHASE::RUN_LOOP ? "Loop"
         : groundMovePhase == PLAYER_LOCOMOTION_PHASE::RUN_END ? "Stop" : "Idle";
-    ImGui::Text("Ground: %s / reverse: %s / blocked: %s", groundPhaseName_, groundReversing ? "yes" : "no", groundMovementBlocked ? "yes" : "no");
-    ImGui::Text("Target XZ: %.2f %.2f / sent XZ: %.2f %.2f", groundTargetVelocity.x, groundTargetVelocity.z, groundRequestedVelocity.x, groundRequestedVelocity.z);
-    ImGui::Text("Target %.2f / current %.2f / actual previous %.2f (units/s)%s", groundTargetSpeed, groundMoveSpeed, actualGroundSpeed_, groundHasActualVelocity ? "" : " (no sample)");
-    ImGui::Text("Current XZ: %.2f %.2f / actual XZ: %.2f %.2f", groundCurrentVelocity.x, groundCurrentVelocity.z, groundActualVelocity.x, groundActualVelocity.z);
+    ImGui::Text(IM_U8("地上移動 %s / 反転 %s / 移動制限 %s"), groundPhaseName_, groundReversing ? IM_U8("あり") : IM_U8("なし"), groundMovementBlocked ? IM_U8("あり") : IM_U8("なし"));
+    ImGui::Text(IM_U8("目標のXZ速度 %.2f %.2f / 渡したXZ速度 %.2f %.2f"), groundTargetVelocity.x, groundTargetVelocity.z, groundRequestedVelocity.x, groundRequestedVelocity.z);
+    ImGui::Text(IM_U8("目標 %.2f / 現在 %.2f / 前回の実測 %.2f（単位/秒）%s"), groundTargetSpeed, groundMoveSpeed, actualGroundSpeed_, groundHasActualVelocity ? "" : IM_U8("（計測なし）"));
+    ImGui::Text(IM_U8("現在のXZ速度 %.2f %.2f / 実測XZ速度 %.2f %.2f"), groundCurrentVelocity.x, groundCurrentVelocity.z, groundActualVelocity.x, groundActualVelocity.z);
 
     ImGui::DragFloat(IM_U8("ガード中の移動速度###Guard Move Speed"), &guardMoveSpeed, 0.1f, 0.0f, 100.0f);
-    if (ImGui::TreeNode("Normal Guard / Effects"))
+    if (ImGui::TreeNode(IM_U8("通常ガードとエフェクト###Normal Guard / Effects")))
     {
         ImGui::DragFloat(IM_U8("ガード解除のブレンド時間###Guard Release Blend Time"), &guardSettings.releaseBlendTime, 0.01f, 0.0f, 1.0f);
         ImGui::DragFloat(IM_U8("ガード反応のキャンセル受付時間###Guard Hit Cancel Time"), &guardSettings.hitCancelTime, 0.01f, 0.0f, 1.0f);
@@ -3633,7 +3633,7 @@ void PlayerControllerComponent::Gui()
         ImGui::DragFloat3(IM_U8("ガードVFXの拡大率###Guard MeshVFX Scale"), &guardSettings.meshVFXScale.x, 0.01f, 0.01f, 100.0f);
         ImGui::InputText(IM_U8("ガード火花のパーティクル###Guard Spark Particle Asset"), &guardSettings.sparkParticleAsset);
         ImGui::DragFloat(IM_U8("ガード火花の表示時間###Guard Spark Life Time"), &guardSettings.sparkLifeTime, 0.01f, 0.01f, 5.0f);
-        ImGui::Text("Reaction: %s / Break: %s / Rearm required: %s", guardReactionActive ? "ON" : "OFF", guardBroken ? "ON" : "OFF", guardRearmRequired ? "YES" : "NO");
+        ImGui::Text(IM_U8("反応中 %s / ガード崩れ %s / 再入力が必要 %s"), guardReactionActive ? IM_U8("反応中") : IM_U8("反応なし"), guardBroken ? IM_U8("発生中") : IM_U8("なし"), guardRearmRequired ? IM_U8("必要") : IM_U8("不要"));
         ImGui::TreePop();
     }
 
@@ -3677,13 +3677,13 @@ void PlayerControllerComponent::Gui()
             }
         }
     }
-    ImGui::Text("Current Armor: %.1f%s", GetCurrentArmor(), runtimeArmorOverrideActive ? " (Runtime)" : " (Base)");
-    if (ImGui::Button("Armor 10"))
+    ImGui::Text(IM_U8("現在のアーマー %.1f%s"), GetCurrentArmor(), runtimeArmorOverrideActive ? IM_U8("（実行時設定）") : IM_U8("（基礎値）"));
+    if (ImGui::Button(IM_U8("アーマーを10に設定###Armor 10")))
     {
         SetRuntimeArmor(10.0f);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Armor"))
+    if (ImGui::Button(IM_U8("アーマーをリセット###Reset Armor")))
     {
         ResetRuntimeArmor();
     }
@@ -3704,7 +3704,7 @@ void PlayerControllerComponent::Gui()
         }
     }
 
-    ImGui::SeparatorText("Attack Facing Assist");
+    ImGui::SeparatorText(IM_U8("攻撃時の向き補正###Attack Facing Assist"));
     ImGui::Checkbox(IM_U8("有効###Enabled##AttackFacingAssist"), &attackAssistSettings.enabled);
     ImGui::SliderFloat(IM_U8("補正の強さ###Assist Strength"), &attackAssistSettings.strength, 0.0f, 1.0f, "%.2f");
     ImGui::DragFloat(IM_U8("向き補正の速度###Assist Turn Speed"), &attackAssistSettings.turnSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
@@ -3725,13 +3725,13 @@ void PlayerControllerComponent::Gui()
     ImGui::Checkbox(IM_U8("コンボ中は補正対象を維持###Preserve Target Across Combo"), &attackAssistSettings.preserveTargetAcrossCombo);
     ImGui::Checkbox(IM_U8("対象が無効になったら補正を止める###Stop Assist When Target Invalid"), &attackAssistSettings.stopAssistWhenTargetInvalid);
 
-    ImGui::SeparatorText("Attack Position Assist");
+    ImGui::SeparatorText(IM_U8("攻撃時の位置補正###Attack Position Assist"));
     ImGui::SliderFloat(IM_U8("位置補正の強さ###Position Strength"), &attackAssistSettings.positionStrength, 0.0f, 1.0f, "%.2f");
     ImGui::DragFloat(IM_U8("位置補正の速度###Position Speed"), &attackAssistSettings.positionSpeed, 0.1f, 0.0f, 60.0f, "%.2f");
     ImGui::DragFloat(IM_U8("位置補正量の上限###Max Position Correction"), &attackAssistSettings.maxPositionCorrection, 0.01f, 0.0f, 5.0f, "%.2f");
     ImGui::DragFloat(IM_U8("対象の手前で止まる距離###Target Stop Distance"), &attackAssistSettings.targetStopDistance, 0.01f, 0.0f, 10.0f, "%.2f");
 
-    ImGui::TextDisabled("Priority: Lock-On > Move Input > Camera Forward > Player Forward");
+    ImGui::TextDisabled(IM_U8("優先順はロックオン、移動入力、カメラ正面、プレイヤー正面です。"));
 }
 
 // Blackboardに値やCategoryを最初に登録する機構。
@@ -4464,11 +4464,11 @@ void PlayerControllerComponent::ApplyLegacySkillLoadout()
 void PlayerControllerComponent::DrawSkillLoadoutGui()
 {
     BS_PROFILE_SCOPE("PlayerControllerComponent::DrawSkillLoadoutGui");
-    ImGui::SeparatorText("Player Skill Loadout");
+    ImGui::SeparatorText(IM_U8("プレイヤーのスキル装備###Player Skill Loadout"));
     const bool editable_ = CanEditSkillLoadout();
     if (!editable_)
     {
-        ImGui::TextDisabled("Loadout is locked while a skill is running.");
+        ImGui::TextDisabled(IM_U8("スキル実行中は装備を変更できません。"));
     }
     ImGui::BeginDisabled(!editable_);
     for (std::size_t slotIndex_ = 0; slotIndex_ < PlayerSkillLoadout::SLOT_COUNT; ++slotIndex_)
@@ -4498,7 +4498,7 @@ void PlayerControllerComponent::DrawSkillLoadoutGui()
         }
         else if (!currentName_.empty())
         {
-            ImGui::TextDisabled("Skill is missing from the current library.");
+            ImGui::TextDisabled(IM_U8("現在のライブラリにこのスキルがありません。"));
         }
         ImGui::PopID();
     }

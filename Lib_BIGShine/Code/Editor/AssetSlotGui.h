@@ -4,6 +4,7 @@
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Platform/WindowsDialogHelper.h"
 
+#include <cstring>
 #include <filesystem>
 #include <imgui.h>
 #include <string>
@@ -95,7 +96,7 @@ namespace AssetSlotGui
         // プレビュー画像、Drag&Drop、Browse、Clearを1つにまとめたAssetパス編集UI。
         bool changed_ = false;
         ImGui::PushID(label_);
-        ImGui::TextUnformatted(label_);
+        ImGui::TextUnformatted(label_, std::strstr(label_, "##"));
 
         bool browseRequested_ = false;
         const ImVec2 previewSize_(72.0f, 72.0f);
@@ -128,7 +129,7 @@ namespace AssetSlotGui
         }
         if (ImGui::IsItemHovered())
         {
-            ImGui::SetTooltip("Click to open a dialog or drop an asset from Asset Browser");
+            ImGui::SetTooltip(IM_U8("クリックしてファイルを選ぶか、Asset Browserからアセットをドロップしてください。"));
         }
 
         ImGui::SameLine();
@@ -137,13 +138,13 @@ namespace AssetSlotGui
             ? "Not selected"
             : WindowsDialogHelper::PathToUtf8(WindowsDialogHelper::Utf8ToPath(path_).filename());
         ImGui::TextWrapped("%s", fileName_.c_str());
-        ImGui::TextDisabled("%s", path_.empty() ? "Drop an asset here" : path_.c_str());
-        if (ImGui::SmallButton("Browse..."))
+        ImGui::TextDisabled("%s", path_.empty() ? IM_U8("ここにアセットをドロップ") : path_.c_str());
+        if (ImGui::SmallButton(IM_U8("参照...###Browse...")))
         {
             browseRequested_ = true;
         }
         ImGui::SameLine();
-        if (ImGui::SmallButton("Clear") && !path_.empty())
+        if (ImGui::SmallButton(IM_U8("クリア###Clear")) && !path_.empty())
         {
             path_.clear();
             changed_ = true;

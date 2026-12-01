@@ -360,14 +360,14 @@ void AnimationControllerComponent::Gui()
         BS_PROFILE_SCOPE("Animation GUI::Runtime Playback");
 
         // 実行中の再生状態を確認しつつ、エディタから任意ステートへ遷移できるデバッグ領域。
-        ImGui::Text("Model: %s", modelComponent->GetModelName().c_str());
-        ImGui::TextDisabled("Animation editors are opened from the main Window menu.");
+        ImGui::Text(IM_U8("モデル %s"), modelComponent->GetModelName().c_str());
+        ImGui::TextDisabled(IM_U8("アニメーションエディターはメインメニューのWindowから開きます。"));
 
-        ImGui::SeparatorText("Runtime Playback");
+        ImGui::SeparatorText(IM_U8("実行中の再生###Runtime Playback"));
         const AnimState* runtimeState_ = animator.GetCurrentState();
         if (runtimeState_)
         {
-            ImGui::Text("State: %s", runtimeState_->name.c_str());
+            ImGui::Text(IM_U8("状態 %s"), runtimeState_->name.c_str());
 
             const float duration_ = (std::max)(animator.GetCurrentSampleDuration(), 0.001f);
             float playbackTime_ = std::clamp(animator.GetCurrentFadeTime(), 0.0f, duration_);
@@ -385,12 +385,12 @@ void AnimationControllerComponent::Gui()
         }
         else
         {
-            ImGui::TextDisabled("No animation is currently playing.");
+            ImGui::TextDisabled(IM_U8("再生中のアニメーションはありません。"));
         }
 
 
         ImGui::Text(
-            "RootMotion %.3f %.3f %.3f",
+            IM_U8("ルートモーション %.3f %.3f %.3f"),
             rootMotionDelta.x,
             rootMotionDelta.y,
             rootMotionDelta.z);
@@ -399,7 +399,7 @@ void AnimationControllerComponent::Gui()
     {
         BS_PROFILE_SCOPE("Animation GUI::State Assets");
 
-        ImGui::SeparatorText("State Assets");
+        ImGui::SeparatorText(IM_U8("ステートアセット###State Assets"));
         if (AssetSlotGui::Draw(
             "Import State",
             AssetSlotType::JSON,
@@ -426,7 +426,7 @@ void AnimationControllerComponent::Gui()
     ImGui::Separator();
 
 
-    if (ImGui::CollapsingHeader("Add State From Model Clip", ImGuiTreeNodeFlags_None))
+    if (ImGui::CollapsingHeader(IM_U8("モデルのクリップからステートを追加###Add State From Model Clip"), ImGuiTreeNodeFlags_None))
     {
         BS_PROFILE_SCOPE("Animation GUI::Add State From Model Clip");
 
@@ -453,7 +453,7 @@ void AnimationControllerComponent::Gui()
 
         if (selectedAnimIndex_ >= 0 &&
             selectedAnimIndex_ < static_cast<int>(animations_.size()) &&
-            ImGui::Button("Create State From Selected Clip", ImVec2(-1.0f, 0.0f)))
+            ImGui::Button(IM_U8("選択したクリップからステートを作成###Create State From Selected Clip"), ImVec2(-1.0f, 0.0f)))
         {
             std::string stateName_ = animations_[selectedAnimIndex_].name;
             const std::string baseName_ = stateName_;
@@ -520,7 +520,7 @@ void AnimationControllerComponent::Gui()
 
 
             ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - 150.0f);
-            if (ImGui::SmallButton("Save"))
+            if (ImGui::SmallButton(IM_U8("保存###Save")))
             {
                 const auto pathIt_ = stateAssetPaths.find(name_);
                 const std::string path_ = pathIt_ != stateAssetPaths.end()
@@ -531,7 +531,7 @@ void AnimationControllerComponent::Gui()
                     : "Failed to save state: " + name_;
             }
             ImGui::SameLine();
-            if (ImGui::SmallButton("Play")) {
+            if (ImGui::SmallButton(IM_U8("再生###Play"))) {
                 ChangeState(name_, 0.2f);
 
                 useTransitionGraph = false;
@@ -585,13 +585,13 @@ void AnimationControllerComponent::Gui()
     ImGui::PopStyleColor();
 
 
-    ImGui::SeparatorText("State Properties");
+    ImGui::SeparatorText(IM_U8("ステートの設定###State Properties"));
     if (editingState)
     {
         BS_PROFILE_SCOPE("Animation GUI::State Properties");
 
         // ここから下は選択中ステートの詳細設定。名前変更、種類、ブレンド、RootMotionまでを直接編集する。
-        ImGui::Text("Editing: %s", editingState->name.c_str());
+        ImGui::Text(IM_U8("編集中 %s"), editingState->name.c_str());
 
         if (stateRenameSourceName != editingState->name)
         {
@@ -604,7 +604,7 @@ void AnimationControllerComponent::Gui()
             &stateRenameText,
             ImGuiInputTextFlags_EnterReturnsTrue);
         ImGui::SameLine();
-        const bool renameClicked_ = ImGui::Button("Rename");
+        const bool renameClicked_ = ImGui::Button(IM_U8("名前を変更###Rename"));
         if (renameSubmitted_ || renameClicked_)
         {
             const std::string oldName_ = editingState->name;
@@ -628,14 +628,14 @@ void AnimationControllerComponent::Gui()
             "%s",
             currentStatePath_.empty() ? "Unsaved state asset" : currentStatePath_.c_str());
 
-        if (ImGui::Button("Save State"))
+        if (ImGui::Button(IM_U8("ステートを保存###Save State")))
         {
             stateAssetStatus = SaveStateAsset(editingState->name, currentStatePath_)
                 ? "Saved state: " + editingState->name
                 : "Failed to save state: " + editingState->name;
         }
         ImGui::SameLine();
-        if (ImGui::Button("Save State As..."))
+        if (ImGui::Button(IM_U8("ステートを別名で保存...###Save State As...")))
         {
             const std::string initialPath_ = currentStatePath_.empty()
                 ? BuildDefaultStateAssetPath(editingState->name)
@@ -653,7 +653,7 @@ void AnimationControllerComponent::Gui()
         if (!currentStatePath_.empty())
         {
             ImGui::SameLine();
-            if (ImGui::Button("Reload State"))
+            if (ImGui::Button(IM_U8("ステートを再読み込み###Reload State")))
             {
                 const std::string stateName_ = editingState->name;
                 stateAssetStatus = LoadStateAsset(currentStatePath_)
@@ -662,7 +662,7 @@ void AnimationControllerComponent::Gui()
             }
         }
 
-        ImGui::TextUnformatted("State Type");
+        ImGui::TextUnformatted(IM_U8("ステートの種類"));
         int currentType_ = static_cast<int>(editingState->type);
         if (ImGui::RadioButton("Single", currentType_ == static_cast<int>(AnimStateType::Single)))
         {
@@ -768,7 +768,7 @@ void AnimationControllerComponent::Gui()
             DrawAnimationIndex_("Animation A", editingState->animIndexA);
             DrawAnimationIndex_("Animation B", editingState->animIndexB);
 
-            ImGui::TextUnformatted("Blend Parameter");
+            ImGui::TextUnformatted(IM_U8("ブレンドパラメーター"));
             if (ImGui::Button(
                 editingState->blendParamName.empty()
                 ? "Select Blackboard Parameter"
@@ -794,7 +794,7 @@ void AnimationControllerComponent::Gui()
                 ImGui::EndPopup();
             }
 
-            ImGui::SeparatorText("Blend Timing");
+            ImGui::SeparatorText(IM_U8("ブレンドのタイミング###Blend Timing"));
             ImGui::SliderFloat(
                 IM_U8("既定のブレンド重み###Default Weight"),
                 &editingState->blendDefaultWeight,
@@ -822,9 +822,9 @@ void AnimationControllerComponent::Gui()
                 -1.0f,
                 1.0f);
             ImGui::TextDisabled(
-                "Phase uses normalized cycles. 0.5 shifts an animation by half a cycle.");
+                IM_U8("位相は1周を1とした値です。0.5を指定するとアニメーションが半周ずれます。"));
 
-            ImGui::SeparatorText("Animation Mask");
+            ImGui::SeparatorText(IM_U8("アニメーションマスク###Animation Mask"));
             if (ImGui::Checkbox(IM_U8("アニメーションマスクを使う###Use Animation Mask"), &editingState->blendUseMask))
             {
                 MarkAnimationMaskCacheDirty();
@@ -833,8 +833,8 @@ void AnimationControllerComponent::Gui()
             {
                 // マスクはAnimation Bを適用するボーン範囲を指定するため、選択ノードの子孫もまとめて対象になる。
                 ImGui::TextDisabled(
-                    "Animation B is blended only on selected nodes and their descendants.");
-                if (ImGui::SmallButton("Clear Mask"))
+                    IM_U8("アニメーションBは選択したノードとその子孫にだけブレンドします。"));
+                if (ImGui::SmallButton(IM_U8("マスクをクリア###Clear Mask")))
                 {
                     editingState->blendMaskRootNodes.clear();
                     MarkAnimationMaskCacheDirty();
@@ -898,8 +898,8 @@ void AnimationControllerComponent::Gui()
         else if (editingState->type == AnimStateType::BLEND_2D)
         {
             // Blend2Dは移動入力などのVector2を使い、前後左右や斜め方向のクリップを同期しながら混ぜる。
-            ImGui::SeparatorText("Directional Animations");
-            if (ImGui::Button("Apply F/B Lateral Template"))
+            ImGui::SeparatorText(IM_U8("方向別アニメーション###Directional Animations"));
+            if (ImGui::Button(IM_U8("前後斜めのテンプレートを適用###Apply F/B Lateral Template")))
             {
                 editingState->blend2DUseEightDirections = false;
                 editingState->blend2DUseForwardBackwardLateral = true;
@@ -924,7 +924,7 @@ void AnimationControllerComponent::Gui()
             }
             ImGui::Checkbox(IM_U8("待機・停止クリップを使う###Use Idle / Stop Clip"), &editingState->blend2DUseIdleStop);
             if (editingState->blend2DUseIdleStop &&
-                ImGui::TreeNode("Idle / Stop (0, 0)"))
+                ImGui::TreeNode(IM_U8("待機・停止（0, 0）###Idle / Stop (0, 0)")))
             {
                 DrawAnimationIndex_(
                     "Idle Animation", editingState->blend2DIdleAnimationIndex);
@@ -941,7 +941,7 @@ void AnimationControllerComponent::Gui()
                     1.0f);
                 ImGui::TreePop();
             }
-            if (ImGui::TreeNode("Forward (0, +1)"))
+            if (ImGui::TreeNode(IM_U8("前（0, +1）###Forward (0, +1)")))
             {
                 DrawAnimationIndex_(
                     "Forward Animation", editingState->blend2DForwardAnimationIndex);
@@ -952,7 +952,7 @@ void AnimationControllerComponent::Gui()
                     1.0f);
                 ImGui::TreePop();
             }
-            if (ImGui::TreeNode("Backward (0, -1)"))
+            if (ImGui::TreeNode(IM_U8("後ろ（0, -1）###Backward (0, -1)")))
             {
                 DrawAnimationIndex_(
                     "Backward Animation", editingState->blend2DBackwardAnimationIndex);
@@ -964,7 +964,7 @@ void AnimationControllerComponent::Gui()
                 ImGui::TreePop();
             }
             if (!editingState->blend2DUseForwardBackwardLateral &&
-                ImGui::TreeNode("Left (-1, 0)"))
+                ImGui::TreeNode(IM_U8("左（-1, 0）###Left (-1, 0)")))
             {
                 DrawAnimationIndex_(
                     "Left Animation", editingState->blend2DLeftAnimationIndex);
@@ -976,7 +976,7 @@ void AnimationControllerComponent::Gui()
                 ImGui::TreePop();
             }
             if (!editingState->blend2DUseForwardBackwardLateral &&
-                ImGui::TreeNode("Right (+1, 0)"))
+                ImGui::TreeNode(IM_U8("右（+1, 0）###Right (+1, 0)")))
             {
                 DrawAnimationIndex_(
                     "Right Animation", editingState->blend2DRightAnimationIndex);
@@ -990,7 +990,7 @@ void AnimationControllerComponent::Gui()
             if (editingState->blend2DUseEightDirections ||
                 editingState->blend2DUseForwardBackwardLateral)
             {
-                if (ImGui::TreeNode("Forward Left (-1, +1)"))
+                if (ImGui::TreeNode(IM_U8("左前（-1, +1）###Forward Left (-1, +1)")))
                 {
                     DrawAnimationIndex_(
                         "Forward Left Animation",
@@ -1002,7 +1002,7 @@ void AnimationControllerComponent::Gui()
                         1.0f);
                     ImGui::TreePop();
                 }
-                if (ImGui::TreeNode("Forward Right (+1, +1)"))
+                if (ImGui::TreeNode(IM_U8("右前（+1, +1）###Forward Right (+1, +1)")))
                 {
                     DrawAnimationIndex_(
                         "Forward Right Animation",
@@ -1015,7 +1015,7 @@ void AnimationControllerComponent::Gui()
                     ImGui::TreePop();
                 }
                 if (editingState->blend2DUseForwardBackwardLateral &&
-                    ImGui::TreeNode("Forward Left 90 (-1, +0)"))
+                    ImGui::TreeNode(IM_U8("左前90度（-1, +0）###Forward Left 90 (-1, +0)")))
                 {
                     DrawAnimationIndex_(
                         "Forward Left 90 Animation",
@@ -1028,7 +1028,7 @@ void AnimationControllerComponent::Gui()
                     ImGui::TreePop();
                 }
                 if (editingState->blend2DUseForwardBackwardLateral &&
-                    ImGui::TreeNode("Forward Right 90 (+1, +0)"))
+                    ImGui::TreeNode(IM_U8("右前90度（+1, +0）###Forward Right 90 (+1, +0)")))
                 {
                     DrawAnimationIndex_(
                         "Forward Right 90 Animation",
@@ -1040,7 +1040,7 @@ void AnimationControllerComponent::Gui()
                         1.0f);
                     ImGui::TreePop();
                 }
-                if (ImGui::TreeNode("Backward Left (-1, -1)"))
+                if (ImGui::TreeNode(IM_U8("左後ろ（-1, -1）###Backward Left (-1, -1)")))
                 {
                     DrawAnimationIndex_(
                         "Backward Left Animation",
@@ -1052,7 +1052,7 @@ void AnimationControllerComponent::Gui()
                         1.0f);
                     ImGui::TreePop();
                 }
-                if (ImGui::TreeNode("Backward Right (+1, -1)"))
+                if (ImGui::TreeNode(IM_U8("右後ろ（+1, -1）###Backward Right (+1, -1)")))
                 {
                     DrawAnimationIndex_(
                         "Backward Right Animation",
@@ -1065,7 +1065,7 @@ void AnimationControllerComponent::Gui()
                     ImGui::TreePop();
                 }
                 if (editingState->blend2DUseForwardBackwardLateral &&
-                    ImGui::TreeNode("Backward Left 90 (-1, 0)"))
+                    ImGui::TreeNode(IM_U8("左後ろ90度（-1, 0）###Backward Left 90 (-1, 0)")))
                 {
                     DrawAnimationIndex_(
                         "Backward Left 90 Animation",
@@ -1078,7 +1078,7 @@ void AnimationControllerComponent::Gui()
                     ImGui::TreePop();
                 }
                 if (editingState->blend2DUseForwardBackwardLateral &&
-                    ImGui::TreeNode("Backward Right 90 (+1, 0)"))
+                    ImGui::TreeNode(IM_U8("右後ろ90度（+1, 0）###Backward Right 90 (+1, 0)")))
                 {
                     DrawAnimationIndex_(
                         "Backward Right 90 Animation",
@@ -1092,7 +1092,7 @@ void AnimationControllerComponent::Gui()
                 }
             }
 
-            ImGui::SeparatorText("Blend Input");
+            ImGui::SeparatorText(IM_U8("ブレンド入力###Blend Input"));
             // 入力パラメータはVector2型のBlackboardだけに限定して、型違いの設定を避ける。
             if (ImGui::Button(
                 editingState->blend2DParamName.empty()
@@ -1131,14 +1131,14 @@ void AnimationControllerComponent::Gui()
             if (editingState->blend2DUseForwardBackwardLateral)
             {
                 ImGui::TextDisabled(
-                    "Y selects Forward/Backward. X blends 0 -> 45 -> 90 lateral clips.");
+                    IM_U8("Yで前進・後退を選び、Xで横方向の角度0・45・90度のクリップを混ぜます。"));
             }
             else
             {
                 ImGui::TextDisabled(
-                    "X blends Left/Right. Y blends Backward/Forward.");
+                    IM_U8("Xで左・右、Yで後ろ・前をブレンドします。"));
                 ImGui::TextDisabled(
-                    "Diagonal input automatically blends the two matching directions.");
+                    IM_U8("斜め入力では、対応する2方向を自動でブレンドします。"));
             }
         }
         else if (editingState->type == AnimStateType::Custom)
@@ -1146,7 +1146,7 @@ void AnimationControllerComponent::Gui()
             // CustomはPose Animation Creatorで作った独自ポーズ列を参照するため、ライブラリ内の名前から選ぶ。
             if (poseLibrary && !poseLibrary->customAnims.empty())
             {
-                ImGui::TextUnformatted("Custom Animation");
+                ImGui::TextUnformatted(IM_U8("カスタムアニメーション"));
                 ImGui::BeginChild("CustomAnimationList", ImVec2(0.0f, 110.0f), true);
                 ImGuiListClipper customClipper_;
                 customClipper_.Begin(static_cast<int>(poseLibrary->customAnims.size()));
@@ -1168,14 +1168,14 @@ void AnimationControllerComponent::Gui()
             }
             else
             {
-                ImGui::TextDisabled("Create a custom animation in Pose Animation Creator.");
+                ImGui::TextDisabled(IM_U8("カスタムアニメーションはPose Animation Creatorで作成します。"));
             }
         }
         else if (editingState->type == AnimStateType::SEQUENCE)
         {
             // Sequenceは複数クリップを1つのステートとして扱い、コンボやボス行動の時間割を作る。
-            ImGui::SeparatorText("Animation Sequence Clips");
-            if (ImGui::Button("Add Sequence Clip"))
+            ImGui::SeparatorText(IM_U8("アニメーションシーケンスのクリップ###Animation Sequence Clips"));
+            if (ImGui::Button(IM_U8("シーケンスクリップを追加###Add Sequence Clip")))
             {
                 AnimSequenceClip clip_{};
                 clip_.animationIndex = editingState->animationIndex;
@@ -1189,7 +1189,7 @@ void AnimationControllerComponent::Gui()
                 MarkSequenceAdapterDirty();
             }
             ImGui::SameLine();
-            if (ImGui::Button("Sort By Start"))
+            if (ImGui::Button(IM_U8("開始順に並べる###Sort By Start")))
             {
                 std::sort(
                     editingState->sequenceClips.begin(),
@@ -1266,7 +1266,7 @@ void AnimationControllerComponent::Gui()
                     {
                         ImGui::DragFloat(IM_U8("クリップの再生速度###Clip Speed"), &clip_.playbackSpeed, 0.05f, 0.01f, 10.0f, "%.2fx");
                     }
-                    if (ImGui::Button("Remove Clip"))
+                    if (ImGui::Button(IM_U8("クリップを削除###Remove Clip")))
                     {
                         removeClipIndex_ = clipIndex_;
                     }
@@ -1283,7 +1283,7 @@ void AnimationControllerComponent::Gui()
                     editingState->sequenceClips.begin() + removeClipIndex_);
                 MarkSequenceAdapterDirty();
             }
-            ImGui::TextDisabled("Events still use the same Animation Sequence Editor timeline.");
+            ImGui::TextDisabled(IM_U8("イベントはAnimation Sequence Editorのタイムラインで編集します。"));
         }
         ImGui::DragFloat(IM_U8("速度###Speed"), &editingState->playbackSpeed, 0.05f);
         ImGui::InputText(IM_U8("速度倍率のパラメーター###Speed Multiplier Parameter"), &editingState->playbackSpeedParamName);
@@ -1292,7 +1292,7 @@ void AnimationControllerComponent::Gui()
 
 
         ImGui::Spacing();
-        if (ImGui::TreeNode("Root Motion Settings"))
+        if (ImGui::TreeNode(IM_U8("ルートモーション設定###Root Motion Settings")))
         {
 
             // RootMotionは見た目のノード移動を抜き取り、GameObject側へ移動量として適用するための設定。
@@ -1305,7 +1305,7 @@ void AnimationControllerComponent::Gui()
 
                 ImGui::DragFloat(IM_U8("ルートモーション倍率###Root Motion Scale"), &editingState->rootMotionScale, 0.01f);
 
-                ImGui::TextUnformatted("Root Motion Scale Curve");
+                ImGui::TextUnformatted(IM_U8("ルートモーション倍率のカーブ"));
                 if (ImGui::Button(
                     editingState->rootMotionScaleCurveName.empty()
                     ? "No Curve"
@@ -1316,7 +1316,7 @@ void AnimationControllerComponent::Gui()
                 }
                 if (ImGui::BeginPopup("RootMotionCurvePopup"))
                 {
-                    if (ImGui::MenuItem("No Curve"))
+                    if (ImGui::MenuItem(IM_U8("カーブなし###No Curve")))
                     {
                         editingState->rootMotionScaleCurveName.clear();
                     }
@@ -1333,19 +1333,19 @@ void AnimationControllerComponent::Gui()
                     ImGui::EndPopup();
                 }
 
-                ImGui::TextDisabled("Final RootMotion = Delta * Scale * CurveValue");
+                ImGui::TextDisabled(IM_U8("最終ルートモーション = 移動差分 × 倍率 × カーブ値"));
 
                 const std::string sourcePreview_ = editingState->rootMotion.sourceNodeName.empty()
                     ? std::string("Model Default (") + modelComponent->GetRootMotionName() + ")"
                     : editingState->rootMotion.sourceNodeName;
-                ImGui::TextUnformatted("Motion Source Node");
+                ImGui::TextUnformatted(IM_U8("モーションの基準ノード"));
                 if (ImGui::Button(sourcePreview_.c_str(), ImVec2(-1.0f, 0.0f)))
                 {
                     ImGui::OpenPopup("RootMotionNodePopup");
                 }
                 if (ImGui::BeginPopup("RootMotionNodePopup"))
                 {
-                    if (ImGui::MenuItem("Model Default"))
+                    if (ImGui::MenuItem(IM_U8("モデルの既定値###Model Default")))
                     {
                         editingState->rootMotion.sourceNodeName.clear();
                     }
@@ -1359,16 +1359,16 @@ void AnimationControllerComponent::Gui()
                     }
                     ImGui::EndPopup();
                 }
-                ImGui::TextDisabled("Position cuts also work with Root Motion disabled when visual cutting is enabled.");
+                ImGui::TextDisabled(IM_U8("見た目の移動除去が有効なら、ルートモーション無効時でも位置の移動成分を除去します。"));
 
-                ImGui::Text("Apply Position to GameObject:");
+                ImGui::Text(IM_U8("オブジェクトへ反映する位置"));
                 ImGui::Checkbox("X##Pos", &editingState->rootMotion.applyPositionX);
                 ImGui::SameLine();
                 ImGui::Checkbox("Y##Pos", &editingState->rootMotion.applyPositionY);
                 ImGui::SameLine();
                 ImGui::Checkbox("Z##Pos", &editingState->rootMotion.applyPositionZ);
 
-                ImGui::Text("Extra Cut Visual Position from Source Node:");
+                ImGui::Text(IM_U8("基準ノードから追加で除去する位置成分"));
                 ImGui::Checkbox("X##CutVisualPos", &editingState->rootMotion.cutVisualPositionX);
                 ImGui::SameLine();
                 ImGui::Checkbox("Y##CutVisualPos", &editingState->rootMotion.cutVisualPositionY);
@@ -1381,33 +1381,33 @@ void AnimationControllerComponent::Gui()
 
             ImGui::TreePop();
         }
-        ImGui::TextDisabled("Use Window > Animation Sequence to edit events in the sequencer.");
+        ImGui::TextDisabled(IM_U8("シーケンサーでイベントを編集するには、WindowのAnimation Sequenceを開きます。"));
     }
     else
     {
-        ImGui::TextDisabled("Select a state from the list or node editor to edit.");
+        ImGui::TextDisabled(IM_U8("一覧またはノードエディターで編集するステートを選んでください。"));
     }
 
 
 
-    if (ImGui::CollapsingHeader("Blackboard (Params)", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("ブラックボードのパラメーター###Blackboard (Params)"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         BS_PROFILE_SCOPE("Animation GUI::Blackboard Params");
 
         // ステート遷移やブレンド入力に使うランタイムパラメータを、ここで型付きで編集する。
         static char newVarName[64] = "";
         static int selectedType = 0; // 0:Float, 1:Int, 2:Bool, 3:Vector2
-        const char* typeNames[] = { "Float", "Int", "Bool", "Vector2" };
+        const char* typeNames[] = { IM_U8("小数"), IM_U8("整数"), IM_U8("真偽値"), IM_U8("2次元ベクトル") };
 
 
-        ImGui::SeparatorText("Add New Parameter");
+        ImGui::SeparatorText(IM_U8("パラメーターを追加###Add New Parameter"));
         ImGui::SetNextItemWidth(150.0f);
         ImGui::InputText(IM_U8("名前###Name##BB"), newVarName, IM_ARRAYSIZE(newVarName));
         ImGui::SameLine();
         ImGui::SetNextItemWidth(100.0f);
         ImGui::Combo(IM_U8("種類###Type##BB"), &selectedType, typeNames, IM_ARRAYSIZE(typeNames));
         ImGui::SameLine();
-        if (ImGui::Button("Add##BB"))
+        if (ImGui::Button(IM_U8("追加###Add##BB")))
         {
             std::string name(newVarName);
             if (!name.empty() && GetEditableBlackboard().find(name) == GetEditableBlackboard().end())
@@ -1429,11 +1429,11 @@ void AnimationControllerComponent::Gui()
         }
 
 
-        ImGui::SeparatorText("Parameters");
+        ImGui::SeparatorText(IM_U8("パラメーター###Parameters"));
 
         if (GetEditableBlackboard().empty())
         {
-            ImGui::TextDisabled("No parameters defined.");
+            ImGui::TextDisabled(IM_U8("パラメーターがありません。"));
         }
         else
         {
@@ -1519,7 +1519,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
 
     if (!editingState)
     {
-        ImGui::TextDisabled("Select a state to edit events.");
+        ImGui::TextDisabled(IM_U8("イベントを編集するステートを選んでください。"));
         ImGui::End();
         return;
 
@@ -1597,7 +1597,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 ImGui::SameLine();
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.1f, 0.1f, 1.0f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
-                if (ImGui::Button("Delete Clip"))
+                if (ImGui::Button(IM_U8("クリップを削除###Delete Clip")))
                 {
                     sequenceAdapter.Del(sequencerSelectedEntry);
                     MarkSequenceAdapterDirty();
@@ -1610,7 +1610,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 ImGui::PopStyleColor(2);
 
                 ImGui::SameLine(ImGui::GetWindowWidth() - 100);
-                if (ImGui::Button("Deselect"))
+                if (ImGui::Button(IM_U8("選択解除###Deselect")))
                 {
                     sequencerSelectedEntry = -1;
                 }
@@ -1708,7 +1708,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
 
                 ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.1f, 0.1f, 1.0f));
                 ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.8f, 0.1f, 0.1f, 1.0f));
-                if (ImGui::Button("Delete Event"))
+                if (ImGui::Button(IM_U8("イベントを削除###Delete Event")))
                 {
 
                     sequenceAdapter.Del(sequencerSelectedEntry);
@@ -1722,7 +1722,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 ImGui::PopStyleColor(2);
 
                 ImGui::SameLine(ImGui::GetWindowWidth() - 100);
-                if (ImGui::Button("Deselect"))
+                if (ImGui::Button(IM_U8("選択解除###Deselect")))
                 {
                     sequencerSelectedEntry = -1;
                 }
@@ -1737,7 +1737,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
 
                 ImGui::Separator();
                 RefreshActionCategoryCache();
-                if (ImGui::SmallButton("Refresh Actions"))
+                if (ImGui::SmallButton(IM_U8("アクション一覧を更新###Refresh Actions")))
                 {
                     MarkActionCategoryCacheDirty();
                     RefreshActionCategoryCache();
@@ -1755,7 +1755,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                     }
 
                     if (ImGui::BeginPopup(popupName.c_str())) {
-                        if (ImGui::MenuItem("Clear")) {
+                        if (ImGui::MenuItem(IM_U8("クリア###Clear"))) {
                             targetStr.clear();
                         }
                         ImGui::Separator();
@@ -1777,7 +1777,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 ActionField("Start Action", ev.startAction);
                 ActionField("Update Action", ev.updateAction);
                 ActionField("End Action", ev.endAction);
-                ImGui::SeparatorText("Blackboard Writes");
+                ImGui::SeparatorText(IM_U8("ブラックボードへの書き込み###Blackboard Writes"));
                 // イベント区間に入ったタイミングで書き込む値。攻撃判定やVFX指定をタイムラインから渡す。
                 int removeWriteIndex_ = -1;
                 for (int writeIndex_ = 0;
@@ -1790,7 +1790,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                     ImGui::InputText(IM_U8("キー###Key"), &write_.key);
 
                     int typeIndex_ = static_cast<int>(write_.type);
-                    const char* typeNames_[] = { "Float", "Int", "Bool", "String" };
+                    const char* typeNames_[] = { IM_U8("小数"), IM_U8("整数"), IM_U8("真偽値"), IM_U8("文字列") };
                     if (ImGui::Combo(IM_U8("種類###Type"), &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
                     {
                         write_.type = static_cast<ANIM_BLACKBOARD_VALUE_TYPE>(typeIndex_);
@@ -1847,7 +1847,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                         break;
                     }
                     }
-                    if (ImGui::Button("Remove Write"))
+                    if (ImGui::Button(IM_U8("書き込みを削除###Remove Write")))
                     {
                         removeWriteIndex_ = writeIndex_;
                     }
@@ -1900,7 +1900,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 {
                     addAttackWrite_("HitMeshVFXAssetPath", ANIM_BLACKBOARD_VALUE_TYPE::STRING);
                 }
-                if (ImGui::Button("Add Blackboard Write"))
+                if (ImGui::Button(IM_U8("ブラックボードへの書き込みを追加###Add Blackboard Write")))
                 {
                     ev.blackboardWrites.push_back(AnimBlackboardWrite{});
                 }
@@ -1933,7 +1933,7 @@ void AnimationControllerComponent::ShowSequencerEditor()
         }
         else
         {
-            ImGui::TextDisabled("Click an event bar or name to edit details.");
+            ImGui::TextDisabled(IM_U8("イベントのバーか名前をクリックすると詳細を編集できます。"));
         }
 
         ImGui::End();

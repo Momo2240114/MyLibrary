@@ -96,6 +96,7 @@ public:
 
     // 保存された回転と独立したモーションの回転を合成する。
     float GetVisualRotation();
+    float GetRuntimeVisualScale() const { return runtimeVisualScale; }
 
     int GetZOrder() const
     {

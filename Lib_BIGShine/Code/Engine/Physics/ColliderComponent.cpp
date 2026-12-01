@@ -1568,18 +1568,18 @@ void ColliderComponent::Gui()
 
     const char* roleNames_[] =
     {
-        "Physical",
-        "Character",
-        "HitBox",
-        "HurtBox",
-        "Sensor",
-        "JustDodgeBox",
-        "GuardBox"
+        IM_U8("物理"),
+        IM_U8("キャラクター"),
+        IM_U8("攻撃判定"),
+        IM_U8("被弾判定"),
+        IM_U8("センサー"),
+        IM_U8("ジャスト回避判定"),
+        IM_U8("ガード判定")
     };
     int roleIndex_ = static_cast<int>(collisionRole);
     if (HasFixedCollisionRole())
     {
-        ImGui::Text("Purpose: %s (Fixed)", roleNames_[roleIndex_]);
+        ImGui::Text(IM_U8("固定の用途 %s"), roleNames_[roleIndex_]);
     }
     else if (ImGui::Combo(IM_U8("用途###Purpose"), &roleIndex_, roleNames_, IM_ARRAYSIZE(roleNames_)))
     {
@@ -1588,15 +1588,15 @@ void ColliderComponent::Gui()
         RecreatePhysXActor();
     }
     ImGui::TextDisabled(
-        "Physical/Character: body collision. HitBox/HurtBox/Sensor/JustDodgeBox: detection only.");
+        IM_U8("物理とキャラクターは本体の衝突判定です。攻撃・被弾・センサー・ジャスト回避は接触を検出します。"));
 
 
     ImGui::Separator();
 
     const char* containmentModeNames_[] =
     {
-        "None",
-        "Keep Inside"
+        IM_U8("なし"),
+        IM_U8("内側にとどめる")
     };
 
     int containmentModeIndex_ = static_cast<int>(containmentMode);
@@ -1614,9 +1614,9 @@ void ColliderComponent::Gui()
 
     const char* velocityRotationModeNames_[] =
     {
-        "None",
-        "Yaw Only",
-        "Full 3D"
+        IM_U8("なし"),
+        IM_U8("左右回転のみ"),
+        IM_U8("全方向")
     };
 
     int velocityRotationModeIndex_ = static_cast<int>(velocityRotationMode);
@@ -1630,7 +1630,7 @@ void ColliderComponent::Gui()
             static_cast<VelocityRotationMode>(velocityRotationModeIndex_);
     }
 
-    ImGui::TextDisabled("None: no rotation. Yaw Only: character-style Y rotation. Full 3D: bullet/missile-style rotation.");
+    ImGui::TextDisabled(IM_U8("なしは回転しません。左右回転のみはキャラクター用、全方向は弾の向きなどに使います。"));
 
     if (velocityRotationMode != VelocityRotationMode::NONE)
     {
@@ -1645,24 +1645,24 @@ void ColliderComponent::Gui()
 
     if (HasFixedPhysicsBehavior())
     {
-        ImGui::TextDisabled("Detection only: no gravity, physical response, or Transform control.");
+        ImGui::TextDisabled(IM_U8("接触検出専用です。重力、物理反応、Transform制御は適用されません。"));
     }
     else
     {
         ImGui::Checkbox(IM_U8("物理反応###Physical Response"), &usePhysicsResponse);
-        ImGui::TextDisabled("OFF: overlap events only; objects are never pushed.");
+        ImGui::TextDisabled(IM_U8("オフの場合は重なりを通知し、オブジェクトを押しません。"));
         ImGui::Checkbox(IM_U8("物理からTransformを更新###Physics Controls Transform"), &physicsControlsTransform);
-        ImGui::TextDisabled("ON: PhysX moves it. Inspector/script edits teleport the PhysX actor.");
+        ImGui::TextDisabled(IM_U8("オンの場合はPhysXが移動を制御します。Inspectorやスクリプトで変更すると物理アクターを指定位置へ移します。"));
         ImGui::Checkbox(IM_U8("静的ボディ###Static Body"), &isStatic);
         ImGui::Checkbox(IM_U8("トリガー形状###Trigger Shape"), &isTrigger);
         ImGui::Separator();
         ImGui::Checkbox(IM_U8("重力を適用###Use Gravity"), &useGravity);
-        ImGui::TextDisabled("Gravity defaults to OFF.");
+        ImGui::TextDisabled(IM_U8("重力は既定でオフです。"));
     }
 
     ImGui::Checkbox(IM_U8("判定形状を表示###Debug Shape"), &shapeRenderEnabled);
     ImGui::Checkbox(IM_U8("キャラクターが乗れる###Character Ground"), &canBeCharacterGround);
-    ImGui::Text("Touching: %s", m_IsHitFlag ? "Yes" : "No");
+    ImGui::Text(IM_U8("接触中 %s"), m_IsHitFlag ? "Yes" : "No");
 
     if (useGravity) {
         ImGui::DragFloat(IM_U8("重力倍率###Gravity Scale"), &gravityScale, 0.1f, 0.0f, 10.0f);

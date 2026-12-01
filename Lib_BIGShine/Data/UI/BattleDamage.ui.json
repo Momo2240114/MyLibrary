@@ -1,0 +1,171 @@
+{
+  "AssetType": "UIAsset",
+  "Settings": {
+    "Text": {
+      "FontPath": "Data/Font/NotoSansJP-Regular.otf",
+      "FontSize": 24,
+      "FontStrokeWidth": 0.8,
+      "Padding": 7,
+      "AutoSizeWidget": false
+    },
+    "DamageStyles": {
+      "Normal": {
+        "Color": [
+          1,
+          0.91,
+          0.54,
+          1
+        ],
+        "Effect": {
+          "Settings": {
+            "OutlineColor": [
+              1,
+              0.97,
+              0.85,
+              1
+            ],
+            "OutlineWidth": 1.3,
+            "ShadowColor": [
+              0.12,
+              0.05,
+              0.015,
+              1
+            ],
+            "ShadowOffset": [
+              0.8,
+              1.4
+            ],
+            "ShadowOpacity": 0.75,
+            "ShadowSoftness": 1,
+            "GlowColor": [
+              1,
+              0.58,
+              0.14,
+              1
+            ],
+            "GlowIntensity": 0.1,
+            "GlowRadius": 2.5
+          }
+        }
+      },
+      "Emphasized": {
+        "Color": [
+          1,
+          0.88,
+          0.23,
+          1
+        ],
+        "Effect": {
+          "Settings": {
+            "OutlineColor": [
+              0.87,
+              0.055,
+              0.025,
+              1
+            ],
+            "OutlineWidth": 1.9,
+            "ShadowColor": [
+              0.12,
+              0.05,
+              0.015,
+              1
+            ],
+            "ShadowOffset": [
+              0.8,
+              1.4
+            ],
+            "ShadowOpacity": 0.75,
+            "ShadowSoftness": 1,
+            "GlowColor": [
+              1,
+              0.58,
+              0.14,
+              1
+            ],
+            "GlowIntensity": 0.32,
+            "GlowRadius": 2.5
+          }
+        }
+      },
+      "Received": {
+        "Color": [
+          1,
+          0.025,
+          0.025,
+          1
+        ],
+        "Effect": {
+          "Settings": {
+            "OutlineColor": [
+              0.48,
+              0.015,
+              0.02,
+              1
+            ],
+            "OutlineWidth": 1.3,
+            "ShadowColor": [
+              0.12,
+              0.05,
+              0.015,
+              1
+            ],
+            "ShadowOffset": [
+              0.8,
+              1.4
+            ],
+            "ShadowOpacity": 0.75,
+            "ShadowSoftness": 1,
+            "GlowColor": [
+              1,
+              0.08,
+              0.06,
+              1
+            ],
+            "GlowIntensity": 0.1,
+            "GlowRadius": 2.5
+          }
+        }
+      },
+      "Barrier": {
+        "Color": [
+          0.72,
+          0.8,
+          1,
+          1
+        ],
+        "Effect": {
+          "Settings": {
+            "OutlineColor": [
+              1,
+              0.97,
+              0.85,
+              1
+            ],
+            "OutlineWidth": 1.3,
+            "ShadowColor": [
+              0.12,
+              0.05,
+              0.015,
+              1
+            ],
+            "ShadowOffset": [
+              0.8,
+              1.4
+            ],
+            "ShadowOpacity": 0.75,
+            "ShadowSoftness": 1,
+            "GlowColor": [
+              1,
+              0.58,
+              0.14,
+              1
+            ],
+            "GlowIntensity": 0.1,
+            "GlowRadius": 2.5
+          }
+        }
+      }
+    },
+    "BarrierTexture": "Data/Texture/BarrierDamageDigits.png"
+  }
+}

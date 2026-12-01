@@ -173,7 +173,7 @@ void ScreenTransitionComponent::Gui()
 {
     ImGui::InputText(IM_U8("プリセット###Preset"),&preset);
     ImGui::Checkbox(IM_U8("プリセットを使用###Use Preset"),&usePreset);
-    if (ImGui::Button("Load Preset Parameters"))
+    if (ImGui::Button(IM_U8("プリセットの設定を読み込む###Load Preset Parameters")))
     {
         parameters = ScreenTransitionManager::Instance().GetPreset(preset);
         usePreset = false;
@@ -184,30 +184,30 @@ void ScreenTransitionComponent::Gui()
     ImGui::Checkbox(IM_U8("完了通知を待つ###Wait For CompleteWork"),&waitForCompletion);
     ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
     ImGui::DragInt(IM_U8("優先度###Priority"),&priority,1,-50,50);
-    if (ImGui::Button("Cover"))
+    if (ImGui::Button(IM_U8("画面を覆う###Cover")))
     {
         Cover();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reveal"))
+    if (ImGui::Button(IM_U8("画面を戻す###Reveal")))
     {
         Reveal();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Play"))
+    if (ImGui::Button(IM_U8("再生###Play")))
     {
         Play();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel"))
+    if (ImGui::Button(IM_U8("キャンセル###Cancel")))
     {
         Cancel();
     }
-    if (ImGui::Button("Complete Work"))
+    if (ImGui::Button(IM_U8("完了を通知###Complete Work")))
     {
         CompleteWork();
     }
-    if (ImGui::Button("Save Preset"))
+    if (ImGui::Button(IM_U8("プリセットを保存###Save Preset")))
     {
         ScreenTransitionManager::Instance().SavePreset(preset,parameters);
     }

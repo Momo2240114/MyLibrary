@@ -65,7 +65,7 @@ struct AttackHitEvent
     int teamId = 0;
     std::string attackTag;
     std::string hurtTag;
-    bool playerRushHit = false;
+    bool emphasizeDamagePopup = false;
 
     // Hit 時に生成する Particle 設定。
     std::string hitParticleAssetPath;

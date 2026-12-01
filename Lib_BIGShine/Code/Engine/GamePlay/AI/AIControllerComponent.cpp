@@ -113,7 +113,7 @@ void AIControllerComponent::Gui()
 
     ImGui::Checkbox(IM_U8("AIを実行###Run AI##AIControllerComponent_RunAiCheckbox"), &isRunning);
     ImGui::SameLine();
-    if (ImGui::Button("Reset Tree##AIControllerComponent_ResetTreeButton"))
+    if (ImGui::Button(IM_U8("ツリーをリセット###Reset Tree##AIControllerComponent_ResetTreeButton")))
     {
         ResetTree();
     }
@@ -132,17 +132,17 @@ void AIControllerComponent::Gui()
         ImGui::EndDragDropTarget();
     }
 
-    if (ImGui::Button("Save Graph##AIControllerComponent_SaveGraphButton"))
+    if (ImGui::Button(IM_U8("グラフを保存###Save Graph##AIControllerComponent_SaveGraphButton")))
     {
         statusText = SaveGraphAsset(graphAssetPath) ? "Saved" : "Save failed";
     }
     ImGui::SameLine();
-    if (ImGui::Button("Load Graph##AIControllerComponent_LoadGraphButton"))
+    if (ImGui::Button(IM_U8("グラフを読み込む###Load Graph##AIControllerComponent_LoadGraphButton")))
     {
         statusText = LoadGraphAsset(graphAssetPath) ? "Loaded" : "Load failed";
     }
     ImGui::SameLine();
-    if (ImGui::Button("Browse...##AIControllerComponent_BrowseGraphButton"))
+    if (ImGui::Button(IM_U8("参照...###Browse...##AIControllerComponent_BrowseGraphButton")))
     {
         const std::string selectedPath_ = WindowsDialogHelper::OpenJsonDialog(
             L"Open AI Behavior Graph",
@@ -159,7 +159,7 @@ void AIControllerComponent::Gui()
         ImGui::Text("%s", statusText.c_str());
     }
 
-    ImGui::SeparatorText("Enemy AI");
+    ImGui::SeparatorText(IM_U8("敵のAI設定###Enemy AI"));
     ImGui::InputText(IM_U8("対象名###Target Name"), &targetName);
     ImGui::DragFloat(IM_U8("検知距離###Detect Range"), &detectRange, 0.1f, 0.0f, 9999.0f);
     ImGui::DragFloat(IM_U8("攻撃距離###Attack Range"), &attackRange, 0.1f, 0.0f, 9999.0f);
@@ -169,7 +169,7 @@ void AIControllerComponent::Gui()
     ImGui::DragFloat(IM_U8("帰還速度###Return Speed"), &returnSpeed, 0.05f, 0.0f, 9999.0f);
     ImGui::DragFloat3(IM_U8("生成位置###Spawn Position"), &spawnPosition.x, 0.1f);
     ImGui::Checkbox(IM_U8("ブラックボードにデバッグ情報を書き込む###Write Debug Blackboard"), &writeDebugBlackboard);
-    ImGui::TextDisabled("Edit the graph from the AI Behavior Graph workspace.");
+    ImGui::TextDisabled(IM_U8("グラフはAI Behavior Graphのワークスペースで編集します。"));
 }
 
 // AIController固有の設定値をGameObject保存用JSONへ書き出す。

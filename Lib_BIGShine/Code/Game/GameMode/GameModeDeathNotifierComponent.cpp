@@ -61,7 +61,7 @@ void GameModeDeathNotifierComponent::Gui()
         RegisterActions();
     }
 
-    ImGui::Text("Health_Death -> %s", GetNotifyActionName());
+    ImGui::Text(IM_U8("Health_Deathの通知先 %s"), GetNotifyActionName());
 }
 
 void GameModeDeathNotifierComponent::Serialize(nlohmann::json& json_) const

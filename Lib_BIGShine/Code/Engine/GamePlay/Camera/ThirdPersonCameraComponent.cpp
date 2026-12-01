@@ -283,7 +283,7 @@ void ThirdPersonCameraComponent::Gui()
         baseDistance = (std::max)(baseDistance, 0.1f);
         distance = baseDistance;
     }
-    ImGui::Text("Current Distance: %.3f", distance);
+    ImGui::Text(IM_U8("現在の距離 %.3f"), distance);
     ImGui::DragFloat(IM_U8("上下角###Pitch"), &currentPitch, 0.1f, minPitch, maxPitch);
     ImGui::DragFloat(IM_U8("左右角###Yaw"), &currentYaw, 0.1f, -360.0f, 360.0f);
     ImGui::DragFloatRange2(

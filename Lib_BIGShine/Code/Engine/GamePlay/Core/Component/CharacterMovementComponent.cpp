@@ -307,11 +307,11 @@ void CharacterMovementComponent::Gui()
     ImGui::DragFloat(IM_U8("向きを変える速度###Facing Turn Speed"), &facingTurnSpeed, 0.1f, 0.0f, 100.0f);
     ImGui::DragFloat(IM_U8("外力の減衰###Impulse Damping"), &impulseDamping, 0.1f, 0.0f, 100.0f);
     ImGui::Text(
-        "Desired Horizontal: %.3f, %.3f",
+        IM_U8("目標の水平速度 %.3f, %.3f"),
         desiredHorizontalVelocity.x,
         desiredHorizontalVelocity.z);
     ImGui::Text(
-        "Last Applied Velocity: %.3f, %.3f, %.3f",
+        IM_U8("前回適用した速度 %.3f, %.3f, %.3f"),
         lastAppliedVelocity.x,
         lastAppliedVelocity.y,
         lastAppliedVelocity.z);

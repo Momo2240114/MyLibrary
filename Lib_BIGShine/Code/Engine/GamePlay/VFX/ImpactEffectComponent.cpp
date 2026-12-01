@@ -331,12 +331,12 @@ void ImpactEffectComponent::Gui()
     }
     if (!assetPath.empty())
     {
-        if (ImGui::Button("Reload Impact Asset"))
+        if (ImGui::Button(IM_U8("命中アセットを再読み込み###Reload Impact Asset")))
         {
             LoadAsset(assetPath);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Save Impact Asset"))
+        if (ImGui::Button(IM_U8("命中アセットを保存###Save Impact Asset")))
         {
             SaveAsset(assetPath);
         }
@@ -347,14 +347,14 @@ void ImpactEffectComponent::Gui()
     ImGui::DragFloat(IM_U8("クールダウン###Cool Down"), &coolDown, 0.01f, 0.0f, 10.0f);
     ImGui::InputScalar(IM_U8("対象レイヤーマスク###Target Layer Mask"), ImGuiDataType_U32, &targetLayerMask);
 
-    static const char* typeNames_[] = { "Particle", "Mesh VFX / Sequence", "Decal" };
+    static const char* typeNames_[] = { IM_U8("パーティクル"), IM_U8("メッシュVFX・シーケンス"), IM_U8("デカール") };
     int removeIndex_ = -1;
     for (int index_ = 0; index_ < static_cast<int>(asset.entries.size()); ++index_)
     {
         // EntryごとにEffect種類を切り替え、種類に応じたAsset欄を表示する。
         ImpactEffectEntry& entry_ = asset.entries[index_];
         ImGui::PushID(index_);
-        if (ImGui::TreeNode("Entry", "Effect %d: %s", index_ + 1, typeNames_[static_cast<int>(entry_.type)]))
+        if (ImGui::TreeNode("Entry", IM_U8("エフェクト %d（%s）"), index_ + 1, typeNames_[static_cast<int>(entry_.type)]))
         {
             ImGui::Checkbox(IM_U8("有効###Enabled"), &entry_.enabled);
             int type_ = static_cast<int>(entry_.type);
@@ -380,7 +380,7 @@ void ImpactEffectComponent::Gui()
             }
             ImGui::DragFloat(IM_U8("寿命###Life Time"), &entry_.lifeTime, 0.05f, 0.01f, 120.0f);
             ImGui::DragFloat(IM_U8("法線方向の位置補正###Normal Offset"), &entry_.normalOffset, 0.001f, -10.0f, 10.0f);
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 removeIndex_ = index_;
             }
@@ -392,19 +392,19 @@ void ImpactEffectComponent::Gui()
     {
         asset.entries.erase(asset.entries.begin() + removeIndex_);
     }
-    if (ImGui::Button("Add Particle"))
+    if (ImGui::Button(IM_U8("パーティクルを追加###Add Particle")))
     {
         asset.entries.push_back({});
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Mesh VFX"))
+    if (ImGui::Button(IM_U8("メッシュVFXを追加###Add Mesh VFX")))
     {
         ImpactEffectEntry entry_{};
         entry_.type = IMPACT_EFFECT_ENTRY_TYPE::MESH_VFX;
         asset.entries.push_back(entry_);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Decal"))
+    if (ImGui::Button(IM_U8("デカールを追加###Add Decal")))
     {
         ImpactEffectEntry entry_{};
         entry_.type = IMPACT_EFFECT_ENTRY_TYPE::DECAL;

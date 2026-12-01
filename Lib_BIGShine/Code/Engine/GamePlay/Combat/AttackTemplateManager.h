@@ -6,6 +6,7 @@
 
 #include <DirectXMath.h>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -130,6 +131,7 @@ struct AttackEffectSpawnTemplate
     std::string meshVfxPath;
     float spawnTimeOffset = 0.0f;
     float lifeTime = 1.0f;
+    std::optional<uint32_t> hitGroupId;
     DirectX::XMFLOAT3 localOffset = { 0.0f, 0.0f, 1.0f };
     DirectX::XMFLOAT3 localRotation = { 0.0f, 0.0f, 0.0f };
     DirectX::XMFLOAT3 localScale = { 1.0f, 1.0f, 1.0f };
@@ -149,7 +151,8 @@ struct AttackTemplate
     std::string displayName;
     ATTACK_TEMPLATE_OWNER_TARGET ownerTarget = ATTACK_TEMPLATE_OWNER_TARGET::SELF;
     float damage = 5.0f;
-    float damageRate = 0.05f;
+    float damageRate = 1.0f;
+    float attackPowerScale = 0.05f;
     float fixedDamage = 0.0f;
     DAMAGE_APPLY_TYPE damageApplyType = DAMAGE_APPLY_TYPE::SINGLE_HIT;
     float damageHitInterval = 0.0f;

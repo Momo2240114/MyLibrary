@@ -32,7 +32,11 @@
 namespace
 {
     constexpr const char* SPECIAL_CAMERA = "DragonSpecialIntro";
-    constexpr const char* PHASE_NAMES[] = { "Ascent", "Charge", "Camera return", "Meteor waves", "Glide", "Tracking", "Locked", "Dive", "Landing", "Recovery", "Rock cleanup" };
+    const char* PHASE_LABELS[] = {
+        IM_U8("上昇"), IM_U8("溜め"), IM_U8("カメラ復帰"), IM_U8("いん石の連続落下"),
+        IM_U8("滑空"), IM_U8("追尾"), IM_U8("対象位置を固定"), IM_U8("急降下"),
+        IM_U8("着地"), IM_U8("復帰"), IM_U8("岩の片付け")
+    };
 
     // userDataを型変換せず、今回生成した岩だけを遮蔽物として選別する。
     class SpecialQueryFilter : public physx::PxQueryFilterCallback
@@ -1078,25 +1082,25 @@ void DragonAttackControllerComponent::UpdateSpecialAction(float deltaTime_)
 
 void DragonAttackControllerComponent::DrawSpecialGui()
 {
-    if (!ImGui::CollapsingHeader("Dragon Special Actions"))
+    if (!ImGui::CollapsingHeader(IM_U8("ドラゴンの特殊攻撃###Dragon Special Actions")))
     {
         return;
     }
 
-    ImGui::Text("Action: %s / Phase: %s / Time: %.2f",IsSpecialActionActive() ? (specialDive ? "Dive" : "Meteors") : "None",
-        specialPhase >= 0 && specialPhase < 11 ? PHASE_NAMES[specialPhase] : "Idle",specialTimer);
+    ImGui::Text(IM_U8("アクション %s / 段階 %s / 経過時間 %.2f"),IsSpecialActionActive() ? (specialDive ? IM_U8("急降下") : IM_U8("いん石")) : IM_U8("なし"),
+        specialPhase >= 0 && specialPhase < IM_ARRAYSIZE(PHASE_LABELS) ? PHASE_LABELS[specialPhase] : IM_U8("待機"),specialTimer);
 
-    ImGui::Text("Input locked: %s / Meteors: %d / Aura: %d",specialIntroLocked ? "Yes" : "No",static_cast<int>(specialMeteors.size()),static_cast<int>(specialAura.size()));
-    ImGui::Text("Fixed target: %.2f, %.2f, %.2f",specialTarget.x,specialTarget.y,specialTarget.z);
+    ImGui::Text(IM_U8("入力ロック %s / いん石数 %d / オーラ数 %d"),specialIntroLocked ? IM_U8("あり") : IM_U8("なし"),static_cast<int>(specialMeteors.size()),static_cast<int>(specialAura.size()));
+    ImGui::Text(IM_U8("固定した対象位置 %.2f, %.2f, %.2f"),specialTarget.x,specialTarget.y,specialTarget.z);
     ImGui::TextWrapped("%s",specialStatus.c_str());
 
     for (const auto& meteor_ : specialMeteors)
     {
-        ImGui::Text("Meteor (%.1f, %.1f, %.1f) r=%.1f height=%.1f %s", meteor_.ground.x, meteor_.ground.y, meteor_.ground.z, meteor_.radius, meteor_.height, meteor_.landed ? "Landed" : "Pending");
+        ImGui::Text(IM_U8("いん石（%.1f, %.1f, %.1f） 半径 %.1f 高さ %.1f %s"), meteor_.ground.x, meteor_.ground.y, meteor_.ground.z, meteor_.radius, meteor_.height, meteor_.landed ? "Landed" : "Pending");
     }
 
     ImGui::BeginDisabled(IsSpecialActionActive());
-    if (ImGui::Button("Reload Special Settings")) 
+    if (ImGui::Button(IM_U8("特殊攻撃の設定を再読み込み###Reload Special Settings"))) 
     {
         LoadSpecialSettings();
     }

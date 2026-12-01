@@ -204,7 +204,7 @@ void PlayerStateEditorWindow::DrawToolbar(PlayerControllerComponent* player_)
 {
     // 編集対象プレイヤーとランタイム中の現在Actionを表示し、複数プレイヤーがある場合も切り替えられるようにする。
     const std::shared_ptr<GameObject> target_ = targetObject.lock();
-    ImGui::TextUnformatted("Target");
+    ImGui::TextUnformatted(IM_U8("対象"));
     ImGui::SameLine();
     ImGui::SetNextItemWidth(220.0f);
     if (ImGui::BeginCombo(
@@ -231,21 +231,21 @@ void PlayerStateEditorWindow::DrawToolbar(PlayerControllerComponent* player_)
         ImGui::EndCombo();
     }
     ImGui::Separator();
-    ImGui::Text("Editing: %s", GetPlayerActionName(editingAction));
+    ImGui::Text(IM_U8("編集中 %s"), GetPlayerActionName(editingAction));
     if (player_)
     {
         ImGui::Separator();
-        ImGui::Text("Runtime: %s", GetPlayerActionName(player_->GetCurrentAction()));
+        ImGui::Text(IM_U8("実行時の状態 %s"), GetPlayerActionName(player_->GetCurrentAction()));
     }
 }
 
 void PlayerStateEditorWindow::DrawStateList(PlayerControllerComponent* player_)
 {
     // 編集元になるActionを選ぶ一覧。実行中ActionにはActive表示を出して、現在の遷移確認をしやすくする。
-    ImGui::SeparatorText("Source State");
+    ImGui::SeparatorText(IM_U8("遷移元ステート###Source State"));
     if (!player_)
     {
-        ImGui::TextWrapped("Select an object with PlayerControllerComponent.");
+        ImGui::TextWrapped(IM_U8("PlayerControllerComponentが付いたオブジェクトを選択してください。"));
         return;
     }
 
@@ -265,8 +265,8 @@ void PlayerStateEditorWindow::DrawStateList(PlayerControllerComponent* player_)
     }
 
     ImGui::Spacing();
-    ImGui::SeparatorText("Completion");
-    ImGui::TextWrapped("ActionEnd completes every timeline-driven state and returns to buffered action or locomotion.");
+    ImGui::SeparatorText(IM_U8("終了条件###Completion"));
+    ImGui::TextWrapped(IM_U8("ActionEndを受けるとタイムライン制御が終了し、予約したアクションまたは通常移動に戻ります。"));
 }
 
 void PlayerStateEditorWindow::DrawCancelGraph(PlayerControllerComponent* player_)
@@ -285,7 +285,7 @@ void PlayerStateEditorWindow::DrawCancelGraph(PlayerControllerComponent* player_
     ImGui::Separator();
     if (!player_ || !nodeEditorContext)
     {
-        ImGui::TextUnformatted("PlayerControllerComponent is not available.");
+        ImGui::TextUnformatted(IM_U8("PlayerControllerComponentが見つかりません。"));
         return;
     }
 
@@ -504,10 +504,10 @@ void PlayerStateEditorWindow::DrawCancelGraph(PlayerControllerComponent* player_
 void PlayerStateEditorWindow::DrawInspector(PlayerControllerComponent* player_)
 {
     // 右側Inspectorでは選択中Actionの分類と、現在モードの遷移先一覧をテキストでも編集できるようにする。
-    ImGui::SeparatorText("State Details");
-    ImGui::Text("Source: %s", GetPlayerActionName(editingAction));
-    ImGui::Text("Group: %s", GetActionGroupName(GetPlayerActionGroup(editingAction)));
-    ImGui::Text("Timeline Driven: %s", IsPlayerActionTimelineDriven(editingAction) ? "Yes" : "No");
+    ImGui::SeparatorText(IM_U8("ステートの詳細###State Details"));
+    ImGui::Text(IM_U8("遷移元 %s"), GetPlayerActionName(editingAction));
+    ImGui::Text(IM_U8("グループ %s"), GetActionGroupName(GetPlayerActionGroup(editingAction)));
+    ImGui::Text(IM_U8("タイムライン制御 %s"), IsPlayerActionTimelineDriven(editingAction) ? "Yes" : "No");
 
     if (!player_)
     {
@@ -540,7 +540,7 @@ void PlayerStateEditorWindow::DrawInspector(PlayerControllerComponent* player_)
         ImGui::PushID(static_cast<int>(transition_.to));
         ImGui::TextUnformatted(GetPlayerActionName(transition_.to));
         ImGui::SameLine();
-        if (ImGui::SmallButton("Remove"))
+        if (ImGui::SmallButton(IM_U8("削除###Remove")))
         {
             if (editDodgeCancelRoutes)
             {
@@ -557,12 +557,12 @@ void PlayerStateEditorWindow::DrawInspector(PlayerControllerComponent* player_)
     }
     if (routeCount_ == 0)
     {
-        ImGui::TextDisabled("No cancel route");
+        ImGui::TextDisabled(IM_U8("キャンセル経路なし"));
     }
 
     ImGui::Spacing();
-    ImGui::SeparatorText("Runtime Gate");
-    ImGui::TextWrapped("Dodge routes use EnableDodgeCancel. Non-Dodge action branches use EnableActionBranch or legacy CanCancelOn.");
+    ImGui::SeparatorText(IM_U8("実行時の受付条件###Runtime Gate"));
+    ImGui::TextWrapped(IM_U8("回避の経路はEnableDodgeCancel、回避以外の分岐はEnableActionBranchまたは従来のCanCancelOnで受け付けます。"));
 }
 
 void PlayerStateEditorWindow::ArrangeNodes()

@@ -51,7 +51,7 @@ namespace
                 actionNames_[index_] = actionNameBuffer_;
             }
             ImGui::SameLine();
-            if (ImGui::SmallButton("Remove"))
+            if (ImGui::SmallButton(IM_U8("削除###Remove")))
             {
                 actionNames_.erase(actionNames_.begin() + index_);
                 ImGui::PopID();
@@ -60,7 +60,7 @@ namespace
             ImGui::PopID();
         }
 
-        if (ImGui::SmallButton("Add Action"))
+        if (ImGui::SmallButton(IM_U8("アクションを追加###Add Action")))
         {
             actionNames_.push_back({});
         }
@@ -412,25 +412,25 @@ void HitReactionComponent::AddReactionAction(HIT_REACTION_KIND kind_, const std:
 void HitReactionComponent::Gui()
 {
     // Hit処理のDebug確認とReaction Action設定をまとめて編集する。
-    ImGui::Text("Health: %.1f / %.1f", currentHealth, maxHealth);
-    ImGui::Text("Last Damage: %.1f  Last Impact: %.1f  Hit Count: %d", lastDamage, lastImpactPower, hitCount);
+    ImGui::Text(IM_U8("HP %.1f / %.1f"), currentHealth, maxHealth);
+    ImGui::Text(IM_U8("直近のダメージ %.1f　衝撃値 %.1f　命中回数 %d"), lastDamage, lastImpactPower, hitCount);
     if (ImGui::DragFloat(IM_U8("最大HP###Max Health"), &maxHealth, 1.0f, 1.0f, 999999.0f))
     {
         currentHealth = (std::min)(currentHealth, maxHealth);
     }
-    if (ImGui::Button("Test OnHit"))
+    if (ImGui::Button(IM_U8("命中反応をテスト###Test OnHit")))
     {
         HandleHit();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Health"))
+    if (ImGui::Button(IM_U8("HPをリセット###Reset Health")))
     {
         ResetHealth();
     }
 
     ImGui::Checkbox(IM_U8("被弾フラッシュを有効化###Damage Flash Enabled"), &damageFlashEnabled);
     ImGui::DragFloat(IM_U8("被弾フラッシュの時間###Damage Flash Duration"), &damageFlashDuration, 0.01f, 0.01f, 1.0f);
-    ImGui::SeparatorText("Hit Reaction");
+    ImGui::SeparatorText(IM_U8("被弾反応###Hit Reaction"));
     ImGui::DragFloat(IM_U8("アーマー###Armor"), &armor, 0.1f, 0.0f, 99999.0f);
     ImGui::DragFloat(IM_U8("地上の中ひるみの衝撃値###Ground Medium Impact"), &mediumImpactThreshold, 0.1f, 0.0f, 99999.0f);
     ImGui::DragFloat(IM_U8("地上の大ひるみの衝撃値###Ground Heavy Impact"), &heavyImpactThreshold, 0.1f, 0.0f, 99999.0f);
@@ -471,7 +471,7 @@ void HitReactionComponent::Gui()
         overlayStopActionName = overlayStopBuffer_;
     }
     ImGui::DragFloat(IM_U8("オーバーレイの表示時間###Overlay Duration"), &overlayDuration, 0.01f, 0.0f, 10.0f);
-    ImGui::TextDisabled("Registered Action: Combat / OnHit");
+    ImGui::TextDisabled(IM_U8("登録アクション Combat / OnHit"));
 }
 
 void HitReactionComponent::Serialize(nlohmann::json& json_) const

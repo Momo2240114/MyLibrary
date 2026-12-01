@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -248,10 +249,10 @@ namespace
                 }
             }
         }
-        const char* preview_ = previewValue_.empty() ? "(None)" : previewValue_.c_str();
+        const char* preview_ = previewValue_.empty() ? IM_U8("なし") : previewValue_.c_str();
         if (ImGui::BeginCombo(label_, preview_))
         {
-            if (ImGui::Selectable("(None)", value_.empty()))
+            if (ImGui::Selectable(IM_U8("なし###(None)"), value_.empty()))
             {
                 value_.clear();
             }
@@ -274,13 +275,16 @@ namespace
             ImGui::EndCombo();
         }
         ImGui::SameLine();
-        const std::string clearLabel_ = std::string("Clear##") + label_;
+        // 翻訳済みラベルのID部分を使い、選択欄・クリア・パス入力を別々に識別する。
+        const char* idSuffix_ = std::strstr(label_, "###");
+        const char* idLabel_ = idSuffix_ ? idSuffix_ + 3 : label_;
+        const std::string clearLabel_ = std::string(IM_U8("クリア###Clear##")) + idLabel_;
         if (ImGui::SmallButton(clearLabel_.c_str()))
         {
             value_.clear();
         }
         ImGui::SetNextItemWidth(-1.0f);
-        const std::string pathLabel_ = std::string("Path##") + label_;
+        const std::string pathLabel_ = std::string(IM_U8("パス###Path##")) + idLabel_;
         ImGui::InputText(pathLabel_.c_str(), &value_);
     }
 
@@ -550,9 +554,10 @@ bool AttackTemplateManager::LoadTemplate(const std::string& path_)
     result_.canHitOwner = owner_.value("canHitOwner", false);
     const Json_ attack_ = json_.value("attack", Json_::object());
     result_.damage = attack_.value("damage", 5.0f);
-    result_.damageRate = (std::max)(
-        attack_.value("damageRate", result_.damage / 100.0f),
-        0.0f);
+    // 旧データのRateは攻撃力換算だけに使われていたため、基礎値の係数として引き継ぐ。
+    const bool legacyRate_ = !attack_.contains("attackPowerScale");
+    result_.attackPowerScale = (std::max)(legacyRate_ ? attack_.value("damageRate", result_.damage / 100.0f) : attack_.value("attackPowerScale", 1.0f), 0.0f);
+    result_.damageRate = legacyRate_ ? 1.0f : (std::max)(attack_.value("damageRate", 1.0f), 0.0f);
     result_.fixedDamage = attack_.value("fixedDamage", 0.0f);
     result_.guardBreak = attack_.value("guardBreak", false);
     result_.canBeGuarded = attack_.value("canBeGuarded", true);
@@ -668,6 +673,10 @@ bool AttackTemplateManager::LoadTemplate(const std::string& path_)
         effect_.meshVfxPath = effectJson_.value("meshVfxPath", std::string{});
         effect_.spawnTimeOffset = effectJson_.value("spawnTimeOffset", 0.0f);
         effect_.lifeTime = effectJson_.value("lifeTime", 1.0f);
+        if (const auto group_ = effectJson_.find("hitGroupId"); group_ != effectJson_.end() && group_->is_number_unsigned())
+        {
+            effect_.hitGroupId = group_->get<uint32_t>();
+        }
         effect_.localOffset = ReadVector3(effectJson_, "localOffset", effect_.localOffset);
         effect_.localRotation = ReadVector3(effectJson_, "localRotation", effect_.localRotation);
         effect_.localScale = ReadVector3(effectJson_, "localScale", effect_.localScale);
@@ -748,6 +757,10 @@ bool AttackTemplateManager::SaveTemplate(const AttackTemplate& attackTemplate_)
             { "baseNodeName", effect_.baseNodeName }, { "speed", effect_.speed },
             { "localDirection", ToVectorJson(effect_.localDirection) }, { "hitShapes", hitShapes_ }
         });
+        if (effect_.hitGroupId)
+        {
+            attackEffects_.back()["hitGroupId"] = *effect_.hitGroupId;
+        }
     }
     Json_ json_ = {
         { "AssetType", "AttackTemplate" }, { "AssetVersion", 1 },
@@ -757,6 +770,7 @@ bool AttackTemplateManager::SaveTemplate(const AttackTemplate& attackTemplate_)
             { "canHitOwner", attackTemplate_.canHitOwner } } },
         { "attack", { { "damage", attackTemplate_.damage },
             { "damageRate", attackTemplate_.damageRate },
+            { "attackPowerScale", attackTemplate_.attackPowerScale },
             { "guardBreak", attackTemplate_.guardBreak },
             { "canBeGuarded", attackTemplate_.canBeGuarded },
             { "fixedDamage", attackTemplate_.fixedDamage },
@@ -937,14 +951,14 @@ void AttackTemplateManager::DrawInlineEditor(
 {
     if (id_.empty())
     {
-        ImGui::TextDisabled("No AttackTemplate selected.");
+        ImGui::TextDisabled(IM_U8("攻撃テンプレートを選択してください。"));
         return;
     }
 
     ImGui::PushID(("AttackTemplateInline_" + id_).c_str());
 
     // ComponentやAnimEventのInspector内から、対象テンプレートをその場で編集できる入口。
-    ImGui::SeparatorText("Attack Template");
+    ImGui::SeparatorText(IM_U8("攻撃テンプレート###Attack Template"));
     DrawEditorContent(id_, gameObjectManager_);
     if (!renamedTemplateId.empty())
     {
@@ -975,8 +989,8 @@ bool AttackTemplateManager::DrawEditorContent(
     AttackTemplate* attackTemplate_ = FindTemplate(id_);
     if (!attackTemplate_)
     {
-        ImGui::TextDisabled("AttackTemplate not found: %s", id_.c_str());
-        if (ImGui::Button("Create Missing AttackTemplate"))
+        ImGui::TextDisabled(IM_U8("攻撃テンプレートが見つかりません %s"), id_.c_str());
+        if (ImGui::Button(IM_U8("不足している攻撃テンプレートを作成###Create Missing AttackTemplate")))
         {
             AttackTemplate newTemplate_{};
             newTemplate_.id = id_;
@@ -1023,23 +1037,16 @@ bool AttackTemplateManager::DrawEditorContent(
     // =========================================================
     // Basic
     // =========================================================
-    if (ImGui::CollapsingHeader("Basic", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("基本設定###Basic"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         ImGui::InputText("ID", &editingIdBuffer);
-        ImGui::InputText("Display Name", &attackTemplate_->displayName);
+        ImGui::InputText(IM_U8("表示名###Display Name"), &attackTemplate_->displayName);
 
         int ownerTarget_ = static_cast<int>(attackTemplate_->ownerTarget);
-        const char* ownerTargetNames_[] =
-        {
-            "Self",
-            "Owner",
-            "Weapon",
-            "Target",
-            "Lock On Target"
-        };
+        const char* ownerTargetNames_[] = { IM_U8("自身"), IM_U8("所有者"), IM_U8("武器"), IM_U8("対象"), IM_U8("ロックオン対象") };
 
         if (ImGui::Combo(
-            "Owner Target",
+            IM_U8("攻撃の所有者###Owner Target"),
             &ownerTarget_,
             ownerTargetNames_,
             IM_ARRAYSIZE(ownerTargetNames_)))
@@ -1048,44 +1055,41 @@ bool AttackTemplateManager::DrawEditorContent(
                 static_cast<ATTACK_TEMPLATE_OWNER_TARGET>(ownerTarget_);
         }
 
-        ImGui::Checkbox("Can Hit Owner", &attackTemplate_->canHitOwner);
-        ImGui::Checkbox("Guard Break", &attackTemplate_->guardBreak);
-        ImGui::Checkbox("Can Be Guarded", &attackTemplate_->canBeGuarded);
+        ImGui::Checkbox(IM_U8("所有者にも当たる###Can Hit Owner"), &attackTemplate_->canHitOwner);
+        ImGui::Checkbox(IM_U8("ガードを崩す###Guard Break"), &attackTemplate_->guardBreak);
+        ImGui::Checkbox(IM_U8("ガード可能###Can Be Guarded"), &attackTemplate_->canBeGuarded);
     }
 
     // =========================================================
     // Damage
     // =========================================================
-    if (ImGui::CollapsingHeader("AttackData", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("ダメージと反応###AttackData"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         ImGui::DragFloat(
-            "Legacy Damage",
+            IM_U8("基本ダメージ###Base Damage"),
             &attackTemplate_->damage,
             0.1f,
             0.0f);
 
         ImGui::DragFloat(
-            "Damage Rate",
+            IM_U8("ダメージ倍率###Damage Rate"),
             &attackTemplate_->damageRate,
             0.01f,
             0.0f);
+        ImGui::TextDisabled("1.0 = full damage / 0.4 = 40%% per hit");
+        ImGui::DragFloat(IM_U8("攻撃力の倍率###Attack Power Scale"), &attackTemplate_->attackPowerScale, 0.01f, 0.0f);
 
         ImGui::DragFloat(
-            "Fixed Damage",
+            IM_U8("固定ダメージ###Fixed Damage"),
             &attackTemplate_->fixedDamage,
             0.1f,
             -99999.0f,
             99999.0f);
 
         int damageApplyType_ = static_cast<int>(attackTemplate_->damageApplyType);
-        const char* damageApplyTypeNames_[] =
-        {
-            "Single Hit",
-            "Multi Hit",
-            "Damage Over Time"
-        };
+        const char* damageApplyTypeNames_[] = { IM_U8("単発ヒット"), IM_U8("多段ヒット"), IM_U8("持続ダメージ") };
         if (ImGui::Combo(
-            "Damage Apply Type",
+            IM_U8("ダメージの適用方式###Damage Apply Type"),
             &damageApplyType_,
             damageApplyTypeNames_,
             IM_ARRAYSIZE(damageApplyTypeNames_)))
@@ -1096,26 +1100,26 @@ bool AttackTemplateManager::DrawEditorContent(
         }
 
         ImGui::DragFloat(
-            "Damage Hit Interval",
+            IM_U8("再ヒット間隔###Damage Hit Interval"),
             &attackTemplate_->damageHitInterval,
             0.01f,
             0.0f);
 
         ImGui::DragInt(
-            "Max Hit Count",
+            IM_U8("最大ヒット数###Max Hit Count"),
             &attackTemplate_->maxHitCount,
             1.0f,
             0,
             9999);
 
         ImGui::DragFloat(
-            "Impact Power",
+            IM_U8("衝撃値###Impact Power"),
             &attackTemplate_->impactPower,
             0.1f,
             0.0f);
 
         ImGui::DragFloat(
-            "Hit Stop Duration",
+            IM_U8("ヒットストップ時間###Hit Stop Duration"),
             &attackTemplate_->hitStopDuration,
             0.001f,
             0.0f,
@@ -1123,7 +1127,7 @@ bool AttackTemplateManager::DrawEditorContent(
             "%.3f s");
 
         ImGui::DragFloat(
-            "Hit Stop Scale",
+            IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"),
             &attackTemplate_->hitStopScale,
             0.01f,
             0.0f,
@@ -1131,19 +1135,19 @@ bool AttackTemplateManager::DrawEditorContent(
             "%.2fx");
 
         ImGui::DragFloat(
-            "Knock Back Power",
+            IM_U8("ノックバックの強さ###Knock Back Power"),
             &attackTemplate_->knockBackPower,
             0.1f,
             0.0f);
 
         ImGui::DragFloat(
-            "Target Air Lift Power",
+            IM_U8("対象を打ち上げる力###Target Air Lift Power"),
             &attackTemplate_->targetAirLiftPower,
             0.1f,
             0.0f);
 
         ImGui::DragFloat(
-            "Attacker Air Lift Power",
+            IM_U8("攻撃者を浮かせる力###Attacker Air Lift Power"),
             &attackTemplate_->attackerAirLiftPower,
             0.1f,
             0.0f);
@@ -1151,16 +1155,10 @@ bool AttackTemplateManager::DrawEditorContent(
         int knockBackType_ =
             static_cast<int>(attackTemplate_->knockBackType);
 
-        const char* knockBackNames_[] =
-        {
-            "Owner Forward",
-            "Effect Forward",
-            "Owner To Target",
-            "Effect To Target"
-        };
+        const char* knockBackNames_[] = { IM_U8("所有者の前方"), IM_U8("エフェクトの前方"), IM_U8("所有者から対象へ"), IM_U8("エフェクトから対象へ") };
 
         if (ImGui::Combo(
-            "Knock Back Type",
+            IM_U8("ノックバックの方向###Knock Back Type"),
             &knockBackType_,
             knockBackNames_,
             IM_ARRAYSIZE(knockBackNames_)))
@@ -1170,39 +1168,34 @@ bool AttackTemplateManager::DrawEditorContent(
         }
 
         ImGui::InputScalar(
-            "Hit Group ID",
+            IM_U8("ヒットグループID###Hit Group ID"),
             ImGuiDataType_U32,
             &attackTemplate_->hitGroupId);
 
         ImGui::Checkbox(
-            "Allow Multi Hit",
+            IM_U8("多段ヒットを許可###Allow Multi Hit"),
             &attackTemplate_->allowMultiHit);
 
-        ImGui::SeparatorText("Controller Rumble / Attack Audio");
+        ImGui::SeparatorText(IM_U8("コントローラー振動・攻撃音###Controller Rumble / Attack Audio"));
         auto& feedback_ = attackTemplate_->feedback;
-        ImGui::Checkbox("Controller Rumble Enabled", &feedback_.rumbleEnabled);
-        ImGui::DragFloat("Attack Start Strength", &feedback_.startStrength, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Attack Hit Strength", &feedback_.attackStrength, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Receive Hit Strength", &feedback_.receiveStrength, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Rumble Duration", &feedback_.duration, 0.01f, 0.0f, 2.0f);
-        ImGui::InputText("Attack Start Sound Path", &feedback_.startSoundPath);
-        ImGui::InputText("Attack Hit Sound Path", &feedback_.hitSoundPath);
-        ImGui::DragFloat("Attack Sound Volume", &feedback_.volume, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Attack Sound Min Distance", &feedback_.minDistance, 0.1f, 0.01f, 100.0f);
-        ImGui::DragFloat("Attack Sound Max Distance", &feedback_.maxDistance, 0.1f, 0.01f, 1000.0f);
+        ImGui::Checkbox(IM_U8("コントローラー振動を有効化###Controller Rumble Enabled"), &feedback_.rumbleEnabled);
+        ImGui::DragFloat(IM_U8("攻撃開始時の振動強度###Attack Start Strength"), &feedback_.startStrength, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("命中時の振動強度###Attack Hit Strength"), &feedback_.attackStrength, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("被弾時の振動強度###Receive Hit Strength"), &feedback_.receiveStrength, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("振動時間###Rumble Duration"), &feedback_.duration, 0.01f, 0.0f, 2.0f);
+        ImGui::InputText(IM_U8("攻撃開始音のパス###Attack Start Sound Path"), &feedback_.startSoundPath);
+        ImGui::InputText(IM_U8("命中音のパス###Attack Hit Sound Path"), &feedback_.hitSoundPath);
+        ImGui::DragFloat(IM_U8("攻撃音の音量###Attack Sound Volume"), &feedback_.volume, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat(IM_U8("攻撃音の減衰を始める距離###Attack Sound Min Distance"), &feedback_.minDistance, 0.1f, 0.01f, 100.0f);
+        ImGui::DragFloat(IM_U8("攻撃音が聞こえる最大距離###Attack Sound Max Distance"), &feedback_.maxDistance, 0.1f, 0.01f, 1000.0f);
 
-        ImGui::SeparatorText("Camera Shake");
-        ImGui::Checkbox("Camera Shake Enabled", &attackTemplate_->cameraShake.enabled);
+        ImGui::SeparatorText(IM_U8("カメラシェイク###Camera Shake"));
+        ImGui::Checkbox(IM_U8("カメラシェイクを有効化###Camera Shake Enabled"), &attackTemplate_->cameraShake.enabled);
         int cameraShakePowerLevel_ =
             static_cast<int>(attackTemplate_->cameraShake.powerLevel);
-        const char* cameraShakePowerNames_[] =
-        {
-            "Minimum",
-            "Medium",
-            "Heavy"
-        };
+        const char* cameraShakePowerNames_[] = { IM_U8("最小"), IM_U8("中"), IM_U8("強") };
         if (ImGui::Combo(
-            "Camera Shake Power",
+            IM_U8("カメラシェイクの強さ###Camera Shake Power"),
             &cameraShakePowerLevel_,
             cameraShakePowerNames_,
             IM_ARRAYSIZE(cameraShakePowerNames_)))
@@ -1213,16 +1206,16 @@ bool AttackTemplateManager::DrawEditorContent(
             ApplyCameraShakePowerLevel(attackTemplate_->cameraShake);
         }
         ImGui::TextDisabled(
-            "Attacker shake uses half of receiver strength and duration.");
+            IM_U8("攻撃側の揺れは被弾側の半分の強さと時間です。"));
     }
 
     // =========================================================
     // Weapon HitBox
     // =========================================================
-    if (ImGui::CollapsingHeader("Weapon HitBox", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("武器の攻撃判定###Weapon HitBox"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         ImGui::Checkbox(
-            "Enabled##WeaponHitBox",
+            IM_U8("有効###Enabled##WeaponHitBox"),
             &attackTemplate_->weaponHitBox.enabled);
 
         DrawHitBoxActionPrefixCombo(
@@ -1231,13 +1224,13 @@ bool AttackTemplateManager::DrawEditorContent(
             hitBoxActionPrefixes_);
 
         ImGui::DragFloat(
-            "Active Start##WeaponHitBox",
+            IM_U8("判定の開始時刻###Active Start##WeaponHitBox"),
             &attackTemplate_->weaponHitBox.activeStartTime,
             0.01f,
             0.0f);
 
         ImGui::DragFloat(
-            "Active End##WeaponHitBox",
+            IM_U8("判定の終了時刻###Active End##WeaponHitBox"),
             &attackTemplate_->weaponHitBox.activeEndTime,
             0.01f,
             0.0f);
@@ -1253,10 +1246,10 @@ bool AttackTemplateManager::DrawEditorContent(
     // =========================================================
     // Hit Effect
     // =========================================================
-    if (ImGui::CollapsingHeader("Hit Effect"))
+    if (ImGui::CollapsingHeader(IM_U8("命中エフェクト###Hit Effect")))
     {
         ImGui::Checkbox(
-            "Spawn On Hit",
+            IM_U8("命中時に生成###Spawn On Hit"),
             &attackTemplate_->hitEffect.spawnOnHit);
 
         DrawAssetPathCombo(
@@ -1267,45 +1260,45 @@ bool AttackTemplateManager::DrawEditorContent(
             true);
 
         ImGui::InputText(
-            "Particle Emitter",
+            IM_U8("パーティクルのエミッター###Particle Emitter"),
             &attackTemplate_->hitEffect.hitParticleEmitterName);
         ImGui::DragFloat(
-            "Particle Life Time",
+            IM_U8("パーティクルの寿命###Particle Life Time"),
             &attackTemplate_->hitEffect.hitParticleLifeTime,
             0.01f,
             0.0f);
         ImGui::DragFloat(
-            "Particle Normal Offset",
+            IM_U8("パーティクルの法線方向の位置補正###Particle Normal Offset"),
             &attackTemplate_->hitEffect.hitParticleNormalOffset,
             0.01f);
         ImGui::Checkbox(
-            "Use Particle Impact Axis",
+            IM_U8("パーティクルを衝突方向へ向ける###Use Particle Impact Axis"),
             &attackTemplate_->hitEffect.hitParticleUseImpactAxis);
         ImGui::BeginDisabled(!attackTemplate_->hitEffect.hitParticleUseImpactAxis);
         ImGui::SliderFloat(
-            "Axis To Attacker Blend",
+            IM_U8("攻撃者方向への補正率###Axis To Attacker Blend"),
             &attackTemplate_->hitEffect.hitParticleAxisToAttackerBlend,
             0.0f,
             1.0f);
         ImGui::EndDisabled();
         ImGui::Checkbox(
-            "Use Particle Target Pull",
+            IM_U8("パーティクルを対象へ引き寄せる###Use Particle Target Pull"),
             &attackTemplate_->hitEffect.hitParticleUseTargetAttraction);
         ImGui::BeginDisabled(!attackTemplate_->hitEffect.hitParticleUseTargetAttraction);
         ImGui::DragFloat(
-            "Target Pull Strength",
+            IM_U8("引き寄せの強さ###Target Pull Strength"),
             &attackTemplate_->hitEffect.hitParticleTargetAttractionStrength,
             0.01f,
             -100.0f,
             100.0f);
         ImGui::DragFloat(
-            "Target Pull Range",
+            IM_U8("引き寄せの範囲###Target Pull Range"),
             &attackTemplate_->hitEffect.hitParticleTargetAttractionRange,
             0.01f,
             0.0f,
             100.0f);
         ImGui::DragFloat(
-            "Target Pull Falloff",
+            IM_U8("引き寄せの減衰###Target Pull Falloff"),
             &attackTemplate_->hitEffect.hitParticleTargetAttractionFalloff,
             0.01f,
             0.001f,
@@ -1319,12 +1312,12 @@ bool AttackTemplateManager::DrawEditorContent(
             effectManager_,
             false);
         ImGui::DragFloat(
-            "Mesh VFX Life Time",
+            IM_U8("メッシュVFXの寿命###Mesh VFX Life Time"),
             &attackTemplate_->hitEffect.hitMeshVfxLifeTime,
             0.01f,
             0.0f);
         ImGui::DragFloat(
-            "Mesh VFX Normal Offset",
+            IM_U8("メッシュVFXの法線方向の位置補正###Mesh VFX Normal Offset"),
             &attackTemplate_->hitEffect.hitMeshVfxNormalOffset,
             0.01f);
     }
@@ -1332,9 +1325,9 @@ bool AttackTemplateManager::DrawEditorContent(
     // =========================================================
     // Slash Effects
     // =========================================================
-    if (ImGui::CollapsingHeader("Slash Effects", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("斬撃エフェクト###Slash Effects"), ImGuiTreeNodeFlags_DefaultOpen))
     {
-        if (ImGui::Button("Add Slash Effect"))
+        if (ImGui::Button(IM_U8("斬撃エフェクトを追加###Add Slash Effect")))
         {
             attackTemplate_->slashEffects.emplace_back();
         }
@@ -1360,37 +1353,37 @@ bool AttackTemplateManager::DrawEditorContent(
                 "%s",
                 slashLabel_.c_str()))
             {
-                ImGui::Checkbox("Enabled", &slash_.enabled);
+                ImGui::Checkbox(IM_U8("有効###Enabled"), &slash_.enabled);
 
-                DrawAssetPathCombo("VFX Path", slash_.vfxPath, meshVfxAssets_, effectManager_, false);
+                DrawAssetPathCombo(IM_U8("VFXのパス###VFX Path"), slash_.vfxPath, meshVfxAssets_, effectManager_, false);
 
                 ImGui::DragFloat(
-                    "Spawn Offset",
+                    IM_U8("生成時刻の補正###Spawn Offset"),
                     &slash_.spawnTimeOffset,
                     0.01f,
                     0.0f);
 
                 ImGui::DragFloat(
-                    "Life Time",
+                    IM_U8("寿命###Life Time"),
                     &slash_.lifeTime,
                     0.01f,
                     0.0f);
 
-                DrawVector3("Local Offset", slash_.localOffset);
-                DrawVector3("Local Rotation", slash_.localRotation);
-                DrawVector3("Local Scale", slash_.localScale);
+                DrawVector3(IM_U8("ローカル位置補正###Local Offset"), slash_.localOffset);
+                DrawVector3(IM_U8("ローカル回転###Local Rotation"), slash_.localRotation);
+                DrawVector3(IM_U8("ローカル拡大率###Local Scale"), slash_.localScale);
 
                 ImGui::DragFloat(
-                    "Alpha",
+                    IM_U8("不透明度###Alpha"),
                     &slash_.alpha,
                     0.01f,
                     0.0f,
                     1.0f);
 
-                ImGui::Checkbox("Follow Owner", &slash_.followOwner);
-                ImGui::Checkbox("Follow Node", &slash_.followNode);
+                ImGui::Checkbox(IM_U8("所有者に追従###Follow Owner"), &slash_.followOwner);
+                ImGui::Checkbox(IM_U8("ノードに追従###Follow Node"), &slash_.followNode);
 
-                ImGui::InputText("Base Node", &slash_.baseNodeName);
+                ImGui::InputText(IM_U8("基準ノード###Base Node"), &slash_.baseNodeName);
 
                 if (ImGui::TreeNodeEx(
                     "SlashHitBoxNode",
@@ -1398,7 +1391,7 @@ bool AttackTemplateManager::DrawEditorContent(
                     "HitBox"))
                 {
                     ImGui::Checkbox(
-                        "Enabled##SlashHitBox",
+                        IM_U8("有効###Enabled##SlashHitBox"),
                         &slash_.hitBox.enabled);
 
                     DrawHitBoxActionPrefixCombo(
@@ -1407,17 +1400,10 @@ bool AttackTemplateManager::DrawEditorContent(
                         hitBoxActionPrefixes_);
 
                     int shape_ = static_cast<int>(slash_.hitBox.shape);
-                    const char* shapeNames_[] =
-                    {
-                        "None",
-                        "Box",
-                        "Capsule",
-                        "Sphere Group",
-                        "Fan"
-                    };
+                    const char* shapeNames_[] = { IM_U8("なし"), IM_U8("ボックス"), IM_U8("カプセル"), IM_U8("複数の球"), IM_U8("扇形") };
 
                     if (ImGui::Combo(
-                        "Shape",
+                        IM_U8("形状###Shape"),
                         &shape_,
                         shapeNames_,
                         IM_ARRAYSIZE(shapeNames_)))
@@ -1427,13 +1413,13 @@ bool AttackTemplateManager::DrawEditorContent(
                     }
 
                     ImGui::DragFloat(
-                        "Active Start",
+                        IM_U8("判定の開始時刻###Active Start"),
                         &slash_.hitBox.activeStartTime,
                         0.01f,
                         0.0f);
 
                     ImGui::DragFloat(
-                        "Active End",
+                        IM_U8("判定の終了時刻###Active End"),
                         &slash_.hitBox.activeEndTime,
                         0.01f,
                         0.0f);
@@ -1458,13 +1444,13 @@ bool AttackTemplateManager::DrawEditorContent(
                         slash_.hitBox.localScale);
 
                     ImGui::DragFloat(
-                        "Radius",
+                        IM_U8("半径###Radius"),
                         &slash_.hitBox.radius,
                         0.01f,
                         0.0f);
 
                     ImGui::DragFloat(
-                        "Half Height",
+                        IM_U8("半分の高さ###Half Height"),
                         &slash_.hitBox.halfHeight,
                         0.01f,
                         0.0f);
@@ -1472,14 +1458,14 @@ bool AttackTemplateManager::DrawEditorContent(
                     ImGui::TreePop();
                 }
 
-                if (ImGui::Button("Duplicate Slash"))
+                if (ImGui::Button(IM_U8("斬撃を複製###Duplicate Slash")))
                 {
                     duplicateIndex_ = slashIndex_;
                 }
 
                 ImGui::SameLine();
 
-                if (ImGui::Button("Remove Slash"))
+                if (ImGui::Button(IM_U8("斬撃を削除###Remove Slash")))
                 {
                     removeIndex_ = slashIndex_;
                 }
@@ -1509,9 +1495,9 @@ bool AttackTemplateManager::DrawEditorContent(
         }
     }
 
-    if (ImGui::CollapsingHeader("Attack Effects", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader(IM_U8("攻撃エフェクト###Attack Effects"), ImGuiTreeNodeFlags_DefaultOpen))
     {
-        if (ImGui::Button("Add Attack Effect"))
+        if (ImGui::Button(IM_U8("攻撃エフェクトを追加###Add Attack Effect")))
         {
             attackTemplate_->attackEffects.emplace_back();
         }
@@ -1521,28 +1507,44 @@ bool AttackTemplateManager::DrawEditorContent(
         {
             AttackEffectSpawnTemplate& effect_ = attackTemplate_->attackEffects[effectIndex_];
             ImGui::PushID(effectIndex_);
-            if (ImGui::TreeNode("AttackEffect", "Attack Effect %d", effectIndex_ + 1))
+            if (ImGui::TreeNode("AttackEffect", IM_U8("攻撃エフェクト %d"), effectIndex_ + 1))
             {
-                ImGui::Checkbox("Enabled", &effect_.enabled);
+                ImGui::Checkbox(IM_U8("有効###Enabled"), &effect_.enabled);
                 int effectType_ = static_cast<int>(effect_.effectType);
-                const char* effectNames_[] = { "Instant Area", "Projectile", "Area Over Time", "Beam", "Breath" };
-                if (ImGui::Combo("Effect Type", &effectType_, effectNames_, IM_ARRAYSIZE(effectNames_)))
+                const char* effectNames_[] = { IM_U8("瞬間範囲"), IM_U8("飛び道具"), IM_U8("持続範囲"), IM_U8("ビーム"), IM_U8("ブレス") };
+                if (ImGui::Combo(IM_U8("エフェクトの種類###Effect Type"), &effectType_, effectNames_, IM_ARRAYSIZE(effectNames_)))
                 {
                     effect_.effectType = static_cast<ATTACK_EFFECT_TYPE>(effectType_);
                 }
-                DrawAssetPathCombo("Particle Path", effect_.particlePath, particleAssets_, effectManager_, true);
-                DrawAssetPathCombo("Mesh VFX Path", effect_.meshVfxPath, meshVfxAssets_, effectManager_, false);
-                ImGui::DragFloat("Spawn Time Offset", &effect_.spawnTimeOffset, 0.01f, 0.0f);
-                ImGui::DragFloat("Life Time", &effect_.lifeTime, 0.01f, 0.0f);
-                DrawVector3("Local Offset", effect_.localOffset);
-                DrawVector3("Local Rotation", effect_.localRotation);
-                DrawVector3("Local Scale", effect_.localScale);
-                ImGui::Checkbox("Follow Owner", &effect_.followOwner);
-                ImGui::Checkbox("Follow Node", &effect_.followNode);
-                ImGui::InputText("Base Node", &effect_.baseNodeName);
-                ImGui::DragFloat("Speed", &effect_.speed, 0.1f, 0.0f);
-                DrawVector3("Local Direction", effect_.localDirection);
-                if (ImGui::Button("Add Hit Shape"))
+                DrawAssetPathCombo(IM_U8("パーティクルのパス###Particle Path"), effect_.particlePath, particleAssets_, effectManager_, true);
+                DrawAssetPathCombo(IM_U8("メッシュVFXのパス###Mesh VFX Path"), effect_.meshVfxPath, meshVfxAssets_, effectManager_, false);
+                ImGui::DragFloat(IM_U8("生成時刻の補正###Spawn Time Offset"), &effect_.spawnTimeOffset, 0.01f, 0.0f);
+                ImGui::DragFloat(IM_U8("寿命###Life Time"), &effect_.lifeTime, 0.01f, 0.0f);
+                bool overrideHitGroup_ = effect_.hitGroupId.has_value();
+                if (ImGui::Checkbox(IM_U8("ヒットグループを上書き###Override Hit Group"), &overrideHitGroup_))
+                {
+                    if (overrideHitGroup_)
+                    {
+                        effect_.hitGroupId = attackTemplate_->hitGroupId;
+                    }
+                    else
+                    {
+                        effect_.hitGroupId.reset();
+                    }
+                }
+                if (effect_.hitGroupId)
+                {
+                    ImGui::InputScalar(IM_U8("ヒットグループID###Hit Group ID"), ImGuiDataType_U32, &*effect_.hitGroupId);
+                }
+                DrawVector3(IM_U8("ローカル位置補正###Local Offset"), effect_.localOffset);
+                DrawVector3(IM_U8("ローカル回転###Local Rotation"), effect_.localRotation);
+                DrawVector3(IM_U8("ローカル拡大率###Local Scale"), effect_.localScale);
+                ImGui::Checkbox(IM_U8("所有者に追従###Follow Owner"), &effect_.followOwner);
+                ImGui::Checkbox(IM_U8("ノードに追従###Follow Node"), &effect_.followNode);
+                ImGui::InputText(IM_U8("基準ノード###Base Node"), &effect_.baseNodeName);
+                ImGui::DragFloat(IM_U8("移動速度###Speed"), &effect_.speed, 0.1f, 0.0f);
+                DrawVector3(IM_U8("ローカル方向###Local Direction"), effect_.localDirection);
+                if (ImGui::Button(IM_U8("攻撃判定の形状を追加###Add Hit Shape")))
                 {
                     effect_.hitShapes.emplace_back();
                 }
@@ -1551,10 +1553,10 @@ bool AttackTemplateManager::DrawEditorContent(
                 {
                     AttackEffectHitShapeTemplate& shape_ = effect_.hitShapes[shapeIndex_];
                     ImGui::PushID(shapeIndex_);
-                    if (ImGui::TreeNode("HitShape", "Hit Shape %d", shapeIndex_ + 1))
+                    if (ImGui::TreeNode("HitShape", IM_U8("攻撃判定の形状 %d"), shapeIndex_ + 1))
                     {
                         shape_.shape = NormalizeAttackHitShape(shape_.shape);
-                        ImGui::Checkbox("Enabled", &shape_.enabled);
+                        ImGui::Checkbox(IM_U8("有効###Enabled"), &shape_.enabled);
                         DrawHitBoxActionPrefixCombo(
                             "HitBox Action Prefix",
                             shape_.hitBoxName,
@@ -1567,7 +1569,7 @@ bool AttackTemplateManager::DrawEditorContent(
                             ATTACK_HIT_SHAPE::FAN,
                             ATTACK_HIT_SHAPE::BOX
                         };
-                        const char* shapeNames_[] = { "None", "Sphere", "Capsule", "Sphere Group", "Fan", "Box" };
+                        const char* shapeNames_[] = { IM_U8("なし"), IM_U8("球"), IM_U8("カプセル"), IM_U8("複数の球"), IM_U8("扇形"), IM_U8("ボックス") };
                         int shapeType_ = 0;
                         for (int index_ = 0; index_ < IM_ARRAYSIZE(supportedShapes_); ++index_)
                         {
@@ -1577,38 +1579,38 @@ bool AttackTemplateManager::DrawEditorContent(
                                 break;
                             }
                         }
-                        if (ImGui::Combo("Shape", &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
+                        if (ImGui::Combo(IM_U8("形状###Shape"), &shapeType_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
                         {
                             shape_.shape = supportedShapes_[shapeType_];
                         }
-                        DrawVector3("Hit Offset", shape_.localOffset);
-                        DrawVector3("Hit Rotation", shape_.localRotation);
-                        DrawVector3("Hit Scale", shape_.localScale);
+                        DrawVector3(IM_U8("判定位置の補正###Hit Offset"), shape_.localOffset);
+                        DrawVector3(IM_U8("判定の回転###Hit Rotation"), shape_.localRotation);
+                        DrawVector3(IM_U8("判定の拡大率###Hit Scale"), shape_.localScale);
                         ImGui::DragFloat(shape_.shape == ATTACK_HIT_SHAPE::BOX ? "Box Half Width" : "Radius", &shape_.radius, 0.01f, 0.01f);
                         if (shape_.shape == ATTACK_HIT_SHAPE::FAN)
                         {
-                            ImGui::DragFloat("Fan Range", &shape_.range, .1f, .01f, 100.0f);
-                            ImGui::DragFloat("Fan Angle", &shape_.angle, .5f, .1f, 360.0f);
-                            ImGui::DragFloat("Fan Min Range", &shape_.minRange, 0.1f, 0.0f, shape_.range);
-                            ImGui::DragFloat("Fan Half Height", &shape_.halfHeight, .1f, 0.0f, 10.0f);
+                            ImGui::DragFloat(IM_U8("扇形の距離###Fan Range"), &shape_.range, .1f, .01f, 100.0f);
+                            ImGui::DragFloat(IM_U8("扇形の角度###Fan Angle"), &shape_.angle, .5f, .1f, 360.0f);
+                            ImGui::DragFloat(IM_U8("扇形の最小距離###Fan Min Range"), &shape_.minRange, 0.1f, 0.0f, shape_.range);
+                            ImGui::DragFloat(IM_U8("扇形の半分の高さ###Fan Half Height"), &shape_.halfHeight, .1f, 0.0f, 10.0f);
                         }
                         if (shape_.shape == ATTACK_HIT_SHAPE::CAPSULE)
                         {
-                            ImGui::DragFloat("Half Height", &shape_.halfHeight, 0.01f, 0.0f);
+                            ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &shape_.halfHeight, 0.01f, 0.0f);
                         }
                         if (shape_.shape == ATTACK_HIT_SHAPE::BOX)
                         {
-                            ImGui::DragFloat("Box Length", &shape_.range, 0.1f, 0.01f, 200.0f);
-                            ImGui::DragFloat("Box Half Height", &shape_.halfHeight, 0.1f, 0.0f, 10.0f);
+                            ImGui::DragFloat(IM_U8("ボックスの長さ###Box Length"), &shape_.range, 0.1f, 0.01f, 200.0f);
+                            ImGui::DragFloat(IM_U8("ボックスの半分の高さ###Box Half Height"), &shape_.halfHeight, 0.1f, 0.0f, 10.0f);
                         }
-                        ImGui::DragFloat("Active Start", &shape_.activeStartTime, 0.01f, 0.0f);
-                        ImGui::DragFloat("Active End", &shape_.activeEndTime, 0.01f, shape_.activeStartTime);
-                        ImGui::DragFloat("Hit Interval", &shape_.hitInterval, 0.01f, 0.0f);
-                        ImGui::Checkbox("Destroy On Hit", &shape_.destroyOnHit);
-                        ImGui::Checkbox("Allow Multi Hit", &shape_.allowMultiHit);
+                        ImGui::DragFloat(IM_U8("判定の開始時刻###Active Start"), &shape_.activeStartTime, 0.01f, 0.0f);
+                        ImGui::DragFloat(IM_U8("判定の終了時刻###Active End"), &shape_.activeEndTime, 0.01f, shape_.activeStartTime);
+                        ImGui::DragFloat(IM_U8("ヒット間隔###Hit Interval"), &shape_.hitInterval, 0.01f, 0.0f);
+                        ImGui::Checkbox(IM_U8("命中時に消去###Destroy On Hit"), &shape_.destroyOnHit);
+                        ImGui::Checkbox(IM_U8("多段ヒットを許可###Allow Multi Hit"), &shape_.allowMultiHit);
                         if (shape_.shape == ATTACK_HIT_SHAPE::SPHERE_GROUP)
                         {
-                            if (ImGui::Button("Add Sphere"))
+                            if (ImGui::Button(IM_U8("球を追加###Add Sphere")))
                             {
                                 shape_.spheres.emplace_back();
                             }
@@ -1616,10 +1618,10 @@ bool AttackTemplateManager::DrawEditorContent(
                             for (int sphereIndex_ = 0; sphereIndex_ < static_cast<int>(shape_.spheres.size()); ++sphereIndex_)
                             {
                                 ImGui::PushID(sphereIndex_);
-                                ImGui::Text("Sphere %d", sphereIndex_ + 1);
-                                DrawVector3("Sphere Offset", shape_.spheres[sphereIndex_].localOffset);
-                                ImGui::DragFloat("Sphere Radius", &shape_.spheres[sphereIndex_].radius, 0.01f, 0.01f);
-                                if (ImGui::Button("Remove Sphere"))
+                                ImGui::Text(IM_U8("球 %d"), sphereIndex_ + 1);
+                                DrawVector3(IM_U8("球の位置補正###Sphere Offset"), shape_.spheres[sphereIndex_].localOffset);
+                                ImGui::DragFloat(IM_U8("球の半径###Sphere Radius"), &shape_.spheres[sphereIndex_].radius, 0.01f, 0.01f);
+                                if (ImGui::Button(IM_U8("球を削除###Remove Sphere")))
                                 {
                                     removeSphereIndex_ = sphereIndex_;
                                 }
@@ -1630,7 +1632,7 @@ bool AttackTemplateManager::DrawEditorContent(
                                 shape_.spheres.erase(shape_.spheres.begin() + removeSphereIndex_);
                             }
                         }
-                        if (ImGui::Button("Remove Hit Shape"))
+                        if (ImGui::Button(IM_U8("攻撃判定の形状を削除###Remove Hit Shape")))
                         {
                             removeShapeIndex_ = shapeIndex_;
                         }
@@ -1642,12 +1644,12 @@ bool AttackTemplateManager::DrawEditorContent(
                 {
                     effect_.hitShapes.erase(effect_.hitShapes.begin() + removeShapeIndex_);
                 }
-                if (ImGui::Button("Duplicate Effect"))
+                if (ImGui::Button(IM_U8("エフェクトを複製###Duplicate Effect")))
                 {
                     duplicateEffectIndex_ = effectIndex_;
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Remove Effect"))
+                if (ImGui::Button(IM_U8("エフェクトを削除###Remove Effect")))
                 {
                     removeEffectIndex_ = effectIndex_;
                 }
@@ -1669,7 +1671,7 @@ bool AttackTemplateManager::DrawEditorContent(
 
     ImGui::Separator();
 
-    if (ImGui::Button("Save Attack Template"))
+    if (ImGui::Button(IM_U8("攻撃テンプレートを保存###Save Attack Template")))
     {
         const std::string oldId_ = attackTemplate_->id;
         const std::string requestedId_ = editingIdBuffer.empty() ? oldId_ : editingIdBuffer;
@@ -1722,8 +1724,8 @@ bool AttackTemplateManager::DrawEditorContent(
 
     if (ImGui::BeginPopup("AttackTemplateIdConflict"))
     {
-        ImGui::TextDisabled("That AttackTemplate ID already exists.");
-        if (ImGui::Button("OK"))
+        ImGui::TextDisabled(IM_U8("その攻撃テンプレートIDはすでに使われています。"));
+        if (ImGui::Button(IM_U8("決定###OK")))
         {
             ImGui::CloseCurrentPopup();
         }
@@ -1732,7 +1734,7 @@ bool AttackTemplateManager::DrawEditorContent(
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Reload Attack Templates"))
+    if (ImGui::Button(IM_U8("攻撃テンプレートを再読み込み###Reload Attack Templates")))
     {
         LoadAll();
     }
@@ -1740,7 +1742,7 @@ bool AttackTemplateManager::DrawEditorContent(
     if (saved_)
     {
         ImGui::SameLine();
-        ImGui::TextDisabled("Saved.");
+        ImGui::TextDisabled(IM_U8("保存しました。"));
     }
 
     return true;

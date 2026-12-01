@@ -69,10 +69,10 @@ void SpriteRenderer::Gui()
     {
         catPos = h;
     }
-    ImGuiColorEditor::DrawColorEdit4("Color", &color.x);
+    ImGuiColorEditor::DrawColorEdit4(IM_U8("色###Color"), &color.x);
 
     // --- Pivot設定の追加 ---
-    const char* pivotNames[] = { "Top-Left", "Center", "Bottom-Center" };
+    const char* pivotNames[] = { IM_U8("左上"), IM_U8("中央"), IM_U8("下中央") };
     int currentPivot = (int)pivotType;
     if (ImGui::Combo(IM_U8("ピボット"), &currentPivot, pivotNames, IM_ARRAYSIZE(pivotNames)))
     {
@@ -107,7 +107,7 @@ void SpriteRenderer::Gui()
 
     if (texture) {
         ImGui::Separator();
-        ImGui::Text("Preview:");
+        ImGui::Text(IM_U8("プレビュー"));
         ImGui::Image((void*)texture.Get(), ImVec2(100, 100));
     }
 }

@@ -115,13 +115,13 @@ void BlackboardComponent::Gui()
     static char newCategory_[64] = "Anim";
     static char newKey_[64] = "";
     static int newType_ = 0;
-    const char* typeNames_[] = { "Float", "Int", "Bool", "Vector2", "Vector3", "String", "Trigger" };
+    const char* typeNames_[] = { IM_U8("小数"), IM_U8("整数"), IM_U8("真偽値"), IM_U8("2次元ベクトル"), IM_U8("3次元ベクトル"), IM_U8("文字列"), IM_U8("トリガー") };
 
     ImGui::InputText(IM_U8("カテゴリ###Category"), newCategory_, IM_ARRAYSIZE(newCategory_));
     ImGui::InputText(IM_U8("キー###Key"), newKey_, IM_ARRAYSIZE(newKey_));
     ImGui::Combo(IM_U8("種類###Type"), &newType_, typeNames_, IM_ARRAYSIZE(typeNames_));
 
-    if (ImGui::Button("Add Blackboard Value"))
+    if (ImGui::Button(IM_U8("ブラックボードの値を追加###Add Blackboard Value")))
     {
         const std::string category_(newCategory_);
         const std::string key_(newKey_);
@@ -199,7 +199,7 @@ void BlackboardComponent::Gui()
                 ImGui::InputText("##Value", stringValue_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 categoryToDelete_ = categoryName_;
                 keyToDelete_ = key_;

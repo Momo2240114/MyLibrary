@@ -132,11 +132,11 @@ void ToonPBRShader::Update(const RenderContext& rc, const GltfModelCommponennt::
 void ToonPBRShader::Gui()
 {
     // Toonの明暗しきい値はEditorで動かし、常に小さい順へ整列する。
-    if (ImGui::SliderFloat4("ToonPBRPS_Shade Thresholds", &shadeSteps.x, 0.001f, 1.0f))
+    if (ImGui::SliderFloat4(IM_U8("トゥーンPBR陰影のしきい値###ToonPBRPS_Shade Thresholds"), &shadeSteps.x, 0.001f, 1.0f))
     {
         SortShadeSteps(shadeSteps);
     }
-    if (ImGui::SliderFloat4("ToonPBRPS_Shade Feather", &shadeFeathers.x, 0.001f, 1.0f))
+    if (ImGui::SliderFloat4(IM_U8("トゥーンPBR陰影の境界のぼかし幅###ToonPBRPS_Shade Feather"), &shadeFeathers.x, 0.001f, 1.0f))
     {
     }
 }

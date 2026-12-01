@@ -15,7 +15,8 @@
     },
     "attack": {
         "damage": 20.0,
-        "damageRate": 0.20,
+        "attackPowerScale": 0.20,
+        "damageRate": 1.0,
         "fixedDamage": 0.0,
         "damageApplyType": 0,
         "damageHitInterval": 0.0,

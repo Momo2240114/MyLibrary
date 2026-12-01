@@ -112,6 +112,7 @@ void to_json(nlohmann::json& json_, const SlashEffectSpawnSetting& setting_)
         { "hitBoxHalfHeight", setting_.hitBoxHalfHeight },
         { "damage", setting_.damage },
         { "damageRate", setting_.damageRate },
+        { "attackPowerScale", setting_.attackPowerScale },
         { "fixedDamage", setting_.fixedDamage },
         { "damageApplyType", static_cast<int>(setting_.damageApplyType) },
         { "damageHitInterval", setting_.damageHitInterval },
@@ -169,7 +170,9 @@ void from_json(const nlohmann::json& json_, SlashEffectSpawnSetting& setting_)
     setting_.hitBoxRadius = json_.value("hitBoxRadius", 0.5f);
     setting_.hitBoxHalfHeight = json_.value("hitBoxHalfHeight", 1.0f);
     setting_.damage = json_.value("damage", 10.0f);
-    setting_.damageRate = (std::max)(json_.value("damageRate", setting_.damage / 100.0f), 0.0f);
+    const bool legacyRate_ = !json_.contains("attackPowerScale");
+    setting_.attackPowerScale = (std::max)(legacyRate_ ? json_.value("damageRate", setting_.damage / 100.0f) : json_.value("attackPowerScale", 1.0f), 0.0f);
+    setting_.damageRate = legacyRate_ ? 1.0f : (std::max)(json_.value("damageRate", 1.0f), 0.0f);
     setting_.fixedDamage = json_.value("fixedDamage", 0.0f);
     setting_.damageApplyType = static_cast<DAMAGE_APPLY_TYPE>(
         (std::clamp)(json_.value("damageApplyType", 0), 0, 2));
@@ -1022,6 +1025,7 @@ std::shared_ptr<GameObject> EffectManager::SpawnSlashEffect(
             hitBox_->SetHitGroupId(request_.setting.hitGroupId);
             hitBox_->SetDamage(request_.setting.damage);
             hitBox_->SetDamageRate(request_.setting.damageRate);
+            hitBox_->attackPowerScale = request_.setting.attackPowerScale;
             hitBox_->SetFixedDamage(request_.setting.fixedDamage);
             hitBox_->SetDamageApplyType(request_.setting.damageApplyType);
             hitBox_->SetDamageHitInterval(request_.setting.damageHitInterval);
@@ -1175,9 +1179,11 @@ std::shared_ptr<GameObject> EffectManager::SpawnAttackEffect(
         // AttackTemplateの攻撃性能をEffect側のHit処理へ渡す
         attackHit_->SetOwner(ownerObject_);
         attackHit_->SetAttackInstanceId(attackInstanceId_);
-        attackHit_->SetHitGroupId(attackTemplate_.hitGroupId);
+        // 同じ攻撃内でも別段の判定だけは、命中履歴を別グループに分ける。
+        attackHit_->SetHitGroupId(effectTemplate_.hitGroupId.value_or(attackTemplate_.hitGroupId));
         attackHit_->SetDamage(attackTemplate_.damage);
         attackHit_->SetDamageRate(attackTemplate_.damageRate);
+        attackHit_->SetAttackPowerScale(attackTemplate_.attackPowerScale);
         attackHit_->SetFixedDamage(attackTemplate_.fixedDamage);
         attackHit_->SetDamageApplyType(attackTemplate_.damageApplyType);
         attackHit_->SetDamageHitInterval(attackTemplate_.damageHitInterval);

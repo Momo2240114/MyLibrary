@@ -102,7 +102,7 @@ void DebugHitHistoryResetComponent::Gui()
     ImGui::DragFloat(IM_U8("ヒットストップ中の速度倍率###Hit Stop Scale"), &hitStopScale, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &knockBackPower, 0.1f, 0.0f, 99999.0f);
     ImGui::DragFloat(IM_U8("判定の再有効化間隔###Rearm Interval"), &rearmInterval, 0.01f, 0.01f, 30.0f);
-    if (ImGui::Button("Rearm Now"))
+    if (ImGui::Button(IM_U8("判定を再有効化###Rearm Now")))
     {
         Rearm();
     }

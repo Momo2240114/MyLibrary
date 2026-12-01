@@ -53,6 +53,7 @@
 #include "Engine/UI/UIVertexModifierComponent.h"
 #include "Engine/UI/UIWidgetComponent.h"
 #include "Engine/UI/UITextComponent.h"
+#include "Engine/UI/UIParticleComponent.h"
 #include "Engine/UI/WidgetBoardComponent.h"
 #include "Engine/UI/ScenePresentationComponent.h"
 #include "Engine/UI/MenuNavigationComponent.h"
@@ -1995,7 +1996,7 @@ void GameObjectManager::DrawHierarchyGui()
     ImGui::Separator();
 
     // 保存しない人型ボスも表示できるよう、保存可否と表示可否を分ける。
-    ImGui::Checkbox("Show Runtime Objects", &showRuntimeObjects);
+    ImGui::Checkbox(IM_U8("実行時オブジェクトを表示###Show Runtime Objects"), &showRuntimeObjects);
 
     GameObject* objectToDelete_ = nullptr;
 
@@ -2123,7 +2124,7 @@ void GameObjectManager::DrawSceneModals()
         const bool runtimeScene_ = editorPlayModeEnabled && editorPlayMode != EditorPlayMode::EDITOR;
         if (runtimeScene_)
         {
-            ImGui::TextUnformatted("Stop Play Mode to save the editor scene.");
+            ImGui::TextUnformatted(IM_U8("編集シーンを保存するにはプレイモードを停止してください。"));
         }
         ImGui::BeginDisabled(runtimeScene_);
         if (ImGui::Button(IM_U8("保存##SceneModal_SaveSceneButton"), ImVec2(120, 0)))
@@ -2174,7 +2175,7 @@ void GameObjectManager::DrawSceneModals()
         const bool runtimeScene_ = editorPlayModeEnabled && editorPlayMode != EditorPlayMode::EDITOR;
         if (runtimeScene_)
         {
-            ImGui::TextUnformatted("Stop Play Mode to load an editor scene.");
+            ImGui::TextUnformatted(IM_U8("編集シーンを読み込むにはプレイモードを停止してください。"));
         }
         ImGui::BeginDisabled(runtimeScene_);
         if (ImGui::Button(IM_U8("読み込み##SceneModal_LoadSceneButton"), ImVec2(120, 0)))
@@ -2784,24 +2785,45 @@ void GameObjectManager::RenderAll(
                 hud_->SubmitDamagePopups(spriteSystem_, *renderContext_.camera);
             }
         }
-        auto sr = object_->GetComponent<SpriteRenderer>();
-        if (sr && sr->IsEnabled() && !object_->IsPendingDestroy())
+        if (object_->IsPendingDestroy())
         {
-            SpriteRenderSystem::SpriteRenderCommand command_;
-            command_.sprite = sr;
-            command_.shaderID = sr->GetSpriteShaderID();
+            continue;
+        }
+        const auto sprite_ = object_->GetComponent<SpriteRenderer>();
+        const auto particle_ = object_->GetComponent<UIParticleComponent>();
+        const auto widget_ = object_->GetComponent<UIWidgetComponent>();
+        const bool drawSprite_ = sprite_ && sprite_->IsEnabled();
+        const bool drawParticle_ = particle_ && widget_ && particle_->IsEnabled() && particle_->IsStarted();
+        if (!drawSprite_ && !drawParticle_)
+        {
+            continue;
+        }
 
-            auto widget_ = object_->GetComponent<UIWidgetComponent>();
-            auto vertexModifier_ = object_->GetComponent<UIVertexModifierComponent>();
-            auto board_ = ResolveWidgetBoard(object_);
-
-            command_.widget = widget_.get();
+        SpriteRenderSystem::SpriteRenderCommand command_;
+        command_.sprite = sprite_;
+        command_.widget = widget_.get();
+        const auto board_ = ResolveWidgetBoard(object_);
+        command_.widgetBoard = board_.get();
+        command_.boardLayer = board_ ? board_->GetBoardLayer() : 0;
+        command_.boardZOrder = board_ ? board_->GetZOrder() : 0;
+        command_.widgetZOrder = widget_ ? widget_->GetZOrder() : 0;
+        command_.hierarchyOrder = CalculateHierarchyDepth(object_);
+        if (drawParticle_ && particle_->IsBehindWidget())
+        {
+            command_.particle = particle_;
+            spriteSystem_.Submit(command_);
+            command_.particle.reset();
+        }
+        if (drawSprite_)
+        {
+            const auto vertexModifier_ = object_->GetComponent<UIVertexModifierComponent>();
             command_.vertexModifier = vertexModifier_.get();
-            command_.widgetBoard = board_.get();
-            command_.boardLayer = board_ ? board_->GetBoardLayer() : 0;
-            command_.boardZOrder = board_ ? board_->GetZOrder() : 0;
-            command_.widgetZOrder = widget_ ? widget_->GetZOrder() : 0;
-            command_.hierarchyOrder = CalculateHierarchyDepth(object_);
+            command_.shaderID = sprite_->GetSpriteShaderID();
+            spriteSystem_.Submit(command_);
+        }
+        if (drawParticle_ && !particle_->IsBehindWidget())
+        {
+            command_.particle = particle_;
             spriteSystem_.Submit(command_);
         }
     }
@@ -3437,7 +3459,7 @@ void GameObjectManager::UpdateEditorScene(float deltaTime_)
             const bool editorVisual_ = name_ == "SpriteRenderer" || name_ == "UITextComponent" ||
                 name_ == "UIWidgetComponent" || name_ == "WidgetBoardComponent" ||
                 name_ == "UIMotionComponent" || name_ == "UIVisualEffectComponent" ||
-                name_ == "UIEffectsGalleryComponent";
+                name_ == "UIEffectsGalleryComponent" || name_ == "UIParticleComponent";
             if (!editorVisual_)
             {
                 continue;

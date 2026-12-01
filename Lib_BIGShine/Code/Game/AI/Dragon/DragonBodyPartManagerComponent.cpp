@@ -520,11 +520,11 @@ void DragonBodyPartManagerComponent::Gui()
     EnsureDefaultBodyParts();
     ResolveHealthComponent();
 
-    ImGui::Text("Health Component: %s", health ? "Ready" : "None");
+    ImGui::Text(IM_U8("HPコンポーネント %s"), health ? "Ready" : "None");
     ImGui::Checkbox(IM_U8("デバッグログを表示###Debug Log"), &debugLogEnabled);
     ImGui::Checkbox(IM_U8("被弾反応の方式###Damage Reaction"), &reactionEnabled);
     ImGui::DragFloat(IM_U8("反応のクールダウン###Reaction Cooldown"), &reactionCooldownTime, 0.1f, 0.0f, 30.0f);
-    ImGui::Text("Reaction Cooldown Timer: %.2f", reactionCooldownTimer);
+    ImGui::Text(IM_U8("反応のクールダウン %.2f"), reactionCooldownTimer);
     char reactionActionBuffer_[128]{};
     strncpy_s(reactionActionBuffer_, reactionActionName.c_str(), sizeof(reactionActionBuffer_));
     if (ImGui::InputText(IM_U8("被弾反応のアクション###Reaction Action"), reactionActionBuffer_, sizeof(reactionActionBuffer_)))
@@ -555,21 +555,21 @@ void DragonBodyPartManagerComponent::Gui()
     {
         commonBrokenActionName = commonBrokenActionBuffer_;
     }
-    if (ImGui::Button("Reset Body Parts"))
+    if (ImGui::Button(IM_U8("部位の状態をリセット###Reset Body Parts")))
     {
         ResetBodyParts();
     }
 
-    ImGui::SeparatorText("Last Hit");
-    ImGui::Text("Attack ID: %llu", static_cast<unsigned long long>(lastAttackInstanceId));
-    ImGui::Text("Body Part: %s", GetDragonBodyPartName(lastDamageResult.bodyPart));
-    ImGui::Text("Health Damage: %.2f", lastDamageResult.appliedHealthDamage);
-    ImGui::Text("Durability Damage: %.2f", lastDamageResult.appliedDurabilityDamage);
-    ImGui::Text("Broken This Hit: %s", lastDamageResult.bodyPartBrokenThisHit ? "Yes" : "No");
-    ImGui::Text("Attacker: %s", lastAttackerName.c_str());
-    ImGui::Text("HurtBox: %s", lastHurtBoxName.c_str());
+    ImGui::SeparatorText(IM_U8("直近の命中###Last Hit"));
+    ImGui::Text(IM_U8("攻撃ID %llu"), static_cast<unsigned long long>(lastAttackInstanceId));
+    ImGui::Text(IM_U8("部位 %s"), GetDragonBodyPartName(lastDamageResult.bodyPart));
+    ImGui::Text(IM_U8("HPへのダメージ %.2f"), lastDamageResult.appliedHealthDamage);
+    ImGui::Text(IM_U8("耐久値へのダメージ %.2f"), lastDamageResult.appliedDurabilityDamage);
+    ImGui::Text(IM_U8("今回の命中で部位破壊 %s"), lastDamageResult.bodyPartBrokenThisHit ? "Yes" : "No");
+    ImGui::Text(IM_U8("攻撃者 %s"), lastAttackerName.c_str());
+    ImGui::Text(IM_U8("被弾判定 %s"), lastHurtBoxName.c_str());
 
-    ImGui::SeparatorText("Body Part Overview");
+    ImGui::SeparatorText(IM_U8("部位の概要###Body Part Overview"));
     if (ImGui::BeginTable(
         "DragonBodyPartOverview",
         4,
@@ -624,7 +624,7 @@ void DragonBodyPartManagerComponent::Gui()
         ImGui::EndTable();
     }
 
-    ImGui::SeparatorText("Body Parts");
+    ImGui::SeparatorText(IM_U8("部位一覧###Body Parts"));
     for (DragonBodyPartStatus& status_ : bodyParts)
     {
         if (ImGui::TreeNode(GetDragonBodyPartName(status_.bodyPart)))
@@ -663,7 +663,7 @@ void DragonBodyPartManagerComponent::Gui()
                 status_.brokenActionName = brokenActionBuffer_;
             }
             status_.broken = status_.currentDurability <= 0.0f;
-            ImGui::Text("Broken: %s", status_.broken ? "Yes" : "No");
+            ImGui::Text(IM_U8("破壊状態 %s"), status_.broken ? "Yes" : "No");
             ImGui::TreePop();
         }
     }

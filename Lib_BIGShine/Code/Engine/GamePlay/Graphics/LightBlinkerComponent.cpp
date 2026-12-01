@@ -72,7 +72,7 @@ void LightBlinkerComponent::Gui()
 {
     ImGui::Checkbox(IM_U8("有効###Active"), &active);
 
-    if (ImGui::TreeNode("Intensity Settings")) {
+    if (ImGui::TreeNode(IM_U8("強度の設定###Intensity Settings"))) {
         if (ImGui::DragFloat(IM_U8("基準の明るさ###Base Intensity"), &baseIntensity, 0.1f)) {
             if (!active)
             {
@@ -83,7 +83,7 @@ void LightBlinkerComponent::Gui()
         ImGui::TreePop();
     }
 
-    if (ImGui::TreeNode("Range Settings")) {
+    if (ImGui::TreeNode(IM_U8("範囲の設定###Range Settings"))) {
         ImGui::Checkbox(IM_U8("照射範囲も変化させる###Use Range Blink"), &useRangeBlink);
         if (ImGui::DragFloat(IM_U8("基準の照射範囲###Base Range"), &baseRange, 0.1f)) {
             if (!active)
@@ -112,7 +112,7 @@ void LightBlinkerComponent::Gui()
 
 
 
-    const char* easingNames[] = { "None", "Lerp", "OutLerp", "OutQuint", "InExpo", "OutExpo" };
+    const char* easingNames[] = { IM_U8("なし"), IM_U8("線形補間"), IM_U8("減速補間"), IM_U8("5次の減速"), IM_U8("指数の加速"), IM_U8("指数の減速") };
     int typeIdx = static_cast<int>(type);
     if (ImGui::Combo(IM_U8("イージングの種類###Easing Type"), &typeIdx, easingNames, 6)) {
         type = static_cast<EasingType>(typeIdx);

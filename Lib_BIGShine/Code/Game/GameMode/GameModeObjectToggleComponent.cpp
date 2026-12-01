@@ -160,12 +160,12 @@ void GameModeObjectToggleComponent::Gui()
     {
         RegisterActions();
     }
-    if (ImGui::Button("Show"))
+    if (ImGui::Button(IM_U8("表示###Show")))
     {
         SetObjectEnabled(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Hide"))
+    if (ImGui::Button(IM_U8("非表示###Hide")))
     {
         SetObjectEnabled(false);
     }

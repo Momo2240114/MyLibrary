@@ -1146,60 +1146,60 @@ void HumanBossActionComponent::StopChargeHit()
 void HumanBossActionComponent::DrawRangedGui()
 {
     BS_PROFILE_SCOPE("HumanBossActionComponent::DrawRangedGui");
-    if (!ImGui::TreeNode("Ranged / Special attacks"))
+    if (!ImGui::TreeNode(IM_U8("遠距離・特殊攻撃###Ranged / Special attacks")))
     {
         return;
     }
-    ImGui::DragFloat("ExecutionHoldTime", &executionHoldTime, 0.01f, 0.1f, 10.0f);
-    ImGui::DragFloat("ExecutionTargetDistance", &executionTargetDistance, 0.05f, 0.8f, 4.0f);
-    ImGui::DragFloat("ChargeMaximumDistance", &chargeMaximumDistance, 0.05f, 1.0f, 40.0f);
-    ImGui::DragFloat("ChargeDistanceMultiplier", &chargeDistanceMultiplier, 0.05f, 1.0f, 2.0f);
-    ImGui::DragFloat("ChargeElectricDuration", &chargeElectricDuration, 0.05f, 0.1f, 3.0f);
-    ImGui::DragFloat("ChargeWidth", &chargeWidth, 0.05f, 0.2f, 10.0f);
-    ImGui::DragFloat("ChargeGrowthTime", &chargeGrowthTime, 0.05f, 0.1f, 5.0f);
-    ImGui::DragInt("OrbCount", &orbCount, 1.0f, 1, 6);
-    ImGui::DragInt("OrbMaximumCount", &orbMaximumCount, 1.0f, 1, 12);
-    ImGui::DragFloat("OrbSideOffset", &orbSideOffset, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("OrbHeight", &orbHeight, 0.05f, 1.0f, 10.0f);
-    ImGui::DragFloat("OrbBackOffset", &orbBackOffset, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("OrbWaitTime", &orbWaitTime, 0.05f, 0.1f, 5.0f);
-    ImGui::DragFloat("OrbInterval", &orbInterval, 0.05f, 0.0f, 2.0f);
-    ImGui::DragFloat("OrbSpeed", &orbSpeed, 0.05f, 0.1f, 10.0f);
-    ImGui::DragFloat("OrbAcceleration", &orbAcceleration, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("OrbTurnSpeed", &orbTurnSpeed, 0.05f, 0.0f, 90.0f);
-    ImGui::DragFloat("OrbLifeTime", &orbLifeTime, 0.05f, 2.0f, 20.0f);
-    ImGui::DragFloat("OrbOrbitRadius", &orbOrbitRadius, 0.05f, 1.0f, 8.0f);
-    ImGui::DragFloat("OrbOrbitTilt", &orbOrbitTilt, 0.5f, -65.0f, 65.0f);
-    ImGui::DragFloat("OrbOrbitSpeed", &orbOrbitSpeed, 1.0f, -360.0f, 360.0f);
-    ImGui::DragFloat("OrbOrbitDuration", &orbOrbitDuration, 0.05f, 0.5f, 5.0f);
-    ImGui::DragFloat("OrbLaunchSpeedMultiplier", &orbLaunchSpeedMultiplier, 0.1f, 3.0f, 5.0f);
-    ImGui::DragFloat("OrbReflectSpeedMultiplier", &orbReflectSpeedMultiplier, 0.05f, 1.0f, 3.0f);
-    ImGui::DragFloat("RagnarokHpThreshold", &ragnarokHpThreshold, 0.05f, 0.01f, 1.0f);
-    ImGui::DragInt("RagnarokAttackCount", &ragnarokAttackCount, 1.0f, 1, 8);
-    ImGui::DragFloat("RagnarokAdvanceSpeed", &ragnarokAdvanceSpeed, 0.1f, 1.0f, 16.0f);
-    ImGui::DragFloat("RagnarokAdvanceMultiplier", &ragnarokAdvanceMultiplier, 0.1f, 1.0f, 8.0f);
-    ImGui::DragFloat("RagnarokRadius", &ragnarokRadius, 0.05f, 1.0f, 100.0f);
-    ImGui::DragFloat("RagnarokAngle", &ragnarokAngle, 0.05f, 1.0f, 360.0f);
-    ImGui::DragInt("RagnarokGridLineCount", &ragnarokGridLineCount, 1.0f, 3, 12);
-    ImGui::DragFloat("RagnarokGridWidth", &ragnarokGridWidth, 0.1f, 0.2f, 20.0f);
-    ImGui::DragFloat("RagnarokGridSpacing", &ragnarokGridSpacing, 0.1f, 0.5f, 40.0f);
-    ImGui::DragFloat("RagnarokRotationSpeed", &ragnarokRotationSpeed, 0.05f, -360.0f, 360.0f);
-    ImGui::DragFloat("RagnarokRotationTime", &ragnarokRotationTime, 0.05f, 0.1f, 5.0f);
-    ImGui::DragFloat("RagnarokHitDuration", &ragnarokHitDuration, 0.05f, 0.05f, 1.0f);
-    ImGui::DragFloat("RagnarokTellTime", &ragnarokTellTime, 0.05f, 0.5f, 5.0f);
-    ImGui::DragFloat("RagnarokRecoveryTime", &ragnarokRecoveryTime, 0.05f, 0.5f, 5.0f);
-    ImGui::DragFloat("GridParticleSweepTime", &ragnarokParticleSweepTime, 0.01f, 0.05f, 0.3f);
-    ImGui::DragFloat("GridParticleDensity", &ragnarokParticleDensity, 0.05f, 0.1f, 1.0f);
-    ImGui::DragFloat("ElectricDensityMultiplier", &electricDensityMultiplier, 0.1f, 1.0f, 5.0f);
-    ImGui::DragInt("GridParticleLineLimit", &ragnarokParticleLineLimit, 1, 2, 24);
-    ImGui::InputText("GridParticleAsset", &ragnarokParticleAsset);
-    ImGui::DragFloat("RangedStageRadius", &rangedStageRadius, 0.05f, 5.0f, 100.0f);
-    ImGui::Checkbox("RagnarokEnabled", &ragnarokEnabled);
-    ImGui::InputText("ChargeGrowthCurve", &chargeGrowthCurve);
-    ImGui::InputText("Ranged Attack SE Path", &rangedAttackSoundPath);
-    ImGui::Text("Ragnarok start conditions: %s", CanUseRagnarok() ? "AVAILABLE" : "BLOCKED");
-    ImGui::TextWrapped("Ragnarok block reason: %s", ragnarokBlockReason.empty() ? "None" : ragnarokBlockReason.c_str());
-    ImGui::DragFloat3("Ranged Stage Center", &rangedStageCenter.x, 0.1f);
+    ImGui::DragFloat(IM_U8("つかみの維持時間###ExecutionHoldTime"), &executionHoldTime, 0.01f, 0.1f, 10.0f);
+    ImGui::DragFloat(IM_U8("つかみ時に保つ対象との距離###ExecutionTargetDistance"), &executionTargetDistance, 0.05f, 0.8f, 4.0f);
+    ImGui::DragFloat(IM_U8("突進距離の上限###ChargeMaximumDistance"), &chargeMaximumDistance, 0.05f, 1.0f, 40.0f);
+    ImGui::DragFloat(IM_U8("突進距離の倍率###ChargeDistanceMultiplier"), &chargeDistanceMultiplier, 0.05f, 1.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("突進の電撃が残る時間###ChargeElectricDuration"), &chargeElectricDuration, 0.05f, 0.1f, 3.0f);
+    ImGui::DragFloat(IM_U8("突進判定の幅###ChargeWidth"), &chargeWidth, 0.05f, 0.2f, 10.0f);
+    ImGui::DragFloat(IM_U8("突進判定が広がる時間###ChargeGrowthTime"), &chargeGrowthTime, 0.05f, 0.1f, 5.0f);
+    ImGui::DragInt(IM_U8("オーブの生成数###OrbCount"), &orbCount, 1.0f, 1, 6);
+    ImGui::DragInt(IM_U8("同時に存在できるオーブの上限###OrbMaximumCount"), &orbMaximumCount, 1.0f, 1, 12);
+    ImGui::DragFloat(IM_U8("オーブの左右位置補正###OrbSideOffset"), &orbSideOffset, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブの高さ###OrbHeight"), &orbHeight, 0.05f, 1.0f, 10.0f);
+    ImGui::DragFloat(IM_U8("オーブの後方位置補正###OrbBackOffset"), &orbBackOffset, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブ発射までの待ち時間###OrbWaitTime"), &orbWaitTime, 0.05f, 0.1f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブの生成間隔###OrbInterval"), &orbInterval, 0.05f, 0.0f, 2.0f);
+    ImGui::DragFloat(IM_U8("オーブの速度###OrbSpeed"), &orbSpeed, 0.05f, 0.1f, 10.0f);
+    ImGui::DragFloat(IM_U8("オーブの加速度###OrbAcceleration"), &orbAcceleration, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブの旋回速度###OrbTurnSpeed"), &orbTurnSpeed, 0.05f, 0.0f, 90.0f);
+    ImGui::DragFloat(IM_U8("オーブの寿命###OrbLifeTime"), &orbLifeTime, 0.05f, 2.0f, 20.0f);
+    ImGui::DragFloat(IM_U8("オーブの周回半径###OrbOrbitRadius"), &orbOrbitRadius, 0.05f, 1.0f, 8.0f);
+    ImGui::DragFloat(IM_U8("オーブの周回軌道の傾き###OrbOrbitTilt"), &orbOrbitTilt, 0.5f, -65.0f, 65.0f);
+    ImGui::DragFloat(IM_U8("オーブの周回速度###OrbOrbitSpeed"), &orbOrbitSpeed, 1.0f, -360.0f, 360.0f);
+    ImGui::DragFloat(IM_U8("オーブが周回する時間###OrbOrbitDuration"), &orbOrbitDuration, 0.05f, 0.5f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブの発射速度倍率###OrbLaunchSpeedMultiplier"), &orbLaunchSpeedMultiplier, 0.1f, 3.0f, 5.0f);
+    ImGui::DragFloat(IM_U8("オーブの反射速度倍率###OrbReflectSpeedMultiplier"), &orbReflectSpeedMultiplier, 0.05f, 1.0f, 3.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクを発動するHPのしきい値###RagnarokHpThreshold"), &ragnarokHpThreshold, 0.05f, 0.01f, 1.0f);
+    ImGui::DragInt(IM_U8("ラグナロクの攻撃回数###RagnarokAttackCount"), &ragnarokAttackCount, 1.0f, 1, 8);
+    ImGui::DragFloat(IM_U8("ラグナロク中の前進速度###RagnarokAdvanceSpeed"), &ragnarokAdvanceSpeed, 0.1f, 1.0f, 16.0f);
+    ImGui::DragFloat(IM_U8("ラグナロク中の前進倍率###RagnarokAdvanceMultiplier"), &ragnarokAdvanceMultiplier, 0.1f, 1.0f, 8.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの判定半径###RagnarokRadius"), &ragnarokRadius, 0.05f, 1.0f, 100.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの範囲角度###RagnarokAngle"), &ragnarokAngle, 0.05f, 1.0f, 360.0f);
+    ImGui::DragInt(IM_U8("ラグナロクの格子線の本数###RagnarokGridLineCount"), &ragnarokGridLineCount, 1.0f, 3, 12);
+    ImGui::DragFloat(IM_U8("ラグナロクの格子線の幅###RagnarokGridWidth"), &ragnarokGridWidth, 0.1f, 0.2f, 20.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの格子線の間隔###RagnarokGridSpacing"), &ragnarokGridSpacing, 0.1f, 0.5f, 40.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの回転速度###RagnarokRotationSpeed"), &ragnarokRotationSpeed, 0.05f, -360.0f, 360.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの回転時間###RagnarokRotationTime"), &ragnarokRotationTime, 0.05f, 0.1f, 5.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの判定時間###RagnarokHitDuration"), &ragnarokHitDuration, 0.05f, 0.05f, 1.0f);
+    ImGui::DragFloat(IM_U8("ラグナロクの予兆時間###RagnarokTellTime"), &ragnarokTellTime, 0.05f, 0.5f, 5.0f);
+    ImGui::DragFloat(IM_U8("ラグナロク後の復帰時間###RagnarokRecoveryTime"), &ragnarokRecoveryTime, 0.05f, 0.5f, 5.0f);
+    ImGui::DragFloat(IM_U8("格子パーティクルが広がる時間###GridParticleSweepTime"), &ragnarokParticleSweepTime, 0.01f, 0.05f, 0.3f);
+    ImGui::DragFloat(IM_U8("格子パーティクルの密度###GridParticleDensity"), &ragnarokParticleDensity, 0.05f, 0.1f, 1.0f);
+    ImGui::DragFloat(IM_U8("電撃の密度倍率###ElectricDensityMultiplier"), &electricDensityMultiplier, 0.1f, 1.0f, 5.0f);
+    ImGui::DragInt(IM_U8("パーティクルを出す格子線の上限###GridParticleLineLimit"), &ragnarokParticleLineLimit, 1, 2, 24);
+    ImGui::InputText(IM_U8("格子パーティクルのアセット###GridParticleAsset"), &ragnarokParticleAsset);
+    ImGui::DragFloat(IM_U8("遠距離攻撃のステージ半径###RangedStageRadius"), &rangedStageRadius, 0.05f, 5.0f, 100.0f);
+    ImGui::Checkbox(IM_U8("ラグナロクを有効化###RagnarokEnabled"), &ragnarokEnabled);
+    ImGui::InputText(IM_U8("突進判定の拡大カーブ###ChargeGrowthCurve"), &chargeGrowthCurve);
+    ImGui::InputText(IM_U8("遠距離攻撃音のパス###Ranged Attack SE Path"), &rangedAttackSoundPath);
+    ImGui::Text(IM_U8("ラグナロクの開始条件 %s"), CanUseRagnarok() ? "AVAILABLE" : "BLOCKED");
+    ImGui::TextWrapped(IM_U8("ラグナロクを開始できない理由 %s"), ragnarokBlockReason.empty() ? "None" : ragnarokBlockReason.c_str());
+    ImGui::DragFloat3(IM_U8("遠距離攻撃のステージ中心###Ranged Stage Center"), &rangedStageCenter.x, 0.1f);
     int orbCount_ = 0;
     for (const auto& weak_ : shadowOrbs)
     {
@@ -1208,11 +1208,11 @@ void HumanBossActionComponent::DrawRangedGui()
             ++orbCount_;
         }
     }
-    ImGui::Text("Independent Orbs: %d / %d", orbCount_, orbMaximumCount);
-    ImGui::Text("Charge length %.2f / yaw %.1f", chargeLength, chargeYaw);
-    ImGui::Text("Charge warning ready: %s / visible start %.2f", chargeWarningReady ? "YES" : "NO", chargeWarningVisibleStartTime);
-    ImGui::TextWrapped("Ranged progress: %s", rangedProgress.c_str());
-    ImGui::Text("Ragnarok used %s / round %d / yaw %.1f", ragnarokUsed ? "YES" : "NO", ragnarokRound, ragnarokYaw);
+    ImGui::Text(IM_U8("独立したオーブの数 %d / %d"), orbCount_, orbMaximumCount);
+    ImGui::Text(IM_U8("突進距離 %.2f / 左右角 %.1f"), chargeLength, chargeYaw);
+    ImGui::Text(IM_U8("突進の予兆準備 %s / 表示開始時刻 %.2f"), chargeWarningReady ? "YES" : "NO", chargeWarningVisibleStartTime);
+    ImGui::TextWrapped(IM_U8("遠距離攻撃の進行状態 %s"), rangedProgress.c_str());
+    ImGui::Text(IM_U8("ラグナロク使用済み %s / 攻撃段階 %d / 左右角 %.1f"), ragnarokUsed ? "YES" : "NO", ragnarokRound, ragnarokYaw);
     ImGui::TreePop();
     // GUIからも読み込みと同じ制限を適用し、0秒や負の寿命を実行へ渡さない。
     nlohmann::json settings_;

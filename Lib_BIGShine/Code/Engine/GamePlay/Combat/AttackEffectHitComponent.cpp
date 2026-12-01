@@ -179,6 +179,11 @@ void AttackEffectHitComponent::SetDamageRate(float damageRate_)
     damageRate = (std::max)(damageRate_, 0.0f);
 }
 
+void AttackEffectHitComponent::SetAttackPowerScale(float scale_)
+{
+    attackPowerScale = (std::max)(scale_, 0.0f);
+}
+
 void AttackEffectHitComponent::SetFixedDamage(float fixedDamage_)
 {
     fixedDamage = fixedDamage_;
@@ -535,6 +540,7 @@ void AttackEffectHitComponent::ConfigureHitBox(
     hitBox_->justGuardedActionName = justGuardedActionName;
     hitBox_->SetDamage(damage);
     hitBox_->SetDamageRate(damageRate);
+    hitBox_->attackPowerScale = attackPowerScale;
     hitBox_->SetFixedDamage(fixedDamage);
     hitBox_->SetDamageApplyType(damageApplyType);
     hitBox_->SetDamageHitInterval(damageHitInterval);
@@ -685,20 +691,20 @@ void AttackEffectHitComponent::Gui()
 {
     // 攻撃判定の基本値、ヒット演出、形状テンプレートをエディタ上でまとめて調整する。
     int effectType_ = static_cast<int>(effectType);
-    const char* effectNames_[] = { "Instant Area", "Projectile", "Area Over Time", "Beam", "Breath" };
+    const char* effectNames_[] = { IM_U8("瞬間範囲"), IM_U8("飛び道具"), IM_U8("持続範囲"), IM_U8("ビーム"), IM_U8("ブレス") };
     if (ImGui::Combo(IM_U8("エフェクトの種類###Effect Type"), &effectType_, effectNames_, IM_ARRAYSIZE(effectNames_)))
     {
         effectType = static_cast<ATTACK_EFFECT_TYPE>(effectType_);
     }
     ImGui::DragFloat(IM_U8("寿命###Life Time"), &lifeTime, 0.01f, 0.0f);
-    ImGui::Text("Elapsed: %.3f", elapsedTime);
+    ImGui::Text(IM_U8("経過時間 %.3f"), elapsedTime);
     ImGui::Checkbox(IM_U8("再生中###Playing"), &playing);
     ImGui::DragFloat(IM_U8("旧形式のダメージ###Legacy Damage"), &damage, 0.1f, 0.0f);
     ImGui::Checkbox(IM_U8("ガード可能###Can Be Guarded"), &canBeGuarded);
     ImGui::Checkbox(IM_U8("ガードを崩す###Guard Break"), &guardBreak);
     ImGui::DragFloat(IM_U8("ダメージ倍率###Damage Rate"), &damageRate, 0.01f, 0.0f);
     ImGui::DragFloat(IM_U8("固定ダメージ###Fixed Damage"), &fixedDamage, 0.1f, -99999.0f, 99999.0f);
-    const char* damageApplyTypeNames_[] = { "Single Hit", "Multi Hit", "Damage Over Time" };
+    const char* damageApplyTypeNames_[] = { IM_U8("単発ヒット"), IM_U8("多段ヒット"), IM_U8("持続ダメージ") };
     int damageApplyType_ = static_cast<int>(damageApplyType);
     if (ImGui::Combo(IM_U8("ダメージの適用方式###Damage Apply Type"), &damageApplyType_, damageApplyTypeNames_, IM_ARRAYSIZE(damageApplyTypeNames_)))
     {
@@ -725,18 +731,18 @@ void AttackEffectHitComponent::Gui()
     ImGui::InputText(IM_U8("命中時の複合エフェクト###Hit Impact Effect"), &hitImpactEffectAssetPath);
     ImGui::DragFloat3(IM_U8("移動方向###Movement Direction"), &movementDirection.x, 0.01f);
     ImGui::DragFloat(IM_U8("移動速度###Movement Speed"), &movementSpeed, 0.1f);
-    if (ImGui::Button("Play"))
+    if (ImGui::Button(IM_U8("再生###Play")))
     {
         Play();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         Stop();
     }
-    ImGui::SeparatorText("Hit Shapes");
+    ImGui::SeparatorText(IM_U8("攻撃判定の形状###Hit Shapes"));
     bool rebuild_ = false;
-    if (ImGui::Button("Add Hit Shape"))
+    if (ImGui::Button(IM_U8("判定形状を追加###Add Hit Shape")))
     {
         hitShapes.emplace_back();
         rebuild_ = true;
@@ -746,7 +752,7 @@ void AttackEffectHitComponent::Gui()
     {
         AttackEffectHitShapeTemplate& shape_ = hitShapes[shapeIndex_];
         ImGui::PushID(shapeIndex_);
-        if (ImGui::TreeNode("HitShape", "Hit Shape %d", shapeIndex_ + 1))
+        if (ImGui::TreeNode("HitShape", IM_U8("判定形状 %d"), shapeIndex_ + 1))
         {
             // GUIで選べる形状も、ランタイムが対応しているものだけに限定する。
             shape_.shape = NormalizeAttackHitShape(shape_.shape);
@@ -760,7 +766,7 @@ void AttackEffectHitComponent::Gui()
                 ATTACK_HIT_SHAPE::FAN,
                 ATTACK_HIT_SHAPE::BOX
             };
-            const char* shapeNames_[] = { "None", "Sphere", "Capsule", "Sphere Group", "Fan", "Box" };
+            const char* shapeNames_[] = { IM_U8("なし"), IM_U8("球"), IM_U8("カプセル"), IM_U8("複数の球"), IM_U8("扇形"), IM_U8("ボックス") };
             int shapeType_ = 0;
             for (int index_ = 0; index_ < IM_ARRAYSIZE(supportedShapes_); ++index_)
             {
@@ -803,7 +809,7 @@ void AttackEffectHitComponent::Gui()
             if (shape_.shape == ATTACK_HIT_SHAPE::SPHERE_GROUP)
             {
                 // SphereGroupは一つの攻撃テンプレート内に、複数の局所球判定を並べるための設定。
-                if (ImGui::Button("Add Sphere"))
+                if (ImGui::Button(IM_U8("球を追加###Add Sphere")))
                 {
                     shape_.spheres.emplace_back();
                     rebuild_ = true;
@@ -812,11 +818,11 @@ void AttackEffectHitComponent::Gui()
                 for (int sphereIndex_ = 0; sphereIndex_ < static_cast<int>(shape_.spheres.size()); ++sphereIndex_)
                 {
                     ImGui::PushID(sphereIndex_);
-                    ImGui::Text("Sphere %d", sphereIndex_ + 1);
+                    ImGui::Text(IM_U8("球 %d"), sphereIndex_ + 1);
                     ImGui::SameLine();
                     rebuild_ |= ImGui::DragFloat3(IM_U8("位置補正###Offset"), &shape_.spheres[sphereIndex_].localOffset.x, 0.01f);
                     rebuild_ |= ImGui::DragFloat(IM_U8("球の半径###Sphere Radius"), &shape_.spheres[sphereIndex_].radius, 0.01f, 0.01f);
-                    if (ImGui::Button("Remove Sphere"))
+                    if (ImGui::Button(IM_U8("球を削除###Remove Sphere")))
                     {
                         removeSphereIndex_ = sphereIndex_;
                     }
@@ -828,7 +834,7 @@ void AttackEffectHitComponent::Gui()
                     rebuild_ = true;
                 }
             }
-            if (ImGui::Button("Remove Hit Shape"))
+            if (ImGui::Button(IM_U8("判定形状を削除###Remove Hit Shape")))
             {
                 removeIndex_ = shapeIndex_;
             }
@@ -855,6 +861,7 @@ void AttackEffectHitComponent::Serialize(nlohmann::json& json_) const
     json_["LifeTime"] = lifeTime;
     json_["Damage"] = damage;
     json_["DamageRate"] = damageRate;
+    json_["AttackPowerScale"] = attackPowerScale;
     json_["FixedDamage"] = fixedDamage;
     json_["DamageApplyType"] = static_cast<int>(damageApplyType);
     json_["DamageHitInterval"] = damageHitInterval;
@@ -919,7 +926,9 @@ void AttackEffectHitComponent::Deserialize(const nlohmann::json& json_)
     effectType = static_cast<ATTACK_EFFECT_TYPE>((std::clamp)(json_.value("EffectType", 0), 0, 4));
     lifeTime = json_.value("LifeTime", 1.0f);
     damage = json_.value("Damage", 1.0f);
-    damageRate = (std::max)(json_.value("DamageRate", damage / 100.0f), 0.0f);
+    const bool legacyRate_ = !json_.contains("AttackPowerScale");
+    attackPowerScale = (std::max)(legacyRate_ ? json_.value("DamageRate", damage / 100.0f) : json_.value("AttackPowerScale", 1.0f), 0.0f);
+    damageRate = legacyRate_ ? 1.0f : (std::max)(json_.value("DamageRate", 1.0f), 0.0f);
     fixedDamage = json_.value("FixedDamage", 0.0f);
     feedback = json_.value("Feedback", AttackFeedbackSettings{});
     damageApplyType = static_cast<DAMAGE_APPLY_TYPE>(

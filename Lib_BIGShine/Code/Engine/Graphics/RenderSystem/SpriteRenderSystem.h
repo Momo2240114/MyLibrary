@@ -12,6 +12,7 @@
 #include <vector>
 
 class UIWidgetComponent;
+class UIParticleComponent;
 class UIVertexModifierComponent;
 class WidgetBoardComponent;
 
@@ -35,6 +36,9 @@ public:
         int widgetZOrder = 0;
         int hierarchyOrder = 0;
         uint64_t submitOrder = 0;
+        std::shared_ptr<UIParticleComponent> particle;
+        float particleScale = 1.0f;
+        float particleOpacity = 1.0f;
     };
 
     struct ConstantBuffer
@@ -118,6 +122,11 @@ private:
         ID3D11DeviceContext* context_,
             const DirectX::XMFLOAT2& screenSize_);
 
+    void RenderParticles(
+        SpriteRenderCommand& command_,
+        ID3D11DeviceContext* context_,
+        const DirectX::XMFLOAT2& screenSize_);
+
     // SpriteShaderIDごとのVS/PS/InputLayoutを作成する。
     void CreateShader(
         ID3D11Device* device_,
@@ -136,4 +145,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11SamplerState> linearSamplerState;
     Microsoft::WRL::ComPtr<ID3D11Buffer> vertexBuffer;
     Microsoft::WRL::ComPtr<ID3D11Buffer> indexBuffer;
+    Microsoft::WRL::ComPtr<ID3D11GeometryShader> uiParticleShader;
+    Microsoft::WRL::ComPtr<ID3D11Buffer> uiParticleBuffer;
+    Microsoft::WRL::ComPtr<ID3D11Buffer> uiParticleViewportBuffer;
 };

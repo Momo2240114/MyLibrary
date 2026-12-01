@@ -1313,7 +1313,7 @@ float SpecialAttackCameraComponent::CalculateProjectionScore(
 
 void SpecialAttackCameraComponent::Gui()
 {
-    ImGui::Text("Tracking: %s", IsTracking() ? "Active" : "Inactive");
+    ImGui::Text(IM_U8("追従状態 %s"), IsTracking() ? "Active" : "Inactive");
     ImGui::DragFloat3(IM_U8("プレイヤー位置の補正###Player Offset"), &playerOffset.x, 0.05f);
     ImGui::DragFloat3(IM_U8("画面下端のプレイヤー位置補正###Player Bottom Offset"), &playerBottomOffset.x, 0.05f);
     ImGui::DragFloat3(IM_U8("対象位置の補正###Target Offset"), &targetOffset.x, 0.05f);
@@ -1349,7 +1349,7 @@ void SpecialAttackCameraComponent::Gui()
     ImGui::DragFloat(IM_U8("遠距離の注視位置の偏り###Far Focus Bias"), &farFocusBias, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(IM_U8("位置の追従速度###Position Speed"), &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::DragFloat(IM_U8("注視点の追従速度###LookAt Speed"), &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::SeparatorText("Collision Composition");
+    ImGui::SeparatorText(IM_U8("衝突時の構図補正###Collision Composition"));
     ImGui::DragFloat(IM_U8("画面内の安全範囲・左端###horizontalSafeMin"), &horizontalSafeMin, 0.01f, 0.0f, 0.95f);
     ImGui::DragFloat(IM_U8("画面内の安全範囲・右端###horizontalSafeMax"), &horizontalSafeMax, 0.01f, 0.05f, 1.0f);
     ImGui::DragFloat(IM_U8("画面内の安全範囲・上端###verticalSafeMin"), &verticalSafeMin, 0.01f, 0.0f, 0.95f);
@@ -1376,7 +1376,7 @@ void SpecialAttackCameraComponent::Gui()
     ImGui::DragFloat(IM_U8("衝突時の注視点追従速度###Collision LookAt Speed"), &collisionLookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::DragFloat(IM_U8("衝突時に広げる最大画角###Collision FOV Max Addition"), &collisionFovMaxAddition, 0.5f, 0.0f, 60.0f);
     ImGui::DragFloat(IM_U8("衝突時の画角変更速度###Collision FOV Speed"), &collisionFovInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::SeparatorText("Circular Arena Wall Camera");
+    ImGui::SeparatorText(IM_U8("円形アリーナの壁際カメラ###Circular Arena Wall Camera"));
     ImGui::Checkbox(IM_U8("円形アリーナ用カメラを有効化###Enable Circular Arena Camera"), &enableCircularArenaCamera);
     ImGui::DragFloat3(IM_U8("アリーナの中心###Arena Center"), &arenaCenter.x, 0.05f);
     ImGui::DragFloat(IM_U8("アリーナの半径###Arena Radius"), &arenaRadius, 0.1f, 0.1f, 500.0f);
@@ -1412,58 +1412,58 @@ void SpecialAttackCameraComponent::Gui()
         0.01f,
         0.0f,
         2.0f);
-    ImGui::Text("Distance To Wall: %.3f", debugDistanceToWall);
-    ImGui::Text("Raw Wall Camera Rate: %.3f", debugRawWallCameraRate);
-    ImGui::Text("Current Wall Camera Rate: %.3f", currentWallCameraRate);
-    ImGui::Text("Current Wall Camera Side: %d", currentWallCameraSide);
-    ImGui::Text("Wall Camera Side Hold Timer: %.3f", wallCameraSideHoldTimer);
-    ImGui::Text("Selected Candidate Score: %.3f", debugSelectedCandidateScore);
+    ImGui::Text(IM_U8("壁までの距離 %.3f"), debugDistanceToWall);
+    ImGui::Text(IM_U8("壁際カメラの補間前の割合 %.3f"), debugRawWallCameraRate);
+    ImGui::Text(IM_U8("壁際カメラの現在の適用割合 %.3f"), currentWallCameraRate);
+    ImGui::Text(IM_U8("壁際カメラの現在の左右位置 %d"), currentWallCameraSide);
+    ImGui::Text(IM_U8("壁際カメラの左右を維持する残り時間 %.3f"), wallCameraSideHoldTimer);
+    ImGui::Text(IM_U8("選択した候補の評価値 %.3f"), debugSelectedCandidateScore);
     ImGui::Text(
-        "Candidate Scores L/C/R: %.3f / %.3f / %.3f",
+        IM_U8("候補の評価値（左・中央・右） %.3f / %.3f / %.3f"),
         debugLeftCandidateScore,
         debugCenterCandidateScore,
         debugRightCandidateScore);
     ImGui::Text(
-        "Normal Camera Position: %.3f, %.3f, %.3f",
+        IM_U8("通常のカメラ位置 %.3f, %.3f, %.3f"),
         debugNormalCameraPosition.x,
         debugNormalCameraPosition.y,
         debugNormalCameraPosition.z);
     ImGui::Text(
-        "Selected Wall Camera Position: %.3f, %.3f, %.3f",
+        IM_U8("選択した壁際カメラ位置 %.3f, %.3f, %.3f"),
         debugSelectedWallCameraPosition.x,
         debugSelectedWallCameraPosition.y,
         debugSelectedWallCameraPosition.z);
     ImGui::Text(
-        "Final Desired Camera Position: %.3f, %.3f, %.3f",
+        IM_U8("最終的な目標カメラ位置 %.3f, %.3f, %.3f"),
         debugFinalDesiredCameraPosition.x,
         debugFinalDesiredCameraPosition.y,
         debugFinalDesiredCameraPosition.z);
-    ImGui::Text("Is Wall Camera Active: %s", IsWallCameraActive() ? "true" : "false");
+    ImGui::Text(IM_U8("壁際カメラが有効 %s"), IsWallCameraActive() ? "true" : "false");
     ImGui::Text(
-        "Camera Arena Radius: %.3f / Maximum: %.3f",
+        IM_U8("アリーナ内のカメラ半径 %.3f / 上限 %.3f"),
         debugCameraArenaRadius,
         debugMaximumCameraArenaRadius);
     ImGui::Text(
-        "Player Screen: %.3f, %.3f",
+        IM_U8("プレイヤーの画面位置 %.3f, %.3f"),
         debugPlayerScreen.x,
         debugPlayerScreen.y);
     ImGui::Text(
-        "Player Bottom Screen: %.3f, %.3f",
+        IM_U8("プレイヤーの足元の画面位置 %.3f, %.3f"),
         debugPlayerBottomScreen.x,
         debugPlayerBottomScreen.y);
     ImGui::Text(
-        "Target Screen: %.3f, %.3f",
+        IM_U8("対象の画面位置 %.3f, %.3f"),
         debugTargetScreen.x,
         debugTargetScreen.y);
     ImGui::Text(
-        "Safe X: %.2f - %.2f / Safe Y: %.2f - %.2f / Player Bottom: %.2f",
+        IM_U8("安全範囲X %.2f - %.2f / Y %.2f - %.2f / プレイヤーの足元 %.2f"),
         horizontalSafeMin,
         horizontalSafeMax,
         verticalSafeMin,
         verticalSafeMax,
         playerBottomLimit);
     ImGui::Text(
-        "Correction H:%s V:%s PlayerBottom:%s FOV:%s",
+        IM_U8("補正 水平 %s 垂直 %s 足元 %s 画角 %s"),
         debugHorizontalCorrection ? "ON" : "OFF",
         debugVerticalCorrection ? "ON" : "OFF",
         debugPlayerBottomCorrection ? "ON" : "OFF",

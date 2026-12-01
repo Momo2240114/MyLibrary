@@ -283,7 +283,7 @@ void ScenePresentationComponent::Update(float deltaTime_)
             {
                 menu_->Gui();
             }
-            if (ImGui::Button("Save Scene"))
+            if (ImGui::Button(IM_U8("シーンを保存###Save Scene")))
             {
                 const auto sceneName_ = settings.value("SceneName", std::string());
                 if (!sceneName_.empty())
@@ -292,7 +292,7 @@ void ScenePresentationComponent::Update(float deltaTime_)
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Reload"))
+            if (ImGui::Button(IM_U8("再読み込み###Reload")))
             {
                 // Scene Objectの設定だけを再読込し、実行中の時間や選択状態は維持する。
                 std::ifstream file_(settings.value("SettingsObjectPath", std::string()));
@@ -365,18 +365,32 @@ void ScenePresentationComponent::Gui()
             cycle_["BlendDuration"] = (std::max)(0.0f, blendDuration_);
         }
     }
-    for (const char* key_ : {"CameraPosition", "LookAtPosition"})
+    const char* const CAMERA_POINTS[][2] = {
+        { "CameraPosition", IM_U8("カメラ位置###CameraPosition") },
+        { "LookAtPosition", IM_U8("注視点の位置###LookAtPosition") },
+    };
+    for (const auto& [key_, label_] : CAMERA_POINTS)
     {
         auto value_ = presentation_.value(key_, std::vector<float>{0,0,0});
-        if (value_.size() == 3 && ImGui::DragFloat3(key_, value_.data(), 0.05f))
+        if (value_.size() == 3 && ImGui::DragFloat3(label_, value_.data(), 0.05f))
         {
             presentation_[key_] = value_;
         }
     }
-    for (const char* key_ : {"FieldOfView", "CameraMotionAmplitude", "CameraMotionSpeed", "LogoCenterX", "LogoTop", "LogoWidth", "LogoMaxHeight", "MenuTop"})
+    const char* const PRESENTATION_OPTIONS[][2] = {
+        { "FieldOfView", IM_U8("画角###FieldOfView") },
+        { "CameraMotionAmplitude", IM_U8("カメラの揺れ幅###CameraMotionAmplitude") },
+        { "CameraMotionSpeed", IM_U8("カメラの揺れ速度###CameraMotionSpeed") },
+        { "LogoCenterX", IM_U8("ロゴの横方向の中心###LogoCenterX") },
+        { "LogoTop", IM_U8("ロゴの上端###LogoTop") },
+        { "LogoWidth", IM_U8("ロゴの幅###LogoWidth") },
+        { "LogoMaxHeight", IM_U8("ロゴの高さの上限###LogoMaxHeight") },
+        { "MenuTop", IM_U8("メニューの上端###MenuTop") },
+    };
+    for (const auto& [key_, label_] : PRESENTATION_OPTIONS)
     {
         float value_ = presentation_.value(key_, 0.0f);
-        if (ImGui::DragFloat(key_, &value_, 0.01f) && std::isfinite(value_))
+        if (ImGui::DragFloat(label_, &value_, 0.01f) && std::isfinite(value_))
         {
             if (std::string(key_) == "FieldOfView")
             {
@@ -389,7 +403,7 @@ void ScenePresentationComponent::Gui()
             presentation_[key_] = value_;
         }
     }
-    ImGui::TextUnformatted("Menu layout: edit the scene UIWidget RectTransform.");
+    ImGui::TextUnformatted(IM_U8("メニューの配置はシーンのUIWidgetにあるRectTransformで編集します。"));
 }
 
 void ScenePresentationComponent::Serialize(nlohmann::json& json_) const

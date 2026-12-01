@@ -846,7 +846,7 @@ bool DragonNeckCommandIKComponent::GetMouthWorldForward(DirectX::XMFLOAT3& forwa
 
 void DragonNeckCommandIKComponent::Gui()
 {
-    ImGui::TextDisabled("AI command driven neck IK.");
+    ImGui::TextDisabled(IM_U8("AIの指示で首のIKを制御します。"));
 
     char chainNameBuffer_[64];
     strncpy_s(chainNameBuffer_, chainName.c_str(), sizeof(chainNameBuffer_));
@@ -865,7 +865,7 @@ void DragonNeckCommandIKComponent::Gui()
 
     ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
 
-    ImGui::SeparatorText("Action");
+    ImGui::SeparatorText(IM_U8("アクション###Action"));
     char actionCategoryBuffer_[64];
     strncpy_s(actionCategoryBuffer_, actionCategory.c_str(), sizeof(actionCategoryBuffer_));
     if (ImGui::InputText(IM_U8("アクションのカテゴリ###Action Category"), actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
@@ -887,7 +887,7 @@ void DragonNeckCommandIKComponent::Gui()
     ImGui::DragFloat(IM_U8("なぎ払い終了時の左右角###Sweep End Yaw"), &actionSweepEndYawDegrees, 0.5f, -180.0f, 180.0f);
     ImGui::DragFloat3(IM_U8("ワールド座標の対象位置###World Target"), &actionWorldTargetPosition.x, 0.1f);
 
-    ImGui::SeparatorText("Target Object Look");
+    ImGui::SeparatorText(IM_U8("指定オブジェクトの注視###Target Object Look"));
     char lookTargetObjectNameBuffer_[64];
     strncpy_s(lookTargetObjectNameBuffer_, lookTargetObjectName.c_str(), sizeof(lookTargetObjectNameBuffer_));
     if (ImGui::InputText(IM_U8("注視するオブジェクト###Look Target Object"), lookTargetObjectNameBuffer_, sizeof(lookTargetObjectNameBuffer_)))
@@ -909,31 +909,31 @@ void DragonNeckCommandIKComponent::Gui()
     ImGui::DragFloat(IM_U8("注視の左右角上限###Look Max Yaw"), &lookTargetMaxYawDegrees, 0.5f, 0.0f, 180.0f);
     ImGui::DragFloat(IM_U8("注視の上下角上限###Look Max Pitch"), &lookTargetMaxPitchDegrees, 0.5f, 0.0f, 90.0f);
     ImGui::DragFloat(IM_U8("追従速度###Follow Speed"), &followSpeed, 0.1f, 0.1f, 30.0f);
-    ImGui::Text("Target Yaw: %.2f", targetYawDegrees);
-    ImGui::Text("Target Pitch: %.2f", targetPitchDegrees);
-    ImGui::Text("Current Yaw: %.2f", currentYawDegrees);
-    ImGui::Text("Current Pitch: %.2f", currentPitchDegrees);
+    ImGui::Text(IM_U8("目標の左右角 %.2f"), targetYawDegrees);
+    ImGui::Text(IM_U8("目標の上下角 %.2f"), targetPitchDegrees);
+    ImGui::Text(IM_U8("現在の左右角 %.2f"), currentYawDegrees);
+    ImGui::Text(IM_U8("現在の上下角 %.2f"), currentPitchDegrees);
     if (ikMap)
     {
         const auto* chain_ = ikMap->FindChain(chainName);
-        ImGui::Text("Chain Bones: %d", chain_ ? static_cast<int>(chain_->nodeIndices.size()) : 0);
+        ImGui::Text(IM_U8("チェーンのボーン数 %d"), chain_ ? static_cast<int>(chain_->nodeIndices.size()) : 0);
         if (chain_ && chain_->nodeIndices.size() >= 2)
         {
-            ImGui::Text("Aim Base Index: %d", chain_->nodeIndices[chain_->nodeIndices.size() - 2]);
-            ImGui::Text("Aim Tip Index: %d", chain_->nodeIndices.back());
+            ImGui::Text(IM_U8("照準の根元ノード番号 %d"), chain_->nodeIndices[chain_->nodeIndices.size() - 2]);
+            ImGui::Text(IM_U8("照準の先端ノード番号 %d"), chain_->nodeIndices.back());
         }
     }
-    if (ImGui::Button("Look Target Now"))
+    if (ImGui::Button(IM_U8("対象を注視###Look Target Now")))
     {
         SetTargetObjectLookMode(true);
     }
 
-    if (ImGui::Button("Register Actions"))
+    if (ImGui::Button(IM_U8("アクションを登録###Register Actions")))
     {
         RegisterActions();
     }
 
-    if (ImGui::Button("Test Sweep -30 to 30"))
+    if (ImGui::Button(IM_U8("左右30度のなぎ払いをテスト###Test Sweep -30 to 30")))
     {
         SweepYaw(
             actionSweepStartYawDegrees,
@@ -945,7 +945,7 @@ void DragonNeckCommandIKComponent::Gui()
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Clear"))
+    if (ImGui::Button(IM_U8("クリア###Clear")))
     {
         ClearCommand();
     }

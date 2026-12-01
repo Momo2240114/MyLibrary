@@ -673,7 +673,7 @@ void PlayerDeathDirector::ClearDeathHistory()
 
 void PlayerDeathDirector::DrawSettingsGUI()
 {
-    if (!ImGui::CollapsingHeader("Player Death / Continue"))
+    if (!ImGui::CollapsingHeader(IM_U8("プレイヤーの死亡とコンティニュー###Player Death / Continue")))
     {
         return;
     }
@@ -698,24 +698,24 @@ void PlayerDeathDirector::DrawSettingsGUI()
             settings[key_] = value_;
         }
     };
-    ImGui::TextUnformatted("Player graph: PlayerDeath -> PlayerRevive -> SS_Idle");
-    ImGui::TextWrapped("Edit animation clips and transitions in the Player animation graph.");
-    text_("Stage center object", "StageCenterObject");
-    number_("Camera rise", "CameraRise", 0.0f, 30.0f);
-    number_("Center pull", "CenterPull", 0.0f, 0.8f);
-    number_("Camera move time", "CameraMoveTime", 0.1f, 10.0f);
-    number_("Death hold", "DeathHold", 0.0f, 5.0f);
-    number_("Fade out time", "FadeOutTime", 0.1f, 5.0f);
-    number_("Continue delay", "ContinueDelay", 0.0f, 3.0f);
-    number_("BGM fade out time", "BgmFadeOutTime", 0.1f, 10.0f);
-    number_("Fade in time", "FadeInTime", 0.1f, 5.0f);
-    number_("Camera return time", "CameraReturnTime", 0.1f, 10.0f);
-    if (ImGui::Button("Save death settings"))
+    ImGui::TextUnformatted(IM_U8("プレイヤーグラフはPlayerDeath、PlayerRevive、SS_Idleの順に遷移します。"));
+    ImGui::TextWrapped(IM_U8("クリップと遷移はプレイヤーのアニメーショングラフで編集します。"));
+    text_(IM_U8("ステージ中央のオブジェクト###Stage center object"), "StageCenterObject");
+    number_(IM_U8("カメラの上昇量###Camera rise"), "CameraRise", 0.0f, 30.0f);
+    number_(IM_U8("中央へ寄せる割合###Center pull"), "CenterPull", 0.0f, 0.8f);
+    number_(IM_U8("カメラの移動時間###Camera move time"), "CameraMoveTime", 0.1f, 10.0f);
+    number_(IM_U8("死亡ポーズの維持時間###Death hold"), "DeathHold", 0.0f, 5.0f);
+    number_(IM_U8("フェードアウト時間###Fade out time"), "FadeOutTime", 0.1f, 5.0f);
+    number_(IM_U8("コンティニューまでの待ち時間###Continue delay"), "ContinueDelay", 0.0f, 3.0f);
+    number_(IM_U8("BGMのフェードアウト時間###BGM fade out time"), "BgmFadeOutTime", 0.1f, 10.0f);
+    number_(IM_U8("フェードイン時間###Fade in time"), "FadeInTime", 0.1f, 5.0f);
+    number_(IM_U8("カメラの復帰時間###Camera return time"), "CameraReturnTime", 0.1f, 10.0f);
+    if (ImGui::Button(IM_U8("死亡演出の設定を保存###Save death settings")))
     {
         SaveSettings();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload death settings"))
+    if (ImGui::Button(IM_U8("死亡演出の設定を再読み込み###Reload death settings")))
     {
         LoadSettings();
     }

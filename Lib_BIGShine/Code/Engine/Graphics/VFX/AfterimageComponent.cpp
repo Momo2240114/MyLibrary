@@ -92,19 +92,19 @@ void AfterimageComponent::Gui()
     ImGui::DragInt(IM_U8("一度に生成する残像の数###Burst Count"), &burstCount, 1.0f, 1, 32);
     ImGui::DragInt(IM_U8("追加の残像記録数の上限###Max Extra Snapshots"), &maxExtraSnapshotsPerFrame, 1.0f, 0, 32);
     ImGui::Checkbox(IM_U8("子オブジェクトも含める###Include Children"), &includeChildren);
-    ImGui::Text("Active: %zu", snapshots.size());
+    ImGui::Text(IM_U8("有効数 %zu"), snapshots.size());
 
     if (ImGui::Button(isEmitting ? "Stop Emission" : "Start Emission"))
     {
         isEmitting ? StopEmission() : StartEmission();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Burst"))
+    if (ImGui::Button(IM_U8("一斉放出###Burst")))
     {
         Burst();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear"))
+    if (ImGui::Button(IM_U8("クリア###Clear")))
     {
         Clear();
     }

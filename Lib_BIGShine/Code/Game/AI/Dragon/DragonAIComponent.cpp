@@ -401,34 +401,34 @@ void DragonAIComponent::Gui()
         ImGui::SameLine();
         ImGui::Checkbox(IM_U8("行動グラフ###Behavior Graph"), &behaviorGraphEnabled);
         ImGui::SameLine();
-        ImGui::TextDisabled("Weighted is Debug/Fallback");
+        ImGui::TextDisabled(IM_U8("重み付き選択はデバッグ・代替用です。"));
 
-        ImGui::SeparatorText("Status");
+        ImGui::SeparatorText(IM_U8("状態###Status"));
         ImGui::TextColored(
             isActive_ ? activeColor_ : inactiveColor_,
             "%s",
             controllerDriven_ ? "CONTROLLER DRIVEN" : isActive_ ? "AI RUNNING" : "AI STOPPED");
         ImGui::SameLine();
         ImGui::Text(
-            "Mode: %s",
+            IM_U8("モード %s"),
             controllerDriven_
                 ? "AIController"
                 : behaviorGraphEnabled && HasBehaviorGraph() ? "BehaviorGraph" : "Weighted Debug/Fallback");
         if (!statusText.empty())
         {
-            ImGui::TextWrapped("Status: %s", statusText.c_str());
+            ImGui::TextWrapped(IM_U8("状態 %s"), statusText.c_str());
         }
         if (!behaviorGraphStatus.empty())
         {
-            ImGui::TextWrapped("Graph: %s", behaviorGraphStatus.c_str());
+            ImGui::TextWrapped(IM_U8("グラフ %s"), behaviorGraphStatus.c_str());
         }
-        ImGui::Text("State: %s", GetDragonAIStateName(aiState));
-        ImGui::Text("Phase: %s", GetDragonDamagePhaseName(damagePhase));
-        ImGui::Text("Aggression: %.2f", CalculateAggressionMultiplier(context));
-        ImGui::Text("Current: %s", GetDragonActionName(runtime.currentAction));
-        ImGui::Text("Wait Idle Animation: %s", ShouldWaitForIdleAnimation() ? "true" : "false");
-        ImGui::Text("Last Started: %s  Count: %d", GetDragonActionName(lastStartedAction), actionStartCount);
-        ImGui::Text("Last Rejected: %s", GetDragonActionName(lastRejectedAction));
+        ImGui::Text(IM_U8("状態 %s"), GetDragonAIStateName(aiState));
+        ImGui::Text(IM_U8("段階 %s"), GetDragonDamagePhaseName(damagePhase));
+        ImGui::Text(IM_U8("攻撃性 %.2f"), CalculateAggressionMultiplier(context));
+        ImGui::Text(IM_U8("現在 %s"), GetDragonActionName(runtime.currentAction));
+        ImGui::Text(IM_U8("待機アニメーションを待つ %s"), ShouldWaitForIdleAnimation() ? "true" : "false");
+        ImGui::Text(IM_U8("直近に開始した行動 %s　回数 %d"), GetDragonActionName(lastStartedAction), actionStartCount);
+        ImGui::Text(IM_U8("直近に拒否された行動 %s"), GetDragonActionName(lastRejectedAction));
         const std::shared_ptr<AnimationGraphBridgeComponent> animationGraph_ = animationGraph.lock();
         const AnimState* currentAnimationState_ = animationGraph_ ? animationGraph_->GetActiveState() : nullptr;
         const char* currentAnimationStateName_ = currentAnimationState_ ? currentAnimationState_->name.c_str() : "None";
@@ -445,27 +445,27 @@ void DragonAIComponent::Gui()
             blackboard->GetBool("Anim", "IsActing", animIsActing_);
             blackboard->GetString("Anim", "CurrentAnimationState", animBlackboardStateName_);
         }
-        ImGui::Text("Anim.CurrentAction: %s", animCurrentAction_.c_str());
-        ImGui::Text("Anim.ActionTrigger: %s", animActionTrigger_.c_str());
-        ImGui::Text("Anim.ActionEnded: %s", animActionEnded_ ? "true" : "false");
-        ImGui::Text("Anim.IsActing: %s", animIsActing_ ? "true" : "false");
+        ImGui::Text(IM_U8("現在のアニメーションアクション %s"), animCurrentAction_.c_str());
+        ImGui::Text(IM_U8("アニメーションの開始トリガー %s"), animActionTrigger_.c_str());
+        ImGui::Text(IM_U8("アニメーションアクション終了 %s"), animActionEnded_ ? "true" : "false");
+        ImGui::Text(IM_U8("アニメーションアクション実行中 %s"), animIsActing_ ? "true" : "false");
         if (!animBlackboardStateName_.empty())
         {
-            ImGui::Text("Anim.CurrentAnimationState: %s", animBlackboardStateName_.c_str());
+            ImGui::Text(IM_U8("現在のアニメーションステート %s"), animBlackboardStateName_.c_str());
         }
-        ImGui::Text("Animation State: %s", currentAnimationStateName_);
-        ImGui::Text("Graph: %s  Tick: %d", GetBehaviorStatusName(lastBehaviorStatus), behaviorGraphTickCount);
-        ImGui::Text("Target: %s  Distance: %.2f  Angle: %.1f",
+        ImGui::Text(IM_U8("アニメーションステート %s"), currentAnimationStateName_);
+        ImGui::Text(IM_U8("グラフ %s　更新回数 %d"), GetBehaviorStatusName(lastBehaviorStatus), behaviorGraphTickCount);
+        ImGui::Text(IM_U8("対象 %s　距離 %.2f　角度 %.1f"),
             hasPlayerTarget ? "Found" : "Missing",
             context.playerDistance,
             context.playerAngleDegrees);
-        ImGui::Text("Deps Anim:%s Move:%s NeckIK:%s TailIK:%s",
+        ImGui::Text(IM_U8("依存コンポーネント　アニメーション %s　移動 %s　首IK %s　尻尾IK %s"),
             hasAnimationController ? "OK" : "--",
             hasMovementComponent ? "OK" : "--",
             hasNeckIK ? "OK" : "--",
             hasTailIK ? "OK" : "--");
 
-        ImGui::SeparatorText("Action Test");
+        ImGui::SeparatorText(IM_U8("アクションのテスト###Action Test"));
         int debugActionIndex_ = static_cast<int>(debugAction);
         ImGui::SetNextItemWidth(240.0f);
         if (ImGui::BeginCombo(IM_U8("選択したアクション###Selected Action"), GetDragonActionName(debugAction)))
@@ -487,73 +487,73 @@ void DragonAIComponent::Gui()
             ImGui::EndCombo();
         }
         debugAction = ActionFromIndex(debugActionIndex_);
-        if (ImGui::Button("Request Selected Action"))
+        if (ImGui::Button(IM_U8("選択したアクションを要求###Request Selected Action")))
         {
             RequestAction(debugAction);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Force Selected Action"))
+        if (ImGui::Button(IM_U8("選択したアクションを強制実行###Force Selected Action")))
         {
             ForceAction(debugAction);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Force Idle"))
+        if (ImGui::Button(IM_U8("待機状態へ切り替え###Force Idle")))
         {
             ForceAction(DRAGON_ACTION_TYPE::IDLE);
         }
 
-        if (ImGui::Button("Test Bite"))
+        if (ImGui::Button(IM_U8("かみつきをテスト###Test Bite")))
         {
             RequestAction(DRAGON_ACTION_TYPE::BITE);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Test FireBall"))
+        if (ImGui::Button(IM_U8("火球をテスト###Test FireBall")))
         {
             RequestAction(DRAGON_ACTION_TYPE::FIRE_BALL);
         }
         ImGui::SameLine();
-        if (ImGui::Button("AI Action End"))
+        if (ImGui::Button(IM_U8("AIアクションを終了###AI Action End")))
         {
             NotifyAIActionEnd();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Sequencer Action End"))
+        if (ImGui::Button(IM_U8("シーケンサーのアクションを終了###Sequencer Action End")))
         {
             NotifySequencerActionEnd();
         }
-        if (ImGui::Button("Test TakeOff"))
+        if (ImGui::Button(IM_U8("離陸をテスト###Test TakeOff")))
         {
             RequestAction(DRAGON_ACTION_TYPE::TAKE_OFF);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Test Hit"))
+        if (ImGui::Button(IM_U8("被弾をテスト###Test Hit")))
         {
             RequestDamageReaction();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Test AirHit"))
+        if (ImGui::Button(IM_U8("空中被弾をテスト###Test AirHit")))
         {
             RequestAction(DRAGON_ACTION_TYPE::AIR_GET_HIT);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Force Death"))
+        if (ImGui::Button(IM_U8("死亡状態へ切り替え###Force Death")))
         {
             StartAction(DRAGON_ACTION_TYPE::DEATH);
         }
-        if (ImGui::Button("Test Meteor Special"))
+        if (ImGui::Button(IM_U8("いん石攻撃をテスト###Test Meteor Special")))
         {
             RequestSpecialAction(false);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Test Dive Special"))
+        if (ImGui::Button(IM_U8("急降下攻撃をテスト###Test Dive Special")))
         {
             RequestSpecialAction(true);
         }
-        ImGui::Text("Meteor used: %s / queued: %s", firstUltimateTriggered ? "Yes" : "No", pendingMeteorAction ? "Yes" : "No");
-        ImGui::Text("Dive used: %s / queued: %s", secondUltimateTriggered ? "Yes" : "No", pendingDiveAction ? "Yes" : "No");
+        ImGui::Text(IM_U8("いん石攻撃を使用済み %s / 予約 %s"), firstUltimateTriggered ? "Yes" : "No", pendingMeteorAction ? "Yes" : "No");
+        ImGui::Text(IM_U8("急降下攻撃を使用済み %s / 予約 %s"), secondUltimateTriggered ? "Yes" : "No", pendingDiveAction ? "Yes" : "No");
     }
 
-    if (ImGui::CollapsingHeader("Tuning", ImGuiTreeNodeFlags_None))
+    if (ImGui::CollapsingHeader(IM_U8("調整###Tuning"), ImGuiTreeNodeFlags_None))
     {
         BS_PROFILE_SCOPE("DragonAI GUI::Tuning");
 
@@ -592,7 +592,7 @@ void DragonAIComponent::Gui()
         ImGui::Checkbox(IM_U8("旋回のルートモーションを制限###Limit Turn RootMotion"), &limitTurnRootMotion);
         ImGui::DragFloat(IM_U8("旋回補正の余裕###Turn RootMotion Padding"), &turnRootMotionLimitPaddingDegrees, 0.1f, 0.0f, 30.0f);
         ImGui::DragFloat(IM_U8("回転尻尾攻撃の角度（度）###Spin Tail Rotation Degrees"), &spinTailRotationDegrees, 1.0f, 0.0f, 360.0f);
-        ImGui::SeparatorText("Monster Tactics");
+        ImGui::SeparatorText(IM_U8("モンスターの戦術###Monster Tactics"));
         ImGui::DragFloat(IM_U8("亀裂段階の攻撃性###Cracked Aggression"), &crackedAggressionMultiplier, 0.01f, 0.1f, 5.0f);
         ImGui::DragFloat(IM_U8("闇漏出段階の攻撃性###Dark Leak Aggression"), &darkLeakAggressionMultiplier, 0.01f, 0.1f, 5.0f);
         ImGui::DragFloat(IM_U8("崩壊段階の攻撃性###Collapse Aggression"), &collapseAggressionMultiplier, 0.01f, 0.1f, 5.0f);
@@ -604,60 +604,60 @@ void DragonAIComponent::Gui()
         ImGui::Checkbox(IM_U8("アニメーショングラフで制御###Animation Graph Driven"), &animationGraphDriven);
     }
 
-    if (ImGui::CollapsingHeader("Debug Action", ImGuiTreeNodeFlags_None))
+    if (ImGui::CollapsingHeader(IM_U8("デバッグアクション###Debug Action"), ImGuiTreeNodeFlags_None))
     {
         BS_PROFILE_SCOPE("DragonAI GUI::Debug Action");
 
-        ImGui::Text("Buffered: %s", GetDragonActionName(runtime.bufferedAction));
-        ImGui::Text("CanCancel: %s", runtime.canCancel ? "true" : "false");
-        ImGui::Text("CanBuffer: %s", runtime.canBufferAction ? "true" : "false");
-        ImGui::Text("ActionEnded: %s", runtime.actionEnded ? "true" : "false");
-        if (ImGui::Button("CanCancel On"))
+        ImGui::Text(IM_U8("入力バッファ %s"), GetDragonActionName(runtime.bufferedAction));
+        ImGui::Text(IM_U8("キャンセル可能 %s"), runtime.canCancel ? "true" : "false");
+        ImGui::Text(IM_U8("入力を予約可能 %s"), runtime.canBufferAction ? "true" : "false");
+        ImGui::Text(IM_U8("アクション終了 %s"), runtime.actionEnded ? "true" : "false");
+        if (ImGui::Button(IM_U8("キャンセルを許可###CanCancel On")))
         {
             SetCanCancel(true);
         }
         ImGui::SameLine();
-        if (ImGui::Button("CanCancel Off"))
+        if (ImGui::Button(IM_U8("キャンセルを禁止###CanCancel Off")))
         {
             SetCanCancel(false);
         }
-        if (ImGui::Button("Buffer On"))
+        if (ImGui::Button(IM_U8("入力バッファを有効化###Buffer On")))
         {
             SetCanBufferAction(true);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Buffer Off"))
+        if (ImGui::Button(IM_U8("入力バッファを無効化###Buffer Off")))
         {
             SetCanBufferAction(false);
         }
 
-        if (ImGui::Button("Force Idle"))
+        if (ImGui::Button(IM_U8("待機状態へ切り替え###Force Idle")))
         {
             ForceAction(DRAGON_ACTION_TYPE::IDLE);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Force Turn"))
+        if (ImGui::Button(IM_U8("旋回を強制実行###Force Turn")))
         {
             ForceAction(DRAGON_ACTION_TYPE::TURN_TO_PLAYER);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Force Walk"))
+        if (ImGui::Button(IM_U8("歩行を強制実行###Force Walk")))
         {
             ForceAction(DRAGON_ACTION_TYPE::WALK_APPROACH);
         }
-        if (ImGui::Button("Test SpreadBreath"))
+        if (ImGui::Button(IM_U8("拡散ブレスをテスト###Test SpreadBreath")))
         {
             RequestAction(DRAGON_ACTION_TYPE::SPREAD_BREATH);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Test TailSweep"))
+        if (ImGui::Button(IM_U8("尻尾のなぎ払いをテスト###Test TailSweep")))
         {
             RequestAction(DRAGON_ACTION_TYPE::TURN_TAIL_SWEEP);
         }
     }
 
     DrawHistoryDebug();
-    if (ImGui::CollapsingHeader("Action Toggles", ImGuiTreeNodeFlags_None))
+    if (ImGui::CollapsingHeader(IM_U8("アクションの有効・無効###Action Toggles"), ImGuiTreeNodeFlags_None))
     {
         BS_PROFILE_SCOPE("DragonAI GUI::Action Toggles");
 
@@ -671,7 +671,7 @@ void DragonAIComponent::Gui()
                 GetDragonActionFinishModeName(definition_.finishMode),
                 GetCooldown(definition_.action));
             ImGui::SameLine();
-            if (ImGui::SmallButton("Run"))
+            if (ImGui::SmallButton(IM_U8("実行###Run")))
             {
                 RequestAction(definition_.action);
             }
@@ -688,7 +688,7 @@ void DragonAIComponent::Gui()
         }
     }
 
-    if (ImGui::SmallButton("Register Actions"))
+    if (ImGui::SmallButton(IM_U8("アクションを登録###Register Actions")))
     {
         RegisterActions();
     }
@@ -4392,7 +4392,7 @@ float DragonAIComponent::ResolveGraphActionModifier(const std::string& actionNam
 void DragonAIComponent::DrawHistoryDebug()
 {
     BS_PROFILE_SCOPE("DragonAIComponent::DrawHistoryDebug");
-    if (!ImGui::CollapsingHeader("Action Selection History"))
+    if (!ImGui::CollapsingHeader(IM_U8("アクション選択履歴###Action Selection History")))
     {
         return;
     }
@@ -4402,7 +4402,7 @@ void DragonAIComponent::DrawHistoryDebug()
     ImGui::DragInt(IM_U8("未使用ボーナスを加えるまでの回数###History Starvation Count"), &historyStarvationCount, 1.0f, 1, 30);
     ImGui::DragFloat(IM_U8("履歴による最大ボーナス###History Max Bonus"), &historyMaxBonus, 0.1f, 1.0f, 20.0f);
     ImGui::DragFloat(IM_U8("攻撃クールダウンの倍率###Attack Cooldown Multiplier"), &attackCooldownMultiplier, 0.25f, 0.0f, 10.0f);
-    ImGui::Text("Last selection candidates / order %d / previous %s", attackExecutionOrder, GetDragonActionName(lastExecutedAttack));
+    ImGui::Text(IM_U8("直近の選択候補 / 順番 %d / 前回 %s"), attackExecutionOrder, GetDragonActionName(lastExecutedAttack));
     if (!ImGui::BeginTable("ActionHistory", 7, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollX))
     {
         return;

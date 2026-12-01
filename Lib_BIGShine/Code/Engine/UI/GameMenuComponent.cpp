@@ -147,12 +147,12 @@ void GameMenuComponent::Gui()
     ImGui::InputText(IM_U8("2番目のアクション###Second Action"),&secondAction);
     ImGui::Checkbox(IM_U8("メニュー表示中にゲームを一時停止###Pause World"),&pauseWorld);
     ImGui::InputText(IM_U8("メニューを開閉する入力アクション###Toggle Input Action"), &toggleInputAction);
-    if (ImGui::Button("Open Menu"))
+    if (ImGui::Button(IM_U8("メニューを開く###Open Menu")))
     {
         Open();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Close Menu"))
+    if (ImGui::Button(IM_U8("メニューを閉じる###Close Menu")))
     {
         Close();
     }

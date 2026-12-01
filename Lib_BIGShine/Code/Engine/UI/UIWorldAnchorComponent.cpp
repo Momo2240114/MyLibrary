@@ -197,22 +197,24 @@ void UIWorldAnchorComponent::Gui()
     BS_PROFILE_SCOPE("UIWorldAnchorComponent::Gui");
 
     int currentTargetMode_ = static_cast<int>(targetMode);
+    const char* UI_WORLD_ANCHOR_TARGET_MODE_LABELS[] = { IM_U8("指定オブジェクト"), IM_U8("ロックオン対象") };
     if (ImGui::Combo(
         IM_U8("対象の選択方式###Target Mode"),
         &currentTargetMode_,
-        UI_WORLD_ANCHOR_TARGET_MODE_NAMES,
-        UI_WORLD_ANCHOR_TARGET_MODE_COUNT))
+        UI_WORLD_ANCHOR_TARGET_MODE_LABELS,
+        IM_ARRAYSIZE(UI_WORLD_ANCHOR_TARGET_MODE_LABELS)))
     {
         targetMode = static_cast<UiWorldAnchorTargetMode>(currentTargetMode_);
         targetObject.reset();
     }
 
     int currentRotationMode_ = static_cast<int>(rotationMode);
+    const char* UI_WORLD_ANCHOR_ROTATION_MODE_LABELS[] = { IM_U8("ローカル回転を維持"), IM_U8("対象のZ回転を使用"), IM_U8("対象の右方向を画面に投影") };
     if (ImGui::Combo(
         IM_U8("回転方式###Rotation Mode"),
         &currentRotationMode_,
-        UI_WORLD_ANCHOR_ROTATION_MODE_NAMES,
-        UI_WORLD_ANCHOR_ROTATION_MODE_COUNT))
+        UI_WORLD_ANCHOR_ROTATION_MODE_LABELS,
+        IM_ARRAYSIZE(UI_WORLD_ANCHOR_ROTATION_MODE_LABELS)))
     {
         rotationMode = static_cast<UiWorldAnchorRotationMode>(currentRotationMode_);
     }

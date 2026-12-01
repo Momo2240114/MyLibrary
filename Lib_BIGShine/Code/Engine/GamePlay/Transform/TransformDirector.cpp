@@ -116,14 +116,14 @@ void TransformDirector::PlayMove(const TransformWayPoint& wp, EasingType type)
 void TransformDirector::Gui()
 {
     auto go = GetGameObject();
-    if (ImGui::Button("Capture Transform")) {
+    if (ImGui::Button(IM_U8("現在の姿勢を取り込む###Capture Transform"))) {
         // 初期値として現在の状態とデフォルトイージング（Linear等）を設定
         EditorWaypoints.push_back({ go->transform->localPosition, go->transform->localRotation,go->transform->localScale, 1.0f, EasingType::OutExpo ,false});
     }
 
     for (int i = 0; i < (int)EditorWaypoints.size(); ++i) {
         ImGui::PushID(i);
-        if (ImGui::TreeNode(("WP " + std::to_string(i)).c_str())) {
+        if (ImGui::TreeNode(("WP " + std::to_string(i)).c_str(), IM_U8("経由点 %d"), i)) {
             auto& wp = EditorWaypoints[i];
             ImGui::DragFloat3(IM_U8("位置###Pos"), &wp.pos.x, 0.1f);
             ImGui::DragFloat3(IM_U8("回転###Rot"), &wp.angle.x, 0.1f);
@@ -132,15 +132,15 @@ void TransformDirector::Gui()
 
             // イージングタイプの選択（intキャストでコンボボックス化）
             int currentEasing = (int)wp.easing;
-            if (ImGui::Combo(IM_U8("イージング###Easing"), &currentEasing, "Linear\0InQuad\0OutQuad\0InOutQuad\0InExpo\0OutExpo\0InOutExpo\0OutBounds\0")) {
+            if (ImGui::Combo(IM_U8("イージング###Easing"), &currentEasing, IM_U8("線形\02次の加速\02次の減速\02次の加速と減速\0指数の加速\0指数の減速\0指数の加速と減速\0跳ね返り\0"))) {
                 wp.easing = (EasingType)currentEasing;
             }
 
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 PlayMove(wp, wp.easing);
             }
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 EditorWaypoints.erase(EditorWaypoints.begin() + i);
                 i--;

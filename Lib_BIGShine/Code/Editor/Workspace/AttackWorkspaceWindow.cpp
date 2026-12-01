@@ -188,20 +188,20 @@ void AttackWorkspaceWindow::DrawToolbar()
         return;
     }
 
-    ImGui::MenuItem("Attack Objects Only", nullptr, &showOnlyAttackObjects);
+    ImGui::MenuItem(IM_U8("攻撃関連オブジェクトのみ###Attack Objects Only"), nullptr, &showOnlyAttackObjects);
     ImGui::SameLine();
-    ImGui::MenuItem("Follow Scene Selection", nullptr, &autoSelectSceneSelection);
+    ImGui::MenuItem(IM_U8("シーンの選択に追従###Follow Scene Selection"), nullptr, &autoSelectSceneSelection);
     ImGui::SameLine();
-    ImGui::MenuItem("Grid", nullptr, &showGrid);
+    ImGui::MenuItem(IM_U8("グリッド###Grid"), nullptr, &showGrid);
     ImGui::SameLine();
-    ImGui::MenuItem("Free Camera", nullptr, &editorCamera.enablePreviewFreeCamera);
+    ImGui::MenuItem(IM_U8("自由視点###Free Camera"), nullptr, &editorCamera.enablePreviewFreeCamera);
     ImGui::SameLine();
-    if (ImGui::MenuItem("Reset Camera"))
+    if (ImGui::MenuItem(IM_U8("カメラをリセット###Reset Camera")))
     {
         editorCamera.ResetPreviewCamera(previewCamera);
     }
     ImGui::SameLine();
-    if (ImGui::MenuItem("Use Scene Selection"))
+    if (ImGui::MenuItem(IM_U8("シーンの選択を使用###Use Scene Selection")))
     {
         SelectTarget(gameObjectManager ? gameObjectManager->GetSelectedObject() : nullptr);
     }
@@ -213,7 +213,7 @@ void AttackWorkspaceWindow::DrawPreviewPanel()
 {
     BS_PROFILE_SCOPE("AttackWorkspaceWindow::DrawPreviewPanel");
 
-    ImGui::TextUnformatted("Attack Preview");
+    ImGui::TextUnformatted(IM_U8("攻撃プレビュー"));
     ImGui::Separator();
 
     ImVec2 previewSize_ = ImGui::GetContentRegionAvail();
@@ -235,7 +235,7 @@ void AttackWorkspaceWindow::DrawPreviewPanel()
     }
     else
     {
-        ImGui::Button("Preview Not Ready", previewSize_);
+        ImGui::Button(IM_U8("プレビューの準備ができていません###Preview Not Ready"), previewSize_);
     }
 
     if (previewHovered_)
@@ -248,13 +248,13 @@ void AttackWorkspaceWindow::DrawTargetListPanel()
 {
     BS_PROFILE_SCOPE("AttackWorkspaceWindow::DrawTargetListPanel");
 
-    ImGui::TextUnformatted("Targets");
+    ImGui::TextUnformatted(IM_U8("対象一覧"));
     ImGui::Separator();
-    ImGui::InputText("Filter", &targetFilterText);
+    ImGui::InputText(IM_U8("絞り込み###Filter"), &targetFilterText);
 
     if (!gameObjectManager)
     {
-        ImGui::TextDisabled("GameObjectManager is not ready.");
+        ImGui::TextDisabled(IM_U8("GameObjectManagerの準備ができていません。"));
         return;
     }
 
@@ -287,15 +287,15 @@ void AttackWorkspaceWindow::DrawActionPanel()
     BS_PROFILE_SCOPE("AttackWorkspaceWindow::DrawActionPanel");
 
     const std::shared_ptr<GameObject> target_ = ResolveTarget();
-    ImGui::TextUnformatted("Live Test");
+    ImGui::TextUnformatted(IM_U8("実行中のテスト"));
     ImGui::Separator();
     if (!target_)
     {
-        ImGui::TextDisabled("Select an attack target object.");
+        ImGui::TextDisabled(IM_U8("攻撃を確認する対象オブジェクトを選択してください。"));
         return;
     }
 
-    ImGui::Text("Target: %s", target_->GetName().c_str());
+    ImGui::Text(IM_U8("対象 %s"), target_->GetName().c_str());
 
     if (std::shared_ptr<DragonAIComponent> dragonAI_ = target_->GetComponent<DragonAIComponent>())
     {
@@ -304,7 +304,7 @@ void AttackWorkspaceWindow::DrawActionPanel()
 
     if (target_->GetComponent<DragonAttackControllerComponent>())
     {
-        ImGui::SeparatorText("Dragon Attack Actions");
+        ImGui::SeparatorText(IM_U8("ドラゴンの攻撃アクション###Dragon Attack Actions"));
         constexpr std::array<AttackWorkspaceAction, 12> ACTIONS =
         {
             AttackWorkspaceAction{ "Show Breath Danger", "DragonAttack_ShowBreathDangerArea" },
@@ -336,7 +336,7 @@ void AttackWorkspaceWindow::DrawActionPanel()
 
     if (std::shared_ptr<AttackEmitterComponent> emitter_ = target_->GetComponent<AttackEmitterComponent>())
     {
-        ImGui::SeparatorText("AttackEmitter Templates");
+        ImGui::SeparatorText(IM_U8("AttackEmitterのテンプレート###AttackEmitter Templates"));
         const std::vector<AttackEmitterTemplate>& templates_ = emitter_->GetTemplates();
         for (const AttackEmitterTemplate& template_ : templates_)
         {
@@ -350,7 +350,7 @@ void AttackWorkspaceWindow::DrawActionPanel()
 
     if (std::shared_ptr<DangerAreaComponent> dangerArea_ = target_->GetComponent<DangerAreaComponent>())
     {
-        ImGui::SeparatorText("DangerArea Templates");
+        ImGui::SeparatorText(IM_U8("DangerAreaのテンプレート###DangerArea Templates"));
         const std::vector<DangerAreaTemplate>& templates_ = dangerArea_->GetTemplates();
         for (const DangerAreaTemplate& template_ : templates_)
         {
@@ -368,11 +368,11 @@ void AttackWorkspaceWindow::DrawInspectorPanel()
     BS_PROFILE_SCOPE("AttackWorkspaceWindow::DrawInspectorPanel");
 
     const std::shared_ptr<GameObject> target_ = ResolveTarget();
-    ImGui::TextUnformatted("Attack Inspector");
+    ImGui::TextUnformatted(IM_U8("攻撃設定"));
     ImGui::Separator();
     if (!target_)
     {
-        ImGui::TextDisabled("Select an attack target object.");
+        ImGui::TextDisabled(IM_U8("攻撃を確認する対象オブジェクトを選択してください。"));
         return;
     }
 
@@ -427,7 +427,7 @@ void AttackWorkspaceWindow::DrawInspectorPanel()
         if (ImGui::BeginTabItem("Camera"))
         {
             editorCamera.Gui();
-            if (ImGui::Button("Reset Camera"))
+            if (ImGui::Button(IM_U8("カメラをリセット###Reset Camera")))
             {
                 editorCamera.ResetPreviewCamera(previewCamera);
             }
@@ -646,7 +646,7 @@ void AttackWorkspaceWindow::DrawDragonAIActionCombo(
         return;
     }
 
-    ImGui::SeparatorText("Dragon AI");
+    ImGui::SeparatorText(IM_U8("ドラゴンのAI###Dragon AI"));
     constexpr int DRAGON_ACTION_COUNT_ =
         static_cast<int>(DRAGON_ACTION_TYPE::ULTIMATE_ATTACK) + 1;
     selectedDragonActionIndex = std::clamp(
@@ -657,7 +657,7 @@ void AttackWorkspaceWindow::DrawDragonAIActionCombo(
         static_cast<DRAGON_ACTION_TYPE>(selectedDragonActionIndex);
 
     ImGui::SetNextItemWidth(240.0f);
-    if (ImGui::BeginCombo("AI Action", GetDragonActionName(selectedAction_)))
+    if (ImGui::BeginCombo(IM_U8("AIアクション###AI Action"), GetDragonActionName(selectedAction_)))
     {
         for (int actionIndex_ = 0; actionIndex_ < DRAGON_ACTION_COUNT_; ++actionIndex_)
         {
@@ -678,12 +678,12 @@ void AttackWorkspaceWindow::DrawDragonAIActionCombo(
 
     const DRAGON_ACTION_TYPE action_ =
         static_cast<DRAGON_ACTION_TYPE>(selectedDragonActionIndex);
-    if (ImGui::Button("Request AI Action", ImVec2(180.0f, 0.0f)))
+    if (ImGui::Button(IM_U8("AIアクションを要求###Request AI Action"), ImVec2(180.0f, 0.0f)))
     {
         dragonAI_->RequestAction(action_);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Force AI Action", ImVec2(180.0f, 0.0f)))
+    if (ImGui::Button(IM_U8("AIアクションを強制実行###Force AI Action"), ImVec2(180.0f, 0.0f)))
     {
         dragonAI_->ForceAction(action_);
     }

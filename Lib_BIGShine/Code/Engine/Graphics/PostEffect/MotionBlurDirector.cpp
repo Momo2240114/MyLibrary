@@ -109,7 +109,7 @@ void MotionBlurDirector::Gui()
     ImGui::DragFloat(IM_U8("既定の強さ###Default Strength"), &defaultParams.strength, 0.01f, 0.0f, 4.0f);
     ImGui::DragFloat(IM_U8("既定の速度上限###Default Max Velocity"), &defaultParams.maxVelocity, 0.001f, 0.0f, 1.0f);
 
-    if (ImGui::Button("Capture Motion Blur"))
+    if (ImGui::Button(IM_U8("現在のモーションブラーを取り込む###Capture Motion Blur")))
     {
         // 現在のRenderSystem設定をWaypointとして保存し、Actionから再生できるようにする。
         MotionBlurWayPoint wayPoint_;
@@ -118,7 +118,7 @@ void MotionBlurDirector::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Motion Blur"))
+    if (ImGui::Button(IM_U8("モーションブラーをリセット###Reset Motion Blur")))
     {
         ResetToDefault();
     }
@@ -127,7 +127,7 @@ void MotionBlurDirector::Gui()
     {
         ImGui::PushID(index_);
         MotionBlurWayPoint& wayPoint_ = editorWaypoints[index_];
-        if (ImGui::TreeNode(("Motion Blur " + std::to_string(index_)).c_str()))
+        if (ImGui::TreeNode(("Motion Blur " + std::to_string(index_)).c_str(), IM_U8("モーションブラー %d"), index_))
         {
             // Waypointごとに目標値と遷移時間を調整する。
             ImGui::Checkbox(IM_U8("有効###Enabled"), &wayPoint_.target.enabled);
@@ -138,12 +138,12 @@ void MotionBlurDirector::Gui()
             ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.timeToTarget, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.timeToDefault, 0.01f, 0.0f, 60.0f);
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 Play(wayPoint_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 editorWaypoints.erase(editorWaypoints.begin() + index_--);
             }

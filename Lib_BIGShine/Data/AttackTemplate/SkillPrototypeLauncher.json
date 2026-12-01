@@ -5,6 +5,7 @@
         "allowMultiHit": false,
         "attackerAirLiftPower": 0.0,
         "damage": 100.0,
+        "attackPowerScale": 1.0,
         "damageRate": 1.0,
         "hitGroupId": 0,
         "hitStopDuration": 0.025,

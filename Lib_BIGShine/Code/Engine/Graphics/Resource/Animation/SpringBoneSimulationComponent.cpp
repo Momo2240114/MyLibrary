@@ -1155,7 +1155,7 @@ void SpringBoneSimulationComponent::Gui()
         ImGui::ColorEdit4(IM_U8("髪の判定表示色###Hair Collision Shape Color"), &hairCollisionShapeColor.x);
     }
 
-    ImGui::SeparatorText("Wind (Test)");
+    ImGui::SeparatorText(IM_U8("風（テスト）###Wind (Test)"));
     ImGui::Checkbox(IM_U8("風を有効化###Enable Wind"), &windEnabled);
     if (windEnabled)
     {
@@ -1173,13 +1173,13 @@ void SpringBoneSimulationComponent::Gui()
                 windDirection.z /= length_;
             }
         }
-        if (ImGui::Button("Stop Wind"))
+        if (ImGui::Button(IM_U8("風を止める###Stop Wind")))
         {
             windStrength = 0.0f;
         }
     }
 
-    if (ImGui::Button("Reset Simulation"))
+    if (ImGui::Button(IM_U8("シミュレーションをリセット###Reset Simulation")))
     {
         ResetSimulation();
     }

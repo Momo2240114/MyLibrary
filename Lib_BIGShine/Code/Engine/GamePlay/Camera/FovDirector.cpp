@@ -282,13 +282,13 @@ void FovDirector::Gui()
 
     if (!camera_)
     {
-        ImGui::Text("CameraComponent not found!");
+        ImGui::Text(IM_U8("CameraComponentが見つかりません。"));
         return;
     }
 
     ImGui::DragFloat(IM_U8("既定の画角###Default FOV"), &defaultFov, 0.5f, 1.0f, 170.0f);
 
-    if (ImGui::Button("Capture Current FOV"))
+    if (ImGui::Button(IM_U8("現在の画角を取り込む###Capture Current FOV")))
     {
         CaptureCurrentState();
         RegisterActions();
@@ -296,7 +296,7 @@ void FovDirector::Gui()
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Reset FOV"))
+    if (ImGui::Button(IM_U8("画角をリセット###Reset FOV")))
     {
         ResetToDefault();
     }
@@ -319,21 +319,21 @@ void FovDirector::Gui()
             ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
 
-            if (ImGui::TreeNode("Special Peak Settings"))
+            if (ImGui::TreeNode(IM_U8("特殊演出のピーク設定###Special Peak Settings")))
             {
                 ImGui::SliderFloat(IM_U8("ピークに達する進行割合###Peak Rate"), &wayPoint_.peakRate, 0.0f, 1.0f);
                 ImGui::DragFloat(IM_U8("ピーク値###Peak Value"), &wayPoint_.peakValue, 0.5f, 1.0f, 170.0f);
                 ImGui::TreePop();
             }
 
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 PlayFov(wayPoint_);
             }
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 // 削除後は Fov_番号 の対応が変わるため、Action を登録し直す。
                 editorWaypoints.erase(editorWaypoints.begin() + index_--);

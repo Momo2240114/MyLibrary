@@ -225,29 +225,31 @@ void UITextComponent::Gui()
     DrawTextInput("Font Path", fontPath, changed_);
     changed_ |= ImGui::DragFloat(IM_U8("文字サイズ###Font Size"), &fontSize, 1.0f, 4.0f, 256.0f);
     changed_ |= ImGui::DragFloat(IM_U8("文字の太さ（px）###Text Weight (px)"), &fontStrokeWidth, 0.05f, 0.0f, 2.0f);
-    changed_ |= ImGuiColorEditor::DrawColorEdit4("Color", &color.x);
+    changed_ |= ImGuiColorEditor::DrawColorEdit4(IM_U8("色###Color"), &color.x);
     changed_ |= ImGui::DragFloat(IM_U8("最大幅###Max Width"), &maxWidth, 1.0f, 0.0f, 4096.0f);
     changed_ |= ImGui::DragFloat(IM_U8("余白###Padding"), &padding, 1.0f, 0.0f, 256.0f);
     changed_ |= ImGui::Checkbox(IM_U8("一行に収める###Single Line"), &singleLine);
     changed_ |= ImGui::Checkbox(IM_U8("文字に合わせてサイズを調整###Auto Size Widget"), &autoSizeWidget);
 
     int horizontalAlignIndex_ = static_cast<int>(horizontalAlign);
+    const char* UI_TEXT_HORIZONTAL_ALIGN_LABELS[] = { IM_U8("左揃え"), IM_U8("中央揃え"), IM_U8("右揃え") };
     if (ImGui::Combo(
         IM_U8("左右の揃え方###Horizontal Align"),
         &horizontalAlignIndex_,
-        UI_TEXT_HORIZONTAL_ALIGN_NAMES,
-        UI_TEXT_HORIZONTAL_ALIGN_COUNT))
+        UI_TEXT_HORIZONTAL_ALIGN_LABELS,
+        IM_ARRAYSIZE(UI_TEXT_HORIZONTAL_ALIGN_LABELS)))
     {
         horizontalAlign = static_cast<UI_TEXT_HORIZONTAL_ALIGN>(horizontalAlignIndex_);
         changed_ = true;
     }
 
     int verticalAlignIndex_ = static_cast<int>(verticalAlign);
+    const char* UI_TEXT_VERTICAL_ALIGN_LABELS[] = { IM_U8("上揃え"), IM_U8("中央揃え"), IM_U8("下揃え") };
     if (ImGui::Combo(
         IM_U8("上下の揃え方###Vertical Align"),
         &verticalAlignIndex_,
-        UI_TEXT_VERTICAL_ALIGN_NAMES,
-        UI_TEXT_VERTICAL_ALIGN_COUNT))
+        UI_TEXT_VERTICAL_ALIGN_LABELS,
+        IM_ARRAYSIZE(UI_TEXT_VERTICAL_ALIGN_LABELS)))
     {
         verticalAlign = static_cast<UI_TEXT_VERTICAL_ALIGN>(verticalAlignIndex_);
         changed_ = true;
@@ -260,7 +262,7 @@ void UITextComponent::Gui()
         MarkDirty();
     }
 
-    if (ImGui::Button("Rebuild Text Texture"))
+    if (ImGui::Button(IM_U8("文字テクスチャを再生成###Rebuild Text Texture")))
     {
         // Editorからの明示的な再生成では、差し替えたフォントファイルも読み直せるようにする。
         if (EnsureGdiplusStarted())

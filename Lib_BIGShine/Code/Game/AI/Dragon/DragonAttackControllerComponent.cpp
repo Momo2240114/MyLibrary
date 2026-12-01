@@ -2176,7 +2176,8 @@ void DragonAttackControllerComponent::PlaySpecialImpact(
     hit_->SetAttackInstanceId(id_);
     hit_->SetHitGroupId(id_);
     hit_->SetDamage((std::max)(0.0f, damage_));
-    hit_->SetDamageRate(0.0f);
+    hit_->SetDamageRate(1.0f);
+    hit_->SetAttackPowerScale(0.0f);
     hit_->SetFixedDamage(0.0f);
     hit_->SetDamageApplyType(DAMAGE_APPLY_TYPE::SINGLE_HIT);
     hit_->SetMaxHitCount(1);
@@ -2488,7 +2489,7 @@ void DragonAttackControllerComponent::Gui()
     ImGui::InputText(IM_U8("ブレスの発生元オブジェクト###Breath Emitter Object"), &breathEmitterObjectName);
     ImGui::InputText(IM_U8("ブレス発生元の代替ノード###Breath Source Node Fallback"), &breathSourceNodeName);
     ImGui::InputText(IM_U8("かみつきのVFX###Bite VFX"), &biteVFXAssetPath);
-    ImGui::SeparatorText("Danger Area");
+    ImGui::SeparatorText(IM_U8("危険範囲###Danger Area"));
     ImGui::Checkbox(IM_U8("危険範囲を有効化###Danger Area Enabled"), &dangerAreaEnabled);
     ImGui::Checkbox(IM_U8("攻撃開始時に危険範囲を表示###Show Danger Area On Attack Start"), &showDangerAreaOnAttackStart);
     ImGui::Checkbox(IM_U8("危険範囲の表示時にブレスの溜め演出を再生###Show Breath Charge On Danger"), &showBreathChargeOnDanger);
@@ -2528,7 +2529,7 @@ void DragonAttackControllerComponent::Gui()
     ImGui::DragInt(IM_U8("扇形ブレスの角度方向の分割数###Breath Fan Danger Samples"), &breathFanDangerSampleCount, 1.0f, 1, 31);
     ImGui::DragInt(IM_U8("扇形ブレスの距離方向の分割数###Breath Fan Danger Steps"), &breathFanDangerRangeSteps, 1.0f, 1, 16);
 
-    ImGui::SeparatorText("Bite");
+    ImGui::SeparatorText(IM_U8("かみつき###Bite"));
     ImGui::DragFloat(IM_U8("かみつき判定の持続時間###Bite Life"), &biteLifeTime, 0.01f, 0.0f, 5.0f);
     ImGui::DragFloat(IM_U8("かみつきVFXの表示時間###Bite VFX Life"), &biteVFXLifeTime, 0.01f, 0.0f, 5.0f);
     ImGui::DragFloat(IM_U8("かみつきのダメージ###Bite Damage"), &biteDamage, 0.1f, 0.0f);
@@ -2540,7 +2541,7 @@ void DragonAttackControllerComponent::Gui()
     ImGui::DragFloat(IM_U8("かみつき判定の半分の高さ###Bite Half Height"), &biteHalfHeight, 0.01f, 0.0f);
     ImGui::DragFloat(IM_U8("かみつき判定の前方補正###Bite Forward Offset"), &biteForwardOffset, 0.01f, 0.0f);
 
-    ImGui::SeparatorText("Tail");
+    ImGui::SeparatorText(IM_U8("尻尾###Tail"));
     ImGui::DragFloat(IM_U8("尻尾なぎ払い判定の持続時間###Tail Sweep Life"), &tailSweepLifeTime, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("回転攻撃判定の持続時間###Spin Sweep Life"), &spinSweepLifeTime, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("尻尾攻撃のダメージ###Tail Damage"), &tailDamage, 0.1f, 0.0f);
@@ -2556,7 +2557,7 @@ void DragonAttackControllerComponent::Gui()
     ImGui::DragFloat(IM_U8("回転攻撃の軌跡の表示時間###Spin Tail Trail Life"), &spinTailTrailLifeTime, 0.01f, 0.05f, 0.5f);
     spinTailTrailLifeTime = std::clamp(spinTailTrailLifeTime, 0.05f, 0.5f);
 
-    ImGui::SeparatorText("Stamp");
+    ImGui::SeparatorText(IM_U8("踏みつけ###Stamp"));
     ImGui::InputText(IM_U8("踏みつけで出す岩のVFX###Stamp Rock VFX"), &stampRockVFXAssetPath);
     ImGui::InputText(IM_U8("踏みつけ判定の発生元オブジェクト###Stamp Source Object"), &stampSourceObjectName);
     ImGui::InputText(IM_U8("踏みつけ判定の基準ノード###Stamp Source Node"), &stampSourceNodeName);
@@ -2580,78 +2581,78 @@ void DragonAttackControllerComponent::Gui()
     ImGui::DragFloat(IM_U8("岩の拡大率の上限###Stamp Rock Scale Max"), &stampRockScaleMax, 0.01f, 0.01f, 5.0f);
     ImGui::DragFloat(IM_U8("岩の配置半径のばらつき###Stamp Rock Radius Jitter"), &stampRockRadiusJitter, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("岩がせり上がる際の開始位置補正###Stamp Rock Rise Start Offset"), &stampRockRiseStartOffset, 0.01f, -5.0f, 1.0f);
-    ImGui::Text("Runtime Attacks: %d", static_cast<int>(runtimeAttacks.size()));
+    ImGui::Text(IM_U8("実行中の攻撃数 %d"), static_cast<int>(runtimeAttacks.size()));
 
-    if (ImGui::Button("Play Breath"))
+    if (ImGui::Button(IM_U8("ブレスを再生###Play Breath")))
     {
         PlayBreath();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Breath Beam"))
+    if (ImGui::Button(IM_U8("ビームブレス###Breath Beam")))
     {
         PlayBreathProjectileBeam();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Breath Fan"))
+    if (ImGui::Button(IM_U8("扇形ブレス###Breath Fan")))
     {
         PlayBreathProjectileFan();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Bite"))
+    if (ImGui::Button(IM_U8("かみつき###Bite")))
     {
         PlayBite();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Tail Sweep"))
+    if (ImGui::Button(IM_U8("尻尾のなぎ払い###Tail Sweep")))
     {
         PlayTailSweep();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Spin Sweep"))
+    if (ImGui::Button(IM_U8("回転なぎ払い###Spin Sweep")))
     {
         PlaySpinSweep();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stamp"))
+    if (ImGui::Button(IM_U8("踏みつけ###Stamp")))
     {
         PlayStamp();
     }
-    if (ImGui::Button("Show Breath Danger"))
+    if (ImGui::Button(IM_U8("ブレスの危険範囲を表示###Show Breath Danger")))
     {
         ShowBreathDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Breath Single Danger"))
+    if (ImGui::Button(IM_U8("単発ブレスの危険範囲を表示###Show Breath Single Danger")))
     {
         ShowBreathProjectileSingleDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Breath Fan Danger"))
+    if (ImGui::Button(IM_U8("扇形ブレスの危険範囲を表示###Show Breath Fan Danger")))
     {
         ShowBreathProjectileFanDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Bite Danger"))
+    if (ImGui::Button(IM_U8("かみつきの危険範囲を表示###Show Bite Danger")))
     {
         ShowBiteDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Tail Danger"))
+    if (ImGui::Button(IM_U8("尻尾攻撃の危険範囲を表示###Show Tail Danger")))
     {
         ShowTailSweepDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Spin Danger"))
+    if (ImGui::Button(IM_U8("回転攻撃の危険範囲を表示###Show Spin Danger")))
     {
         ShowSpinSweepDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Show Stamp Danger"))
+    if (ImGui::Button(IM_U8("踏みつけの危険範囲を表示###Show Stamp Danger")))
     {
         ShowStampDangerArea();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         StopAttack();
     }
@@ -2786,7 +2787,7 @@ void DragonAttackControllerComponent::Deserialize(const nlohmann::json& json_)
     breathVFXLifeTime = json_.value("BreathVFXLifeTime", 0.6f);
     breathVFXInterval = json_.value("BreathVFXInterval", 0.08f);
     breathDamage = json_.value("BreathDamage", 18.0f);
-    breathDamageRate = json_.value("BreathDamageRate", 0.18f);
+    breathDamageRate = json_.value("BreathDamageRate", 1.0f);
     breathFixedDamage = json_.value("BreathFixedDamage", 0.0f);
     breathHitInterval = json_.value("BreathHitInterval", 0.25f);
     breathImpactPower = json_.value("BreathImpactPower", 12.0f);
@@ -2811,7 +2812,7 @@ void DragonAttackControllerComponent::Deserialize(const nlohmann::json& json_)
     biteLifeTime = json_.value("BiteLifeTime", 0.25f);
     biteVFXLifeTime = json_.value("BiteVFXLifeTime", 0.35f);
     biteDamage = json_.value("BiteDamage", 20.0f);
-    biteDamageRate = json_.value("BiteDamageRate", 0.20f);
+    biteDamageRate = json_.value("BiteDamageRate", 1.0f);
     biteFixedDamage = json_.value("BiteFixedDamage", 0.0f);
     biteImpactPower = json_.value("BiteImpactPower", 16.0f);
     biteKnockBackPower = json_.value("BiteKnockBackPower", 6.0f);
@@ -2821,9 +2822,9 @@ void DragonAttackControllerComponent::Deserialize(const nlohmann::json& json_)
     tailSweepLifeTime = json_.value("TailSweepLifeTime", 1.2f);
     spinSweepLifeTime = json_.value("SpinSweepLifeTime", 1.8f);
     tailDamage = json_.value("TailDamage", 22.0f);
-    tailDamageRate = json_.value("TailDamageRate", 0.22f);
+    tailDamageRate = json_.value("TailDamageRate", 1.0f);
     spinDamage = json_.value("SpinDamage", 30.0f);
-    spinDamageRate = json_.value("SpinDamageRate", 0.30f);
+    spinDamageRate = json_.value("SpinDamageRate", 1.0f);
     tailFixedDamage = json_.value("TailFixedDamage", 0.0f);
     tailHitInterval = json_.value("TailHitInterval", 0.35f);
     tailImpactPower = json_.value("TailImpactPower", 18.0f);
@@ -2839,7 +2840,7 @@ void DragonAttackControllerComponent::Deserialize(const nlohmann::json& json_)
     stampLifeTime = json_.value("StampLifeTime", 0.5f);
     stampDangerLifeTime = json_.value("StampDangerLifeTime", 1.8f);
     stampDamage = json_.value("StampDamage", 28.0f);
-    stampDamageRate = json_.value("StampDamageRate", 0.28f);
+    stampDamageRate = json_.value("StampDamageRate", 1.0f);
     stampFixedDamage = json_.value("StampFixedDamage", 0.0f);
     stampImpactPower = json_.value("StampImpactPower", 26.0f);
     stampKnockBackPower = json_.value("StampKnockBackPower", 12.0f);

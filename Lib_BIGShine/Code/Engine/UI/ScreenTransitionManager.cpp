@@ -308,24 +308,24 @@ bool ScreenTransitionManager::SavePreset(const std::string& name_,const Transiti
 // 各Effectへ固有UIを委譲し、種類を追加してもここへ分岐を増やさない。
 void ScreenTransitionManager::DrawParameters(TransitionParameters& parameters_)
 {
-    constexpr const char* TYPE_NAMES[] = {"FADE","RADIAL","SLASH","DISSOLVE","SHUTTER","WIPE","TEXTURE_MASK","DIAMOND","CURTAIN","CHECKER","SPIRAL","GLASS"};
-    constexpr const char* EASING_NAMES[] = {"LINEAR","EASE_IN_CUBIC","EASE_OUT_CUBIC","EASE_IN_OUT_CUBIC","EASE_OUT_EXPO","EASE_OUT_BACK"};
+    const char* TYPE_NAMES[] = {IM_U8("フェード"),IM_U8("放射"),IM_U8("斬撃"),IM_U8("ディゾルブ"),IM_U8("シャッター"),IM_U8("ワイプ"),IM_U8("テクスチャマスク"),IM_U8("ひし形"),IM_U8("カーテン"),IM_U8("市松模様"),IM_U8("らせん"),IM_U8("ガラス")};
+    const char* EASING_NAMES[] = {IM_U8("線形"),IM_U8("3次の加速"),IM_U8("3次の減速"),IM_U8("3次の加速と減速"),IM_U8("指数の減速"),IM_U8("行き過ぎて戻る")};
     int type_ = static_cast<int>(parameters_.type), easing_ = static_cast<int>(parameters_.easing);
-    if (ImGui::Combo("Transition Type",&type_,TYPE_NAMES,12))
+    if (ImGui::Combo(IM_U8("画面切り替えの種類###Transition Type"),&type_,TYPE_NAMES,12))
     {
         parameters_.type = static_cast<TransitionType>(type_);
     }
-    if (ImGui::Combo("Easing",&easing_,EASING_NAMES,6))
+    if (ImGui::Combo(IM_U8("イージング###Easing"),&easing_,EASING_NAMES,6))
     {
         parameters_.easing = static_cast<TransitionEasing>(easing_);
     }
-    ImGui::ColorEdit3("Color",&parameters_.color.x);
-    ImGui::DragFloat("Duration Out",&parameters_.durationOut,0.01f,0,10);
-    ImGui::DragFloat("Duration In",&parameters_.durationIn,0.01f,0,10);
-    ImGui::DragFloat("Delay",&parameters_.delay,0.01f,0,10);
-    ImGui::DragFloat("Hold Duration",&parameters_.holdDuration,0.01f,0,60);
-    ImGui::DragFloat("Playback Speed",&parameters_.playbackSpeed,0.05f,0.05f,10);
-    ImGui::Checkbox("Block Input",&parameters_.blockInput);
+    ImGui::ColorEdit3(IM_U8("色###Color"),&parameters_.color.x);
+    ImGui::DragFloat(IM_U8("画面を覆う時間###Duration Out"),&parameters_.durationOut,0.01f,0,10);
+    ImGui::DragFloat(IM_U8("画面を戻す時間###Duration In"),&parameters_.durationIn,0.01f,0,10);
+    ImGui::DragFloat(IM_U8("開始までの待ち時間###Delay"),&parameters_.delay,0.01f,0,10);
+    ImGui::DragFloat(IM_U8("画面を覆った状態の維持時間###Hold Duration"),&parameters_.holdDuration,0.01f,0,60);
+    ImGui::DragFloat(IM_U8("再生速度###Playback Speed"),&parameters_.playbackSpeed,0.05f,0.05f,10);
+    ImGui::Checkbox(IM_U8("演出中は入力を無効化###Block Input"),&parameters_.blockInput);
     auto editor_ = TransitionEffectFactory::Create(TransitionParameters::GetTypeName(parameters_.type));
     if (editor_)
     {
@@ -344,8 +344,8 @@ void ScreenTransitionManager::DrawGUI(bool editor_)
     {
         if (ImGui::Begin("Screen Transition (F9)",&showSettings))
         {
-            ImGui::InputText("Preset Name",presetName,sizeof(presetName));
-            ImGui::InputText("Filter Presets",presetFilter,sizeof(presetFilter));
+            ImGui::InputText(IM_U8("プリセット名###Preset Name"),presetName,sizeof(presetName));
+            ImGui::InputText(IM_U8("プリセットを検索###Filter Presets"),presetFilter,sizeof(presetFilter));
             nlohmann::json filtered_ = nlohmann::json::object();
             if (settings.contains("Presets") && settings["Presets"].is_object())
             {
@@ -367,24 +367,24 @@ void ScreenTransitionManager::DrawGUI(bool editor_)
                     Request(editing,TransitionPlayback::PLAY,{},{},{},false,false,-100,true);
                 }
             }
-            ImGui::Checkbox("Cycle Preview",&previewCycle);
-            ImGui::SliderFloat("Preview Interval",&previewGap,.1f,5);
+            ImGui::Checkbox(IM_U8("繰り返しプレビュー###Cycle Preview"),&previewCycle);
+            ImGui::SliderFloat(IM_U8("プレビュー間隔###Preview Interval"),&previewGap,.1f,5);
             ImGui::TextDisabled("%zu matching presets",filtered_.size());
             const auto before_ = TransitionParameters::Serialize(editing);
             DrawParameters(editing);
             if (!IsActive() || preview)
             {
-                if (ImGui::Button("Cover"))
+                if (ImGui::Button(IM_U8("画面を覆う###Cover")))
                 {
                     Request(editing,TransitionPlayback::COVER,{},{},{},false,false,-100,true);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Reveal"))
+                if (ImGui::Button(IM_U8("画面を戻す###Reveal")))
                 {
                     Request(editing,TransitionPlayback::REVEAL,{},{},{},false,false,-100,true);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Play"))
+                if (ImGui::Button(IM_U8("再生###Play")))
                 {
                     Request(editing,TransitionPlayback::PLAY,{},{},{},false,false,-100,true);
                 }
@@ -392,30 +392,30 @@ void ScreenTransitionManager::DrawGUI(bool editor_)
                 {
                     Request(editing,TransitionPlayback::PLAY,{},{},{},false,false,-100,true);
                 }
-                if (preview && ImGui::Button("Cancel Preview"))
+                if (preview && ImGui::Button(IM_U8("プレビューを中止###Cancel Preview")))
                 {
                     previewCycle = false;
                     Cancel(handle);
                 }
             }
-            if (ImGui::Button("Save Preset"))
+            if (ImGui::Button(IM_U8("プリセットを保存###Save Preset")))
             {
                 SavePreset(presetName,editing);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Reload"))
+            if (ImGui::Button(IM_U8("再読み込み###Reload")))
             {
                 LoadSettings();
                 editing = GetPreset(presetName);
             }
             constexpr const char* PROFILES[] = {"BigShine","ANATHEMA"};
-            ImGui::Combo("Scene Profile",&editingProfile,PROFILES,2);
-            if (ImGui::Button("Load Profile"))
+            ImGui::Combo(IM_U8("シーン設定###Scene Profile"),&editingProfile,PROFILES,2);
+            if (ImGui::Button(IM_U8("プロファイルを読み込む###Load Profile")))
             {
                 editing = GetProfile(PROFILES[editingProfile],"");
             }
             ImGui::SameLine();
-            if (ImGui::Button("Save Profile"))
+            if (ImGui::Button(IM_U8("プロファイルを保存###Save Profile")))
             {
                 if (!settings.contains("Profiles") || !settings["Profiles"].is_object())
                 {
@@ -424,7 +424,7 @@ void ScreenTransitionManager::DrawGUI(bool editor_)
                 settings["Profiles"][PROFILES[editingProfile]] = TransitionParameters::Serialize(editing);
                 SavePreset(presetName,editing);
             }
-            ImGui::Text("State: %d | Progress: %.3f",static_cast<int>(sequence.GetState()),sequence.GetProgress());
+            ImGui::Text(IM_U8("状態 %d / 進行度 %.3f"),static_cast<int>(sequence.GetState()),sequence.GetProgress());
             ImGui::TextWrapped("%s",status.c_str());
         }
         ImGui::End();

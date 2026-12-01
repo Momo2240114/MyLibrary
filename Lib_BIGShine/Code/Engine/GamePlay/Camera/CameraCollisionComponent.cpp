@@ -568,7 +568,7 @@ bool CameraCollisionComponent::SweepCameraSegment(
 
 void CameraCollisionComponent::DrawCollisionLayerMaskGui()
 {
-    ImGui::SeparatorText("Camera Collision Layer Mask");
+    ImGui::SeparatorText(IM_U8("カメラ衝突のレイヤーマスク###Camera Collision Layer Mask"));
 
     // LayerごとのCheckboxをbit maskへ反映する。
     for (const CameraCollisionLayerView& layerView_ : cameraCollisionLayerViews_)
@@ -588,17 +588,17 @@ void CameraCollisionComponent::DrawCollisionLayerMaskGui()
         }
     }
 
-    if (ImGui::Button("Use Camera Default Layers"))
+    if (ImGui::Button(IM_U8("カメラの既定レイヤーを使用###Use Camera Default Layers")))
     {
         cameraCollisionLayerMask = GetDefaultCollisionLayerMask();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear Camera Layers"))
+    if (ImGui::Button(IM_U8("カメラのレイヤーをクリア###Clear Camera Layers")))
     {
         cameraCollisionLayerMask = 0u;
     }
 
-    ImGui::Text("Layer Mask: %u", cameraCollisionLayerMask);
+    ImGui::Text(IM_U8("レイヤーマスク %u"), cameraCollisionLayerMask);
 }
 
 void CameraCollisionComponent::ApplyCameraPose(
@@ -669,7 +669,7 @@ void CameraCollisionComponent::Gui()
     ImGui::Checkbox(IM_U8("動くコライダーも検出###Include Dynamic Colliders"), &includeDynamicColliders);
     ImGui::Checkbox(IM_U8("衝突補正を停止###Collision Suppressed"), &collisionSuppressed);
     DrawCollisionLayerMaskGui();
-    ImGui::SeparatorText("Special Attack Camera Lift");
+    ImGui::SeparatorText(IM_U8("特殊攻撃時のカメラ上昇###Special Attack Camera Lift"));
     ImGui::Checkbox(
         IM_U8("特殊攻撃時のカメラ上昇を有効化###Enable Special Attack Camera Lift"),
         &enableLockOnCollisionLift);
@@ -700,22 +700,22 @@ void CameraCollisionComponent::Gui()
         0.1f,
         0.1f,
         100.0f);
-    ImGui::Text("Desired Distance: %.3f", debugDesiredDistance);
-    ImGui::Text("Corrected Distance: %.3f", debugCorrectedDistance);
-    ImGui::Text("Compression Rate: %.3f", debugCompressionRate);
-    ImGui::Text("Current Collision Lift: %.3f", currentCollisionLift);
-    ImGui::SeparatorText("Last Camera Collision Hit");
+    ImGui::Text(IM_U8("目標距離 %.3f"), debugDesiredDistance);
+    ImGui::Text(IM_U8("補正後の距離 %.3f"), debugCorrectedDistance);
+    ImGui::Text(IM_U8("距離の短縮割合 %.3f"), debugCompressionRate);
+    ImGui::Text(IM_U8("現在の衝突時の上昇量 %.3f"), currentCollisionLift);
+    ImGui::SeparatorText(IM_U8("直近のカメラ衝突###Last Camera Collision Hit"));
     ImGui::Text(
-        "Object: %s",
+        IM_U8("オブジェクト %s"),
         debugLastHitObjectName.empty() ? "None" : debugLastHitObjectName.c_str());
     ImGui::Text(
-        "Collider: %s",
+        IM_U8("コライダー %s"),
         debugLastHitColliderName.empty() ? "None" : debugLastHitColliderName.c_str());
     ImGui::Text(
-        "Layer: %s (%u)",
+        IM_U8("レイヤー %s (%u)"),
         GetCameraCollisionLayerName(debugLastHitLayer),
         debugLastHitLayer);
-    ImGui::Text("Accepted By Mask: %s", debugLastHitAccepted ? "Yes" : "No");
+    ImGui::Text(IM_U8("マスクで許可 %s"), debugLastHitAccepted ? "Yes" : "No");
 }
 
 void CameraCollisionComponent::Serialize(nlohmann::json& json_) const

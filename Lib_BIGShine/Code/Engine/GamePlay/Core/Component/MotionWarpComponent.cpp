@@ -1084,12 +1084,12 @@ void MotionWarpComponent::DrawComparisonGui()
 {
     ImGui::PushID(this);
     ImGui::Checkbox(IM_U8("モーションワープを有効化（比較用）###MotionWarp ON (A/B Comparison)"), &warpEnabled);
-    ImGui::Text("Warp: %s / Preset: %s", warpEnabled ? "ON" : "OFF", request.presetName.c_str());
-    ImGui::Text("Request: %s", request.active ? "ACTIVE" : "INACTIVE");
-    ImGui::Text("Original movement: %.4f, %.4f, %.4f", debugOriginalDelta.x, debugOriginalDelta.y, debugOriginalDelta.z);
-    ImGui::Text("Applied movement: %.4f, %.4f, %.4f", debugWarpedDelta.x, debugWarpedDelta.y, debugWarpedDelta.z);
-    ImGui::Text("Phase correction total: %.3f m / %.1f deg", request.accumulatedPositionCorrection, request.accumulatedRotationCorrectionDegrees);
-    ImGui::Text("Warp status: %s", debugInactiveReason.c_str());
+    ImGui::Text(IM_U8("ワープ %s / プリセット %s"), warpEnabled ? "ON" : "OFF", request.presetName.c_str());
+    ImGui::Text(IM_U8("要求 %s"), request.active ? "ACTIVE" : "INACTIVE");
+    ImGui::Text(IM_U8("補正前の移動量 %.4f, %.4f, %.4f"), debugOriginalDelta.x, debugOriginalDelta.y, debugOriginalDelta.z);
+    ImGui::Text(IM_U8("適用した移動量 %.4f, %.4f, %.4f"), debugWarpedDelta.x, debugWarpedDelta.y, debugWarpedDelta.z);
+    ImGui::Text(IM_U8("段階内の補正の合計 %.3f m / %.1f 度"), request.accumulatedPositionCorrection, request.accumulatedRotationCorrectionDegrees);
+    ImGui::Text(IM_U8("ワープの状態 %s"), debugInactiveReason.c_str());
     ImGui::PopID();
 }
 
@@ -1098,21 +1098,21 @@ void MotionWarpComponent::Gui()
     EnsureDefaultPresets();
     DrawComparisonGui();
     // デバッグ値は、補正前後のRootMotionと補正が止まった理由を確認するために表示する。
-    ImGui::Text("Active: %s", request.active ? "true" : "false");
-    ImGui::Text("Preset: %s", request.presetName.c_str());
-    ImGui::Text("Inactive Reason: %s", debugInactiveReason.c_str());
-    ImGui::Text("Original Delta: %.3f, %.3f, %.3f", debugOriginalDelta.x, debugOriginalDelta.y, debugOriginalDelta.z);
-    ImGui::Text("Warped Delta: %.3f, %.3f, %.3f", debugWarpedDelta.x, debugWarpedDelta.y, debugWarpedDelta.z);
-    ImGui::Text("Ideal Stop: %.3f, %.3f, %.3f", debugIdealStopPosition.x, debugIdealStopPosition.y, debugIdealStopPosition.z);
-    ImGui::Text("Position Scale: %.3f", debugAppliedPositionScale);
-    ImGui::Text("Yaw Delta: %.3f", debugAppliedYawDegrees);
-    ImGui::Text("Accum Position: %.3f", request.accumulatedPositionCorrection);
-    ImGui::Text("Accum Rotation: %.3f", request.accumulatedRotationCorrectionDegrees);
-    ImGui::Text("Start: %.3f, %.3f, %.3f", request.startPosition.x, request.startPosition.y, request.startPosition.z);
-    ImGui::Text("Target: %.3f, %.3f, %.3f / Locked: %s", request.targetPosition.x, request.targetPosition.y, request.targetPosition.z, request.targetLocked ? "YES" : "NO");
-    ImGui::Text("Normalized Time: %.3f", request.normalizedTime);
+    ImGui::Text(IM_U8("有効状態 %s"), request.active ? "true" : "false");
+    ImGui::Text(IM_U8("プリセット %s"), request.presetName.c_str());
+    ImGui::Text(IM_U8("無効になった理由 %s"), debugInactiveReason.c_str());
+    ImGui::Text(IM_U8("補正前の移動量 %.3f, %.3f, %.3f"), debugOriginalDelta.x, debugOriginalDelta.y, debugOriginalDelta.z);
+    ImGui::Text(IM_U8("補正後の移動量 %.3f, %.3f, %.3f"), debugWarpedDelta.x, debugWarpedDelta.y, debugWarpedDelta.z);
+    ImGui::Text(IM_U8("理想の停止位置 %.3f, %.3f, %.3f"), debugIdealStopPosition.x, debugIdealStopPosition.y, debugIdealStopPosition.z);
+    ImGui::Text(IM_U8("位置の倍率 %.3f"), debugAppliedPositionScale);
+    ImGui::Text(IM_U8("左右角の変化量 %.3f"), debugAppliedYawDegrees);
+    ImGui::Text(IM_U8("位置補正の累計 %.3f"), request.accumulatedPositionCorrection);
+    ImGui::Text(IM_U8("回転補正の累計 %.3f"), request.accumulatedRotationCorrectionDegrees);
+    ImGui::Text(IM_U8("開始位置 %.3f, %.3f, %.3f"), request.startPosition.x, request.startPosition.y, request.startPosition.z);
+    ImGui::Text(IM_U8("目標位置 %.3f, %.3f, %.3f / 固定状態 %s"), request.targetPosition.x, request.targetPosition.y, request.targetPosition.z, request.targetLocked ? "YES" : "NO");
+    ImGui::Text(IM_U8("正規化した再生位置 %.3f"), request.normalizedTime);
 
-    ImGui::SeparatorText("Presets");
+    ImGui::SeparatorText(IM_U8("プリセット###Presets"));
     ImGui::InputText(IM_U8("既定のプリセット###Default Preset"), &defaultPresetName);
     for (MotionWarpPreset& preset_ : presets)
     {
@@ -1121,9 +1121,9 @@ void MotionWarpComponent::Gui()
             continue;
         }
         ImGui::InputText(IM_U8("プリセット名###Preset Name"), &preset_.presetName);
-        ImGui::Text("Target Mode: %s", ToString(preset_.targetMode));
-        ImGui::Text("Position Mode: %s", ToString(preset_.positionMode));
-        ImGui::Text("Rotation Mode: %s", ToString(preset_.rotationMode));
+        ImGui::Text(IM_U8("対象の指定方式 %s"), ToString(preset_.targetMode));
+        ImGui::Text(IM_U8("位置補正の方式 %s"), ToString(preset_.positionMode));
+        ImGui::Text(IM_U8("回転補正の方式 %s"), ToString(preset_.rotationMode));
         ImGui::SliderFloat(IM_U8("開始時刻###Start Time"), &preset_.startNormalizedTime, 0.0f, 1.0f);
         ImGui::SliderFloat(IM_U8("終了時刻###End Time"), &preset_.endNormalizedTime, 0.0f, 1.0f);
         ImGui::DragFloat(IM_U8("対象の手前で止まる距離###Target Distance"), &preset_.targetDistance, 0.01f, 0.0f, 10.0f);

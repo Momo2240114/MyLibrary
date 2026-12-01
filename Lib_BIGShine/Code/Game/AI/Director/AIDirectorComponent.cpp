@@ -54,34 +54,34 @@ void AIDirectorComponent::Gui()
 
     ImGui::SeparatorText(IM_U8("統計##AIDirectorComponent_Stats"));
 
-    ImGui::Text("Attack Used      : %d", stats.totalEnemyAttackUsed);
-    ImGui::Text("Attack Hit       : %d", stats.totalEnemyAttackHit);
-    ImGui::Text("Dodged           : %d", stats.totalEnemyAttackDodged);
-    ImGui::Text("Just Dodged      : %d", stats.totalEnemyAttackJustDodged);
-    ImGui::Text("Guarded          : %d", stats.totalEnemyAttackGuarded);
-    ImGui::Text("Just Guarded     : %d", stats.totalEnemyAttackJustGuarded);
-    ImGui::Text("Player Damaged   : %d", stats.playerDamagedCount);
-    ImGui::Text("Total Damage     : %.2f", stats.totalPlayerDamage);
+    ImGui::Text(IM_U8("攻撃回数 %d"), stats.totalEnemyAttackUsed);
+    ImGui::Text(IM_U8("命中回数 %d"), stats.totalEnemyAttackHit);
+    ImGui::Text(IM_U8("回避回数 %d"), stats.totalEnemyAttackDodged);
+    ImGui::Text(IM_U8("ジャスト回避回数 %d"), stats.totalEnemyAttackJustDodged);
+    ImGui::Text(IM_U8("ガード回数 %d"), stats.totalEnemyAttackGuarded);
+    ImGui::Text(IM_U8("ジャストガード回数 %d"), stats.totalEnemyAttackJustGuarded);
+    ImGui::Text(IM_U8("プレイヤーの被弾回数 %d"), stats.playerDamagedCount);
+    ImGui::Text(IM_U8("合計ダメージ %.2f"), stats.totalPlayerDamage);
 
     ImGui::SeparatorText(IM_U8("Rate##AIDirectorComponent_Rates"));
 
-    ImGui::Text("Hit Rate         : %.2f", rates.hitRate);
-    ImGui::Text("Dodge Rate       : %.2f", rates.dodgeRate);
-    ImGui::Text("Just Dodge Rate  : %.2f", rates.justDodgeRate);
-    ImGui::Text("Guard Rate       : %.2f", rates.guardRate);
-    ImGui::Text("Just Guard Rate  : %.2f", rates.justGuardRate);
+    ImGui::Text(IM_U8("命中率 %.2f"), rates.hitRate);
+    ImGui::Text(IM_U8("回避率 %.2f"), rates.dodgeRate);
+    ImGui::Text(IM_U8("ジャスト回避率 %.2f"), rates.justDodgeRate);
+    ImGui::Text(IM_U8("ガード率 %.2f"), rates.guardRate);
+    ImGui::Text(IM_U8("ジャストガード率 %.2f"), rates.justGuardRate);
 
     ImGui::SeparatorText(IM_U8("方針##AIDirectorComponent_Policy"));
 
-    ImGui::Text("Prefer Delayed Attack : %s", policy.preferDelayedAttack ? "true" : "false");
-    ImGui::Text("Prefer Feint Attack   : %s", policy.preferFeintAttack ? "true" : "false");
-    ImGui::Text("Prefer Guard Break    : %s", policy.preferGuardBreak ? "true" : "false");
-    ImGui::Text("Reduce Aggression     : %s", policy.reduceAggression ? "true" : "false");
+    ImGui::Text(IM_U8("遅らせ攻撃を優先 %s"), policy.preferDelayedAttack ? "true" : "false");
+    ImGui::Text(IM_U8("フェイント攻撃を優先 %s"), policy.preferFeintAttack ? "true" : "false");
+    ImGui::Text(IM_U8("ガード崩しを優先 %s"), policy.preferGuardBreak ? "true" : "false");
+    ImGui::Text(IM_U8("攻撃性を抑制 %s"), policy.reduceAggression ? "true" : "false");
 
-    ImGui::Text("Attack Delay Rate : %.2f", policy.attackDelayRate);
-    ImGui::Text("Feint Rate        : %.2f", policy.feintRate);
-    ImGui::Text("Guard Break Rate  : %.2f", policy.guardBreakRate);
-    ImGui::Text("Aggression Rate   : %.2f", policy.aggressionRate);
+    ImGui::Text(IM_U8("遅らせ攻撃の割合 %.2f"), policy.attackDelayRate);
+    ImGui::Text(IM_U8("フェイントの割合 %.2f"), policy.feintRate);
+    ImGui::Text(IM_U8("ガード崩しの割合 %.2f"), policy.guardBreakRate);
+    ImGui::Text(IM_U8("攻撃性の倍率 %.2f"), policy.aggressionRate);
 
     ImGui::SeparatorText(IM_U8("しきい値##AIDirectorComponent_Thresholds"));
 

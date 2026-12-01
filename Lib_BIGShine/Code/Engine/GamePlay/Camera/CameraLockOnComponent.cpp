@@ -1480,7 +1480,7 @@ CameraLockOnComponent::CalculateLockOnDistanceInfo() const
 void CameraLockOnComponent::DrawLockOnDebugGui()
 {
     // 調整中に必要な距離、画面内位置、補正ON/OFFをInspectorへまとめて表示する。
-    ImGui::SeparatorText("Debug");
+    ImGui::SeparatorText(IM_U8("デバッグ###Debug"));
 
     ResolveReferences();
 
@@ -1488,29 +1488,29 @@ void CameraLockOnComponent::DrawLockOnDebugGui()
 
     if (!distanceInfo_.isValid)
     {
-        ImGui::TextDisabled("LockOn Distance: invalid target");
+        ImGui::TextDisabled(IM_U8("ロックオン距離を計算できる対象がありません"));
         return;
     }
 
-    ImGui::Text("Target Distance: %.3f", distanceInfo_.targetDistance);
-    ImGui::Text("Horizontal Distance: %.3f", distanceInfo_.horizontalDistance);
-    ImGui::Text("Height Difference: %.3f", distanceInfo_.difference.y);
-    ImGui::Text("Max Distance: %.3f", maxDistance);
-    ImGui::Text("Composition Weight: %.3f", compositionCorrection.weight);
+    ImGui::Text(IM_U8("対象までの距離 %.3f"), distanceInfo_.targetDistance);
+    ImGui::Text(IM_U8("水平距離 %.3f"), distanceInfo_.horizontalDistance);
+    ImGui::Text(IM_U8("高さの差 %.3f"), distanceInfo_.difference.y);
+    ImGui::Text(IM_U8("最大距離 %.3f"), maxDistance);
+    ImGui::Text(IM_U8("構図補正の重み %.3f"), compositionCorrection.weight);
     ImGui::Text(
-        "Composition Offset Side/Distance/Height: %.3f / %.3f / %.3f",
+        IM_U8("構図補正（左右・距離・高さ） %.3f / %.3f / %.3f"),
         compositionCorrection.sideOffset,
         compositionCorrection.distanceOffset,
         compositionCorrection.heightOffset);
 
     ImGui::Text(
-        "Player Focus: %.3f, %.3f, %.3f",
+        IM_U8("プレイヤーの注視位置 %.3f, %.3f, %.3f"),
         distanceInfo_.playerPosition.x,
         distanceInfo_.playerPosition.y,
         distanceInfo_.playerPosition.z);
 
     ImGui::Text(
-        "Target Focus: %.3f, %.3f, %.3f",
+        IM_U8("対象の注視位置 %.3f, %.3f, %.3f"),
         distanceInfo_.targetPosition.x,
         distanceInfo_.targetPosition.y,
         distanceInfo_.targetPosition.z);
@@ -1588,7 +1588,7 @@ void CameraLockOnComponent::Gui()
     ImGui::DragFloat(IM_U8("遠距離の注視位置の偏り###Far Focus Bias"), &farFocusBias, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(IM_U8("位置補正の速度###Position Speed"), &positionInterpolationSpeed, 0.1f, 0.1f, 100.0f);
     ImGui::DragFloat(IM_U8("注視点の追従速度###LookAt Speed"), &lookAtInterpolationSpeed, 0.1f, 0.1f, 100.0f);
-    ImGui::SeparatorText("LockOn Target Switch");
+    ImGui::SeparatorText(IM_U8("ロックオン対象の切り替え###LockOn Target Switch"));
     ImGui::DragFloat(IM_U8("スティックで切り替えるしきい値###Stick Switch Threshold"), &switchStickThreshold, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(IM_U8("スティックを戻したとみなすしきい値###Stick Release Threshold"), &switchStickReleaseThreshold, 0.01f, 0.0f, 1.0f);
     ImGui::DragFloat(IM_U8("マウスで切り替えるしきい値###Mouse Switch Threshold"), &mouseSwitchThreshold, 1.0f, 1.0f, 500.0f);
@@ -1598,30 +1598,30 @@ void CameraLockOnComponent::Gui()
     ImGui::DragFloat(IM_U8("画面上の距離の重み###Screen Distance Weight"), &screenDistanceWeight, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("画面中央からの距離の重み###Center Distance Weight"), &centerDistanceWeight, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("優先度の重み###Priority Weight"), &priorityWeight, 0.01f, 0.0f, 10.0f);
-    ImGui::Text("Current Combat Owner: %s", lockOnTargetName.c_str());
-    ImGui::Text("Current Focus Target: %s", lockOnFocusTargetName.c_str());
-    ImGui::Text("Candidate Count: %d", debugCandidateCount);
+    ImGui::Text(IM_U8("現在の戦闘上の所有者 %s"), lockOnTargetName.c_str());
+    ImGui::Text(IM_U8("現在の注視対象 %s"), lockOnFocusTargetName.c_str());
+    ImGui::Text(IM_U8("候補数 %d"), debugCandidateCount);
     ImGui::Text(
-        "Last Switch Direction: %.3f, %.3f",
+        IM_U8("前回の切り替え方向 %.3f, %.3f"),
         debugLastSwitchDirection.x,
         debugLastSwitchDirection.y);
     ImGui::Text(
-        "Controller Input: %.3f, %.3f",
+        IM_U8("コントローラーの入力 %.3f, %.3f"),
         debugControllerSwitchInput.x,
         debugControllerSwitchInput.y);
     ImGui::Text(
-        "Mouse Accumulated Delta: %.3f, %.3f",
+        IM_U8("マウス移動量の累計 %.3f, %.3f"),
         debugMouseAccumulatedDelta.x,
         debugMouseAccumulatedDelta.y);
-    ImGui::Text("Switch Latched: %s", switchInputLatched ? "true" : "false");
-    ImGui::Text("Switch Cooldown Timer: %.3f", switchCooldownTimer);
-    ImGui::Text("Last Switch Score: %.3f", debugLastSwitchScore);
+    ImGui::Text(IM_U8("切り替え入力を保持中 %s"), switchInputLatched ? "true" : "false");
+    ImGui::Text(IM_U8("切り替えまでの残り待ち時間 %.3f"), switchCooldownTimer);
+    ImGui::Text(IM_U8("前回の切り替え評価値 %.3f"), debugLastSwitchScore);
     ImGui::Text(
-        "Current Focus Screen: %.3f, %.3f",
+        IM_U8("現在の注視点の画面位置 %.3f, %.3f"),
         debugCurrentFocusScreen.x,
         debugCurrentFocusScreen.y);
     ImGui::TextDisabled(
-        "Actions: LockOn_Enable / Disable / Toggle / SwitchSide / SwitchLeft / SwitchRight / SwitchUp / SwitchDown / SwitchNext / SwitchPrevious");
+        IM_U8("ロックオン用アクション　LockOn_Enable / Disable / Toggle / SwitchSide / SwitchLeft / SwitchRight / SwitchUp / SwitchDown / SwitchNext / SwitchPrevious"));
 }
 
 void CameraLockOnComponent::Serialize(nlohmann::json& json_) const

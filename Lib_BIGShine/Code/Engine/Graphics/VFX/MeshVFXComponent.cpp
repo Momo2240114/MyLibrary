@@ -1637,16 +1637,16 @@ void MeshVFXComponent::Gui()
         isPlaying ? Stop() : Play();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset"))
+    if (ImGui::Button(IM_U8("リセット###Reset")))
     {
         Reset();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Refresh Assets"))
+    if (ImGui::Button(IM_U8("アセット一覧を更新###Refresh Assets")))
     {
         RefreshAssetLists();
     }
-    ImGui::Text("Time: %.2f", time);
+    ImGui::Text(IM_U8("時間 %.2f"), time);
     ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &playbackSpeed, 0.01f, 0.0f, 10.0f);
     const std::vector<std::string> curveNames_ = GetCurveTrackNames();
 
@@ -1667,7 +1667,7 @@ void MeshVFXComponent::Gui()
             assetPath = selectedAssetPath_;
         }
     }
-    if (ImGui::Button("Save Mesh VFX JSON..."))
+    if (ImGui::Button(IM_U8("メッシュVFXのJSONを保存...###Save Mesh VFX JSON...")))
     {
         const std::string initialPath_ = assetPath.empty()
             ? "Data/VFX/MeshVFX.json"
@@ -1682,7 +1682,7 @@ void MeshVFXComponent::Gui()
         }
     }
 
-    if (ImGui::Button("Add Part"))
+    if (ImGui::Button(IM_U8("パーツを追加###Add Part")))
     {
         asset.parts.emplace_back();
         runtimeParts.emplace_back();
@@ -1694,7 +1694,7 @@ void MeshVFXComponent::Gui()
         MeshVFXPart& part_ = asset.parts[partIndex_];
         bool removePart_ = false;
 
-        if (ImGui::TreeNode("Part"))
+        if (ImGui::TreeNode(IM_U8("パーツ###Part")))
         {
             if (AssetSlotGui::Draw(
                 "Part JSON Asset",
@@ -1708,7 +1708,7 @@ void MeshVFXComponent::Gui()
                     LoadPartAsset(static_cast<size_t>(partIndex_), part_.partAssetPath);
                 }
             }
-            if (ImGui::Button("Save Part JSON..."))
+            if (ImGui::Button(IM_U8("パーツのJSONを保存...###Save Part JSON...")))
             {
                 const std::string initialPath_ = part_.partAssetPath.empty()
                     ? "Data/VFX/Parts/MeshVFXPart.json"
@@ -1728,7 +1728,7 @@ void MeshVFXComponent::Gui()
             if (!part_.renderEnabled)
             {
                 ImGui::SameLine();
-                ImGui::TextDisabled("Model information only");
+                ImGui::TextDisabled(IM_U8("モデル情報の表示のみ"));
             }
 
             ImGui::Spacing();
@@ -1750,7 +1750,7 @@ void MeshVFXComponent::Gui()
                     ? 0
                     : -1;
             }
-            if (ImGui::Button("Use Internal Mesh"))
+            if (ImGui::Button(IM_U8("内蔵メッシュを使用###Use Internal Mesh")))
             {
                 part_.modelPath = INTERNAL_MESH_CYLINDER_MODEL_PATH;
                 part_.meshIndex = 0;
@@ -1758,7 +1758,7 @@ void MeshVFXComponent::Gui()
                 LoadPartResource(static_cast<size_t>(partIndex_));
             }
             ImGui::SameLine();
-            if (ImGui::Button("Use Internal Cone"))
+            if (ImGui::Button(IM_U8("内蔵の円すいを使用###Use Internal Cone")))
             {
                 part_.modelPath = INTERNAL_MESH_CONE_MODEL_PATH;
                 part_.meshIndex = 0;
@@ -1766,7 +1766,7 @@ void MeshVFXComponent::Gui()
                 LoadPartResource(static_cast<size_t>(partIndex_));
             }
             ImGui::SameLine();
-            if (ImGui::Button("Use Internal Capsule"))
+            if (ImGui::Button(IM_U8("内蔵カプセルを使用###Use Internal Capsule")))
             {
                 part_.modelPath = INTERNAL_MESH_CAPSULE_MODEL_PATH;
                 part_.meshIndex = 0;
@@ -1774,7 +1774,7 @@ void MeshVFXComponent::Gui()
                 LoadPartResource(static_cast<size_t>(partIndex_));
             }
             ImGui::SameLine();
-            if (ImGui::Button("Use Breath Beam Mesh"))
+            if (ImGui::Button(IM_U8("ブレス用ビームメッシュを使用###Use Breath Beam Mesh")))
             {
                 part_.modelPath = INTERNAL_MESH_BREATH_BEAM_MODEL_PATH;
                 part_.meshIndex = 0;
@@ -1874,7 +1874,7 @@ void MeshVFXComponent::Gui()
             if (modelResource_)
             {
                 ImGui::Text(
-                    "Loaded: %s | Meshes: %zu | Nodes: %zu | Materials: %zu",
+                    IM_U8("読み込み済み %s / メッシュ数 %zu / ノード数 %zu / マテリアル数 %zu"),
                     modelResource_->modelName.c_str(),
                     modelResource_->meshes.size(),
                     modelResource_->nodes.size(),
@@ -1916,7 +1916,7 @@ void MeshVFXComponent::Gui()
                 {
                     const auto& selectedMesh_ = modelResource_->meshes[part_.meshIndex];
                     ImGui::Text(
-                        "Vertices: %zu | Indices: %zu | Bones: %zu",
+                        IM_U8("頂点数 %zu / インデックス数 %zu / ボーン数 %zu"),
                         selectedMesh_.vertices.size(),
                         selectedMesh_.indices.size(),
                         selectedMesh_.bones.size());
@@ -1933,7 +1933,7 @@ void MeshVFXComponent::Gui()
                 if (ImGui::BeginTabItem("Textures"))
                 {
 
-            ImGui::SeparatorText("Shared Material");
+            ImGui::SeparatorText(IM_U8("共有マテリアル###Shared Material"));
             if (part_.materialPaths.empty())
             {
                 part_.materialPaths.push_back(part_.materialPath);
@@ -1962,7 +1962,7 @@ void MeshVFXComponent::Gui()
                 if (part_.materialPaths.size() > 1u)
                 {
                     ImGui::SameLine();
-                    if (ImGui::Button("Remove"))
+                    if (ImGui::Button(IM_U8("削除###Remove")))
                             {
                                 removeMaterialIndex_ = materialIndex_;
                             }
@@ -1975,12 +1975,12 @@ void MeshVFXComponent::Gui()
                 part_.materialPath = part_.materialPaths.empty() ? std::string{} : part_.materialPaths.front();
                 LoadPartResource(static_cast<size_t>(partIndex_));
             }
-            if (ImGui::Button("Add VFX Material"))
+            if (ImGui::Button(IM_U8("VFXマテリアルを追加###Add VFX Material")))
             {
                 part_.materialPaths.emplace_back();
             }
             ImGui::SameLine();
-            if (ImGui::Button("Convert Part To VFX Material"))
+            if (ImGui::Button(IM_U8("パーツをVFXマテリアルに変換###Convert Part To VFX Material")))
             {
                 ConvertPartToMaterial(static_cast<size_t>(partIndex_));
             }
@@ -2007,11 +2007,11 @@ void MeshVFXComponent::Gui()
             if (runtimePart_ && runtimePart_->materialResource)
             {
                 ImGui::TextDisabled(
-                    "Loaded Material: %s",
+                    IM_U8("読み込んだマテリアル %s"),
                     runtimePart_->materialResource->GetMaterialData().materialName.c_str());
             }
 
-            ImGui::SeparatorText("Textures");
+            ImGui::SeparatorText(IM_U8("テクスチャ###Textures"));
             // Base texture selection
             bool baseTextureChanged_ = AssetSlotGui::Draw(
                 "Base Texture Asset",
@@ -2033,9 +2033,9 @@ void MeshVFXComponent::Gui()
             ImGui::Checkbox(IM_U8("マテリアルの法線テクスチャを使用###Use Material Normal Texture"), &part_.useMaterialNormalTexture);
 
             bool layeredTextureChanged_ = false;
-            if (ImGui::TreeNode("Mask Texture Layers"))
+            if (ImGui::TreeNode(IM_U8("マスクテクスチャのレイヤー###Mask Texture Layers")))
             {
-                if (ImGui::Button("Add Mask Layer"))
+                if (ImGui::Button(IM_U8("マスクレイヤーを追加###Add Mask Layer")))
                 {
                     part_.maskLayers.emplace_back();
                     layeredTextureChanged_ = true;
@@ -2051,14 +2051,14 @@ void MeshVFXComponent::Gui()
                         : nullptr;
                     layeredTextureChanged_ |= AssetSlotGui::Draw(
                         "Mask Texture Asset", AssetSlotType::TEXTURE, layer_.path, previewTexture_, "Data/Texture");
-                    const char* blendItems_[] = { "Multiply / Narrow", "Union / Expand" };
+                    const char* blendItems_[] = { IM_U8("乗算・範囲を絞る"), IM_U8("和集合・範囲を広げる") };
                     int blendMode_ = static_cast<int>(layer_.blendMode);
                     if (ImGui::Combo(IM_U8("ブレンド方式###Blend"), &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
                     {
                         layer_.blendMode = static_cast<MeshVFXMaskBlendMode>(blendMode_);
                     }
                     ImGui::Checkbox(IM_U8("反転###Invert"), &layer_.invert);
-                    if (ImGui::Button("Remove Mask Layer"))
+                    if (ImGui::Button(IM_U8("マスクレイヤーを削除###Remove Mask Layer")))
                             {
                                 removeLayerIndex_ = layerIndex_;
                             }
@@ -2073,9 +2073,9 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Noise Texture Layers"))
+            if (ImGui::TreeNode(IM_U8("ノイズテクスチャのレイヤー###Noise Texture Layers")))
             {
-                if (ImGui::Button("Add Noise Layer"))
+                if (ImGui::Button(IM_U8("ノイズレイヤーを追加###Add Noise Layer")))
                 {
                     part_.noiseTexturePaths.emplace_back();
                     layeredTextureChanged_ = true;
@@ -2091,7 +2091,7 @@ void MeshVFXComponent::Gui()
                         : nullptr;
                     layeredTextureChanged_ |= AssetSlotGui::Draw(
                         "Noise Texture Asset", AssetSlotType::TEXTURE, path_, previewTexture_, "Data/Texture");
-                    if (ImGui::Button("Remove Noise Layer"))
+                    if (ImGui::Button(IM_U8("ノイズレイヤーを削除###Remove Noise Layer")))
                             {
                                 removeLayerIndex_ = layerIndex_;
                             }
@@ -2106,7 +2106,7 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Distortion Noise Texture"))
+            if (ImGui::TreeNode(IM_U8("ゆがみノイズテクスチャ###Distortion Noise Texture")))
             {
                 layeredTextureChanged_ |= AssetSlotGui::Draw(
                     "Distortion Noise Texture Asset",
@@ -2117,7 +2117,7 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Vertex Deformation Noise Texture"))
+            if (ImGui::TreeNode(IM_U8("頂点変形ノイズテクスチャ###Vertex Deformation Noise Texture")))
             {
                 layeredTextureChanged_ |= AssetSlotGui::Draw(
                     "Vertex Noise Texture Asset",
@@ -2125,11 +2125,11 @@ void MeshVFXComponent::Gui()
                     part_.vertexNoiseTexturePath,
                     runtimePart_ ? runtimePart_->vertexNoiseTexture.Get() : nullptr,
                     "Data/Texture");
-                ImGui::TextDisabled("Used only for vertex displacement. Empty uses procedural noise.");
+                ImGui::TextDisabled(IM_U8("頂点変形だけに使います。空欄の場合は生成したノイズを使います。"));
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Edge Pattern Texture"))
+            if (ImGui::TreeNode(IM_U8("境界パターンテクスチャ###Edge Pattern Texture")))
             {
                 layeredTextureChanged_ |= AssetSlotGui::Draw(
                     "Edge Pattern Texture Asset",
@@ -2140,7 +2140,7 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Emissive Texture"))
+            if (ImGui::TreeNode(IM_U8("発光テクスチャ###Emissive Texture")))
             {
                 layeredTextureChanged_ |= AssetSlotGui::Draw(
                     "Emissive Texture Asset",
@@ -2151,7 +2151,7 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Gradient Texture"))
+            if (ImGui::TreeNode(IM_U8("グラデーションテクスチャ###Gradient Texture")))
             {
                 layeredTextureChanged_ |= AssetSlotGui::Draw(
                     "Gradient Texture Asset",
@@ -2162,8 +2162,8 @@ void MeshVFXComponent::Gui()
                 ImGui::Checkbox(IM_U8("グラデーションテクスチャを使用###Use Gradient Texture"), &part_.useGradientTexture);
                 if (part_.useGradientTexture)
                 {
-                    ImGui::TextDisabled("Gradient enabled: Base RGB is ignored. Base Alpha is still used.");
-                    const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
+                    ImGui::TextDisabled(IM_U8("グラデーションが有効な場合、ベース色からはアルファだけを使います。"));
+                    const char* sampleModeNames_[] = { IM_U8("横"), IM_U8("縦") };
                     int sampleMode_ = static_cast<int>(part_.gradientSampleMode);
                     if (ImGui::Combo(
                         IM_U8("グラデーションのサンプル方式###Gradient Sample Mode"),
@@ -2175,7 +2175,7 @@ void MeshVFXComponent::Gui()
                             static_cast<MESH_VFX_GRADIENT_SAMPLE_MODE>(sampleMode_);
                     }
 
-                    const char* directionNames_[] = { "Forward", "Reverse" };
+                    const char* directionNames_[] = { IM_U8("順方向"), IM_U8("逆方向") };
                     int direction_ = static_cast<int>(part_.gradientDirection);
                     if (ImGui::Combo(
                         IM_U8("グラデーションの方向###Gradient Direction"),
@@ -2249,7 +2249,7 @@ void MeshVFXComponent::Gui()
                 part_.modelPath == INTERNAL_MESH_DANGER_AREA_MODEL_PATH ||
                 part_.modelPath == INTERNAL_MESH_DANGER_FAN_MODEL_PATH ||
                 part_.modelPath == INTERNAL_MESH_DANGER_BOX_MODEL_PATH;
-            if (isEditableInternalMesh_ && ImGui::TreeNode("Internal Mesh Shape"))
+            if (isEditableInternalMesh_ && ImGui::TreeNode(IM_U8("内蔵メッシュの形状###Internal Mesh Shape")))
             {
                 MeshVFXInternalMeshSettings& settings_ = part_.internalMeshSettings;
                 bool shapeChanged_ = false;
@@ -2413,7 +2413,7 @@ void MeshVFXComponent::Gui()
                         100.0f);
                 }
 
-                if (ImGui::Button("Reset Shape Defaults"))
+                if (ImGui::Button(IM_U8("形状を既定値に戻す###Reset Shape Defaults")))
                 {
                     settings_ = MeshVFXInternalMeshSettings{};
                     shapeChanged_ = true;
@@ -2431,7 +2431,7 @@ void MeshVFXComponent::Gui()
                 if (ImGui::BeginTabItem("Animation"))
                 {
 
-            if (ImGui::TreeNode("Animation"))
+            if (ImGui::TreeNode(IM_U8("アニメーション###Animation")))
             {
                 ImGui::DragFloat(IM_U8("表示時間###Duration"), &part_.duration, 0.05f, 0.0f, 600.0f);
                 ImGui::Checkbox(IM_U8("ループ###Loop"), &part_.loop);
@@ -2453,29 +2453,29 @@ void MeshVFXComponent::Gui()
                 }
 
                 ImGui::DragFloat2(IM_U8("UV回転の中心###UV Rotation Center"), &part_.uvRotationCenter.x, 0.01f);
-                ImGui::SeparatorText("Initial UV Rotation (Degrees)");
+                ImGui::SeparatorText(IM_U8("UVの初期回転（度）###Initial UV Rotation (Degrees)"));
                 ImGui::DragFloat(IM_U8("ベースUVの回転角###Base UV Rotation"), &part_.baseUVRotation, 1.0f, -360.0f, 360.0f);
                 ImGui::DragFloat(IM_U8("マスクUVの回転角###Mask UV Rotation"), &part_.maskUVRotation, 1.0f, -360.0f, 360.0f);
                 ImGui::DragFloat(IM_U8("ノイズUVの回転角###Noise UV Rotation"), &part_.noiseUVRotation, 1.0f, -360.0f, 360.0f);
-                ImGui::SeparatorText("UV Rotation Speed (Degrees / Second)");
+                ImGui::SeparatorText(IM_U8("UVの回転速度（度/秒）###UV Rotation Speed (Degrees / Second)"));
                 ImGui::DragFloat(IM_U8("ベースUVの回転速度###Base UV Rotation Speed"), &part_.baseUVRotationSpeed, 1.0f);
                 ImGui::DragFloat(IM_U8("マスクUVの回転速度###Mask UV Rotation Speed"), &part_.maskUVRotationSpeed, 1.0f);
                 ImGui::DragFloat(IM_U8("ノイズUVの回転速度###Noise UV Rotation Speed"), &part_.noiseUVRotationSpeed, 1.0f);
-                ImGui::SeparatorText("Radial UV Animation");
-                ImGui::TextDisabled("Positive speed expands the Base / Mask texture from the UV center.");
+                ImGui::SeparatorText(IM_U8("放射方向のUVアニメーション###Radial UV Animation"));
+                ImGui::TextDisabled(IM_U8("速度が正の場合、ベース・マスクのテクスチャをUVの中心から広げます。"));
                 ImGui::DragFloat(IM_U8("UVの放射方向倍率###UV Radial Scale"), &part_.uvRadialScale, 0.01f, 0.001f, 100.0f);
                 ImGui::DragFloat(IM_U8("UVの放射方向拡大速度###UV Radial Scale Speed"), &part_.uvRadialScaleSpeed, 0.01f, -10.0f, 10.0f);
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Time Curves"))
+            if (ImGui::TreeNode(IM_U8("時間経過のカーブ###Time Curves")))
             {
-                ImGui::TextDisabled("Uses CurveComponent tracks on this GameObject.");
-                ImGui::TextDisabled("X is normalized part time. Duration 0 keeps curve time at 0.");
-                ImGui::TextDisabled("UV curves multiply speed. They are not absolute UV offsets.");
+                ImGui::TextDisabled(IM_U8("このオブジェクトのCurveComponentに登録されたトラックを使います。"));
+                ImGui::TextDisabled(IM_U8("Xはパーツの正規化した再生位置です。持続時間が0の場合、カーブの再生位置は0に固定されます。"));
+                ImGui::TextDisabled(IM_U8("UVカーブはUVの移動速度に掛ける倍率です。"));
                 if (curveNames_.empty())
                 {
-                    ImGui::TextDisabled("No CurveComponent tracks found. Typed names will work after adding matching tracks.");
+                    ImGui::TextDisabled(IM_U8("CurveComponentのトラックがありません。入力した名前と同じトラックを追加すると適用されます。"));
                 }
                 DrawCurveTrackCombo("Alpha Curve", part_.alphaCurveName, curveNames_);
                 DrawCurveTrackCombo("Scale Curve", part_.scaleCurveName, curveNames_);
@@ -2492,14 +2492,14 @@ void MeshVFXComponent::Gui()
                 if (ImGui::BeginTabItem("Material"))
                 {
 
-            ImGuiColorEditor::DrawColorEdit4("Color", &part_.color.x);
+            ImGuiColorEditor::DrawColorEdit4(IM_U8("色###Color"), &part_.color.x);
             ImGui::DragFloat(IM_U8("発光の強さ###Emissive Strength"), &part_.emissiveStrength, 0.05f, 0.0f, 50.0f);
             ImGui::DragFloat(IM_U8("発光の明滅速度###Emissive Pulse Speed"), &part_.emissivePulseSpeed, 0.05f, 0.0f, 30.0f);
             ImGui::DragFloat(IM_U8("発光の明滅幅###Emissive Pulse Amount"), &part_.emissivePulseAmount, 0.01f, 0.0f, 2.0f);
             ImGui::DragFloat2(IM_U8("ベースUVの移動速度###Base UV Speed"), &part_.baseUVSpeed.x, 0.01f);
             ImGui::DragFloat2(IM_U8("マスクUVの移動速度###Mask UV Speed"), &part_.maskUVSpeed.x, 0.01f);
             ImGui::DragFloat2(IM_U8("ノイズUVの移動速度###Noise UV Speed"), &part_.noiseUVSpeed.x, 0.01f);
-            const char* samplerModes_[] = { "Wrap", "Clamp", "Border" };
+            const char* samplerModes_[] = { IM_U8("繰り返し"), IM_U8("端で固定"), IM_U8("境界色") };
             int baseSamplerMode_ = static_cast<int>(part_.baseSamplerMode);
             int normalSamplerMode_ = static_cast<int>(part_.normalSamplerMode);
             int maskSamplerMode_ = static_cast<int>(part_.maskSamplerMode);
@@ -2550,10 +2550,10 @@ void MeshVFXComponent::Gui()
             ImGui::DragFloat(IM_U8("不透明度###Alpha"), &part_.alpha, 0.01f, 0.0f, 1.0f);
             ImGui::DragFloat(IM_U8("法線の強さ###Normal Strength"), &part_.normalStrength, 0.01f, 0.0f, 10.0f);
             ImGui::DragFloat(IM_U8("ノイズの強さ###Noise Strength"), &part_.noiseStrength, 0.001f, 0.0f, 1.0f);
-            if (ImGui::TreeNode("Vertex Noise Deformation"))
+            if (ImGui::TreeNode(IM_U8("頂点ノイズ変形###Vertex Noise Deformation")))
             {
                 ImGui::Checkbox(IM_U8("頂点ノイズを使用###Use Vertex Noise"), &part_.useVertexNoise);
-                ImGui::TextDisabled("Displaces vertices along their normals. Dense meshes produce smoother results.");
+                ImGui::TextDisabled(IM_U8("頂点を法線方向に移動します。頂点の多いメッシュほどなめらかに変形します。"));
                 ImGui::DragFloat(
                     IM_U8("頂点ノイズの水平強度（XZ）###Vertex Noise Horizontal XZ Strength"),
                     &part_.vertexNoiseHorizontalStrength,
@@ -2584,25 +2584,25 @@ void MeshVFXComponent::Gui()
             ImGui::DragFloat(IM_U8("フレネルの減衰###Fresnel Power"), &part_.fresnelPower, 0.01f, 0.1f, 10.0f);
             ImGui::DragFloat(IM_U8("フレネルの強さ###Fresnel Strength"), &part_.fresnelStrength, 0.01f, 0.0f, 20.0f);
             ImGui::DragFloat(IM_U8("ディゾルブのしきい値###Dissolve Threshold"), &part_.dissolveThreshold, 0.01f, 0.0f, 1.0f);
-            if (ImGui::TreeNode("Dissolve Edge"))
+            if (ImGui::TreeNode(IM_U8("ディゾルブの境界###Dissolve Edge")))
             {
                 ImGui::Checkbox(IM_U8("ディゾルブ境界を表示###Use Dissolve Edge"), &part_.useDissolveEdge);
-                ImGuiColorEditor::DrawColorEdit4("Dissolve Edge Color", &part_.dissolveEdgeColor.x);
+                ImGuiColorEditor::DrawColorEdit4(IM_U8("ディゾルブ境界の色###Dissolve Edge Color"), &part_.dissolveEdgeColor.x);
                 ImGui::DragFloat(IM_U8("ディゾルブ境界の幅###Dissolve Edge Width"), &part_.dissolveEdgeWidth, 0.001f, 0.0f, 1.0f);
                 ImGui::DragFloat(IM_U8("ディゾルブ境界の強さ###Dissolve Edge Strength"), &part_.dissolveEdgeStrength, 0.05f, 0.0f, 50.0f);
                 ImGui::TreePop();
             }
-            if (ImGui::TreeNode("Fresnel Noise"))
+            if (ImGui::TreeNode(IM_U8("フレネルノイズ###Fresnel Noise")))
             {
                 ImGui::Checkbox(IM_U8("フレネルにノイズを適用###Use Fresnel Noise"), &part_.useFresnelNoise);
-                ImGui::TextDisabled("Uses the Noise Texture and Noise UV settings.");
+                ImGui::TextDisabled(IM_U8("ノイズテクスチャとノイズUVの設定を使います。"));
                 ImGui::DragFloat(IM_U8("フレネルノイズの強さ###Fresnel Noise Strength"), &part_.fresnelNoiseStrength, 0.01f, 0.0f, 1.0f);
                 ImGui::TreePop();
             }
-            if (ImGui::TreeNode("Back Face Boost"))
+            if (ImGui::TreeNode(IM_U8("裏面の強調###Back Face Boost")))
             {
                 ImGui::Checkbox(IM_U8("裏面を強調###Use Back Face Boost"), &part_.useBackFaceBoost);
-                ImGuiColorEditor::DrawColorEdit4("Back Face Color", &part_.backFaceColor.x);
+                ImGuiColorEditor::DrawColorEdit4(IM_U8("裏面の色###Back Face Color"), &part_.backFaceColor.x);
                 ImGui::DragFloat(
                     IM_U8("裏面の発光強度###Back Face Emissive Strength"),
                     &part_.backFaceEmissiveStrength,
@@ -2616,11 +2616,11 @@ void MeshVFXComponent::Gui()
             ImGui::Checkbox(IM_U8("法線マップを使用###Use Normal"), &part_.useNormal);
             ImGui::Checkbox(IM_U8("フレネル効果を使用###Use Fresnel"), &part_.useFresnel);
 
-            if (ImGui::TreeNode("Masked Area Distortion"))
+            if (ImGui::TreeNode(IM_U8("マスク範囲のゆがみ###Masked Area Distortion")))
             {
                 // Add background distortion only where the mask removes pixels.
                 ImGui::Checkbox(IM_U8("マスクのゆがみを使用###Use Mask Distortion"), &part_.useMaskDistortion);
-                ImGui::TextDisabled("Distorts the background where the mask becomes transparent. Uses Distortion Noise Resource.");
+                ImGui::TextDisabled(IM_U8("マスクが透明になる箇所の背景を、ゆがみノイズで変形させます。"));
                 ImGui::DragFloat(
                     IM_U8("マスクのゆがみの強さ###Mask Distortion Strength"),
                     &part_.maskDistortionStrength,
@@ -2637,12 +2637,12 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Edge Highlight"))
+            if (ImGui::TreeNode(IM_U8("境界ハイライト###Edge Highlight")))
             {
                 // Highlight silhouette and intersection edges on the mesh surface.
                 ImGui::Checkbox(IM_U8("境界ハイライトを使用###Use Edge Highlight"), &part_.useEdgeHighlight);
-                ImGui::TextDisabled("Highlights the mesh silhouette/intersection inside the mesh surface. It does not expand vertices.");
-                ImGuiColorEditor::DrawColorEdit4("Edge Color", &part_.edgeColor.x);
+                ImGui::TextDisabled(IM_U8("頂点の位置を保ったまま、メッシュの輪郭や交差部を表面の内側で強調します。"));
+                ImGuiColorEditor::DrawColorEdit4(IM_U8("境界の色###Edge Color"), &part_.edgeColor.x);
                 ImGui::DragFloat(
                     IM_U8("シルエット境界の強さ###Silhouette Edge Strength"),
                     &part_.silhouetteEdgeStrength,
@@ -2668,7 +2668,7 @@ void MeshVFXComponent::Gui()
                     0.0001f,
                     0.1f,
                     "%.4f");
-                const char* edgePatternModes_[] = { "None", "Base Texture", "Mask Texture" };
+                const char* edgePatternModes_[] = { IM_U8("なし"), IM_U8("ベーステクスチャ"), IM_U8("マスクテクスチャ") };
                 int edgePatternMode_ = static_cast<int>(part_.edgePatternMode);
                 if (ImGui::Combo(IM_U8("境界パターンの参照元###Edge Pattern Source"), &edgePatternMode_, edgePatternModes_, IM_ARRAYSIZE(edgePatternModes_)))
                 {
@@ -2684,13 +2684,13 @@ void MeshVFXComponent::Gui()
                 ImGui::TreePop();
             }
 
-            const char* blendItems_[] = { "Alpha", "Additive" };
+            const char* blendItems_[] = { IM_U8("アルファ合成"), IM_U8("加算合成") };
             int blendMode_ = static_cast<int>(part_.blendMode);
             if (ImGui::Combo(IM_U8("ブレンド方式###Blend Mode"), &blendMode_, blendItems_, IM_ARRAYSIZE(blendItems_)))
             {
                 part_.blendMode = static_cast<MeshVFXBlendMode>(blendMode_);
             }
-            const char* cullItems_[] = { "None", "Back Faces", "Front Faces" };
+            const char* cullItems_[] = { IM_U8("両面を描画"), IM_U8("裏面を除外"), IM_U8("表面を除外") };
             int cullMode_ = static_cast<int>(part_.cullMode);
             if (ImGui::Combo(IM_U8("面の表示方式###Cull Mode"), &cullMode_, cullItems_, IM_ARRAYSIZE(cullItems_)))
             {
@@ -2702,12 +2702,12 @@ void MeshVFXComponent::Gui()
                 ImGui::EndTabBar();
             }
 
-            if (ImGui::Button("Reload Part Resource"))
+            if (ImGui::Button(IM_U8("パーツのリソースを再読み込み###Reload Part Resource")))
             {
                 LoadPartResource(static_cast<size_t>(partIndex_));
             }
             ImGui::SameLine();
-            removePart_ = ImGui::Button("Remove Part");
+            removePart_ = ImGui::Button(IM_U8("パーツを削除###Remove Part"));
             ImGui::TreePop();
         }
         ImGui::PopID();
@@ -2720,7 +2720,7 @@ void MeshVFXComponent::Gui()
         }
     }
 
-    if (ImGui::Button("Reload All Resources"))
+    if (ImGui::Button(IM_U8("全リソースを再読み込み###Reload All Resources")))
     {
         LoadPartResources();
     }

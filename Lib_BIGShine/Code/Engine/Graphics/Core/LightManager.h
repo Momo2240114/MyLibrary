@@ -150,9 +150,9 @@ public:
 
     void Gui() override
     {
-        const char* types[] = { "Directional", "Point", "Spot" };
+        const char* types[] = { IM_U8("平行光源"), IM_U8("点光源"), IM_U8("スポットライト") };
         int currentType = static_cast<int>(type);
-        if (ImGui::Combo("Light Type", &currentType, types, IM_ARRAYSIZE(types)))
+        if (ImGui::Combo(IM_U8("ライトの種類###Light Type"), &currentType, types, IM_ARRAYSIZE(types)))
         {
             type = static_cast<Type>(currentType);
         }
@@ -162,36 +162,36 @@ public:
         // オフセット位置の編集
         if (type != Type::Directional) // Directionalは位置関係なし
         {
-            ImGui::DragFloat3("Offset Position", &offsetPosition.x, 0.1f);
+            ImGui::DragFloat3(IM_U8("ライトの位置補正###Offset Position"), &offsetPosition.x, 0.1f);
         }
 
         // ローカル回転の編集
         if (type == Type::Directional || type == Type::Spot)
         {
-            ImGui::DragFloat3("Local Rotation", &localRotation.x, 0.5f);
+            ImGui::DragFloat3(IM_U8("ローカル回転###Local Rotation"), &localRotation.x, 0.5f);
         }
 
 
 
         ImGui::Separator();
 
-        ImGui::ColorEdit3("Light Color", &color.x);
-        ImGui::DragFloat("Intensity", &intensity, 0.1f, 0.0f, 100.0f);
+        ImGui::ColorEdit3(IM_U8("ライトの色###Light Color"), &color.x);
+        ImGui::DragFloat(IM_U8("明るさ###Intensity"), &intensity, 0.1f, 0.0f, 100.0f);
 
         if (type == Type::Point || type == Type::Spot)
         {
-            ImGui::DragFloat("Range", &range, 0.1f, 0.0f, 1000.0f);
+            ImGui::DragFloat(IM_U8("照射距離###Range"), &range, 0.1f, 0.0f, 1000.0f);
         }
         if (type == Type::Point)
         {
-            ImGui::Checkbox("showDebugBounds", &showDebugBounds);
+            ImGui::Checkbox(IM_U8("照射範囲をデバッグ表示###showDebugBounds"), &showDebugBounds);
         }
         if (type == Type::Spot)
         {
-            if (ImGui::TreeNode("Spotlight Settings"))
+            if (ImGui::TreeNode(IM_U8("スポットライト設定###Spotlight Settings")))
             {
-                ImGui::DragFloat("Inner Angle", &innerAngle, 0.5f, 0.0f, outerAngle);
-                ImGui::DragFloat("Outer Angle", &outerAngle, 0.5f, innerAngle, 180.0f);
+                ImGui::DragFloat(IM_U8("内側の角度###Inner Angle"), &innerAngle, 0.5f, 0.0f, outerAngle);
+                ImGui::DragFloat(IM_U8("外側の角度###Outer Angle"), &outerAngle, 0.5f, innerAngle, 180.0f);
                 ImGui::TreePop();
             }
         }

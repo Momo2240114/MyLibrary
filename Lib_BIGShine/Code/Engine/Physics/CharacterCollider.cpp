@@ -23,7 +23,7 @@ void CharacterCollider::Gui()
     // CharacterController特有の接地/段差/滑り設定を調整する。
     CapsuleCollider::Gui();
 
-    ImGui::SeparatorText("Character Grounding");
+    ImGui::SeparatorText(IM_U8("接地設定###Character Grounding"));
     bool recreateController_ = false;
     recreateController_ |= ImGui::DragFloat(IM_U8("乗り越えられる段差の高さ###Step Offset"), &stepOffset, 0.01f, 0.0f, 5.0f);
     recreateController_ |= ImGui::DragFloat(IM_U8("接触判定の余裕###Contact Offset"), &contactOffset, 0.001f, 0.001f, 1.0f);

@@ -86,7 +86,8 @@ void WidgetBoardComponent::Gui()
     }
 
     int currentScaleMode_ = static_cast<int>(scaleMode);
-    if (ImGui::Combo(IM_U8("拡大・縮小方式###Scale Mode"), &currentScaleMode_, UI_SCALE_MODE_NAMES, UI_SCALE_MODE_COUNT))
+    const char* UI_SCALE_MODE_LABELS[] = { IM_U8("ピクセルサイズ固定"), IM_U8("画面サイズに合わせる"), IM_U8("広い方に合わせる"), IM_U8("狭い方に合わせる") };
+    if (ImGui::Combo(IM_U8("拡大・縮小方式###Scale Mode"), &currentScaleMode_, UI_SCALE_MODE_LABELS, IM_ARRAYSIZE(UI_SCALE_MODE_LABELS)))
     {
         scaleMode = static_cast<UI_SCALE_MODE>(currentScaleMode_);
         MarkLayoutDirty();
@@ -103,7 +104,7 @@ void WidgetBoardComponent::Gui()
     ImGui::Checkbox(IM_U8("表示###Visible"), &visible);
     ImGui::Checkbox(IM_U8("入力を受け付ける###Input Enabled"), &inputEnabled);
 
-    if (ImGui::Button("Rebuild Widget Hierarchy"))
+    if (ImGui::Button(IM_U8("ウィジェットの階層を再構築###Rebuild Widget Hierarchy")))
     {
         RebuildWidgetHierarchy();
     }

@@ -143,10 +143,10 @@ void DragonBodyPartHurtBoxComponent::Gui()
 
     const std::shared_ptr<GameObject> owner_ = cachedCombatOwner.lock();
     ImGui::Text(
-        "Resolved Owner: %s",
+        IM_U8("解決した所有者 %s"),
         owner_ ? owner_->GetName().c_str() : "None");
     ImGui::Text(
-        "Manager: %s",
+        IM_U8("管理コンポーネント %s"),
         cachedBodyPartManager.expired() ? "None" : "Ready");
 }
 

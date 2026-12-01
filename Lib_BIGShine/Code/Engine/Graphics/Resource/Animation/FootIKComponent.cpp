@@ -998,12 +998,12 @@ void FootIKComponent::DrawDebugShapes(
 void FootIKComponent::Gui()
 {
     ImGui::Checkbox(IM_U8("有効###Enabled"), &enabled);
-    ImGui::SeparatorText("Pelvis Height Adjustment");
+    ImGui::SeparatorText(IM_U8("腰の高さ補正###Pelvis Height Adjustment"));
     ImGui::Checkbox(IM_U8("腰の高さを補正###Adjust Pelvis Height"), &adjustPelvisHeight);
     ImGui::DragFloat(IM_U8("腰を下げる量の上限###Max Pelvis Drop"), &maxPelvisDrop, 0.01f, 0.0f, 2.0f);
     ImGui::DragFloat(IM_U8("腰の位置補正速度###Pelvis Position Speed"), &pelvisPositionSpeed, 0.1f, 0.0f, 100.0f);
     ImGui::DragFloat(IM_U8("足が届く距離の許容値###Foot Reach Tolerance"), &footReachTolerance, 0.001f, 0.0f, 0.25f);
-    ImGui::Text("Current Pelvis Drop: %.3f", currentPelvisDrop);
+    ImGui::Text(IM_U8("現在の腰の下降量 %.3f"), currentPelvisDrop);
     ImGui::Checkbox(IM_U8("デバッグ形状を表示###Show Debug Shapes"), &showDebugShapes);
     if (showDebugShapes)
     {
@@ -1014,7 +1014,7 @@ void FootIKComponent::Gui()
     }
     if (!ResolveDependencies())
     {
-        ImGui::TextDisabled("Requires GltfModel and IKMapComponent on the same GameObject.");
+        ImGui::TextDisabled(IM_U8("同じオブジェクトにGltfModelとIKMapComponentが必要です。"));
         return;
     }
     const std::shared_ptr<IKMapComponent> ikMap_ = ikMap.lock();
@@ -1026,10 +1026,10 @@ void FootIKComponent::Gui()
     if (adjustedPelvisNodeIndex >= 0
         && adjustedPelvisNodeIndex < static_cast<int>(model_->GetNodes().size()))
     {
-        ImGui::Text("Auto Pelvis Node: %s",
+        ImGui::Text(IM_U8("自動で選んだ腰のノード %s"),
             model_->GetNodes()[adjustedPelvisNodeIndex].name.c_str());
     }
-    ImGui::SeparatorText("IKMap Chains");
+    ImGui::SeparatorText(IM_U8("IKマップのチェーン###IKMap Chains"));
     for (const IKMapComponent::IKChain& chain_ : ikMap_->GetChains())
     {
         if (chain_.type != IKMapComponent::IK_TYPE::FOOT)

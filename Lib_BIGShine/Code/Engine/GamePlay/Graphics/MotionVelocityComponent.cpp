@@ -45,7 +45,7 @@ void MotionVelocityComponent::Gui()
         velocityScale = ClampScale(velocityScale);
     }
 
-    if (ImGui::TreeNode("Target Types"))
+    if (ImGui::TreeNode(IM_U8("対象の種類###Target Types")))
     {
         ImGui::Checkbox(IM_U8("モデル###Model"), &affectModel);
         ImGui::SameLine();
@@ -70,14 +70,14 @@ void MotionVelocityComponent::Gui()
         ImGui::TreePop();
     }
 
-    if (ImGui::Button("Reset Motion History"))
+    if (ImGui::Button(IM_U8("移動履歴をリセット###Reset Motion History")))
     {
         // WarpやTeleport後に残像が伸びすぎる場合、履歴を手動で現在位置へリセットする。
         ResetHistory();
         CaptureCurrentWorld();
     }
 
-    ImGui::Text("History: %s", hasHistory ? "Ready" : "Reset");
+    ImGui::Text(IM_U8("履歴 %s"), hasHistory ? "Ready" : "Reset");
 }
 
 void MotionVelocityComponent::Serialize(nlohmann::json& json_) const

@@ -1118,23 +1118,23 @@ void AttackEmitterComponent::Gui()
     }
     if (!assetPath.empty())
     {
-        if (ImGui::Button("Reload AttackEmitter Asset"))
+        if (ImGui::Button(IM_U8("攻撃エミッターを再読み込み###Reload AttackEmitter Asset")))
         {
             LoadAsset(assetPath, true);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Save AttackEmitter Asset"))
+        if (ImGui::Button(IM_U8("攻撃エミッターを保存###Save AttackEmitter Asset")))
         {
             SaveAsset(assetPath);
         }
     }
 
-    if (ImGui::Button("Register Actions"))
+    if (ImGui::Button(IM_U8("アクションを登録###Register Actions")))
     {
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Template"))
+    if (ImGui::Button(IM_U8("テンプレートを追加###Add Template")))
     {
         AttackEmitterTemplate template_{};
         template_.name = "AttackEmitter" + std::to_string(templates.size());
@@ -1145,20 +1145,20 @@ void AttackEmitterComponent::Gui()
     }
 
     int removeTemplateIndex_ = -1;
-    static const char* shapeNames_[] = { "Area", "Projectile", "Beam", "Fan" };
-    static const char* entryTypeNames_[] = { "Particle", "Mesh VFX / Sequence", "Impact Effect" };
+    static const char* shapeNames_[] = { IM_U8("範囲"), IM_U8("飛び道具"), IM_U8("ビーム"), IM_U8("扇形") };
+    static const char* entryTypeNames_[] = { IM_U8("パーティクル"), IM_U8("メッシュVFX・シーケンス"), IM_U8("命中エフェクト") };
     for (int templateIndex_ = 0; templateIndex_ < static_cast<int>(templates.size()); ++templateIndex_)
     {
         AttackEmitterTemplate& template_ = templates[templateIndex_];
         ImGui::PushID(templateIndex_);
-        if (ImGui::TreeNode("Template", "%d: %s [%s]", templateIndex_, template_.name.c_str(), GetShapeTypeName(template_.shapeType)))
+        if (ImGui::TreeNode(IM_U8("テンプレート###Template"), "%d: %s [%s]", templateIndex_, template_.name.c_str(), GetShapeTypeName(template_.shapeType)))
         {
-            if (ImGui::Button("Emit"))
+            if (ImGui::Button(IM_U8("放出###Emit")))
             {
                 Emit(static_cast<size_t>(templateIndex_));
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 removeTemplateIndex_ = templateIndex_;
             }
@@ -1200,14 +1200,14 @@ void AttackEmitterComponent::Gui()
                 ImGui::SliderInt(IM_U8("扇形の描画用分割数###Fan Visual Samples"), &template_.fanVisualSampleCount, 1, 31);
             }
 
-            if (ImGui::TreeNode("Entries"))
+            if (ImGui::TreeNode(IM_U8("項目一覧###Entries")))
             {
                 int removeEntryIndex_ = -1;
                 for (int entryIndex_ = 0; entryIndex_ < static_cast<int>(template_.entries.size()); ++entryIndex_)
                 {
                     AttackEmitterEntryTemplate& entry_ = template_.entries[entryIndex_];
                     ImGui::PushID(entryIndex_);
-                    if (ImGui::TreeNode("Entry", "%d: %s", entryIndex_, GetEntryTypeName(entry_.type)))
+                    if (ImGui::TreeNode(IM_U8("項目###Entry"), "%d: %s", entryIndex_, GetEntryTypeName(entry_.type)))
                     {
                         ImGui::Checkbox(IM_U8("有効###Enabled"), &entry_.enabled);
                         int entryType_ = static_cast<int>(entry_.type);
@@ -1237,7 +1237,7 @@ void AttackEmitterComponent::Gui()
                             ImGui::Checkbox(IM_U8("加算合成を強制###Force Additive Blend"), &entry_.forceAdditiveBlend);
                             ImGui::DragFloat(IM_U8("発光倍率###Glow Multiplier"), &entry_.glowMultiplier, 0.05f, 0.0f, 20.0f);
                         }
-                        if (ImGui::Button("Remove Entry"))
+                        if (ImGui::Button(IM_U8("項目を削除###Remove Entry")))
                         {
                             removeEntryIndex_ = entryIndex_;
                         }
@@ -1249,19 +1249,19 @@ void AttackEmitterComponent::Gui()
                 {
                     template_.entries.erase(template_.entries.begin() + removeEntryIndex_);
                 }
-                if (ImGui::Button("Add Particle"))
+                if (ImGui::Button(IM_U8("パーティクルを追加###Add Particle")))
                 {
                     template_.entries.push_back({});
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Add Mesh VFX"))
+                if (ImGui::Button(IM_U8("メッシュVFXを追加###Add Mesh VFX")))
                 {
                     AttackEmitterEntryTemplate entry_{};
                     entry_.type = ATTACK_EMITTER_ENTRY_TYPE::MESH_VFX;
                     template_.entries.push_back(entry_);
                 }
                 ImGui::SameLine();
-                if (ImGui::Button("Add Impact Effect"))
+                if (ImGui::Button(IM_U8("命中エフェクトを追加###Add Impact Effect")))
                 {
                     AttackEmitterEntryTemplate entry_{};
                     entry_.type = ATTACK_EMITTER_ENTRY_TYPE::IMPACT_EFFECT;
@@ -1270,7 +1270,7 @@ void AttackEmitterComponent::Gui()
                 ImGui::TreePop();
             }
 
-            if (ImGui::TreeNode("Hit"))
+            if (ImGui::TreeNode(IM_U8("命中設定###Hit")))
             {
                 ImGui::Checkbox(IM_U8("攻撃判定を生成###Spawn Hit"), &template_.spawnHit);
                 ImGui::Checkbox(IM_U8("有効###Enabled"), &template_.hit.enabled);

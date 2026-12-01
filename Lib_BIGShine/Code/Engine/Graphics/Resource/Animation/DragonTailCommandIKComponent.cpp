@@ -839,7 +839,7 @@ bool DragonTailCommandIKComponent::GetTailTipWorldForward(DirectX::XMFLOAT3& for
 
 void DragonTailCommandIKComponent::Gui()
 {
-    ImGui::TextDisabled("AI command driven tail IK.");
+    ImGui::TextDisabled(IM_U8("AIの指示で尻尾のIKを制御します。"));
 
     char chainNameBuffer_[64];
     strncpy_s(chainNameBuffer_, chainName.c_str(), sizeof(chainNameBuffer_));
@@ -850,7 +850,7 @@ void DragonTailCommandIKComponent::Gui()
 
     ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &localForwardAxis.x, 0.01f, -1.0f, 1.0f);
 
-    ImGui::SeparatorText("Action");
+    ImGui::SeparatorText(IM_U8("アクション###Action"));
     char actionCategoryBuffer_[64];
     strncpy_s(actionCategoryBuffer_, actionCategory.c_str(), sizeof(actionCategoryBuffer_));
     if (ImGui::InputText(IM_U8("アクションのカテゴリ###Action Category"), actionCategoryBuffer_, sizeof(actionCategoryBuffer_)))
@@ -869,43 +869,43 @@ void DragonTailCommandIKComponent::Gui()
     ImGui::DragFloat(IM_U8("追従速度###Follow Speed"), &followSpeed, 0.1f, 0.1f, 30.0f);
     ImGui::DragFloat(IM_U8("回転時の先端の遅れ割合###Spin Tip Lag Rate"), &spinTipLagRate, 0.01f, 0.0f, 0.8f);
     ImGui::DragFloat(IM_U8("先端に遅れを適用し始める位置###Spin Tip Lag Start"), &spinTipLagStartRate, 0.01f, 0.0f, 0.95f);
-    ImGui::Text("Target Yaw: %.2f", targetYawDegrees);
-    ImGui::Text("Target Pitch: %.2f", targetPitchDegrees);
-    ImGui::Text("Target Roll: %.2f", targetRollDegrees);
-    ImGui::Text("Current Yaw: %.2f", currentYawDegrees);
-    ImGui::Text("Current Pitch: %.2f", currentPitchDegrees);
-    ImGui::Text("Current Roll: %.2f", currentRollDegrees);
+    ImGui::Text(IM_U8("目標の左右角 %.2f"), targetYawDegrees);
+    ImGui::Text(IM_U8("目標の上下角 %.2f"), targetPitchDegrees);
+    ImGui::Text(IM_U8("目標のロール角 %.2f"), targetRollDegrees);
+    ImGui::Text(IM_U8("現在の左右角 %.2f"), currentYawDegrees);
+    ImGui::Text(IM_U8("現在の上下角 %.2f"), currentPitchDegrees);
+    ImGui::Text(IM_U8("現在のロール角 %.2f"), currentRollDegrees);
     if (ikMap)
     {
         const auto* chain_ = ikMap->FindChain(chainName);
-        ImGui::Text("Chain Bones: %d", chain_ ? static_cast<int>(chain_->nodeIndices.size()) : 0);
+        ImGui::Text(IM_U8("チェーンのボーン数 %d"), chain_ ? static_cast<int>(chain_->nodeIndices.size()) : 0);
     }
 
-    if (ImGui::Button("Register Actions"))
+    if (ImGui::Button(IM_U8("アクションを登録###Register Actions")))
     {
         RegisterActions();
     }
 
-    if (ImGui::Button("Sweep Left"))
+    if (ImGui::Button(IM_U8("左になぎ払う###Sweep Left")))
     {
         StartSweepLeft(actionDuration);
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Sweep Right"))
+    if (ImGui::Button(IM_U8("右になぎ払う###Sweep Right")))
     {
         StartSweepRight(actionDuration);
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Spin Sweep"))
+    if (ImGui::Button(IM_U8("回転なぎ払い###Spin Sweep")))
     {
         StartSpinSweep(spinActionDuration);
     }
 
-    ImGui::Text("Attack Active: %s", attackActive ? "true" : "false");
+    ImGui::Text(IM_U8("攻撃中 %s"), attackActive ? "true" : "false");
 }
 
 void DragonTailCommandIKComponent::Serialize(nlohmann::json& json_) const

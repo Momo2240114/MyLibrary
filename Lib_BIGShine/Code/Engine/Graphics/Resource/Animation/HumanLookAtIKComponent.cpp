@@ -796,10 +796,10 @@ void HumanLookAtIKComponent::Gui()
     ImGui::Checkbox(IM_U8("注視IKを有効化###Look Enabled"), &lookEnabled);
     const char* targetModeNames_[] =
     {
-        "Target Object",
-        "LockOn Target",
-        "Camera Forward",
-        "LockOn Or Camera Forward"
+        IM_U8("指定オブジェクト"),
+        IM_U8("ロックオン対象"),
+        IM_U8("カメラ前方"),
+        IM_U8("ロックオン対象を優先")
     };
     int selectedTargetMode_ = static_cast<int>(lookTargetMode);
     if (ImGui::Combo(IM_U8("注視対象の選び方###Look Target Mode"), &selectedTargetMode_, targetModeNames_, IM_ARRAYSIZE(targetModeNames_)))
@@ -829,9 +829,9 @@ void HumanLookAtIKComponent::Gui()
     const std::shared_ptr<AnimationControllerComponent> animationController_ = animationController.lock();
 
     // AnimationStateごとのLookModeを編集する。
-    if (animationController_ && ImGui::CollapsingHeader("Animation Look Modes", ImGuiTreeNodeFlags_DefaultOpen))
+    if (animationController_ && ImGui::CollapsingHeader(IM_U8("アニメーションごとの注視方式###Animation Look Modes"), ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::TextDisabled("New and unconfigured states default to Head Only.");
+        ImGui::TextDisabled(IM_U8("新規・未設定のステートでは頭部のみを補正します。"));
 
         std::vector<std::string> stateNames_;
         stateNames_.reserve(animationController_->GetStates().size());
@@ -856,7 +856,7 @@ void HumanLookAtIKComponent::Gui()
             ImGui::SameLine(220.0f);
             ImGui::SetNextItemWidth(130.0f);
 
-            const char* modeNames_[] = { "Head Only", "Full Body" };
+            const char* modeNames_[] = { IM_U8("頭部のみ"), IM_U8("全身") };
             if (ImGui::Combo("##LookMode", &selectedMode_, modeNames_, IM_ARRAYSIZE(modeNames_)))
             {
                 mode_ = static_cast<LOOK_MODE>(selectedMode_);
@@ -872,7 +872,7 @@ void HumanLookAtIKComponent::Gui()
         ImGui::ColorEdit4(IM_U8("注視先の表示色###Look Target Color"), &debugTargetColor.x);
     }
 
-    ImGui::TextDisabled("Look chain bones and limits are configured in IKMapComponent.");
+    ImGui::TextDisabled(IM_U8("注視チェーンのボーンと角度制限はIKMapComponentで設定します。"));
 }
 
 // LookAt IKの設定をJsonへ保存する。

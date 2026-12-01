@@ -54,6 +54,7 @@
 #include "Engine/UI/ScenePresentationComponent.h"
 #include "Engine/UI/UISpriteSheetComponent.h"
 #include "Engine/UI/UITextComponent.h"
+#include "Engine/UI/UIParticleComponent.h"
 #include "Engine/UI/UIMotionComponent.h"
 #include "Engine/UI/UIVisualEffectComponent.h"
 #include "Engine/UI/UIEffectsGalleryComponent.h"
@@ -184,6 +185,7 @@ void RegisterAllComponents()
     registry.Register<ScenePresentationComponent>("ScenePresentationComponent");
     registry.Register<UISpriteSheetComponent>("UISpriteSheetComponent");
     registry.Register<UITextComponent>("UITextComponent");
+    registry.Register<UIParticleComponent>("UIParticleComponent");
     registry.Register<UIMotionComponent>("UIMotionComponent");
     registry.Register<UIVisualEffectComponent>("UIVisualEffectComponent");
     registry.Register<UIEffectsGalleryComponent>("UIEffectsGalleryComponent");

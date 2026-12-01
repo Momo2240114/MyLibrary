@@ -586,7 +586,7 @@ void ShieldBlockIKComponent::Gui()
         ImGui::ColorEdit4(IM_U8("デバッグ表示のボーン色###Debug Chain Color"), &debugChainColor.x);
         ImGui::ColorEdit4(IM_U8("デバッグ表示の対象色###Debug Target Color"), &debugTargetColor.x);
     }
-    ImGui::TextDisabled("Shield block chains and limits are configured in IKMapComponent.");
+    ImGui::TextDisabled(IM_U8("盾ガードのチェーンと補正上限はIKMapComponentで設定します。"));
 }
 
 void ShieldBlockIKComponent::Serialize(nlohmann::json& json_) const

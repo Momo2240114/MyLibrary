@@ -188,23 +188,23 @@ void GuardCollider::Gui()
     ImGui::TextColored(
         enabled ? ImVec4(0.2f, 1.0f, 0.3f, 1.0f) : ImVec4(1.0f, 0.3f, 0.2f, 1.0f),
         enabled ? "GuardCollider: ACTIVE" : "GuardCollider: INACTIVE");
-    ImGui::Text("Just Guard: %s", justGuardEnabled ? "ON" : "OFF");
+    ImGui::Text(IM_U8("ジャストガード %s"), justGuardEnabled ? "ON" : "OFF");
 
-    if (ImGui::Button("Activate GuardCollider"))
+    if (ImGui::Button(IM_U8("ガード判定を有効化###Activate GuardCollider")))
     {
         Activate();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Deactivate GuardCollider"))
+    if (ImGui::Button(IM_U8("ガード判定を無効化###Deactivate GuardCollider")))
     {
         Deactivate();
     }
-    if (ImGui::Button("Enable JustGuard"))
+    if (ImGui::Button(IM_U8("ジャストガードを有効化###Enable JustGuard")))
     {
         SetJustGuardEnabled(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Disable JustGuard"))
+    if (ImGui::Button(IM_U8("ジャストガードを無効化###Disable JustGuard")))
     {
         SetJustGuardEnabled(false);
     }
@@ -217,7 +217,7 @@ void GuardCollider::Gui()
     ImGui::Checkbox(IM_U8("ガード崩れに反応する###React To Guard Break"), &reactToGuardBreak);
     ImGui::DragFloat(IM_U8("ガード崩れ時のダメージ倍率###Guard Break Damage Rate"), &guardBreakDamageRate, 0.05f, 0.0f, 10.0f);
 
-    ImGui::SeparatorText("Actions");
+    ImGui::SeparatorText(IM_U8("アクション###Actions"));
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
     if (ImGui::InputText(IM_U8("アクション名の接頭辞###Action Prefix"), actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
@@ -225,12 +225,12 @@ void GuardCollider::Gui()
         actionPrefix = actionPrefixBuffer_;
     }
 
-    ImGui::Text("Activate          : %s", GetActivateActionName().c_str());
-    ImGui::Text("Deactivate        : %s", GetDeactivateActionName().c_str());
-    ImGui::Text("Enable JustGuard  : %s", GetEnableJustGuardActionName().c_str());
-    ImGui::Text("Disable JustGuard : %s", GetDisableJustGuardActionName().c_str());
+    ImGui::Text(IM_U8("有効化 %s"), GetActivateActionName().c_str());
+    ImGui::Text(IM_U8("無効化 %s"), GetDeactivateActionName().c_str());
+    ImGui::Text(IM_U8("ジャストガードを有効化 %s"), GetEnableJustGuardActionName().c_str());
+    ImGui::Text(IM_U8("ジャストガードを無効化 %s"), GetDisableJustGuardActionName().c_str());
 
-    if (ImGui::Button("Register Guard Actions"))
+    if (ImGui::Button(IM_U8("ガードアクションを登録###Register Guard Actions")))
     {
         RegisterActions();
     }

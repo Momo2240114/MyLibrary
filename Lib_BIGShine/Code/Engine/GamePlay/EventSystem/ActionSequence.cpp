@@ -434,8 +434,8 @@ void ActionSequence::RegisterSequence(const std::string& sequenceName_)
 void ActionSequence::Gui()
 {
     ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global"), &registerGlobal);
-    ImGui::TextDisabled("Sequences are always registered to the owner locally.");
-    ImGui::TextDisabled("Edit sequences from Window > Action Sequence Editor.");
+    ImGui::TextDisabled(IM_U8("シーケンスは常に所有者のローカルに登録されます。"));
+    ImGui::TextDisabled(IM_U8("シーケンスはWindowのAction Sequence Editorで編集します。"));
 }
 
 bool ActionSequence::LoadMissingSequences(const std::string& path_)
@@ -527,7 +527,7 @@ void ActionSequence::DrawEditorGui()
     auto owner = gameObject.lock();
 
     ImGui::Checkbox(IM_U8("グローバルアクションに登録###Register Global"), &registerGlobal);
-    ImGui::TextDisabled("OFF: Local only / ON: Local and global");
+    ImGui::TextDisabled(IM_U8("オフはローカルのみ、オンはローカルとグローバルの両方に登録します。"));
     ImGui::Separator();
 
     struct CategoryEntry
@@ -560,7 +560,7 @@ void ActionSequence::DrawEditorGui()
             if (sequence_.cinematicEditing && owner && owner->manager)
             {
                 ImGui::SameLine();
-                const bool open_ = ImGui::Button("Open Cinematic Editor");
+                const bool open_ = ImGui::Button(IM_U8("シネマティックエディターを開く###Open Cinematic Editor"));
                 if (changed_ || open_)
                 {
                     owner->GetManager().RequestCinematicEditor(owner->GetName(), sequenceIndex_);
@@ -574,7 +574,7 @@ void ActionSequence::DrawEditorGui()
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Delete List")) {
+            if (ImGui::Button(IM_U8("リストを削除###Delete List"))) {
                 sequences.erase(sequences.begin() + sequenceIndex_);
                 ImGui::PopID();
                 --sequenceIndex_;
@@ -598,7 +598,7 @@ void ActionSequence::DrawEditorGui()
             }
 
             ImGui::SameLine();
-            if (ImGui::Button("Sort by Start Time")) {
+            if (ImGui::Button(IM_U8("開始時刻順に並べる###Sort by Start Time"))) {
                 // 実行順を見た目と合わせたいときの手動整列。選択Indexはずれるため解除する。
                 std::stable_sort(
                     sequence_.actions.begin(),
@@ -635,10 +635,10 @@ void ActionSequence::DrawEditorGui()
                 owner->GetManager().GetEditorPlayMode() != EditorPlayMode::PLAY;
             if (scenePlaybackBlocked_)
             {
-                ImGui::TextDisabled("Enter Play Mode to test this scene sequence.");
+                ImGui::TextDisabled(IM_U8("このシーケンスを試すにはプレイモードに切り替えてください。"));
             }
             ImGui::BeginDisabled(scenePlaybackBlocked_);
-            if (ImGui::Button("Register & Play", ImVec2(-1, 25))) {
+            if (ImGui::Button(IM_U8("登録して再生###Register & Play"), ImVec2(-1, 25))) {
                 // 編集中のSequenceをRegistryへ反映して、その場で再生確認する。
                 RegisterSequence("");
                 StartSequence(sequenceIndex_);
@@ -647,7 +647,7 @@ void ActionSequence::DrawEditorGui()
 
             if (sequence_.selectedAction >= 0 && sequence_.selectedAction < static_cast<int>(sequence_.actions.size())) {
                 auto& action_ = sequence_.actions[sequence_.selectedAction];
-                ImGui::SeparatorText("Selected Action");
+                ImGui::SeparatorText(IM_U8("選択したアクション###Selected Action"));
 
                 ImGui::SetNextItemWidth(180.0f);
                 const std::string categoryLabel_ = action_.category.empty() ? "Category" : action_.category;
@@ -685,7 +685,7 @@ void ActionSequence::DrawEditorGui()
                     }
                 }
                 else {
-                    ImGui::TextDisabled("Select a category first.");
+                    ImGui::TextDisabled(IM_U8("先にカテゴリを選択してください。"));
                 }
 
                 ImGui::SetNextItemWidth(180.0f);
@@ -706,7 +706,7 @@ void ActionSequence::DrawEditorGui()
 
                 // Blackboard WritesはAction呼び出し直前だけ書く一時パラメータ。
                 // 同じActionをSequenceごとに違う値で使い回せるようにする。
-                ImGui::SeparatorText("Blackboard Writes");
+                ImGui::SeparatorText(IM_U8("ブラックボードへの書き込み###Blackboard Writes"));
                 int removeWriteIndex_ = -1;
                 for (int writeIndex_ = 0;
                     writeIndex_ < static_cast<int>(action_.blackboardWrites.size());
@@ -730,7 +730,7 @@ void ActionSequence::DrawEditorGui()
                     }
 
                     int typeIndex_ = static_cast<int>(write_.type);
-                    const char* typeNames_[] = { "Float", "Int", "Bool" };
+                    const char* typeNames_[] = { IM_U8("小数"), IM_U8("整数"), IM_U8("真偽値") };
                     if (ImGui::Combo(IM_U8("種類###Type"), &typeIndex_, typeNames_, 3))
                     {
                         // 保存時はEnum値として保持し、Guiでは分かりやすい型名に変換する。
@@ -750,7 +750,7 @@ void ActionSequence::DrawEditorGui()
                         break;
                     }
 
-                    if (ImGui::Button("Remove Write"))
+                    if (ImGui::Button(IM_U8("書き込みを削除###Remove Write")))
                     {
                         removeWriteIndex_ = writeIndex_;
                     }
@@ -763,7 +763,7 @@ void ActionSequence::DrawEditorGui()
                     action_.blackboardWrites.erase(
                         action_.blackboardWrites.begin() + removeWriteIndex_);
                 }
-                if (ImGui::Button("Add Blackboard Write"))
+                if (ImGui::Button(IM_U8("ブラックボードへの書き込みを追加###Add Blackboard Write")))
                 {
                     action_.blackboardWrites.push_back(BlackboardValueWrite{});
                 }
@@ -773,7 +773,7 @@ void ActionSequence::DrawEditorGui()
         ImGui::PopID();
     }
 
-    if (ImGui::Button("Add New Sequence", ImVec2(-1, 35))) {
+    if (ImGui::Button(IM_U8("シーケンスを追加###Add New Sequence"), ImVec2(-1, 35))) {
         sequences.push_back(SequenceData());
     }
 }

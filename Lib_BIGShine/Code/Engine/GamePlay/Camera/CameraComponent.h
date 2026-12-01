@@ -98,25 +98,25 @@ public:
     void Gui()
     {
         // === Projection Settings ===
-        ImGui::Text("Projection Settings");
+        ImGui::Text(IM_U8("投影設定"));
         bool projChanged = false;
-        projChanged |= ImGui::DragFloat("FOV (deg)", &fovY,0.01f, 10.0f, 120.0f, "%.1f");
-        projChanged |= ImGui::DragFloat("Aspect", &aspect, 0.001f, 0.1f, 3.0f, "%.2f");
-        projChanged |= ImGui::DragFloatRange2("Near/Far", &nearZ, &farZ, 0.001f, 0.001f, 5000.0f, "Near: %.2f", "Far: %.2f");
+        projChanged |= ImGui::DragFloat(IM_U8("画角（度）###FOV (deg)"), &fovY,0.01f, 10.0f, 120.0f, "%.1f");
+        projChanged |= ImGui::DragFloat(IM_U8("縦横比###Aspect"), &aspect, 0.001f, 0.1f, 3.0f, "%.2f");
+        projChanged |= ImGui::DragFloatRange2(IM_U8("近・遠クリップ距離###Near/Far"), &nearZ, &farZ, 0.001f, 0.001f, 5000.0f, "Near: %.2f", "Far: %.2f");
 
-        ImGui::DragInt("Priority", &priority);
-        ImGui::Checkbox("Use Event Priority", &useEventPriority);
+        ImGui::DragInt(IM_U8("優先度###Priority"), &priority);
+        ImGui::Checkbox(IM_U8("イベントの優先度を使用###Use Event Priority"), &useEventPriority);
         if (useEventPriority)
         {
-            ImGui::DragInt("Event Priority", &eventPriority);
+            ImGui::DragInt(IM_U8("イベントの優先度###Event Priority"), &eventPriority);
         }
-        ImGui::Text("Effective Priority: %d", GetPriority());
+        ImGui::Text(IM_U8("適用中の優先度 %d"), GetPriority());
 
         ImGui::Separator();
 
         // === Debug info ===
-        ImGui::Text("Front: (%.2f, %.2f, %.2f)", front.x, front.y, front.z);
-        ImGui::Text("Right: (%.2f, %.2f, %.2f)", right.x, right.y, right.z);
+        ImGui::Text(IM_U8("前方向（%.2f, %.2f, %.2f）"), front.x, front.y, front.z);
+        ImGui::Text(IM_U8("右方向（%.2f, %.2f, %.2f）"), right.x, right.y, right.z);
 
         if (projChanged)
         {

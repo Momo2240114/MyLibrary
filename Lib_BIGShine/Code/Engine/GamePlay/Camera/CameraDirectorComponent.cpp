@@ -31,9 +31,9 @@ void CameraDirector::Update(float et)
 
 void CameraDirector::Gui()
 {
-    ImGui::Text("Camera Director: %s", GetGameObject()->GetName().c_str());
+    ImGui::Text(IM_U8("カメラ演出 %s"), GetGameObject()->GetName().c_str());
 
-    if (ImGui::Button("Capture Combined (Current View)")) {
+    if (ImGui::Button(IM_U8("現在の視点をまとめて取り込む###Capture Combined (Current View)"))) {
         CaptureCombinedWaypoint();
     }
 
@@ -41,7 +41,7 @@ void CameraDirector::Gui()
         ImGui::PushID(i);
         auto& cp = combinedWaypoints[i];
 
-        if (ImGui::TreeNode(("Combined WP " + std::to_string(i)).c_str())) {
+        if (ImGui::TreeNode(("Combined WP " + std::to_string(i)).c_str(), IM_U8("カメラ経由点 %d"), i)) {
             // インデックスの変更も可能にする（子の最大数を超えないようにSliderで制限）
             ImGui::SliderInt(IM_U8("位置・回転の設定番号###T-Idx"), &cp.transformIdx, 0, transformDirector->GetCount() - 1);
             ImGui::SliderInt(IM_U8("画角の設定番号###F-Idx"), &cp.fovIdx, 0, fovDirector->GetCount() - 1);
@@ -51,11 +51,11 @@ void CameraDirector::Gui()
                 ImGui::DragFloat(IM_U8("維持時間###Wait Time"), &cp.m_waitTime, 0.1f, 0.0f, 10.0f);
             }
 
-            if (ImGui::Button("Play Pair")) {
+            if (ImGui::Button(IM_U8("組み合わせを再生###Play Pair"))) {
                 PlayCombined(i);
             }
 
-            if (ImGui::Button("Remove")) {
+            if (ImGui::Button(IM_U8("削除###Remove"))) {
                 combinedWaypoints.erase(combinedWaypoints.begin() + i);
                 i--;
             }

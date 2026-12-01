@@ -246,24 +246,24 @@ void UIAnimationPlayerComponent::Gui()
     ImGui::DragFloat(IM_U8("再生速度###Playback Speed"), &playbackSpeed, 0.01f, 0.0f, 8.0f);
     ImGui::Checkbox(IM_U8("アクションを登録###Register Actions"), &registerGlobalActions);
 
-    if (ImGui::Button("Load"))
+    if (ImGui::Button(IM_U8("読み込み###Load")))
     {
         LoadAnimation(animationAssetPath);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Play"))
+    if (ImGui::Button(IM_U8("再生###Play")))
     {
         Play(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         Stop(stopMode);
     }
 
-    ImGui::Text("Animation: %s", animationName.c_str());
-    ImGui::Text("Time: %.3f / %.3f", currentTime, duration);
-    ImGui::Text("Tracks: %zu", tracks.size());
+    ImGui::Text(IM_U8("アニメーション %s"), animationName.c_str());
+    ImGui::Text(IM_U8("時間 %.3f / %.3f"), currentTime, duration);
+    ImGui::Text(IM_U8("トラック数 %zu"), tracks.size());
 }
 
 void UIAnimationPlayerComponent::Serialize(nlohmann::json& json_) const

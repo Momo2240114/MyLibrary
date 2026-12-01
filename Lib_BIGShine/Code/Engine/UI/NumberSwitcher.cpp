@@ -53,7 +53,7 @@ void NumberSwitcher::Gui()
     }
 
     ImGui::Separator();
-    ImGui::Text("Settings");
+    ImGui::Text(IM_U8("設定"));
 
     if (ImGui::InputInt(IM_U8("最大列数###Max Columns"), &maxColumns)) {
         if (maxColumns < 1)

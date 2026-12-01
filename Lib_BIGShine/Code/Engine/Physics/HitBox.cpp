@@ -38,6 +38,7 @@ void HitBox::SetAttackInstanceId(uint32_t attackInstanceId_)
 {
     // 攻撃Actionが切り替わったら、過去にHitした対象履歴は別攻撃として扱うため消す。
     attackInstanceId = attackInstanceId_;
+    templateWeaponMultiHit = false;
     ClearHitTargets();
 }
 
@@ -109,8 +110,8 @@ void HitBox::ClearHitTargets()
 {
     // 同一activation中に既にHitした対象を忘れる。
     // 新しい攻撃IDやDebug操作で、対象へ再Hitさせたい時に呼ぶ。
-    alreadyHitTargets.clear();
-    hitTargetCounts.clear();
+    hitTargets.clear();
+    activationTime = 0.0f;
 }
 
 void HitBox::SetAttackSector(float range_, float angle_, float halfHeight_, float minRange_)
@@ -176,17 +177,17 @@ bool HitBox::CanHit(GameObject* target_) const
     {
         return false;
     }
-    if (!allowMultiHit)
-    {
-        return alreadyHitTargets.count(target_) == 0u;
-    }
-    if (maxHitCount <= 0)
+    const auto iterator_ = hitTargets.find(target_);
+    if (iterator_ == hitTargets.end())
     {
         return true;
     }
+    if (!allowMultiHit || (maxHitCount > 0 && iterator_->second.count >= maxHitCount))
+    {
+        return false;
+    }
 
-    const auto iterator_ = hitTargetCounts.find(target_);
-    return iterator_ == hitTargetCounts.end() || iterator_->second < maxHitCount;
+    return !templateWeaponMultiHit || activationTime >= iterator_->second.nextHitTime;
 }
 
 void HitBox::RegisterHit(GameObject* target_)
@@ -194,8 +195,12 @@ void HitBox::RegisterHit(GameObject* target_)
     // Hit成立後に対象を記録し、allowMultiHitがfalseなら同じ受付窓で再Hitしないようにする。
     if (target_ != nullptr)
     {
-        alreadyHitTargets.insert(target_);
-        ++hitTargetCounts[target_];
+        auto& hit_ = hitTargets[target_];
+        ++hit_.count;
+        if (templateWeaponMultiHit)
+        {
+            hit_.nextHitTime = activationTime + damageHitInterval;
+        }
     }
 }
 
@@ -223,6 +228,15 @@ void HitBox::Start()
     CapsuleCollider::Start();
     RegisterActions();
     Deactivate();
+}
+
+void HitBox::Update(float deltaTime_)
+{
+    CapsuleCollider::Update(deltaTime_);
+    if (templateWeaponMultiHit)
+    {
+        activationTime += (std::max)(0.0f,deltaTime_);
+    }
 }
 
 void HitBox::Activate()
@@ -350,7 +364,7 @@ void HitBox::Gui()
 {
     // 攻撃判定のDamage、HitStop、VFX、SE、CameraShake、Action名、Blackboard参照先をEditorで調整する。
     CapsuleCollider::Gui();
-    ImGui::SeparatorText("Attack");
+    ImGui::SeparatorText(IM_U8("攻撃設定###Attack"));
     ImGui::DragFloat(IM_U8("扇形の最大距離（0で無効）###Sector Range (0 = disabled)"), &sectorRange, 0.1f, 0.0f, 100.0f);
     sectorRange = (std::max)(0.0f, sectorRange);
     ImGui::DragFloat(IM_U8("扇形の最小距離###Sector Min Range"), &sectorMinRange, 0.1f, 0.0f, sectorRange);
@@ -360,7 +374,7 @@ void HitBox::Gui()
     ImGui::DragFloat(IM_U8("旧形式のダメージ###Legacy Damage"), &damage, 0.1f, 0.0f, 99999.0f);
     ImGui::DragFloat(IM_U8("ダメージ倍率###Damage Rate"), &damageRate, 0.01f, 0.0f, 100.0f);
     ImGui::DragFloat(IM_U8("固定ダメージ###Fixed Damage"), &fixedDamage, 0.1f, -99999.0f, 99999.0f);
-    const char* damageApplyTypeNames_[] = { "Single Hit", "Multi Hit", "Damage Over Time" };
+    const char* damageApplyTypeNames_[] = { IM_U8("単発ヒット"), IM_U8("多段ヒット"), IM_U8("持続ダメージ") };
     int damageApplyTypeIndex_ = static_cast<int>(damageApplyType);
     if (ImGui::Combo(
         IM_U8("ダメージの適用方式###Damage Apply Type"),
@@ -382,11 +396,11 @@ void HitBox::Gui()
     ImGui::Checkbox(IM_U8("攻撃の所有者にも当たる###Can Hit Owner"), &canHitOwner);
     ImGui::Checkbox(IM_U8("ガードを崩す###Guard Break"), &guardBreak);
     ImGui::Checkbox(IM_U8("ガード可能###Can Be Guarded"), &canBeGuarded);
-    ImGui::Text("Hit Targets: %zu", alreadyHitTargets.size());
-    ImGui::Text("Owner: %s", ownerObject ? ownerObject->GetName().c_str() : "(Self)");
+    ImGui::Text(IM_U8("命中した対象数 %zu"), hitTargets.size());
+    ImGui::Text(IM_U8("所有者 %s"), ownerObject ? ownerObject->GetName().c_str() : "(Self)");
     ImGui::DragFloat(IM_U8("衝撃値###Impact Power"), &impactPower, 0.1f, 0.0f, 99999.0f);
     ImGui::DragFloat(IM_U8("ノックバックの強さ###Knock Back Power"), &knockBackPower, 0.1f, 0.0f, 99999.0f);
-    const char* attackSourceTypeNames_[] = { "Melee", "Projectile", "Remote" };
+    const char* attackSourceTypeNames_[] = { IM_U8("近接"), IM_U8("飛び道具"), IM_U8("遠隔") };
     int attackSourceTypeIndex_ = static_cast<int>(attackSourceType);
     if (ImGui::Combo(
         IM_U8("攻撃元の種類###Attack Source Type"),
@@ -403,12 +417,12 @@ void HitBox::Gui()
     ImGui::TextColored(
         enabled ? ImVec4(0.2f, 1.0f, 0.3f, 1.0f) : ImVec4(1.0f, 0.3f, 0.2f, 1.0f),
         enabled ? "HitBox: ACTIVE" : "HitBox: INACTIVE");
-    if (ImGui::Button("Activate HitBox (Test)"))
+    if (ImGui::Button(IM_U8("攻撃判定を有効化（テスト）###Activate HitBox (Test)")))
     {
         Activate();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Deactivate HitBox (Test)"))
+    if (ImGui::Button(IM_U8("攻撃判定を無効化（テスト）###Deactivate HitBox (Test)")))
     {
         Deactivate();
     }
@@ -425,7 +439,7 @@ void HitBox::Gui()
         justGuardedActionName = justGuardedActionBuffer_;
     }
 
-    ImGui::SeparatorText("Hit Particle");
+    ImGui::SeparatorText(IM_U8("命中パーティクル###Hit Particle"));
     char particleAssetBuffer_[256];
     strncpy_s(particleAssetBuffer_, hitParticleAssetPath.c_str(), sizeof(particleAssetBuffer_));
     if (ImGui::InputText(IM_U8("パーティクルアセット###Particle Asset"), particleAssetBuffer_, sizeof(particleAssetBuffer_)))
@@ -451,7 +465,7 @@ void HitBox::Gui()
     ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Pull Falloff"), &hitParticleTargetAttractionFalloff, 0.01f, 0.001f, 8.0f);
     ImGui::EndDisabled();
 
-    ImGui::SeparatorText("Hit MeshVFX");
+    ImGui::SeparatorText(IM_U8("命中メッシュVFX###Hit MeshVFX"));
     char meshVFXAssetBuffer_[256];
     strncpy_s(meshVFXAssetBuffer_, hitMeshVFXAssetPath.c_str(), sizeof(meshVFXAssetBuffer_));
     if (ImGui::InputText(IM_U8("メッシュVFXアセット###MeshVFX Asset"), meshVFXAssetBuffer_, sizeof(meshVFXAssetBuffer_)))
@@ -467,7 +481,7 @@ void HitBox::Gui()
         hitImpactEffectAssetPath = impactEffectAssetBuffer_;
     }
 
-    ImGui::SeparatorText("Hit Sound");
+    ImGui::SeparatorText(IM_U8("命中音###Hit Sound"));
     char hitSoundPathBuffer_[256];
     strncpy_s(hitSoundPathBuffer_, hitSoundPath.c_str(), sizeof(hitSoundPathBuffer_));
     if (ImGui::InputText(IM_U8("命中音のパス###Hit Sound Path"), hitSoundPathBuffer_, sizeof(hitSoundPathBuffer_)))
@@ -478,7 +492,7 @@ void HitBox::Gui()
     ImGui::Checkbox(IM_U8("命中音をこもらせる###Hit Sound Muffled"), &hitSoundMuffled);
     ImGui::DragFloat(IM_U8("命中音のカットオフ###Hit Sound Cutoff"), &hitSoundMuffledCutoff, 10.0f, 10.0f, 22000.0f);
 
-    ImGui::SeparatorText("Camera Shake");
+    ImGui::SeparatorText(IM_U8("カメラシェイク###Camera Shake"));
     ImGui::Checkbox(IM_U8("カメラシェイクを有効化###Camera Shake Enabled"), &cameraShakeEnabled);
     ImGui::DragFloat(IM_U8("被弾時の揺れ時間###Receive Duration"), &cameraShakeReceiveDuration, 0.01f, 0.0f, 5.0f);
     ImGui::DragFloat(IM_U8("被弾時の位置の揺れ###Receive Position Strength"), &cameraShakeReceivePositionStrength, 0.001f, 0.0f, 2.0f);
@@ -487,25 +501,25 @@ void HitBox::Gui()
     ImGui::DragFloat(IM_U8("周波数###Frequency##CameraShake"), &cameraShakeFrequency, 0.1f, 0.0f, 120.0f);
     ImGui::DragInt(IM_U8("優先度###Priority##CameraShake"), &cameraShakePriority);
 
-    ImGui::SeparatorText("Actions");
+    ImGui::SeparatorText(IM_U8("アクション###Actions"));
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
     if (ImGui::InputText(IM_U8("アクション名の接頭辞###Action Prefix"), actionPrefixBuffer_, sizeof(actionPrefixBuffer_)))
     {
         actionPrefix = actionPrefixBuffer_;
     }
-    ImGui::Text("Empty Prefix uses GameObject name.");
-    ImGui::Text("Action Type Activate   : %s", activateActionName.c_str());
-    ImGui::Text("Action Type Deactivate : %s", deactivateActionName.c_str());
-    ImGui::SeparatorText("Resolved Action Names");
-    ImGui::Text("Activate   : %s", GetActivateActionName().c_str());
-    ImGui::Text("Deactivate : %s", GetDeactivateActionName().c_str());
-    if (ImGui::Button("Register HitBox Actions"))
+    ImGui::Text(IM_U8("接頭辞が空欄の場合はオブジェクト名を使います。"));
+    ImGui::Text(IM_U8("有効化アクション %s"), activateActionName.c_str());
+    ImGui::Text(IM_U8("無効化アクション %s"), deactivateActionName.c_str());
+    ImGui::SeparatorText(IM_U8("実際に使われるアクション名###Resolved Action Names"));
+    ImGui::Text(IM_U8("有効化 %s"), GetActivateActionName().c_str());
+    ImGui::Text(IM_U8("無効化 %s"), GetDeactivateActionName().c_str());
+    if (ImGui::Button(IM_U8("攻撃判定のアクションを登録###Register HitBox Actions")))
     {
         RegisterActions();
     }
 
-    ImGui::SeparatorText("Blackboard Input");
+    ImGui::SeparatorText(IM_U8("ブラックボード入力###Blackboard Input"));
     char categoryBuffer_[64];
     strncpy_s(categoryBuffer_, blackboardCategory.c_str(), sizeof(categoryBuffer_));
     if (ImGui::InputText(IM_U8("カテゴリ###Category"), categoryBuffer_, sizeof(categoryBuffer_)))
@@ -557,6 +571,7 @@ void HitBox::Serialize(nlohmann::json& j_) const
     CapsuleCollider::Serialize(j_);
     j_["Damage"] = damage;
     j_["DamageRate"] = damageRate;
+    j_["AttackPowerScale"] = attackPowerScale;
     j_["FixedDamage"] = fixedDamage;
     j_["DamageApplyType"] = static_cast<int>(damageApplyType);
     j_["DamageHitInterval"] = damageHitInterval;
@@ -631,7 +646,9 @@ void HitBox::Deserialize(const nlohmann::json& j_)
     // Runtime履歴ではなく設定値だけを復元し、最後にHitBox固定設定を再適用する。
     CapsuleCollider::Deserialize(j_);
     damage = j_.value("Damage", 1.0f);
-    damageRate = (std::max)(j_.value("DamageRate", damage / 100.0f), 0.0f);
+    const bool legacyRate_ = !j_.contains("AttackPowerScale");
+    attackPowerScale = (std::max)(legacyRate_ ? j_.value("DamageRate", damage / 100.0f) : j_.value("AttackPowerScale", 1.0f), 0.0f);
+    damageRate = legacyRate_ ? 1.0f : (std::max)(j_.value("DamageRate", 1.0f), 0.0f);
     fixedDamage = j_.value("FixedDamage", 0.0f);
     damageApplyType = static_cast<DAMAGE_APPLY_TYPE>(
         (std::clamp)(j_.value("DamageApplyType", 0), 0, 2));
@@ -641,6 +658,8 @@ void HitBox::Deserialize(const nlohmann::json& j_)
     hitStopScale = (std::clamp)(j_.value("HitStopScale", j_.value("HitStopDir", 0.0f)), 0.0f, 1.0f);
     hitStopLayerMask = j_.value("HitStopLayerMask", 3u);
     attackInstanceId = j_.value("AttackInstanceId", 0u);
+    templateWeaponMultiHit = false;
+    ClearHitTargets();
     hitGroupId = j_.value("HitGroupId", 0u);
     allowMultiHit = j_.value("AllowMultiHit", false);
     SetAttackSector(j_.value("SectorRange", 0.0f), j_.value("SectorAngle", 360.0f),

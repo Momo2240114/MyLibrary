@@ -1130,18 +1130,18 @@ void CameraActionDirectorComponent::Gui()
 {
     ResolveReferences();
 
-    ImGui::Text("Phase: %s", ToString(phase));
-    ImGui::Text("Active: %s", activePreset.actionName.c_str());
-    ImGui::Text("Camera: %.2f %.2f %.2f",
+    ImGui::Text(IM_U8("段階 %s"), ToString(phase));
+    ImGui::Text(IM_U8("有効状態 %s"), activePreset.actionName.c_str());
+    ImGui::Text(IM_U8("カメラ位置 %.2f %.2f %.2f"),
         actionCameraPosition.x,
         actionCameraPosition.y,
         actionCameraPosition.z);
-    ImGui::Text("Focus: %.2f %.2f %.2f",
+    ImGui::Text(IM_U8("注視点 %.2f %.2f %.2f"),
         actionFocusPosition.x,
         actionFocusPosition.y,
         actionFocusPosition.z);
 
-    if (ImGui::Button("Add Preset"))
+    if (ImGui::Button(IM_U8("プリセットを追加###Add Preset")))
     {
         CameraActionPreset preset_;
         preset_.actionName = "NewCameraAction";
@@ -1149,7 +1149,7 @@ void CameraActionDirectorComponent::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         StopAction(false);
     }
@@ -1201,13 +1201,13 @@ void CameraActionDirectorComponent::Gui()
 
             if (preset_.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_VIEW_RELATIVE)
             {
-                ImGui::TextWrapped("TPS_VIEW_RELATIVE: X is side offset, Y is height, Z moves farther from the focus along the camera view at action start.");
+                ImGui::TextWrapped(IM_U8("TPS_VIEW_RELATIVEではXが左右の補正、Yが高さです。Zは開始時の視線方向に沿って注視点から離す量です。"));
             }
             ImGui::DragFloat3(IM_U8("カメラ位置の補正###Camera Offset"), &preset_.cameraOffset.x, 0.05f);
             ImGui::DragFloat3(IM_U8("注視点の補正###Focus Offset"), &preset_.focusOffset.x, 0.05f);
             if (preset_.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE)
             {
-                ImGui::TextWrapped("Camera and focus are relative to the TPS follow object (+Z forward). Target Mode is ignored. Object scale does not change the distance.");
+                ImGui::TextWrapped(IM_U8("カメラ位置と注視点は三人称カメラの追従対象が基準です。前方は+Zです。対象の選択方式と拡大率は距離計算に使いません。"));
                 ImGui::DragFloat3(IM_U8("カメラのローカル上方向###Local Camera Up"), &preset_.cameraUp.x, 0.01f);
             }
             ImGui::DragFloat(IM_U8("開始にかける時間###Enter"), &preset_.enterDuration, 0.01f, 0.0f, 5.0f);
@@ -1259,17 +1259,17 @@ void CameraActionDirectorComponent::Gui()
                 preset_.attackDirectionKey = directionKeyBuffer_;
             }
 
-            if (ImGui::Button("Capture Current Camera"))
+            if (ImGui::Button(IM_U8("現在のカメラを取り込む###Capture Current Camera")))
             {
                 CaptureCurrentCameraAsPreset(preset_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Play Preview"))
+            if (ImGui::Button(IM_U8("プレビュー再生###Play Preview")))
             {
                 PlayActionByIndex(index_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Delete") && presets.size() > 1)
+            if (ImGui::Button(IM_U8("削除###Delete")) && presets.size() > 1)
             {
                 const std::string actionName_ = preset_.actionName;
                 presets.erase(presets.begin() + index_);

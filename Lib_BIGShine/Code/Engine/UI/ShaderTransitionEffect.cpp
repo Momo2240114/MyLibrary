@@ -337,35 +337,35 @@ bool ShaderTransitionEffect::Render(ID3D11RenderTargetView* renderTarget_)
 
 void ShaderTransitionEffect::DrawEdges(TransitionParameters& parameters_)
 {
-    ImGui::ColorEdit4("Edge Color",&parameters_.edgeColor.x);
-    ImGui::DragFloat("Edge Width",&parameters_.edgeWidth,0.001f,0.0001f,0.2f);
-    ImGui::DragFloat("Softness",&parameters_.softness,0.001f,0.0001f,0.1f);
-    ImGui::DragFloat("Glow Intensity",&parameters_.glowIntensity,0.05f,0,8);
+    ImGui::ColorEdit4(IM_U8("境界の色###Edge Color"),&parameters_.edgeColor.x);
+    ImGui::DragFloat(IM_U8("境界の幅###Edge Width"),&parameters_.edgeWidth,0.001f,0.0001f,0.2f);
+    ImGui::DragFloat(IM_U8("境界のなめらかさ###Softness"),&parameters_.softness,0.001f,0.0001f,0.1f);
+    ImGui::DragFloat(IM_U8("発光の強さ###Glow Intensity"),&parameters_.glowIntensity,0.05f,0,8);
 }
 
 void ShaderTransitionEffect::DrawDirection(TransitionParameters& parameters_)
 {
-    ImGui::SliderFloat2("Direction",&parameters_.direction.x,-1,1);
-    if (ImGui::Button("Left to Right"))
+    ImGui::SliderFloat2(IM_U8("切り替えの方向###Direction"),&parameters_.direction.x,-1,1);
+    if (ImGui::Button(IM_U8("左から右###Left to Right")))
     {
         parameters_.direction = {1,0};
     }
     ImGui::SameLine();
-    if (ImGui::Button("Right to Left"))
+    if (ImGui::Button(IM_U8("右から左###Right to Left")))
     {
         parameters_.direction = {-1,0};
     }
-    if (ImGui::Button("Top to Bottom"))
+    if (ImGui::Button(IM_U8("上から下###Top to Bottom")))
     {
         parameters_.direction = {0,1};
     }
     ImGui::SameLine();
-    if (ImGui::Button("Bottom to Top"))
+    if (ImGui::Button(IM_U8("下から上###Bottom to Top")))
     {
         parameters_.direction = {0,-1};
     }
     ImGui::SameLine();
-    if (ImGui::Button("Diagonal"))
+    if (ImGui::Button(IM_U8("斜め###Diagonal")))
     {
         parameters_.direction = {0.8f,0.6f};
     }
@@ -378,7 +378,15 @@ void ShaderTransitionEffect::DrawTexture(TransitionParameters& parameters_,const
 
 void ShaderTransitionEffect::DrawMaskUV(TransitionParameters& parameters_)
 {
-    for (const auto key_ : {"ScaleX","ScaleY","OffsetX","OffsetY","Rotation","SurfaceStrength"})
+    const char* const UV_OPTIONS[][2] = {
+        { "ScaleX", IM_U8("UVの横方向の倍率###ScaleX") },
+        { "ScaleY", IM_U8("UVの縦方向の倍率###ScaleY") },
+        { "OffsetX", IM_U8("UVの横方向の位置補正###OffsetX") },
+        { "OffsetY", IM_U8("UVの縦方向の位置補正###OffsetY") },
+        { "Rotation", IM_U8("UVの回転角###Rotation") },
+        { "SurfaceStrength", IM_U8("テクスチャの強さ###SurfaceStrength") },
+    };
+    for (const auto& [key_, label_] : UV_OPTIONS)
     {
         const bool scale_ = key_[0] == 'S' && key_[1] == 'c';
         const bool strength_ = std::strcmp(key_,"SurfaceStrength") == 0;
@@ -387,7 +395,7 @@ void ShaderTransitionEffect::DrawMaskUV(TransitionParameters& parameters_)
         const float maximum_ = strength_ ? 1.0f : rotation_ ? 360.0f : 100.0f;
         const float fallback_ = scale_ ? 1.0f : strength_ ? .15f : 0;
         float value_ = Number(parameters_.effectSettings,key_,fallback_,minimum_,maximum_);
-        if (ImGui::DragFloat(key_,&value_,.01f,minimum_,maximum_))
+        if (ImGui::DragFloat(label_,&value_,.01f,minimum_,maximum_))
         {
             parameters_.effectSettings[key_] = value_;
         }
@@ -398,21 +406,27 @@ void ShaderTransitionEffect::DrawMaskUV(TransitionParameters& parameters_)
 void ShaderTransitionEffect::DrawShapeMask(TransitionParameters& parameters_)
 {
     BS_PROFILE_SCOPE("ShaderTransitionEffect::DrawShapeMask");
-    ImGui::SeparatorText("Shape Mask (optional)");
-    DrawTexture(parameters_,"Texture","Shape Mask Texture");
-    ImGui::TextWrapped("White = shape. Image aspect is preserved. Clear the texture to use the original shape.");
-    constexpr const char* CHANNELS[] = {"Red","Green","Blue","Alpha","Luminance"};
+    ImGui::SeparatorText(IM_U8("形状マスク（任意）###Shape Mask (optional)"));
+    DrawTexture(parameters_,"Texture",IM_U8("形状マスクのテクスチャ###Shape Mask Texture"));
+    ImGui::TextWrapped(IM_U8("白い部分を形状として使い、画像の縦横比は維持します。テクスチャを解除すると元の形状に戻ります。"));
+    const char* CHANNELS[] = { IM_U8("赤"), IM_U8("緑"), IM_U8("青"), IM_U8("アルファ"), IM_U8("輝度") };
     int channel_ = static_cast<int>(Number(parameters_.effectSettings,"Channel",0,0,4));
-    if (ImGui::Combo("Shape Channel",&channel_,CHANNELS,5))
+    if (ImGui::Combo(IM_U8("形状に使うチャンネル###Shape Channel"),&channel_,CHANNELS,5))
     {
         parameters_.effectSettings["Channel"] = channel_;
     }
     bool invert_ = UIPresentationPresets::Boolean(parameters_.effectSettings,"Invert",false);
-    if (ImGui::Checkbox("Invert Shape",&invert_))
+    if (ImGui::Checkbox(IM_U8("形状を反転###Invert Shape"),&invert_))
     {
         parameters_.effectSettings["Invert"] = invert_;
     }
-    for (const auto key_ : {"ShapeThreshold","ShapeEndScale","Rotation","CompletionFill"})
+    const char* const SHAPE_OPTIONS[][2] = {
+        { "ShapeThreshold", IM_U8("形状のしきい値###ShapeThreshold") },
+        { "ShapeEndScale", IM_U8("終了時の形状の拡大率###ShapeEndScale") },
+        { "Rotation", IM_U8("形状の回転角###Rotation") },
+        { "CompletionFill", IM_U8("最後の塗りつぶし量###CompletionFill") },
+    };
+    for (const auto& [key_, label_] : SHAPE_OPTIONS)
     {
         const bool threshold_ = std::strcmp(key_,"ShapeThreshold") == 0;
         const bool scale_ = std::strcmp(key_,"ShapeEndScale") == 0;
@@ -421,10 +435,10 @@ void ShaderTransitionEffect::DrawShapeMask(TransitionParameters& parameters_)
         const float minimum_ = rotation_ ? -360.0f : scale_ ? 1.0f : 0.01f;
         const float maximum_ = rotation_ ? 360.0f : scale_ ? 8.0f : threshold_ ? 0.99f : 0.25f;
         float value_ = Number(parameters_.effectSettings,key_,fallback_,minimum_,maximum_);
-        if (ImGui::DragFloat(key_,&value_,rotation_ ? 1.0f : 0.01f,minimum_,maximum_))
+        if (ImGui::DragFloat(label_,&value_,rotation_ ? 1.0f : 0.01f,minimum_,maximum_))
         {
             parameters_.effectSettings[key_] = value_;
         }
     }
-    ImGui::TextWrapped("ShapeEndScale controls expansion. CompletionFill seals holes at the end so scene changes remain hidden.");
+    ImGui::TextWrapped(IM_U8("終了時の拡大率で形状の広がりを調整します。最後の塗りつぶし量を上げると、切り替え前に隙間を覆えます。"));
 }

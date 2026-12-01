@@ -67,20 +67,24 @@ void UIVertexModifierComponent::Gui()
 {
     BS_PROFILE_SCOPE("UIVertexModifierComponent::Gui");
 
+    const char* UI_VERTEX_LABELS[] = {
+        IM_U8("左上###LEFT_TOP"), IM_U8("右上###RIGHT_TOP"),
+        IM_U8("左下###LEFT_BOTTOM"), IM_U8("右下###RIGHT_BOTTOM")
+    };
     for (int index_ = 0; index_ < static_cast<int>(UI_VERTEX_INDEX::MAX); ++index_)
     {
         // 頂点ごとのOffset/UV/Colorを折りたたみ表示で編集する。
         UIVertexModification& modification_ = vertexModifications[static_cast<size_t>(index_)];
-        if (ImGui::TreeNode(UI_VERTEX_NAMES[index_]))
+        if (ImGui::TreeNode(UI_VERTEX_LABELS[index_]))
         {
             ImGui::DragFloat2(IM_U8("位置補正###Position Offset"), &modification_.positionOffset.x, 1.0f);
             ImGui::DragFloat2(IM_U8("UV位置補正###UV Offset"), &modification_.uvOffset.x, 0.001f);
-            ImGuiColorEditor::DrawColorEdit4("Color Multiplier", &modification_.colorMultiplier.x);
+            ImGuiColorEditor::DrawColorEdit4(IM_U8("色の倍率###Color Multiplier"), &modification_.colorMultiplier.x);
             ImGui::TreePop();
         }
     }
 
-    if (ImGui::Button("Reset Vertex Modifications"))
+    if (ImGui::Button(IM_U8("頂点の変更をリセット###Reset Vertex Modifications")))
     {
         ResetAllModifications();
     }

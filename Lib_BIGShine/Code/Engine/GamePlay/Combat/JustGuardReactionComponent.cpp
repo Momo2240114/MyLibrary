@@ -87,12 +87,12 @@ void JustGuardReactionComponent::Gui()
     ImGui::Checkbox(IM_U8("自分の攻撃がジャストガードされたときに反応###React When Attack Is Just Guarded"), &attackerReactionEnabled);
     ImGui::InputText(IM_U8("攻撃者に実行するローカルアクション###Attacker Reaction Local Action"), &attackerReactionActionName);
     // どのRegistryから反応Actionを選ぶかをEditorで指定する。
-    ImGui::TextDisabled("Triggered after the existing OnJustGuard event succeeds.");
+    ImGui::TextDisabled(IM_U8("既存のOnJustGuardイベントの成功後に実行します。"));
 
     const char* sourceNames_[] =
     {
-        "Self Local",
-        "Global"
+        IM_U8("自分のアクション"),
+        IM_U8("グローバルアクション")
     };
 
     int sourceIndex_ = static_cast<int>(selectedActionSource);
@@ -185,7 +185,7 @@ void JustGuardReactionComponent::Gui()
         valid_ ? ImVec4(0.3f, 1.0f, 0.4f, 1.0f) : ImVec4(1.0f, 0.35f, 0.3f, 1.0f),
         valid_ ? "Action Ready" : "Action Not Registered");
 
-    if (ImGui::Button("Test Reaction") && valid_)
+    if (ImGui::Button(IM_U8("反応をテスト###Test Reaction")) && valid_)
     {
         ExecuteReaction();
     }

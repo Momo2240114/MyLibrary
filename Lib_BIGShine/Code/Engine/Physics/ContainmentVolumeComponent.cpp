@@ -356,7 +356,7 @@ void ContainmentVolumeComponent::Gui()
 {
     // 閉じ込め壁の形状、半径、高さ、Debug表示をEditor上で調整する。
     // 変更時は即座にPhysXを触らずDirtyにし、通常Updateの流れで安全に再構築する。
-    const char* shapeNames_[] = { "Cylinder", "Capsule" };
+    const char* shapeNames_[] = { IM_U8("円柱"), IM_U8("カプセル") };
     int shapeIndex_ = static_cast<int>(shape);
     if (ImGui::Combo(IM_U8("形状###Shape"), &shapeIndex_, shapeNames_, IM_ARRAYSIZE(shapeNames_)))
     {
@@ -366,7 +366,7 @@ void ContainmentVolumeComponent::Gui()
 
     if (shape == CONTAINMENT_SHAPE::CAPSULE)
     {
-        ImGui::TextDisabled("Capsule currently uses the same inward cylinder wall.");
+        ImGui::TextDisabled(IM_U8("カプセルも円柱と同じ内側向きの壁を使用します。"));
     }
 
     if (ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.05f, 0.01f, 1000.0f))
@@ -401,7 +401,7 @@ void ContainmentVolumeComponent::Gui()
     }
 
     ImGui::Separator();
-    ImGui::TextDisabled("PhysX wall mode does not manually move target objects.");
+    ImGui::TextDisabled(IM_U8("PhysXの壁モードでは対象オブジェクトの位置を直接変更しません。"));
     ImGui::DragFloat(IM_U8("旧形式の対象半径###Legacy Target Radius"), &targetRadius, 0.01f, 0.0f, 100.0f);
     ImGui::InputScalar(IM_U8("旧形式の対象マスク###Legacy Target Mask"), ImGuiDataType_U32, &targetMask);
 }

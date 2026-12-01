@@ -126,7 +126,7 @@ void UIButton::Gui()
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.5f, 0.5f, 0.5f, 1.0f));
     }
 
-    if (ImGui::Button("Test Run", ImVec2(-1, 0))) {
+    if (ImGui::Button(IM_U8("試しに実行###Test Run"), ImVec2(-1, 0))) {
         if (isValid) {
             reg.Call(selectedActionName);
         }

@@ -28,6 +28,7 @@
                 "DamageApplyType": 0,
                 "DamageHitInterval": 0.0,
                 "DamageKey": "Damage",
+                "AttackPowerScale": 1.0,
                 "DamageRate": 1.0,
                 "DamageRateKey": "DamageRate",
                 "DeactivateActionName": "DisableHitBox",

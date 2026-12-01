@@ -509,7 +509,7 @@ void PrefabSpawnActionComponent::Gui()
     {
         cachePrepared = false;
     }
-    if (ImGui::Button("Reload Prefab Copies"))
+    if (ImGui::Button(IM_U8("プレハブのコピーを再読み込み###Reload Prefab Copies")))
     {
         PreparePrefabCache();
     }
@@ -517,7 +517,7 @@ void PrefabSpawnActionComponent::Gui()
     {
         ImGui::TextWrapped("%s", cacheError.c_str());
     }
-    ImGui::Text("Cache Ready: %s", IsLoadReady() ? "yes" : "no");
+    ImGui::Text(IM_U8("キャッシュ準備完了 %s"), IsLoadReady() ? "yes" : "no");
     ImGui::TextWrapped("%s", lastSpawnStatus.c_str());
     ImGui::InputText(IM_U8("生成を確定するアクション###Commit Action"), &commitActionName);
     ImGui::InputText(IM_U8("確定対象のアクター###Commit Actor"), &commitActorName);
@@ -535,13 +535,13 @@ void PrefabSpawnActionComponent::Gui()
         {
             cachePrepared = false;
         }
-        if (ImGui::Button("Spawn"))
+        if (ImGui::Button(IM_U8("生成###Spawn")))
         {
             SpawnPrefab(entry_.prefabName, entry_.actorName);
         }
         const auto owner_ = GetGameObject();
         const auto object_ = owner_ && owner_->manager ? owner_->GetManager().Find(entry_.actorName) : nullptr;
-        ImGui::Text("Object registered: %s", object_ ? "yes" : "no");
+        ImGui::Text(IM_U8("オブジェクト登録済み %s"), object_ ? "yes" : "no");
         if (object_)
         {
             if (visibilityChanged_)
@@ -562,7 +562,7 @@ void PrefabSpawnActionComponent::Gui()
                 };
                 show_(show_, object_);
             }
-            ImGui::Text("Hierarchy ready: %s / Combat ready: %s", object_->IsHierarchyReady() ? "yes" : "no", object_->IsCombatReady() ? "yes" : "no");
+            ImGui::Text(IM_U8("階層の準備完了 %s / 戦闘の準備完了 %s"), object_->IsHierarchyReady() ? "yes" : "no", object_->IsCombatReady() ? "yes" : "no");
             bool hasAi_ = false;
             for (const auto& component_ : object_->components)
             {
@@ -575,15 +575,15 @@ void PrefabSpawnActionComponent::Gui()
             }
             if (!hasAi_)
             {
-                ImGui::TextDisabled("AI component: none");
+                ImGui::TextDisabled(IM_U8("AIコンポーネントなし"));
             }
-            if (ImGui::Button("Select Spawned Object"))
+            if (ImGui::Button(IM_U8("生成したオブジェクトを選択###Select Spawned Object")))
             {
                 owner_->GetManager().SetSelectedObject(object_);
             }
         }
         ImGui::SameLine();
-        if (ImGui::Button("Remove"))
+        if (ImGui::Button(IM_U8("削除###Remove")))
         {
             entries.erase(entries.begin() + index_);
             cachePrepared = false;
@@ -593,12 +593,12 @@ void PrefabSpawnActionComponent::Gui()
         ImGui::Separator();
         ImGui::PopID();
     }
-    if (ImGui::Button("Add Spawn Action"))
+    if (ImGui::Button(IM_U8("生成アクションを追加###Add Spawn Action")))
     {
         entries.emplace_back();
         cachePrepared = false;
     }
-    if (ImGui::Button("Register Spawn Actions"))
+    if (ImGui::Button(IM_U8("生成アクションを登録###Register Spawn Actions")))
     {
         RegisterActions();
     }

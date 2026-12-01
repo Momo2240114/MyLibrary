@@ -199,66 +199,78 @@ void UIMotionComponent::Gui()
         Play(true);
     }
     ImGui::Checkbox(IM_U8("開始時に再生###Play On Start"),&playOnStart);
-    const auto number_ = [&](const char* key_,float fallback_,float minimum_,float maximum_)
+    const auto number_ = [&](const char* key_,const char* label_,float fallback_,float minimum_,float maximum_)
     {
         float value_ = UIPresentationPresets::Number(settings,key_,fallback_,minimum_,maximum_);
-        if (ImGui::DragFloat(key_,&value_,0.01f,minimum_,maximum_))
+        if (ImGui::DragFloat(label_,&value_,0.01f,minimum_,maximum_))
         {
             settings[key_] = value_;
             Evaluate();
         }
     };
-    number_("Duration",0.6f,0,30);
-    number_("Delay",0,0,30);
-    number_("Speed",1,0.05f,10);
-    number_("Cycles",1,0,30);
-    constexpr const char* EASINGS[] = {"LINEAR","EASE_IN_CUBIC","EASE_OUT_CUBIC","EASE_IN_OUT_CUBIC","EASE_OUT_EXPO","EASE_OUT_BACK"};
+    number_("Duration",IM_U8("持続時間###Duration"),0.6f,0,30);
+    number_("Delay",IM_U8("開始までの待ち時間###Delay"),0,0,30);
+    number_("Speed",IM_U8("再生速度###Speed"),1,0.05f,10);
+    number_("Cycles",IM_U8("繰り返し回数###Cycles"),1,0,30);
+    const char* EASINGS[] = { IM_U8("線形"), IM_U8("3次の加速"), IM_U8("3次の減速"), IM_U8("3次の加速と減速"), IM_U8("指数の減速"), IM_U8("行き過ぎて戻る") };
     int easing_ = static_cast<int>(UIPresentationPresets::Number(settings,"Easing",3,0,5));
     if (ImGui::Combo(IM_U8("イージング###Easing"),&easing_,EASINGS,6))
     {
         settings["Easing"] = easing_;
     }
-    for (const auto key_ : {"Loop","PingPong"})
+    const char* const BOOLEAN_OPTIONS[][2] = {
+        { "Loop", IM_U8("ループ再生###Loop") },
+        { "PingPong", IM_U8("往復再生###PingPong") },
+    };
+    for (const auto& [key_, label_] : BOOLEAN_OPTIONS)
     {
         bool value_ = UIPresentationPresets::Boolean(settings,key_,false);
-        if (ImGui::Checkbox(key_,&value_))
+        if (ImGui::Checkbox(label_,&value_))
         {
             settings[key_] = value_;
         }
     }
-    for (const auto key_ : {"OffsetFrom","OffsetTo","OffsetAmplitude","ScaleFrom","ScaleTo","ScaleAmplitude"})
+    const char* const VECTOR_OPTIONS[][2] = {
+        { "OffsetFrom", IM_U8("開始時の位置補正###OffsetFrom") },
+        { "OffsetTo", IM_U8("終了時の位置補正###OffsetTo") },
+        { "OffsetAmplitude", IM_U8("位置補正の振れ幅###OffsetAmplitude") },
+        { "ScaleFrom", IM_U8("開始時の拡大率###ScaleFrom") },
+        { "ScaleTo", IM_U8("終了時の拡大率###ScaleTo") },
+        { "ScaleAmplitude", IM_U8("拡大率の振れ幅###ScaleAmplitude") },
+    };
+    for (const auto& [key_, label_] : VECTOR_OPTIONS)
     {
         const bool scale_ = std::string(key_).find("Scale") == 0;
         const bool amplitude_ = std::string(key_).find("Amplitude") != std::string::npos;
         auto value_ = UIPresentationPresets::Vector2(settings,key_,scale_ && !amplitude_ ? DirectX::XMFLOAT2{1,1} : DirectX::XMFLOAT2{0,0},-4096,4096);
-        if (ImGui::DragFloat2(key_,&value_.x,0.05f))
+        if (ImGui::DragFloat2(label_,&value_.x,0.05f))
         {
             settings[key_] = {value_.x,value_.y};
             Evaluate();
         }
     }
-    number_("RotationFrom",0,-3600,3600);
-    number_("RotationTo",0,-3600,3600);
-    number_("RotationAmplitude",0,-360,360);
-    number_("AlphaFrom",1,0,1);
-    number_("AlphaTo",1,0,1);
-    number_("AlphaAmplitude",0,-1,1);
-    if (ImGui::Button("Preview / Restart"))
+    number_("RotationFrom",IM_U8("開始時の回転###RotationFrom"),0,-3600,3600);
+    number_("RotationTo",IM_U8("終了時の回転###RotationTo"),0,-3600,3600);
+    number_("RotationAmplitude",IM_U8("回転の振れ幅###RotationAmplitude"),0,-360,360);
+    number_("AlphaFrom",IM_U8("開始時の不透明度###AlphaFrom"),1,0,1);
+    number_("AlphaTo",IM_U8("終了時の不透明度###AlphaTo"),1,0,1);
+    number_("AlphaAmplitude",IM_U8("不透明度の振れ幅###AlphaAmplitude"),0,-1,1);
+    if (ImGui::Button(IM_U8("プレビュー・先頭から再生###Preview / Restart")))
     {
         Play(true);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Pause / Resume"))
+    if (ImGui::Button(IM_U8("一時停止・再開###Pause / Resume")))
     {
         paused = !paused;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop / Restore"))
+    if (ImGui::Button(IM_U8("停止・元に戻す###Stop / Restore")))
     {
         Stop();
     }
     ImGui::InputText(IM_U8("保存名###Save Name"),&saveName);
-    if (ImGui::Button("Save Motion Preset"))
+    if (ImGui::Button(IM_U8("モーションプリセットを保存###Save Motion Preset")))
     {
         if (!saveName.empty())
         {
@@ -267,7 +279,7 @@ void UIMotionComponent::Gui()
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload Motion Presets"))
+    if (ImGui::Button(IM_U8("モーションプリセットを再読み込み###Reload Motion Presets")))
     {
         catalog = UIPresentationPresets::Load(CATALOG_PATH);
     }

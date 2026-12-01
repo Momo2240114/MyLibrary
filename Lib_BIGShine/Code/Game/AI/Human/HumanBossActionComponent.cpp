@@ -2934,10 +2934,10 @@ void HumanBossActionComponent::SetLocomotion(const std::string& state_,
 void HumanBossActionComponent::DrawShadowTrajectoryPreview()
 {
     BS_PROFILE_SCOPE("HumanBossActionComponent::DrawShadowTrajectoryPreview");
-    const char* MODE_NAMES[] = { "BACK", "SIDE", "BEHIND", "APPROACH" };
+    const char* MODE_NAMES[] = { IM_U8("後退"), IM_U8("横移動"), IM_U8("背後に回る"), IM_U8("接近") };
     ImGui::Combo(IM_U8("軌道のプレビュー方式###Trajectory Preview Mode"), &shadowPreviewMode, MODE_NAMES, IM_ARRAYSIZE(MODE_NAMES));
     ImGui::BeginDisabled(execution.IsActive());
-    if (ImGui::Button("Preview Shadow Trajectory"))
+    if (ImGui::Button(IM_U8("影の軌道をプレビュー###Preview Shadow Trajectory")))
     {
         const auto owner_ = GetGameObject();
         const auto observation_ = owner_ ? owner_->GetManager().GetCombatObservationSystem() : nullptr;
@@ -2994,8 +2994,8 @@ void HumanBossActionComponent::DrawShadowTrajectoryPreview()
     draw_->AddCircleFilled(project_(shadowTrajectory.back()), 4.0f, IM_COL32(210, 130, 255, 255));
     draw_->AddCircleFilled(project_(current_), 3.0f, IM_COL32(255, 225, 90, 255));
     ImGui::Dummy(size_);
-    ImGui::Text("XZ: grey=base, green=safe, red=blocked, yellow=current");
-    ImGui::Text("Length %.2f / Move time %.2f / Width %.2f", shadowTrajectoryDistances.empty() ? 0.0f : shadowTrajectoryDistances.back(), shadowPlannedDuration, shadowActualWidth);
+    ImGui::Text(IM_U8("XZ平面　灰色は基準、緑は安全、赤は通行不可、黄色は現在位置"));
+    ImGui::Text(IM_U8("長さ %.2f / 移動時間 %.2f / 幅 %.2f"), shadowTrajectoryDistances.empty() ? 0.0f : shadowTrajectoryDistances.back(), shadowPlannedDuration, shadowActualWidth);
 }
 
 void HumanBossActionComponent::Gui()
@@ -3010,11 +3010,14 @@ void HumanBossActionComponent::Gui()
     ImGui::DragFloat(IM_U8("影の移動速度###ShadowMoveSpeed"), &shadowMoveSpeed, 0.01f, 1.0f, 60.0f);
     ImGui::DragFloat(IM_U8("影移動の開始時刻###ShadowMoveStartTime"), &shadowMoveStartTime, 0.01f, 0.0f, 0.5f);
     ImGui::DragFloat(IM_U8("影移動の終了時刻###ShadowMoveEndTime"), &shadowMoveEndTime, 0.01f, 0.1f, 4.0f);
-    if (ImGui::TreeNode("Shadow Trajectory"))
+    if (ImGui::TreeNode(IM_U8("影の軌道###Shadow Trajectory")))
     {
         ImGui::Checkbox(IM_U8("軌道の蛇行を有効化###Enable Sway"), &shadowSwayEnabled);
         ImGui::DragFloat(IM_U8("蛇行の最大幅###Maximum Sway Width"), &shadowSwayWidth, 0.01f, 0.0f, 2.0f);
-        const char* MODE_NAMES[] = { "BACK Strength", "SIDE Strength", "BEHIND Strength", "APPROACH Strength" };
+        const char* MODE_NAMES[] = {
+            IM_U8("後退時の蛇行強度###BACK Strength"), IM_U8("横移動時の蛇行強度###SIDE Strength"),
+            IM_U8("背後に回るときの蛇行強度###BEHIND Strength"), IM_U8("接近時の蛇行強度###APPROACH Strength")
+        };
         for (int index_ = 0; index_ < 4; ++index_)
         {
             ImGui::DragFloat(MODE_NAMES[index_], &shadowSwayStrength[index_], 0.01f, 0.0f, 1.0f);
@@ -3033,11 +3036,11 @@ void HumanBossActionComponent::Gui()
     shadowMoveEndTime = (std::max)(shadowMoveStartTime + 0.05f, shadowMoveEndTime);
     ImGui::DragFloat(IM_U8("影の着地点を追従する時間###Shadow Landing Track Time"), &shadowLandingTrackTime, 0.01f, 0.0f, 0.5f);
     ImGui::Checkbox(IM_U8("攻撃補正を有効化###Attack Assist Enabled"), &attackAssistEnabled);
-    ImGui::Text("Planned RootMotion: %.3f / Required Warp: %.3f", debugPlannedDistance, debugRequiredCorrection);
+    ImGui::Text(IM_U8("予定のルートモーション %.3f / 必要なワープ補正 %.3f"), debugPlannedDistance, debugRequiredCorrection);
     ImGui::DragFloat(IM_U8("ひるみを防ぐアーマー###Flinch Armor"), &flinchArmor, 0.5f, 0.0f, 400.0f);
     ImGui::DragFloat(IM_U8("ガード後のつかみ攻撃のリーチ###Guard Execution Reach"), &guardExecutionReach, 0.05f, 0.8f, 4.0f);
     guardExecutionReach = std::clamp(guardExecutionReach, 0.8f, 4.0f);
-    if (ImGui::TreeNode("Execution Presentation"))
+    if (ImGui::TreeNode(IM_U8("つかみ攻撃の演出###Execution Presentation")))
     {
         ImGui::InputText(IM_U8("カメラアクション###Camera Action"), &executionCameraAction);
         ImGui::DragFloat(IM_U8("つかみ中の時間倍率###Grab Slow Scale"), &executionSlowScale, 0.01f, 0.05f, 1.0f);
@@ -3056,27 +3059,27 @@ void HumanBossActionComponent::Gui()
         executionSlamShakeFrequency = std::clamp(executionSlamShakeFrequency, 1.0f, 60.0f);
         ImGui::TreePop();
     }
-    ImGui::Text("Flinch protection: %s / Recovery: %.2f sec", armorApplied ? "ON" : "OFF", recoveryProtectionTimer);
-    ImGui::Text("Skill: %s / Phase: %d", execution.GetSkillName().c_str(), execution.GetPhaseIndex());
+    ImGui::Text(IM_U8("ひるみ防止 %s / 復帰時間 %.2f 秒"), armorApplied ? "ON" : "OFF", recoveryProtectionTimer);
+    ImGui::Text(IM_U8("スキル %s / 段階 %d"), execution.GetSkillName().c_str(), execution.GetPhaseIndex());
     if (const auto phase_ = execution.GetCurrentPhase())
     {
         // 終了通知待ちと通常の硬直を区別できるよう、現在Phaseの進行を表示する。
-        constexpr const char* END_NAMES[] = { "ANIMATION_END", "DURATION", "ACTION_END", "GROUND_CONTACT" };
-        ImGui::Text("Phase: %s / End: %s", phase_->animationState.c_str(), END_NAMES[static_cast<int>(phase_->endCondition)]);
-        ImGui::Text("Elapsed: %.2f / Duration: %.2f / Timeout: %.2f", execution.GetPhaseTime(), phase_->duration, phase_->maximumDuration);
+        const char* END_NAMES[] = { IM_U8("アニメーション終了"), IM_U8("指定時間の経過"), IM_U8("アクション終了"), IM_U8("接地") };
+        ImGui::Text(IM_U8("段階 %s / 終了条件 %s"), phase_->animationState.c_str(), END_NAMES[static_cast<int>(phase_->endCondition)]);
+        ImGui::Text(IM_U8("経過 %.2f / 持続時間 %.2f / タイムアウト %.2f"), execution.GetPhaseTime(), phase_->duration, phase_->maximumDuration);
         const auto owner_ = GetGameObject();
         if (const auto animation_ = owner_ ? AnimationGraphBridgeComponent::Acquire(owner_) : nullptr)
         {
-            ImGui::Text("Animation: %.2f / %.2f", animation_->GetPlaybackTime(), animation_->GetPlaybackDuration());
+            ImGui::Text(IM_U8("アニメーションの再生時間 %.2f / %.2f"), animation_->GetPlaybackTime(), animation_->GetPlaybackDuration());
         }
     }
-    ImGui::Text("Result: %d", static_cast<int>(execution.GetResult()));
-    ImGui::Text("Windup tracking: %s", windupTracking ? "ON" : "OFF");
-    ImGui::Text("Shadow shift: %s / %.2f sec / distance %.2f / %s", shadowShiftActive ? "ON" : "OFF",
+    ImGui::Text(IM_U8("結果 %d"), static_cast<int>(execution.GetResult()));
+    ImGui::Text(IM_U8("溜め中の追従 %s"), windupTracking ? "ON" : "OFF");
+    ImGui::Text(IM_U8("影移動 %s / %.2f 秒 / 距離 %.2f / %s"), shadowShiftActive ? "ON" : "OFF",
         shadowElapsed, shadowTravelDistance, shadowPathBlocked ? "BLOCKED" : shadowArrived ? "ARRIVED" : "MOVING");
     DrawRangedGui();
     ImGui::TextWrapped("%s", status.c_str());
-    ImGui::TextWrapped("Validation: %s", validationError.c_str());
+    ImGui::TextWrapped(IM_U8("検証結果 %s"), validationError.c_str());
 }
 
 void HumanBossActionComponent::UpdateHitProtection(float deltaTime_)

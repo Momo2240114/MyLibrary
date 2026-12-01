@@ -73,7 +73,7 @@ void PrefabSpawnComponent::Gui()
     BS_PROFILE_SCOPE("PrefabSpawnComponent::Gui");
 
     ImGui::Checkbox(IM_U8("開始時に生成###Spawn On Start"), &spawnOnStart);
-    if (ImGui::Button("Add Spawn Entry"))
+    if (ImGui::Button(IM_U8("生成項目を追加###Add Spawn Entry")))
     {
         entries.emplace_back();
     }
@@ -91,12 +91,12 @@ void PrefabSpawnComponent::Gui()
             ImGui::DragFloat3(IM_U8("回転###Rotation"), &entry_.rotation.x, 0.5f);
             ImGui::DragFloat3(IM_U8("拡大率###Scale"), &entry_.scale.x, 0.01f, 0.01f);
 
-            if (ImGui::Button("Spawn Now"))
+            if (ImGui::Button(IM_U8("今すぐ生成###Spawn Now")))
             {
                 SpawnEntryNow(entry_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 entries.erase(entries.begin() + static_cast<std::vector<SpawnEntry>::difference_type>(index_));
                 ImGui::TreePop();

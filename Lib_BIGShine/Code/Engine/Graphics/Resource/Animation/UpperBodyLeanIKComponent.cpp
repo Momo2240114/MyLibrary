@@ -649,7 +649,7 @@ void UpperBodyLeanIKComponent::Gui()
         ImGui::EndCombo();
     }
 
-    if (ImGui::Button("Add Upper Body Lean Chain") && ikMap_)
+    if (ImGui::Button(IM_U8("上半身の傾きチェーンを追加###Add Upper Body Lean Chain")) && ikMap_)
     {
         IKMapComponent::IKChain& chain_ = ikMap_->AddUpperBodyLeanChain("UpperBodyLean");
         ikChainName = chain_.name;
@@ -667,7 +667,7 @@ void UpperBodyLeanIKComponent::Gui()
     ImGui::DragFloat3(IM_U8("手動指定の移動方向###Manual Move Direction"), &manualMoveDirection.x, 0.01f, -1.0f, 1.0f);
     ImGui::DragFloat3(IM_U8("手動指定の移動速度###Manual Move Velocity"), &manualMoveVelocity.x, 0.01f, -20.0f, 20.0f);
 
-    ImGui::SeparatorText("Animation Filter");
+    ImGui::SeparatorText(IM_U8("アニメーションの絞り込み###Animation Filter"));
     // ステート名やクリップ名で適用対象を絞り、攻撃や待機中に不要な傾きが出ないようにする。
     ImGui::Checkbox(IM_U8("アニメーションで適用対象を絞る###Use Animation Filter"), &useAnimationFilter);
     ImGui::Checkbox(IM_U8("名前の部分一致を使う###Use Partial Name Match"), &usePartialNameMatch);
@@ -676,17 +676,17 @@ void UpperBodyLeanIKComponent::Gui()
     const std::vector<std::string> currentAnimationNames_ = GetCurrentAnimationNames();
     if (currentAnimationNames_.empty())
     {
-        ImGui::TextUnformatted("Current Animation: None");
+        ImGui::TextUnformatted(IM_U8("再生中のアニメーションなし"));
     }
     else
     {
-        ImGui::TextUnformatted("Current Animation:");
+        ImGui::TextUnformatted(IM_U8("現在のアニメーション"));
         for (const std::string& currentName_ : currentAnimationNames_)
         {
             ImGui::BulletText("%s", currentName_.c_str());
         }
     }
-    ImGui::Text("Animation Matched: %s", ShouldApplyForCurrentAnimation() ? "Yes" : "No");
+    ImGui::Text(IM_U8("対象アニメーションと一致 %s"), ShouldApplyForCurrentAnimation() ? "Yes" : "No");
 
     char animationNameBuffer_[128]{};
     strncpy_s(animationNameBuffer_, animationNameInput.c_str(), sizeof(animationNameBuffer_));
@@ -694,19 +694,19 @@ void UpperBodyLeanIKComponent::Gui()
     {
         animationNameInput = animationNameBuffer_;
     }
-    if (ImGui::Button("Add##UpperBodyLeanAnimationNameAdd"))
+    if (ImGui::Button(IM_U8("追加###Add##UpperBodyLeanAnimationNameAdd")))
     {
         AddApplyAnimationName(animationNameInput);
         animationNameInput.clear();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear##UpperBodyLeanAnimationNamesClear"))
+    if (ImGui::Button(IM_U8("クリア###Clear##UpperBodyLeanAnimationNamesClear")))
     {
         ClearApplyAnimationNames();
     }
 
     const std::shared_ptr<AnimationControllerComponent> animationController_ = animationController.lock();
-    if (animationController_ && ImGui::CollapsingHeader("Animation States", ImGuiTreeNodeFlags_DefaultOpen))
+    if (animationController_ && ImGui::CollapsingHeader(IM_U8("アニメーションステート###Animation States"), ImGuiTreeNodeFlags_DefaultOpen))
     {
         std::vector<std::string> stateNames_;
         stateNames_.reserve(animationController_->GetStates().size());
@@ -724,7 +724,7 @@ void UpperBodyLeanIKComponent::Gui()
             ImGui::PushID(stateName_.c_str());
             ImGui::TextUnformatted(stateName_.c_str());
             ImGui::SameLine(260.0f);
-            if (ImGui::Button("Add##State"))
+            if (ImGui::Button(IM_U8("追加###Add##State")))
             {
                 AddApplyAnimationName(stateName_);
             }
@@ -733,7 +733,7 @@ void UpperBodyLeanIKComponent::Gui()
     }
 
     const std::shared_ptr<GltfModelCommponennt> filterModel_ = model.lock();
-    if (filterModel_ && ImGui::CollapsingHeader("Animation Clips"))
+    if (filterModel_ && ImGui::CollapsingHeader(IM_U8("アニメーションクリップ###Animation Clips")))
     {
         const std::vector<GltfModelCommponennt::Animation>& animations_ = filterModel_->GetAnimations();
         for (size_t animationIndex_ = 0; animationIndex_ < animations_.size(); ++animationIndex_)
@@ -747,7 +747,7 @@ void UpperBodyLeanIKComponent::Gui()
             ImGui::PushID(static_cast<int>(animationIndex_));
             ImGui::TextUnformatted(clipName_.c_str());
             ImGui::SameLine(260.0f);
-            if (ImGui::Button("Add##Clip"))
+            if (ImGui::Button(IM_U8("追加###Add##Clip")))
             {
                 AddApplyAnimationName(clipName_);
             }
@@ -761,7 +761,7 @@ void UpperBodyLeanIKComponent::Gui()
         ImGui::PushID(static_cast<int>(animationIndex_));
         ImGui::TextUnformatted(applyAnimationNames[animationIndex_].c_str());
         ImGui::SameLine();
-        if (ImGui::Button("Remove##ApplyAnimationName"))
+        if (ImGui::Button(IM_U8("削除###Remove##ApplyAnimationName")))
         {
             removeAnimationIndex_ = static_cast<int>(animationIndex_);
         }
@@ -772,7 +772,7 @@ void UpperBodyLeanIKComponent::Gui()
         applyAnimationNames.erase(applyAnimationNames.begin() + removeAnimationIndex_);
     }
 
-    ImGui::SeparatorText("Bone Weights");
+    ImGui::SeparatorText(IM_U8("ボーンの重み###Bone Weights"));
     // チェーン解決後の各ボーンへ、どれだけ傾きを分配するかを個別に調整する。
     ImGui::Checkbox(IM_U8("重みを自動で正規化###Auto Normalize Weights"), &autoNormalizeWeights);
     IKMapComponent::IKChain* chain_ = ikMap_ ? ikMap_->FindChain(ikChainName) : nullptr;
@@ -799,24 +799,24 @@ void UpperBodyLeanIKComponent::Gui()
     }
     else
     {
-        ImGui::TextDisabled("IK chain is not found or not resolved.");
+        ImGui::TextDisabled(IM_U8("IKチェーンが見つからないか、まだ解決されていません。"));
     }
 
-    ImGui::SeparatorText("Debug");
+    ImGui::SeparatorText(IM_U8("デバッグ###Debug"));
     ImGui::Checkbox(IM_U8("デバッグ描画###Debug Draw"), &showDebugShapes);
     ImGui::Checkbox(IM_U8("デバッグ情報を表示###Debug Text"), &showDebugText);
     if (showDebugText)
     {
-        ImGui::Text("Local Move Direction: %.2f, %.2f, %.2f",
+        ImGui::Text(IM_U8("ローカルの移動方向 %.2f, %.2f, %.2f"),
             debugLocalMoveDirection.x,
             debugLocalMoveDirection.y,
             debugLocalMoveDirection.z);
-        ImGui::Text("Move Speed: %.3f", debugMoveSpeed);
-        ImGui::Text("Current Forward Lean: %.2f", currentForwardLean);
-        ImGui::Text("Current Side Lean: %.2f", currentSideLean);
+        ImGui::Text(IM_U8("移動速度 %.3f"), debugMoveSpeed);
+        ImGui::Text(IM_U8("現在の前後の傾き %.2f"), currentForwardLean);
+        ImGui::Text(IM_U8("現在の左右の傾き %.2f"), currentSideLean);
         if (chainMissingWarning)
         {
-            ImGui::TextDisabled("IK chain was not found.");
+            ImGui::TextDisabled(IM_U8("IKチェーンが見つかりません。"));
         }
     }
 }

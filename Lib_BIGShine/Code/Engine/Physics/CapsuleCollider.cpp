@@ -102,7 +102,7 @@ void CapsuleCollider::Gui()
     ImGui::DragFloat(IM_U8("半径###Radius"), &radius, 0.01f, 0.001f, 10.0f);
     ImGui::DragFloat(IM_U8("半分の高さ###Half Height"), &halfHeight, 0.01f, 0.001f, 10.0f);
 
-    ImGui::SeparatorText("Node Segment");
+    ImGui::SeparatorText(IM_U8("ノード間の区間###Node Segment"));
     ImGui::DragFloat(IM_U8("ボーン間の長さ倍率###Node Segment Scale"), &nodeSegmentScale, 0.01f, 0.1f, 5.0f);
     const std::shared_ptr<GltfModelCommponennt> model_ = ResolveNodeModel();
     const std::shared_ptr<GameObject> owner_ = GetGameObject();
@@ -172,14 +172,14 @@ void CapsuleCollider::Gui()
             }
             else
             {
-                ImGui::TextDisabled("Selected GameObject has no ready GLTF model.");
+                ImGui::TextDisabled(IM_U8("選択中のオブジェクトに使用可能なglTFモデルがありません。"));
             }
             ImGui::EndCombo();
         };
 
     drawNodeCombo_("Start Node", startNodeName, startNodeIndex);
     drawNodeCombo_("End Node", endNodeName, endNodeIndex);
-    ImGui::TextDisabled("Both nodes are required. Missing nodes use the Transform capsule.");
+    ImGui::TextDisabled(IM_U8("両端のノードが必要です。指定できない場合はTransformのカプセル判定を使います。"));
 }
 
 void CapsuleCollider::Update(float deltaTime_)

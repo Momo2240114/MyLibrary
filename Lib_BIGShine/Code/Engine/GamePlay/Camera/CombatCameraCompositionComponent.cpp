@@ -892,28 +892,28 @@ CAMERA_COMPOSITION_SOURCE CombatCameraCompositionComponent::SourceFromString(
 void CombatCameraCompositionComponent::Gui()
 {
     ResolveReferences();
-    ImGui::Text("System Layer: %s / %s",
+    ImGui::Text(IM_U8("システムレイヤー %s / %s"),
         ToString(layers[0].phase),
         layers[0].activePresetName.c_str());
-    ImGui::Text("Player Layer: %s / %s",
+    ImGui::Text(IM_U8("プレイヤーレイヤー %s / %s"),
         ToString(layers[1].phase),
         layers[1].activePresetName.c_str());
-    ImGui::Text("Enemy Layer: %s / %s",
+    ImGui::Text(IM_U8("敵レイヤー %s / %s"),
         ToString(layers[2].phase),
         layers[2].activePresetName.c_str());
-    ImGui::Text("Weight: %.3f", debugAppliedCorrection.weight);
+    ImGui::Text(IM_U8("重み %.3f"), debugAppliedCorrection.weight);
     ImGui::Text(
-        "Applied Side/Distance/Height: %.3f / %.3f / %.3f",
+        IM_U8("適用した補正（左右・距離・高さ） %.3f / %.3f / %.3f"),
         debugAppliedCorrection.sideOffset,
         debugAppliedCorrection.distanceOffset,
         debugAppliedCorrection.heightOffset);
-    ImGui::Text("Target Distance: %.3f",
+    ImGui::Text(IM_U8("対象までの距離 %.3f"),
         lockOnCamera.lock() ? lockOnCamera.lock()->GetCurrentTargetDistance() : 0.0f);
-    ImGui::Text("Wall Rate: %.3f",
+    ImGui::Text(IM_U8("壁際カメラの適用割合 %.3f"),
         lockOnCamera.lock() ? lockOnCamera.lock()->GetWallCameraRate() : 0.0f);
-    ImGui::SeparatorText("Close Range Player Assist");
+    ImGui::SeparatorText(IM_U8("近距離でのプレイヤー補正###Close Range Player Assist"));
     ImGui::Checkbox(IM_U8("近距離補正を有効化###Enable Close Range Assist"), &enableCloseRangePlayerAssist);
-    ImGui::Text("Assist Weight: %.3f", debugCloseRangeAssistWeight);
+    ImGui::Text(IM_U8("補正の重み %.3f"), debugCloseRangeAssistWeight);
     ImGui::DragFloatRange2(
         IM_U8("近距離補正の距離範囲###Assist Distance Range"),
         &closeRangeAssistMinimumDistance,
@@ -962,7 +962,7 @@ void CombatCameraCompositionComponent::Gui()
         blackboardCategory = categoryBuffer_;
     }
 
-    if (ImGui::Button("Add Preset"))
+    if (ImGui::Button(IM_U8("プリセットを追加###Add Preset")))
     {
         CameraCompositionPreset preset_;
         preset_.presetName = "NewComposition";
@@ -970,12 +970,12 @@ void CombatCameraCompositionComponent::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         StopPreset(std::string{});
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear"))
+    if (ImGui::Button(IM_U8("クリア###Clear")))
     {
         ClearPreset();
     }
@@ -994,7 +994,7 @@ void CombatCameraCompositionComponent::Gui()
                 RegisterActions();
             }
             int source_ = static_cast<int>(preset_.source);
-            if (ImGui::Combo(IM_U8("参照元###Source"), &source_, "SYSTEM\0PLAYER\0ENEMY\0STAGE\0"))
+            if (ImGui::Combo(IM_U8("参照元###Source"), &source_, IM_U8("システム\0プレイヤー\0敵\0ステージ\0")))
             {
                 preset_.source = static_cast<CAMERA_COMPOSITION_SOURCE>(source_);
             }
@@ -1021,12 +1021,12 @@ void CombatCameraCompositionComponent::Gui()
             ImGui::Checkbox(IM_U8("停止指示まで維持###Continue Until Stop"), &preset_.continueUntilStop);
             ImGui::Checkbox(IM_U8("攻撃方向に応じて左右を選ぶ###Use Attack Direction Side"), &preset_.useAttackDirectionSide);
 
-            if (ImGui::Button("Play Preview"))
+            if (ImGui::Button(IM_U8("プレビュー再生###Play Preview")))
             {
                 PlayPresetByName(preset_.presetName);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Delete") && presets.size() > 1)
+            if (ImGui::Button(IM_U8("削除###Delete")) && presets.size() > 1)
             {
                 const std::string playActionName_ = GetPlayActionName(preset_.presetName);
                 const std::string sourceActionName_ =

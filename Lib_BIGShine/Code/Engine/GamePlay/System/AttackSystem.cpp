@@ -104,15 +104,15 @@ namespace
         const HurtBox& hurtBox_,
         float& attackerAttackPower_)
     {
-        // CombatStatsComponentがある攻撃者は「攻撃力×技倍率」、ない場合は旧Damageを直接使う。
-        float rawDamage_ = hitBox_.damage;
+        // 基礎値の取得元に関わらず、技のDamage Rateを各ヒットに適用する。
+        float baseDamage_ = hitBox_.damage;
         attackerAttackPower_ = 0.0f;
         if (TryReadAttackerAttackPower(attacker_, attackerAttackPower_))
         {
             const float rateModifier_ = ReadAttackerDamageRateModifier(attacker_);
-            rawDamage_ =
-                attackerAttackPower_ * (std::max)(hitBox_.damageRate, 0.0f) * rateModifier_;
+            baseDamage_ = attackerAttackPower_ * hitBox_.attackPowerScale * rateModifier_;
         }
+        float rawDamage_ = baseDamage_ * (std::max)(hitBox_.damageRate, 0.0f);
         rawDamage_ += hitBox_.fixedDamage + ReadAttackerFixedDamageModifier(attacker_);
         return (std::max)(rawDamage_, 0.0f) * hurtBox_.damageMultiplier;
     }
@@ -277,8 +277,10 @@ void AttackSystem::HandleHit(
         return;
     }
     const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>();
-    if (bossAI_ &&
-        (hitBox_.damage > 0.0f || hitBox_.damageRate > 0.0f || hitBox_.fixedDamage > 0.0f) && bossAI_->TryBeginFinalFinish(attacker_))
+    float attackerAttackPower_ = 0.0f;
+    const bool barrierHit_ = bossAI_ && bossAI_->IsBerserkInvulnerable();
+    const float bossDamage_ = bossAI_ && !barrierHit_ ? CalculateDamage(attacker_, hitBox_, hurtBox_, attackerAttackPower_) : 0.0f;
+    if (bossDamage_ > 0.0f && bossAI_->TryBeginFinalFinish(attacker_))
     {
         return;
     }
@@ -295,7 +297,6 @@ void AttackSystem::HandleHit(
     hitBox_.RegisterHit(target_.get());
     hurtBox_.RecordHit(hitBox_);
 
-    const bool barrierHit_ = bossAI_ && bossAI_->IsBerserkInvulnerable();
     AttackHitEvent event_;
     event_.attacker = attacker_;
     event_.target = target_;
@@ -329,7 +330,8 @@ void AttackSystem::HandleHit(
         {
             const auto action_ = player_->GetCurrentAction();
             const auto skill_ = player_->GetSkillDefinition(action_);
-            event_.playerRushHit = action_ == PLAYER_ACTION::JUST_DODGE_RUSH || (skill_ && skill_->name == "PhantomRush");
+            event_.emphasizeDamagePopup = skill_ != nullptr ||
+                action_ == PLAYER_ACTION::JUST_DODGE_RUSH || action_ == PLAYER_ACTION::COUNTER_ATTACK;
             barrierFollowUp_ = barrierHit_ && hitBox_.attackSourceType == ATTACK_SOURCE_TYPE::MELEE &&
                 (action_ == PLAYER_ACTION::COUNTER_ATTACK || action_ == PLAYER_ACTION::JUST_DODGE_RUSH);
         }
@@ -347,7 +349,8 @@ void AttackSystem::HandleHit(
     }
     else
     {
-        event_.damage = CalculateDamage(attacker_, hitBox_, hurtBox_, event_.attackerAttackPower);
+        event_.damage = bossAI_ ? bossDamage_ : CalculateDamage(attacker_, hitBox_, hurtBox_, attackerAttackPower_);
+        event_.attackerAttackPower = attackerAttackPower_;
     }
 
     event_.hitParticleAssetPath = hitBox_.hitParticleAssetPath;

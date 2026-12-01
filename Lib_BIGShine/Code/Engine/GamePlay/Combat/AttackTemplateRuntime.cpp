@@ -116,6 +116,7 @@ namespace
         hitBox_->SetHitGroupId(attackTemplate_.hitGroupId);
         hitBox_->SetDamage(attackTemplate_.damage);
         hitBox_->SetDamageRate(attackTemplate_.damageRate);
+        hitBox_->attackPowerScale = attackTemplate_.attackPowerScale;
         hitBox_->SetFixedDamage(attackTemplate_.fixedDamage);
         hitBox_->SetDamageApplyType(attackTemplate_.damageApplyType);
         hitBox_->SetDamageHitInterval(attackTemplate_.damageHitInterval);
@@ -169,6 +170,8 @@ namespace
         hitBox_->allowMultiHit =
             attackTemplate_.allowMultiHit ||
             attackTemplate_.damageApplyType != DAMAGE_APPLY_TYPE::SINGLE_HIT;
+        // 武器側の保存設定を維持し、このテンプレートの実行中だけ再ヒットを許可する。
+        hitBox_->SetTemplateWeaponMultiHit(hitBox_->allowMultiHit);
 
         // Start 時点では設定だけ済ませ、実際の有効化は Update の activeStart/End で行う。
         hitBox_->Deactivate();
@@ -266,6 +269,7 @@ void AttackTemplateRuntime::Start(
         request_.setting.hitBoxHalfHeight = slash_.hitBox.halfHeight;
         request_.setting.damage = attackTemplate_->damage;
         request_.setting.damageRate = attackTemplate_->damageRate;
+        request_.setting.attackPowerScale = attackTemplate_->attackPowerScale;
         request_.setting.fixedDamage = attackTemplate_->fixedDamage;
         request_.setting.damageApplyType = attackTemplate_->damageApplyType;
         request_.setting.damageHitInterval = attackTemplate_->damageHitInterval;
@@ -362,9 +366,11 @@ void AttackTemplateRuntime::End(
     {
         // 攻撃終了時は一時的に上書きしたHitBox設定を戻し、次の通常利用へ影響を残さない。
         if (const std::shared_ptr<HitBox> hitBox_ = FindHitBox(
-            GetRoot(owner_), attackTemplate_->weaponHitBox.hitBoxName))
+            GetRoot(owner_), attackTemplate_->weaponHitBox.hitBoxName);
+            hitBox_ && hitBox_->attackInstanceId == event_.attackTemplateInstanceId)
         {
             hitBox_->Deactivate();
+            hitBox_->SetTemplateWeaponMultiHit(false);
             hitBox_->guardBreak = false;
             hitBox_->canBeGuarded = event_.previousCanBeGuarded;
             hitBox_->SetHitEffectBlackboardOverrideEnabled(true);

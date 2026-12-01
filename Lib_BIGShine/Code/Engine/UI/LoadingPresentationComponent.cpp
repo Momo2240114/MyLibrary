@@ -63,7 +63,7 @@ void LoadingPresentationComponent::RenderUI()
                 GetManager().RequestEditorPlayCommand(EditorPlayCommand::PAUSE);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Stop"))
+            if (ImGui::Button(IM_U8("停止###Stop")))
             {
                 GetManager().RequestEditorPlayCommand(EditorPlayCommand::STOP);
             }
@@ -72,19 +72,19 @@ void LoadingPresentationComponent::RenderUI()
         ImGui::ProgressBar(status_.progress,ImVec2(400,18));
         if (!GetManager().GetPresentationWarning().empty())
         {
-            ImGui::TextWrapped("Presentation unavailable: %s",GetManager().GetPresentationWarning().c_str());
+            ImGui::TextWrapped(IM_U8("演出を使用できません %s"),GetManager().GetPresentationWarning().c_str());
         }
         if (status_.HasFailed())
         {
             ImGui::TextWrapped("%s",status_.error.c_str());
             if (GetManager().IsPresentationRetryEnabled())
             {
-                if (ImGui::Button("Retry") || ImGui::IsKeyPressed(ImGuiKey_R,false))
+                if (ImGui::Button(IM_U8("リトライ###Retry")) || ImGui::IsKeyPressed(ImGuiKey_R,false))
                 {
                     GetManager().RequestPresentationRetry();
                 }
             }
-            if (ImGui::Button("Exit"))
+            if (ImGui::Button(IM_U8("終了###Exit")))
             {
                 PostQuitMessage(0);
             }
@@ -102,7 +102,7 @@ void LoadingPresentationComponent::Gui()
         brand = names_[selected_];
     }
     ImGui::Checkbox(IM_U8("単独表示時の背景###Standalone Background"),&standalone);
-    if (ImGui::Button("Reload Presentation JSON"))
+    if (ImGui::Button(IM_U8("演出のJSONを再読み込み###Reload Presentation JSON")))
     {
         Start();
     }

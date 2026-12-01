@@ -4,6 +4,8 @@
 
 #include "Engine/Debug/TracyProfiler.h"
 #include "Engine/Graphics/Core/CPUResourceLoader.h"
+#include "Engine/Graphics/Core/GraphicsDeviceManager.h"
+#include "Engine/UI/UIParticleComponent.h"
 #include "Engine/UI/UIVertexModifierComponent.h"
 #include "Engine/UI/UIWidgetComponent.h"
 #include "Engine/UI/WidgetBoardComponent.h"
@@ -70,6 +72,9 @@ void SpriteRenderSystem::Finalize()
     nextSubmitOrder = 0;
     vertexBuffer.Reset();
     indexBuffer.Reset();
+    uiParticleShader.Reset();
+    uiParticleBuffer.Reset();
+    uiParticleViewportBuffer.Reset();
     constantBuffer.Reset();
     uiEffectShader.Reset();
     uiEffectBuffer.Reset();
@@ -154,6 +159,16 @@ void SpriteRenderSystem::Initialize(ID3D11Device* device_, ID3D11DeviceContext* 
     bufferDesc_.StructureByteStride = 0;
     initData_.pSysMem = indices_;
     device_->CreateBuffer(&bufferDesc_, &initData_, indexBuffer.GetAddressOf());
+
+    if (SUCCEEDED(CPUResourceLoader::LoadGeometryShader(device_, "Data/Shader/UIParticleGS.cso",
+        uiParticleShader.GetAddressOf())))
+    {
+        bufferDesc_.ByteWidth = sizeof(SpriteVertex) * UIParticleComponent::MAX_PARTICLES;
+        bufferDesc_.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+        device_->CreateBuffer(&bufferDesc_, nullptr, uiParticleBuffer.GetAddressOf());
+        CPUResourceLoader::CreateConstantBuffer(device_, sizeof(DirectX::XMFLOAT4),
+            uiParticleViewportBuffer.GetAddressOf());
+    }
 }
 
 void SpriteRenderSystem::Submit(const SpriteRenderCommand& command_)
@@ -192,7 +207,14 @@ void SpriteRenderSystem::RenderAll(ID3D11DeviceContext* context_)
     // 1枚ずつ頂点バッファを更新しながら描画する。UIは枚数より柔軟な変形を優先している。
     for (SpriteRenderCommand& renderCommand_ : drawList)
     {
-        RenderSprite(renderCommand_, context_, screenSize_);
+        if (renderCommand_.particle)
+        {
+            RenderParticles(renderCommand_, context_, screenSize_);
+        }
+        else
+        {
+            RenderSprite(renderCommand_, context_, screenSize_);
+        }
     }
 
     // 後続の描画へSRV/Samplerの束縛が漏れないよう、Sprite描画で使ったスロットを外す。
@@ -205,6 +227,165 @@ void SpriteRenderSystem::RenderAll(ID3D11DeviceContext* context_)
     context_->PSSetConstantBuffers(1,1,&emptyBuffer_);
     drawList.clear();
     nextSubmitOrder = 0;
+}
+
+void SpriteRenderSystem::RenderParticles(
+    SpriteRenderCommand& command_,
+    ID3D11DeviceContext* context_,
+    const DirectX::XMFLOAT2& screenSize_)
+{
+    auto& emitter_ = *command_.particle;
+    if (emitter_.pendingSpawn == 0 && emitter_.particles.empty())
+    {
+        return;
+    }
+
+    auto* widget_ = command_.widget;
+    auto* board_ = command_.widgetBoard;
+    if (!widget_ || (board_ && (!board_->IsEnabled() || !board_->IsVisible())) ||
+        (command_.sprite && (!command_.sprite->IsEnabled() || !command_.sprite->IsVisible())))
+    {
+        emitter_.pendingSpawn = 0;
+        return;
+    }
+    if (!uiParticleShader || !uiParticleBuffer || !uiParticleViewportBuffer ||
+        screenSize_.x <= 0.0f || screenSize_.y <= 0.0f)
+    {
+        return;
+    }
+
+    BS_PROFILE_SCOPE("SpriteRenderSystem::RenderParticles");
+    CalculateWidgetLayoutRecursive(widget_, board_, screenSize_, 0);
+    float opacity_ = command_.particleOpacity;
+    DirectX::XMFLOAT2 scale_ = board_ ? board_->CalculateBoardScale(screenSize_) : DirectX::XMFLOAT2{1.0f, 1.0f};
+    scale_.x *= command_.particleScale * widget_->GetRectTransform().localScale.x * widget_->GetRuntimeVisualScale();
+    scale_.y *= command_.particleScale * widget_->GetRectTransform().localScale.y * widget_->GetRuntimeVisualScale();
+    for (auto* current_ = widget_; current_; current_ = current_->GetParentWidget())
+    {
+        if (!current_->IsVisible() || !current_->IsEnabled())
+        {
+            emitter_.pendingSpawn = 0;
+            return;
+        }
+        if (const auto owner_ = current_->GetGameObject())
+        {
+            const auto sprite_ = current_ == widget_ ? command_.sprite : owner_->GetComponent<SpriteRenderer>();
+            if (sprite_)
+            {
+                if (!sprite_->IsVisible())
+                {
+                    emitter_.pendingSpawn = 0;
+                    return;
+                }
+                opacity_ *= sprite_->GetColor().w;
+            }
+            if (const auto motion_ = owner_->GetComponent<UIMotionComponent>();
+                motion_ && motion_->IsEnabled() && motion_->IsStarted())
+            {
+                const auto& sample_ = motion_->GetSample();
+                opacity_ *= sample_.opacity;
+                if (current_ == widget_)
+                {
+                    scale_.x *= sample_.scale.x;
+                    scale_.y *= sample_.scale.y;
+                }
+            }
+        }
+    }
+    if (opacity_ <= 0.001f)
+    {
+        emitter_.pendingSpawn = 0;
+        return;
+    }
+
+    const auto& rect_ = widget_->GetScreenRect();
+    const auto size_ = rect_.GetSize();
+    const auto pivot_ = widget_->GetRectTransform().pivot;
+    const float degrees_ = widget_->GetVisualRotation();
+    DirectX::XMFLOAT2 center_{rect_.min.x + size_.x * 0.5f, rect_.min.y + size_.y * 0.5f};
+    RotateAroundPivot(center_, {rect_.min.x + size_.x * pivot_.x, rect_.min.y + size_.y * pivot_.y}, degrees_);
+    scale_.x = (std::max)(0.001f, scale_.x);
+    scale_.y = (std::max)(0.001f, scale_.y);
+    const float rotation_ = DirectX::XMConvertToRadians(degrees_);
+    if (!emitter_.paused && emitter_.pendingSpawn > 0)
+    {
+        emitter_.Spawn({center_, {size_.x * 0.5f / scale_.x, size_.y * 0.5f / scale_.y},
+            scale_, screenSize_, rotation_});
+    }
+    const auto shader_ = shaders.find(SpriteShaderID::Default);
+    if (emitter_.particles.empty() || shader_ == shaders.end() || !shader_->second.vertexShader ||
+        !shader_->second.pixelShader || !shader_->second.inputLayout ||
+        !emitter_.PrepareTexture(GraphicsDeviceManager::Instance().GetDevice()))
+    {
+        return;
+    }
+
+    static_assert(sizeof(SpriteVertex) == 36);
+    D3D11_MAPPED_SUBRESOURCE mapped_{};
+    if (FAILED(context_->Map(uiParticleBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped_)))
+    {
+        return;
+    }
+
+    const float cosine_ = std::cos(rotation_);
+    const float sine_ = std::sin(rotation_);
+    auto* vertices_ = static_cast<SpriteVertex*>(mapped_.pData);
+    for (const auto& particle_ : emitter_.particles)
+    {
+        const float progress_ = particle_.age / particle_.lifetime;
+        const float halfSize_ = particle_.size * 0.5f * std::lerp(1.0f, emitter_.endSizeScale, progress_);
+        DirectX::XMFLOAT4 color_ = emitter_.color;
+        color_.w *= opacity_ * std::clamp((1.0f - progress_) / (1.0f - emitter_.fadeStart), 0.0f, 1.0f);
+
+        const float x_ = particle_.position.x * scale_.x;
+        const float y_ = particle_.position.y * scale_.y;
+        if (emitter_.screenSpace)
+        {
+            *vertices_++ = {{particle_.position.x * screenSize_.x, particle_.position.y * screenSize_.y, particle_.rotation},
+                color_, {halfSize_ * particle_.scale.x * screenSize_.x, halfSize_ * particle_.scale.y * screenSize_.y}};
+        }
+        else
+        {
+            *vertices_++ = {{center_.x + cosine_ * x_ - sine_ * y_, center_.y + sine_ * x_ + cosine_ * y_,
+                particle_.rotation + rotation_}, color_, {halfSize_ * scale_.x, halfSize_ * scale_.y}};
+        }
+    }
+    context_->Unmap(uiParticleBuffer.Get(), 0);
+
+    const DirectX::XMFLOAT4 viewport_{1.0f / screenSize_.x, 1.0f / screenSize_.y, 0.0f, 0.0f};
+    context_->UpdateSubresource(uiParticleViewportBuffer.Get(), 0, nullptr, &viewport_, 0, 0);
+    const UINT stride_ = sizeof(SpriteVertex);
+    const UINT offset_ = 0;
+    context_->IASetVertexBuffers(0, 1, uiParticleBuffer.GetAddressOf(), &stride_, &offset_);
+    context_->IASetInputLayout(shader_->second.inputLayout.Get());
+    context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_POINTLIST);
+    context_->VSSetShader(shader_->second.vertexShader.Get(), nullptr, 0);
+    context_->GSSetShader(uiParticleShader.Get(), nullptr, 0);
+    context_->GSSetConstantBuffers(0, 1, uiParticleViewportBuffer.GetAddressOf());
+    context_->PSSetShader(shader_->second.pixelShader.Get(), nullptr, 0);
+    context_->PSSetShaderResources(0, 1, emitter_.texture.GetAddressOf());
+    context_->PSSetSamplers(0, 1, linearSamplerState.GetAddressOf());
+
+    Microsoft::WRL::ComPtr<ID3D11BlendState> previousBlend_;
+    float previousFactor_[4]{};
+    UINT previousMask_ = 0;
+    if (emitter_.additive)
+    {
+        context_->OMGetBlendState(previousBlend_.GetAddressOf(), previousFactor_, &previousMask_);
+        context_->OMSetBlendState(GraphicsDeviceManager::Instance().GetRenderState()->GetBlendState(
+            BlendState::AdditiveKeepAlpha), nullptr, 0xffffffff);
+    }
+    context_->Draw(static_cast<UINT>(emitter_.particles.size()), 0);
+    if (emitter_.additive)
+    {
+        context_->OMSetBlendState(previousBlend_.Get(), previousFactor_, previousMask_);
+    }
+
+    ID3D11Buffer* nullBuffer_ = nullptr;
+    context_->GSSetConstantBuffers(0, 1, &nullBuffer_);
+    context_->GSSetShader(nullptr, nullptr, 0);
+    context_->IASetVertexBuffers(0, 1, vertexBuffer.GetAddressOf(), &stride_, &offset_);
+    context_->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 }
 
 void SpriteRenderSystem::SortDrawList()

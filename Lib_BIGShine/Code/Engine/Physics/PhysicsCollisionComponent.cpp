@@ -176,7 +176,7 @@ void PhysicsCollisionComponent::Gui()
     // --- オフセットと回転固定 ---
     ImGui::DragFloat3(IM_U8("位置補正###Offset"), &collisionOffset.x, 0.05f);
 
-    ImGui::Text("Lock Rotation:");
+    ImGui::Text(IM_U8("回転を固定"));
     bool changedLock = false;
     changedLock |= ImGui::Checkbox("X", &lockRotationX);
     ImGui::SameLine();
@@ -228,7 +228,7 @@ void PhysicsCollisionComponent::Gui()
     }
 
     // 基本は自動更新されるが、念のための再生成ボタン
-    if (ImGui::Button("Force Recreate Actor"))
+    if (ImGui::Button(IM_U8("物理アクターを再生成###Force Recreate Actor")))
     {
         if (actor) {
             actor->release();

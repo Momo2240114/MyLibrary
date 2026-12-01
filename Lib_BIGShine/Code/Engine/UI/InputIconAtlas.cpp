@@ -247,7 +247,7 @@ bool InputIconAtlas::Apply(SpriteRenderer& sprite_, InputDisplayDevice device_, 
 void InputIconAtlas::Gui(InputDisplayDevice device_) const
 {
     BS_PROFILE_SCOPE("InputIconAtlas::Gui");
-    if (!ImGui::TreeNode("Input SpriteSheet / SourceRect"))
+    if (!ImGui::TreeNode(IM_U8("入力スプライトシート・切り出し範囲###Input SpriteSheet / SourceRect")))
     {
         return;
     }
@@ -262,19 +262,19 @@ void InputIconAtlas::Gui(InputDisplayDevice device_) const
         if (region_.valid)
         {
             const auto& source_ = region_.source;
-            ImGui::Text("SourceRect %.1f %.1f %.1f %.1f",source_.x,source_.y,source_.z,source_.w);
+            ImGui::Text(IM_U8("切り出し範囲 %.1f %.1f %.1f %.1f"),source_.x,source_.y,source_.z,source_.w);
             ImGui::Image(reinterpret_cast<void*>(sheet_.texture.Get()),ImVec2(64,64),
                 ImVec2(source_.x / sheet_.description.Width,source_.y / sheet_.description.Height),
                 ImVec2((source_.x + source_.z) / sheet_.description.Width,(source_.y + source_.w) / sheet_.description.Height));
         }
         else
         {
-            ImGui::TextUnformatted("Text fallback (icon unavailable)");
+            ImGui::TextUnformatted(IM_U8("アイコンがないため文字で表示"));
         }
     }
     else
     {
-        ImGui::TextUnformatted("SpriteSheet load failed");
+        ImGui::TextUnformatted(IM_U8("スプライトシートを読み込めませんでした"));
     }
     ImGui::TreePop();
 }

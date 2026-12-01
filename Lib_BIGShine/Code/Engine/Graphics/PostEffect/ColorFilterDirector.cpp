@@ -174,7 +174,7 @@ void ColorFilterDirector::Gui()
     ImGui::ColorEdit3(IM_U8("既定の色バランス###Default Balance"), &defaultParams.colorBalance.x);
     ImGui::DragFloat3(IM_U8("既定のRGB加算値###Default RGB Offset (Add)"), &defaultParams.colorOffset.x, 0.005f, -1.0f, 1.0f, "%.3f", ImGuiSliderFlags_AlwaysClamp);
     ImGui::SliderFloat(IM_U8("既定の強さ###Default Intensity"), &defaultParams.filterIntensity, 0.0f, 1.0f);
-    if (ImGui::Button("Capture Color Filter"))
+    if (ImGui::Button(IM_U8("現在の色補正を取り込む###Capture Color Filter")))
     {
         // 現在のPostEffect設定をWaypointとして保存し、Actionから再生できるようにする。
         ColorFilterWayPoint wayPoint_;
@@ -183,7 +183,7 @@ void ColorFilterDirector::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Color Filter"))
+    if (ImGui::Button(IM_U8("色補正をリセット###Reset Color Filter")))
     {
         ResetToDefault();
     }
@@ -192,7 +192,7 @@ void ColorFilterDirector::Gui()
     {
         ImGui::PushID(index_);
         ColorFilterWayPoint& wayPoint_ = editorWaypoints[index_];
-        if (ImGui::TreeNode(("Color Filter " + std::to_string(index_)).c_str()))
+        if (ImGui::TreeNode(("Color Filter " + std::to_string(index_)).c_str(), IM_U8("色補正 %d"), index_))
         {
             // Waypointごとに目標Filterと補間時間を調整する。
             ImGui::SliderFloat(IM_U8("色相###Hue"), &wayPoint_.filter.hueShift, -180.0f, 180.0f);
@@ -205,12 +205,12 @@ void ColorFilterDirector::Gui()
             ImGui::DragFloat(IM_U8("目標値に達するまでの時間###Time To Target"), &wayPoint_.duration, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("維持時間###Hold"), &wayPoint_.holdDuration, 0.01f, 0.0f, 60.0f);
             ImGui::DragFloat(IM_U8("既定値に戻るまでの時間###Time To Default"), &wayPoint_.returnDuration, 0.01f, 0.0f, 60.0f);
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 PlayFilter(wayPoint_);
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 editorWaypoints.erase(editorWaypoints.begin() + index_--);
             }

@@ -336,15 +336,15 @@ void ModelAttachmentComponent::Gui()
         ? (*currentNodes)[targetNodeIndex].name
         : "(None)";
 
-    ImGui::Text("Attachment Node: %s", currentLabel.c_str());
+    ImGui::Text(IM_U8("取り付け先ノード %s"), currentLabel.c_str());
 
-    if (ImGui::Button("Select Node from Scene...")) {
+    if (ImGui::Button(IM_U8("シーンからノードを選択...###Select Node from Scene..."))) {
         ImGui::OpenPopup("GlobalNodeSelectorPopup");
     }
 
     // --- ポップアップウィンドウ ---
     if (ImGui::BeginPopupModal("GlobalNodeSelectorPopup", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::Text("Select a Node from Parent Models:");
+        ImGui::Text(IM_U8("親モデルからノードを選択"));
         ImGui::Separator();
 
         ImGui::BeginChild("SelectorScroll", ImVec2(500, 400), true);
@@ -385,14 +385,14 @@ void ModelAttachmentComponent::Gui()
         }
 
         if (!foundAny) {
-            ImGui::TextDisabled("No model found in parent hierarchy.");
+            ImGui::TextDisabled(IM_U8("親階層にモデルが見つかりません。"));
         }
 
         ImGui::EndChild();
         ImGui::Separator();
 
         // --- 確定・キャンセル ---
-        if (ImGui::Button("OK", ImVec2(120, 0))) {
+        if (ImGui::Button(IM_U8("決定###OK"), ImVec2(120, 0))) {
             targetModel = tempTargetModel;
             targetNodeIndex = tempSelectedIdx;
             // 決定時に名前をキャッシュしておく（ノード検索用）
@@ -427,7 +427,7 @@ void ModelAttachmentComponent::Gui()
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(120, 0))) {
+        if (ImGui::Button(IM_U8("キャンセル###Cancel"), ImVec2(120, 0))) {
             ImGui::CloseCurrentPopup();
         }
 

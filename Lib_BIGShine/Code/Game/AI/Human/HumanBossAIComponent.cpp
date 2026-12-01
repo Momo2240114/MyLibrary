@@ -1627,9 +1627,9 @@ void HumanBossAIComponent::Gui()
 {
     DrawBerserkGui();
     BS_PROFILE_SCOPE("HumanBossAIComponent::Gui");
-    ImGui::Text("Phase %d / %s", phase + 1, STATE_NAMES[static_cast<int>(state)]);
-    ImGui::Text("JustGuard recoil: %s", justGuardStunned ? "ACTIVE" : "OFF");
-    if (ImGui::TreeNode("JustGuard Recoil Skill"))
+    ImGui::Text(IM_U8("段階 %d / %s"), phase + 1, STATE_NAMES[static_cast<int>(state)]);
+    ImGui::Text(IM_U8("ジャストガードによる反動 %s"), justGuardStunned ? "ACTIVE" : "OFF");
+    if (ImGui::TreeNode(IM_U8("ジャストガード時の反動スキル###JustGuard Recoil Skill")))
     {
         ImGui::BeginDisabled(justGuardStunned);
         for (auto& phase_ : justGuardReactionSkill.phases)
@@ -1641,10 +1641,10 @@ void HumanBossAIComponent::Gui()
         ImGui::EndDisabled();
         ImGui::TreePop();
     }
-    ImGui::Text("AI status: %s", suspensionReason.empty() ? (runtimeStarted ? "Active" : "Not started") : suspensionReason.c_str());
-    ImGui::Text("Component suspended: %s", IsRuntimeSuppressed() ? "yes" : "no");
+    ImGui::Text(IM_U8("AIの状態 %s"), suspensionReason.empty() ? (runtimeStarted ? "Active" : "Not started") : suspensionReason.c_str());
+    ImGui::Text(IM_U8("コンポーネントを一時停止中 %s"), IsRuntimeSuppressed() ? "yes" : "no");
     const auto combatOwner_ = GetGameObject();
-    ImGui::Text("Combat ready: %s", combatOwner_ && combatOwner_->IsCombatReady() ? "yes" : "no");
+    ImGui::Text(IM_U8("戦闘準備完了 %s"), combatOwner_ && combatOwner_->IsCombatReady() ? "yes" : "no");
     // 観察開始前も名前から確認し、実際のHP死亡と生成・観察待ちを区別する。
     auto observedPlayer_ = target.lock();
     if (!observedPlayer_ && combatOwner_ && combatOwner_->manager)
@@ -1653,11 +1653,11 @@ void HumanBossAIComponent::Gui()
     }
     if (const auto health_ = observedPlayer_ ? observedPlayer_->GetComponent<HealthComponent>() : nullptr)
     {
-        ImGui::Text("Player %s HP: %.1f / %.1f / Dead: %s", observedPlayer_->GetName().c_str(),
+        ImGui::Text(IM_U8("プレイヤー %s のHP %.1f / %.1f / 死亡状態 %s"), observedPlayer_->GetName().c_str(),
             health_->GetCurrentHealth(), health_->GetMaxHealth(), health_->IsDead() ? "yes" : "no");
     }
-    ImGui::Text("Action: %s / Last: %s (%s)", ActionName(currentAction), ActionName(lastAction), STATE_NAMES[static_cast<int>(lastActionCategory)]);
-    ImGui::Text("Distance %.2f / Reaction %.2f / Attack %.2f / Dodge %.2f", distance, reactionTimer, attackTimer, dodgeTimer);
+    ImGui::Text(IM_U8("アクション %s / 前回 %s（%s）"), ActionName(currentAction), ActionName(lastAction), STATE_NAMES[static_cast<int>(lastActionCategory)]);
+    ImGui::Text(IM_U8("距離 %.2f / 反応 %.2f / 攻撃 %.2f / 回避 %.2f"), distance, reactionTimer, attackTimer, dodgeTimer);
     float shadowCooldown_ = 0.0f;
     for (std::size_t index_ = 0; index_ < actions.size() && index_ < cooldowns.size(); ++index_)
     {
@@ -1666,20 +1666,20 @@ void HumanBossAIComponent::Gui()
             shadowCooldown_ = (std::max)(shadowCooldown_, cooldowns[index_]);
         }
     }
-    ImGui::Text("Shadow Cooldown: %.2f / Hit Recovery: %.2f", shadowCooldown_, hitTimer);
-    ImGui::Text("Player attack: %s / %s", playerAttackDetected ? "Detected" : "None", reactionReason.c_str());
-    ImGui::Text("Recent: %s x%d / Guard %.2f / Dodge %.2f", recentPlayerAction.c_str(), sameActionRepeatCount, guardFrequency, dodgeFrequency);
-    ImGui::TextWrapped("Behavior Graph: %s", graphStatus.c_str());
-    ImGui::Text("Observation remaining: %.2f / Reposition remaining: %.2f", waitTimer, repositionTimer);
+    ImGui::Text(IM_U8("影攻撃のクールダウン %.2f / 被弾からの復帰時間 %.2f"), shadowCooldown_, hitTimer);
+    ImGui::Text(IM_U8("プレイヤーの攻撃 %s / %s"), playerAttackDetected ? "Detected" : "None", reactionReason.c_str());
+    ImGui::Text(IM_U8("直近 %s ×%d / ガード %.2f / 回避 %.2f"), recentPlayerAction.c_str(), sameActionRepeatCount, guardFrequency, dodgeFrequency);
+    ImGui::TextWrapped(IM_U8("行動グラフ %s"), graphStatus.c_str());
+    ImGui::Text(IM_U8("観測の残り時間 %.2f / 位置調整の残り時間 %.2f"), waitTimer, repositionTimer);
     if (const auto executor_ = executor.lock())
     {
         const auto specialIndex_ = static_cast<std::size_t>(HumanBossActionType::SHADOW_RAGNAROK);
         const bool available_ = IsAvailable(specialIndex_);
-        ImGui::Text("Ragnarok: %s / cooldown %.2f / phase enabled %s / already used %s",
+        ImGui::Text(IM_U8("ラグナロク %s / クールダウン %.2f / 現在の段階で有効 %s / 使用済み %s"),
             available_ ? "AVAILABLE" : "BLOCKED", cooldowns[specialIndex_],
             actions[specialIndex_].enabled[phase] ? "YES" : "NO", executor_->WasRagnarokUsed() ? "YES" : "NO");
         executor_->CanUseRagnarok();
-        ImGui::TextWrapped("Ragnarok conditions: %s", executor_->GetRagnarokBlockReason().empty() ?
+        ImGui::TextWrapped(IM_U8("ラグナロクの発動条件 %s"), executor_->GetRagnarokBlockReason().empty() ?
             "Passed (check active skill, state/sequence assets, AI lock and cooldown)" : executor_->GetRagnarokBlockReason().c_str());
     }
     if (const auto executor_ = executor.lock())
@@ -1690,12 +1690,12 @@ void HumanBossAIComponent::Gui()
             ImGui::Text("%s: Enabled %d / Range %.2f-%.2f / Cooldown %.2f", ActionName(static_cast<int>(index_)), actions[index_].enabled[phase], actions[index_].minDistance, actions[index_].maxDistance, cooldowns[index_]);
             if (!valid_)
             {
-                ImGui::TextWrapped("Blocked: %s", executor_->GetValidationError().c_str());
+                ImGui::TextWrapped(IM_U8("実行できない条件 %s"), executor_->GetValidationError().c_str());
             }
         }
     }
     ImGui::InputText(IM_U8("行動グラフのアセット###Behavior Graph Asset"), &behaviorGraphAssetPath);
-    if (ImGui::Button("Reload Behavior Graph"))
+    if (ImGui::Button(IM_U8("行動グラフを再読み込み###Reload Behavior Graph")))
     {
         LoadBehaviorGraphAsset(behaviorGraphAssetPath);
     }
@@ -1730,7 +1730,7 @@ void HumanBossAIComponent::Gui()
     ImGui::Checkbox(IM_U8("影攻撃を許可###Enable Shadow"), &shadowEnabled);
     ImGui::Checkbox(IM_U8("竜の影攻撃を許可###Enable Dragon Shadow"), &dragonShadowEnabled);
     ImGui::Checkbox(IM_U8("特殊攻撃を許可###Enable Special"), &specialEnabled);
-    if (ImGui::TreeNode("Player Attack Reach Overrides"))
+    if (ImGui::TreeNode(IM_U8("プレイヤー攻撃のリーチ上書き###Player Attack Reach Overrides")))
     {
         for (std::size_t index_ = 0; index_ < threats.size(); ++index_)
         {
@@ -1740,15 +1740,15 @@ void HumanBossAIComponent::Gui()
             ImGui::DragFloat(IM_U8("半角###Half Angle"), &threats[index_].halfAngle, 1.0f, 0.0f, 180.0f);
             ImGui::PopID();
         }
-        if (ImGui::Button("Add Reach Override"))
+        if (ImGui::Button(IM_U8("リーチの上書き設定を追加###Add Reach Override")))
         {
             threats.push_back({});
         }
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Action Definitions"))
+    if (ImGui::TreeNode(IM_U8("アクション定義###Action Definitions")))
     {
-        ImGui::TextDisabled("Phase settings: Enabled / Weight / Cooldown. Edit only while idle.");
+        ImGui::TextDisabled(IM_U8("段階ごとの有効状態、重み、クールダウンは待機中に編集してください。"));
         const bool busy_ = currentAction >= 0 || justGuardStunned;
         ImGui::BeginDisabled(busy_);
         for (std::size_t index_ = 0; index_ < actions.size(); ++index_)
@@ -1757,7 +1757,7 @@ void HumanBossAIComponent::Gui()
             ImGui::PushID(static_cast<int>(index_));
             if (ImGui::TreeNode(ActionName(static_cast<int>(index_))))
             {
-                ImGui::Text("Remaining Cooldown: %.2f", index_ < cooldowns.size() ? cooldowns[index_] : 0.0f);
+                ImGui::Text(IM_U8("クールダウンの残り時間 %.2f"), index_ < cooldowns.size() ? cooldowns[index_] : 0.0f);
                 int category_ = static_cast<int>(definition_.category);
                 if (ImGui::Combo(IM_U8("カテゴリ###Category"), &category_, STATE_NAMES, IM_ARRAYSIZE(STATE_NAMES)))
                 {
@@ -1766,17 +1766,17 @@ void HumanBossAIComponent::Gui()
                 for (int phase_ = 0; phase_ < 3; ++phase_)
                 {
                     ImGui::PushID(phase_);
-                    ImGui::Text("PHASE_%d", phase_ + 1);
+                    ImGui::Text(IM_U8("第%d段階"), phase_ + 1);
                     ImGui::Checkbox(IM_U8("有効###Enabled"), &definition_.enabled[phase_]);
                     ImGui::DragFloat(IM_U8("重み###Weight"), &definition_.weight[phase_], 0.5f, 0.0f, 1000.0f);
                     ImGui::DragFloat(IM_U8("クールダウン###Cooldown"), &definition_.cooldown[phase_], 0.05f, 0.0f, 120.0f);
                     ImGui::PopID();
                 }
-                ImGui::DragFloat(definition_.category == HumanBossState::OFFENSE ? "Attack Start Min Distance" : "Min Distance", &definition_.minDistance, 0.05f, 0.0f, 1000.0f);
-                ImGui::DragFloat(definition_.category == HumanBossState::OFFENSE ? "Attack Start Max Distance" : "Max Distance", &definition_.maxDistance, 0.05f, 0.0f, 1000.0f);
+                ImGui::DragFloat(definition_.category == HumanBossState::OFFENSE ? IM_U8("攻撃を開始する最小距離###Attack Start Min Distance") : IM_U8("最小距離###Min Distance"), &definition_.minDistance, 0.05f, 0.0f, 1000.0f);
+                ImGui::DragFloat(definition_.category == HumanBossState::OFFENSE ? IM_U8("攻撃を開始する最大距離###Attack Start Max Distance") : IM_U8("最大距離###Max Distance"), &definition_.maxDistance, 0.05f, 0.0f, 1000.0f);
                 if (definition_.type >= HumanBossActionType::SHADOW_SLASH && definition_.type <= HumanBossActionType::SHADOW_DOMAIN)
                 {
-                    const char* SHIFT_NAMES[] = { "BACK", "SIDE", "BEHIND", "APPROACH" };
+                    const char* SHIFT_NAMES[] = { IM_U8("後退"), IM_U8("横移動"), IM_U8("背後に回る"), IM_U8("接近") };
                     ImGui::Combo(IM_U8("影移動の方向###Shadow Shift Direction"), &definition_.shadowShiftMode, SHIFT_NAMES, IM_ARRAYSIZE(SHIFT_NAMES));
                 }
                 ImGui::InputText(IM_U8("終了時の後処理アクション###Cleanup Action"), &definition_.skill.cleanupAction);
@@ -1784,7 +1784,7 @@ void HumanBossAIComponent::Gui()
                 {
                     auto& skillPhase_ = definition_.skill.phases[phaseIndex_];
                     ImGui::PushID(static_cast<int>(phaseIndex_) + 10);
-                    ImGui::Text("Skill Phase %d", static_cast<int>(phaseIndex_));
+                    ImGui::Text(IM_U8("スキルの段階 %d"), static_cast<int>(phaseIndex_));
                     ImGui::InputText(IM_U8("アニメーション###Animation"), &skillPhase_.animationState);
                     ImGui::InputText(IM_U8("シーケンス###Sequence"), &skillPhase_.sequence);
                     ImGui::InputText(IM_U8("モーションワープのプリセット###Motion Warp Preset"), &skillPhase_.motionWarpPreset);
@@ -1794,7 +1794,7 @@ void HumanBossAIComponent::Gui()
                     ImGui::InputText(IM_U8("開始時のアクション###Enter Action"), &skillPhase_.enterAction);
                     ImGui::InputText(IM_U8("終了時のアクション###Exit Action"), &skillPhase_.exitAction);
                     int end_ = static_cast<int>(skillPhase_.endCondition);
-                    const char* END_NAMES[] = { "ANIMATION_END", "DURATION", "ACTION_END", "GROUND_CONTACT" };
+                    const char* END_NAMES[] = { IM_U8("アニメーション終了"), IM_U8("指定時間の経過"), IM_U8("アクション終了"), IM_U8("接地") };
                     if (ImGui::Combo(IM_U8("終了条件###End"), &end_, END_NAMES, IM_ARRAYSIZE(END_NAMES)))
                     {
                         skillPhase_.endCondition = static_cast<SkillPhaseEnd>(end_);
@@ -1811,21 +1811,21 @@ void HumanBossAIComponent::Gui()
                     ImGui::Checkbox(IM_U8("重力の適用を一時停止###Suspend Gravity"), &skillPhase_.suspendGravity);
                     ImGui::PopID();
                 }
-                if (ImGui::Button("Add Skill Phase"))
+                if (ImGui::Button(IM_U8("スキルの段階を追加###Add Skill Phase")))
                 {
                     definition_.skill.phases.push_back({});
                 }
                 if (!definition_.skill.phases.empty())
                 {
                     ImGui::SameLine();
-                    if (ImGui::Button("Remove Last Skill Phase"))
+                    if (ImGui::Button(IM_U8("最後のスキル段階を削除###Remove Last Skill Phase")))
                     {
                         definition_.skill.phases.pop_back();
                     }
                 }
                 if (!IsAvailable(index_))
                 {
-                    ImGui::TextDisabled("Unavailable: cooldown, repeat, distance, unreachable Warp, or missing assets.");
+                    ImGui::TextDisabled(IM_U8("クールダウン、連続使用、距離、ワープ不可、アセット不足のいずれかで使用できません。"));
                 }
                 ImGui::TreePop();
             }

@@ -29,7 +29,8 @@
     "knockBackPower": 2.0,
     "knockBackType": 0,
     "guardBreak": true,
-    "damageRate": 0.9,
+    "attackPowerScale": 0.9,
+    "damageRate": 1.0,
     "impactPower": 12.0
   },
   "feedback": {

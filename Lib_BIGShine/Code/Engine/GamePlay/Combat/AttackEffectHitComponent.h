@@ -109,6 +109,7 @@ public:
     void SetHitGroupId(uint32_t hitGroupId_);
     void SetDamage(float damage_);
     void SetDamageRate(float damageRate_);
+    void SetAttackPowerScale(float scale_);
     void SetFixedDamage(float fixedDamage_);
     void SetDamageApplyType(DAMAGE_APPLY_TYPE damageApplyType_);
     void SetDamageHitInterval(float damageHitInterval_);
@@ -213,7 +214,8 @@ private:
 
     // Hit成立時にAttackSystemへ渡す攻撃パラメータ。
     float damage = 1.0f;
-    float damageRate = 0.01f;
+    float damageRate = 1.0f;
+    float attackPowerScale = 0.01f;
     float fixedDamage = 0.0f;
     DAMAGE_APPLY_TYPE damageApplyType = DAMAGE_APPLY_TYPE::SINGLE_HIT;
     float damageHitInterval = 0.0f;

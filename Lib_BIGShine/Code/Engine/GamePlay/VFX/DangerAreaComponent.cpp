@@ -439,12 +439,12 @@ void DangerAreaComponent::Gui()
 {
     BS_PROFILE_SCOPE("DangerAreaComponent::Gui");
 
-    if (ImGui::Button("Register Actions"))
+    if (ImGui::Button(IM_U8("アクションを登録###Register Actions")))
     {
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Template"))
+    if (ImGui::Button(IM_U8("テンプレートを追加###Add Template")))
     {
         DangerAreaTemplate template_{};
         template_.name = "DangerArea" + std::to_string(templates.size());
@@ -452,22 +452,22 @@ void DangerAreaComponent::Gui()
         templates.push_back(template_);
         RegisterActions();
     }
-    ImGui::Text("Runtime Danger Areas: %d", static_cast<int>(instances.size()));
+    ImGui::Text(IM_U8("実行中の危険範囲数 %d"), static_cast<int>(instances.size()));
 
     int removeTemplateIndex_ = -1;
-    static const char* shapeNames_[] = { "Circle", "Capsule", "Fan" };
+    static const char* shapeNames_[] = { IM_U8("円"), IM_U8("カプセル"), IM_U8("扇形") };
     for (int templateIndex_ = 0; templateIndex_ < static_cast<int>(templates.size()); ++templateIndex_)
     {
         DangerAreaTemplate& template_ = templates[templateIndex_];
         ImGui::PushID(templateIndex_);
-        if (ImGui::TreeNode("Danger Area", "%d: %s [%s]", templateIndex_, template_.name.c_str(), GetShapeTypeName(template_.shapeType)))
+        if (ImGui::TreeNode(IM_U8("危険範囲###Danger Area"), "%d: %s [%s]", templateIndex_, template_.name.c_str(), GetShapeTypeName(template_.shapeType)))
         {
-            if (ImGui::Button("Preview"))
+            if (ImGui::Button(IM_U8("プレビュー###Preview")))
             {
                 Show(static_cast<size_t>(templateIndex_));
             }
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 removeTemplateIndex_ = templateIndex_;
             }

@@ -258,13 +258,13 @@ void CurveComponent::DrawTrackManager()
 {
     ValidateEditingTrack();
     // 左側のトラック一覧で、追加/ロード/保存/表示切替/編集対象選択を行う。
-    if (ImGui::Button("Add Track"))
+    if (ImGui::Button(IM_U8("トラックを追加###Add Track")))
     {
         CreateTrack("Track " + std::to_string(tracks.size()), 1.0f);
     }
     ImGui::SameLine();
 
-    const bool loadRequested_ = ImGui::Button("Load Curve...");
+    const bool loadRequested_ = ImGui::Button(IM_U8("カーブを読み込む...###Load Curve..."));
     std::string droppedPath_;
     if (ImGui::BeginDragDropTarget())
     {
@@ -326,7 +326,7 @@ void CurveComponent::DrawTrackManager()
                 tracks[index_].color = ImGui::ColorConvertFloat4ToU32(color_);
             }
 
-            const char* types_[] = { "None", "Discrete", "Linear", "Smooth", "Bezier" };
+            const char* types_[] = { IM_U8("なし"), IM_U8("離散"), IM_U8("線形"), IM_U8("なめらか"), IM_U8("ベジェ") };
             int curveType_ = static_cast<int>(tracks[index_].type);
             if (ImGui::Combo(IM_U8("種類###Type"), &curveType_, types_, IM_ARRAYSIZE(types_)))
             {
@@ -336,7 +336,7 @@ void CurveComponent::DrawTrackManager()
             ImGui::TextDisabled(
                 "%s",
                 tracks[index_].assetPath.empty() ? "Unsaved curve asset" : tracks[index_].assetPath.c_str());
-            if (ImGui::Button("Save"))
+            if (ImGui::Button(IM_U8("保存###Save")))
             {
                 std::string savePath_ = tracks[index_].assetPath;
                 if (savePath_.empty())
@@ -351,7 +351,7 @@ void CurveComponent::DrawTrackManager()
                 }
             }
             ImGui::SameLine();
-            if (ImGui::Button("Save As..."))
+            if (ImGui::Button(IM_U8("別名で保存...###Save As...")))
             {
                 const std::string initialPath_ = tracks[index_].assetPath.empty()
                     ? GetDefaultCurveAssetPath(tracks[index_])
@@ -369,7 +369,7 @@ void CurveComponent::DrawTrackManager()
             if (!tracks[index_].assetPath.empty())
             {
                 ImGui::SameLine();
-                if (ImGui::Button("Reload"))
+                if (ImGui::Button(IM_U8("再読み込み###Reload")))
                 {
                     const std::string reloadPath_ = tracks[index_].assetPath;
                     curveAssetStatus = LoadTrackAsset(reloadPath_)
@@ -378,7 +378,7 @@ void CurveComponent::DrawTrackManager()
                 }
             }
 
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 tracks.erase(tracks.begin() + index_);
                 if (editingTrackIndex > index_)
@@ -422,7 +422,7 @@ void CurveComponent::DrawSelectedPointEditor()
         {
             CurveTrack& track_ = tracks[selectedPoint_.curveIndex];
             ImVec2 point_ = track_.points[selectedPoint_.pointIndex];
-            ImGui::Text("Selected Point  |  Track: %s  |  Index: %d", track_.name.c_str(), selectedPoint_.pointIndex);
+            ImGui::Text(IM_U8("選択した点　トラック %s / 番号 %d"), track_.name.c_str(), selectedPoint_.pointIndex);
             ImGui::SetNextItemWidth(140.0f);
             bool changed_ = ImGui::DragFloat(IM_U8("時間（X）###Time (X)"), &point_.x, 0.001f);
             ImGui::SameLine();
@@ -440,7 +440,7 @@ void CurveComponent::DrawSelectedPointEditor()
             {
                 static const char* INTERPOLATION_NAMES[] =
                 {
-                    "Constant", "Linear", "Smooth", "Ease In", "Ease Out", "Ease In Out", "Bezier"
+                    IM_U8("固定値"), IM_U8("線形"), IM_U8("なめらか"), IM_U8("徐々に加速"), IM_U8("徐々に減速"), IM_U8("加速してから減速"), IM_U8("ベジェ")
                 };
                 int interpolationType_ = static_cast<int>(
                     track_.pointOptions[selectedPoint_.pointIndex].interpolationType);
@@ -476,18 +476,18 @@ void CurveComponent::DrawSelectedPointEditor()
             }
             else
             {
-                ImGui::TextDisabled("Last point has no next segment");
+                ImGui::TextDisabled(IM_U8("最後の点の先に補間区間はありません"));
             }
 
             const bool canDelete_ = track_.points.size() > 2;
             ImGui::BeginDisabled(!canDelete_);
-            if (ImGui::Button("Delete Selected Point"))
+            if (ImGui::Button(IM_U8("選択した点を削除###Delete Selected Point")))
             {
                 DeleteSelectedPoint();
             }
             ImGui::EndDisabled();
             ImGui::SameLine();
-            if (ImGui::Button("Duplicate Selected Point"))
+            if (ImGui::Button(IM_U8("選択した点を複製###Duplicate Selected Point")))
             {
                 DuplicateSelectedPoint();
             }
@@ -499,7 +499,7 @@ void CurveComponent::DrawSelectedPointEditor()
     }
     else if (selectedPoints.Size > 1)
     {
-        ImGui::Text("Selected Points: %d", selectedPoints.Size);
+        ImGui::Text(IM_U8("選択した点の数 %d"), selectedPoints.Size);
     }
 }
 
@@ -518,7 +518,7 @@ void CurveComponent::DrawEditorContent(const ImVec2& size_)
 
     if (tracks.empty())
     {
-        ImGui::TextDisabled("No curves. Add or load a track first.");
+        ImGui::TextDisabled(IM_U8("カーブがありません。先にトラックを追加または読み込んでください。"));
         ImGui::EndChild();
         return;
     }
@@ -563,7 +563,7 @@ void CurveComponent::DrawEditorContent(const ImVec2& size_)
 
 void CurveComponent::Gui()
 {
-    if (ImGui::Button("Open Curve Editor"))
+    if (ImGui::Button(IM_U8("カーブエディターを開く###Open Curve Editor")))
     {
         isWindowOpen = true;
     }

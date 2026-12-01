@@ -23,6 +23,8 @@
   "attack": {
     "allowMultiHit": false,
     "damage": 240,
+    "attackPowerScale": 2.4,
+    "damageRate": 1.0,
     "hitGroupId": 0,
     "hitStopDuration": 0.06,
     "hitStopScale": 0.35,

@@ -27,7 +27,7 @@
 namespace
 {
     constexpr std::array<float, 3> BERSERK_HP_THRESHOLDS{0.25f, 0.15f, 0.05f};
-    constexpr std::array<float, 3> BERSERK_BARRIER_VALUES{200.0f, 500.0f, 1000.0f};
+    constexpr std::array<float, 3> BERSERK_BARRIER_VALUES{120.0f, 300.0f, 600.0f};
     constexpr float JUST_GUARD_BARRIER_DAMAGE = 50.0f;
 
     // 武器Trailと子HitBoxも本体の時計へ合わせ、姿勢だけ高速になるずれを防ぐ。
@@ -931,47 +931,47 @@ void HumanBossAIComponent::EnterBerserkStun()
 
 void HumanBossAIComponent::DrawBerserkGui()
 {
-    if (!ImGui::TreeNode("HP Berserk / Final Stun"))
+    if (!ImGui::TreeNode(IM_U8("HP低下時の暴走と最終スタン###HP Berserk / Final Stun")))
     {
         return;
     }
-    ImGui::DragFloat("Blood eye HP threshold", &bloodEyeHpThreshold, 0.01f, 0.26f, 1.0f);
-    ImGui::DragFloat("Blood eye duration", &bloodEyeDuration, 0.5f, 1.0f, 60.0f);
-    ImGui::Text("Blood eye: %s / %.1f s", bloodEyeRemaining > 0.0f ? "ACTIVE" : bloodEyeUsed ? "USED" : "READY", bloodEyeRemaining);
-    ImGui::Text("Stage %d / actions %d / stun %s / final reserved %s",berserkStage,berserkStartedCount,berserkStunned?"YES":"NO",finalPhaseReserved?"YES":"NO");
+    ImGui::DragFloat(IM_U8("目が赤く光るHPのしきい値###Blood eye HP threshold"), &bloodEyeHpThreshold, 0.01f, 0.26f, 1.0f);
+    ImGui::DragFloat(IM_U8("目が赤く光る時間###Blood eye duration"), &bloodEyeDuration, 0.5f, 1.0f, 60.0f);
+    ImGui::Text(IM_U8("赤い目の状態 %s / %.1f 秒"), bloodEyeRemaining > 0.0f ? "ACTIVE" : bloodEyeUsed ? "USED" : "READY", bloodEyeRemaining);
+    ImGui::Text(IM_U8("段階 %d / 行動数 %d / スタン %s / 最終段階を予約 %s"),berserkStage,berserkStartedCount,berserkStunned?"YES":"NO",finalPhaseReserved?"YES":"NO");
     for (int index_ = 0; index_ < 3; ++index_)
     {
         ImGui::PushID(index_);
-        ImGui::Text("HP %.0f%% / barrier %.0f / queued %d / used %d",
+        ImGui::Text(IM_U8("HP %.0f%% / バリア %.0f / 予約数 %d / 使用数 %d"),
             BERSERK_HP_THRESHOLDS[index_] * 100.0f, BERSERK_BARRIER_VALUES[index_], berserkPending[index_], berserkUsed[index_]);
-        ImGui::DragInt("AI actions",&berserkAttackCounts[index_],1,1,30);
-        ImGui::DragFloat("Common timeline speed",&berserkSpeeds[index_],0.05f,1.0f,2.5f);
-        ImGui::DragFloat("Stun seconds (final waits for hit)",&berserkStunDurations[index_],0.1f,0.5f,20.0f);
-        ImGui::DragFloat("Entrance blur multiplier",&berserkEntranceBlurMultipliers[index_],0.05f,0.0f,3.0f);
-        ImGui::SliderFloat("Entrance monochrome",&berserkEntranceMonochrome[index_],0.0f,1.0f);
+        ImGui::DragInt(IM_U8("AIのアクション###AI actions"),&berserkAttackCounts[index_],1,1,30);
+        ImGui::DragFloat(IM_U8("共通タイムラインの速度###Common timeline speed"),&berserkSpeeds[index_],0.05f,1.0f,2.5f);
+        ImGui::DragFloat(IM_U8("スタン時間（最終段階では命中まで待つ）###Stun seconds (final waits for hit)"),&berserkStunDurations[index_],0.1f,0.5f,20.0f);
+        ImGui::DragFloat(IM_U8("登場時のブラー倍率###Entrance blur multiplier"),&berserkEntranceBlurMultipliers[index_],0.05f,0.0f,3.0f);
+        ImGui::SliderFloat(IM_U8("登場時のモノクロの強さ###Entrance monochrome"),&berserkEntranceMonochrome[index_],0.0f,1.0f);
         ImGui::PopID();
     }
-    ImGui::DragFloat("Parry deflection seconds",&berserkParryDelay,0.01f,0.05f,0.5f);
-    ImGui::DragFloat("Between action seconds",&berserkActionGap,0.01f,0.0f,0.3f);
-    ImGui::DragFloat("Minimum tell seconds",&berserkMinimumTell,0.01f,0.12f,0.5f);
-    ImGui::DragFloat("Berserk entrance seconds",&berserkEntranceDuration,0.01f,0.2f,1.5f);
-    ImGui::DragFloat("Berserk entrance blur",&berserkEntranceBlur,0.001f,0.0f,0.08f);
-    ImGui::Text("Invulnerable: %s / aura: %s",IsBerserkInvulnerable()?"YES":"NO",berserkAuraEffect.expired()?"MISSING":"ACTIVE");
+    ImGui::DragFloat(IM_U8("パリィで弾かれる時間###Parry deflection seconds"),&berserkParryDelay,0.01f,0.05f,0.5f);
+    ImGui::DragFloat(IM_U8("アクション間の待ち時間###Between action seconds"),&berserkActionGap,0.01f,0.0f,0.3f);
+    ImGui::DragFloat(IM_U8("予兆時間の下限###Minimum tell seconds"),&berserkMinimumTell,0.01f,0.12f,0.5f);
+    ImGui::DragFloat(IM_U8("暴走開始演出の時間###Berserk entrance seconds"),&berserkEntranceDuration,0.01f,0.2f,1.5f);
+    ImGui::DragFloat(IM_U8("暴走開始時のブラー###Berserk entrance blur"),&berserkEntranceBlur,0.001f,0.0f,0.08f);
+    ImGui::Text(IM_U8("無敵状態 %s / オーラ %s"),IsBerserkInvulnerable()?"YES":"NO",berserkAuraEffect.expired()?"MISSING":"ACTIVE");
     if (IsBerserkInvulnerable())
     {
-        ImGui::Text("Barrier remaining: %.1f", berserkBarrier);
+        ImGui::Text(IM_U8("バリア残量 %.1f"), berserkBarrier);
     }
-    ImGui::TextWrapped("Entrance status: %s",berserkStartReason.c_str());
-    ImGui::Text("LateUpdate: %s / entrance remaining: %.2f",ShouldLateUpdate()?"ON":"OFF",berserkEntranceRemaining);
+    ImGui::TextWrapped(IM_U8("登場演出の状態 %s"),berserkStartReason.c_str());
+    ImGui::Text(IM_U8("後処理更新 %s / 登場演出の残り時間 %.2f"),ShouldLateUpdate()?"ON":"OFF",berserkEntranceRemaining);
     if (const auto owner_ = GetGameObject(); owner_ && owner_->manager)
     {
         if (const auto health_ = owner_->GetComponent<HealthComponent>())
         {
-            ImGui::Text("Actual HP: %.2f / %.2f",health_->GetCurrentHealth(),health_->GetMaxHealth());
+            ImGui::Text(IM_U8("現在のHP %.2f / %.2f"),health_->GetCurrentHealth(),health_->GetMaxHealth());
         }
         if (const auto mode_ = owner_->GetManager().GetGameModeManager())
         {
-            ImGui::Text("Game mode: %s",mode_->GetCurrentGameStateName());
+            ImGui::Text(IM_U8("ゲームモード %s"),mode_->GetCurrentGameStateName());
         }
     }
     ImGui::TreePop();

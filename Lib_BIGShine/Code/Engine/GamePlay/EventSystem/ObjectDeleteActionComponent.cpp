@@ -130,7 +130,7 @@ void ObjectDeleteActionComponent::ExecuteEntry(std::size_t index_)
 
 void ObjectDeleteActionComponent::Gui()
 {
-    const char* TYPES[] = {"Delete Target Hierarchy", "Cleanup Spawned Objects"};
+    const char* TYPES[] = { IM_U8("対象の階層を削除"), IM_U8("生成オブジェクトを削除") };
     for (std::size_t index_ = 0; index_ < entries.size(); ++index_)
     {
         ImGui::PushID(static_cast<int>(index_));
@@ -144,7 +144,7 @@ void ObjectDeleteActionComponent::Gui()
         }
         ImGui::Checkbox(IM_U8("プレビュー中は実行しない###Skip In Preview"), &entry_.skipInPreview);
         ImGui::Checkbox(IM_U8("確定済みの生成オブジェクトも対象###Include Committed Objects"), &entry_.includeCommitted);
-        if (ImGui::Button("Remove"))
+        if (ImGui::Button(IM_U8("削除###Remove")))
         {
             entries.erase(entries.begin() + index_);
             ImGui::PopID();
@@ -153,11 +153,11 @@ void ObjectDeleteActionComponent::Gui()
         ImGui::Separator();
         ImGui::PopID();
     }
-    if (ImGui::Button("Add Delete Action"))
+    if (ImGui::Button(IM_U8("削除アクションを追加###Add Delete Action")))
     {
         entries.emplace_back();
     }
-    if (ImGui::Button("Register Delete Actions"))
+    if (ImGui::Button(IM_U8("削除アクションを登録###Register Delete Actions")))
     {
         RegisterActions();
     }

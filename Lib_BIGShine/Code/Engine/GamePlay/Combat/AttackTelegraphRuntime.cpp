@@ -352,15 +352,15 @@ AttackTelegraphSettings AttackTelegraphRuntime::DeserializeSettings(const nlohma
 
 void AttackTelegraphRuntime::DrawSettings(AttackTelegraphSettings& settings_, GameObjectManager* manager_, const std::shared_ptr<GameObject>& owner_)
 {
-    if (!ImGui::CollapsingHeader("Attack Telegraph"))
+    if (!ImGui::CollapsingHeader(IM_U8("攻撃予兆###Attack Telegraph")))
     {
         return;
     }
-    ImGui::Checkbox("Enable Telegraph", &settings_.enabled);
-    ImGui::TextDisabled("ANIMATION_TIME / 60 FPS reference");
-    ImGui::TextWrapped("Warnings are skipped when the attack starts before the configured lead time. Independent effect timers are not predicted.");
-    ImGui::InputText("Particle Preset", &settings_.particleName);
-    if (manager_ && ImGui::BeginCombo("Preset List", settings_.particleName.c_str()))
+    ImGui::Checkbox(IM_U8("攻撃予兆を有効化###Enable Telegraph"), &settings_.enabled);
+    ImGui::TextDisabled(IM_U8("アニメーション時間基準（60FPS換算）"));
+    ImGui::TextWrapped(IM_U8("設定した先行フレームに間に合わない攻撃では、予兆を省略します。独立したエフェクトのタイマーは予測対象外です。"));
+    ImGui::InputText(IM_U8("パーティクルのプリセット###Particle Preset"), &settings_.particleName);
+    if (manager_ && ImGui::BeginCombo(IM_U8("プリセット一覧###Preset List"), settings_.particleName.c_str()))
     {
         for (const auto& name_ : manager_->GetEffectManager().GetParticleAssetKeys())
         {
@@ -371,12 +371,12 @@ void AttackTelegraphRuntime::DrawSettings(AttackTelegraphSettings& settings_, Ga
         }
         ImGui::EndCombo();
     }
-    ImGui::DragFloat("Lead Frames", &settings_.leadFrames, 0.5f, 1.0f, 120.0f);
-    ImGui::DragFloat("Berserk Lead Frames", &settings_.berserkLeadFrames, 0.5f, 1.0f, 120.0f);
-    ImGui::InputText("Attach Node", &settings_.attachNodeName);
+    ImGui::DragFloat(IM_U8("攻撃前に表示を始めるフレーム数###Lead Frames"), &settings_.leadFrames, 0.5f, 1.0f, 120.0f);
+    ImGui::DragFloat(IM_U8("暴走中に予兆を先行表示するフレーム数###Berserk Lead Frames"), &settings_.berserkLeadFrames, 0.5f, 1.0f, 120.0f);
+    ImGui::InputText(IM_U8("取り付け先のノード###Attach Node"), &settings_.attachNodeName);
     const auto actor_ = owner_ ? owner_ : (manager_ ? manager_->GetSelectedObject() : nullptr);
     const auto model_ = actor_ ? actor_->GetComponent<GltfModelCommponennt>() : nullptr;
-    if (model_ && ImGui::BeginCombo("Node List", settings_.attachNodeName.empty() ? "(Fallback)" : settings_.attachNodeName.c_str()))
+    if (model_ && ImGui::BeginCombo(IM_U8("ノード一覧###Node List"), settings_.attachNodeName.empty() ? "(Fallback)" : settings_.attachNodeName.c_str()))
     {
         if (ImGui::Selectable("(Fallback)", settings_.attachNodeName.empty()))
         {
@@ -391,14 +391,14 @@ void AttackTelegraphRuntime::DrawSettings(AttackTelegraphSettings& settings_, Ga
         }
         ImGui::EndCombo();
     }
-    ImGui::DragFloat3("Local Offset", &settings_.localOffset.x, 0.01f);
-    ImGui::DragFloat3("Fallback Offset", &settings_.fallbackOffset.x, 0.01f);
-    ImGui::DragFloat("Particle Scale", &settings_.particleScale, 0.01f, 0.01f, 20.0f);
-    ImGui::DragFloat("Telegraph Life Time", &settings_.lifeTime, 0.01f, 0.01f, 5.0f);
+    ImGui::DragFloat3(IM_U8("ローカル位置の補正###Local Offset"), &settings_.localOffset.x, 0.01f);
+    ImGui::DragFloat3(IM_U8("ノードがないときの位置補正###Fallback Offset"), &settings_.fallbackOffset.x, 0.01f);
+    ImGui::DragFloat(IM_U8("パーティクルの拡大率###Particle Scale"), &settings_.particleScale, 0.01f, 0.01f, 20.0f);
+    ImGui::DragFloat(IM_U8("予兆の表示時間###Telegraph Life Time"), &settings_.lifeTime, 0.01f, 0.01f, 5.0f);
     // 手入力による範囲外の値も、保存時と同じ制約へ戻す。
     settings_ = DeserializeSettings(SerializeSettings(settings_));
     ImGui::BeginDisabled(!actor_);
-    if (ImGui::Button("Preview Telegraph"))
+    if (ImGui::Button(IM_U8("予兆をプレビュー###Preview Telegraph")))
     {
         Preview(actor_, settings_);
     }

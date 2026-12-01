@@ -118,7 +118,7 @@ void ProjectileMotionComponent::Gui()
     ImGui::DragFloat(IM_U8("追尾開始までの待ち時間###Homing Wait"), &homingWaitTime, 0.01f, 0.0f, 10.0f);
     ImGui::DragFloat(IM_U8("追尾の旋回速度（度/秒）###Homing Turn Degrees/Sec"), &homingTurnSpeed, 0.1f, 0.0f, 180.0f);
     ImGui::DragFloat(IM_U8("追尾中の衝突半径###Homing Collision Radius"), &homingCollisionRadius, 0.01f, 0.01f, 5.0f);
-    ImGui::Text("Homing elapsed %.2f / target %s", homingElapsed,
+    ImGui::Text(IM_U8("追尾の経過時間 %.2f / 対象 %s"), homingElapsed,
         homingTarget.expired() ? "missing" : "active");
     ImGui::DragFloat3(IM_U8("方向###Direction"), &direction.x, 0.01f);
     ImGui::DragFloat3(IM_U8("速度ベクトル###Velocity"), &velocity.x, 0.01f);

@@ -9,7 +9,8 @@
         "hitStopScale": 0.35,
         "knockBackPower": 2.0,
         "knockBackType": 0,
-        "damageRate": 5.0
+        "attackPowerScale": 5.0,
+        "damageRate": 1.0
     },
     "feedback": {
         "hitSoundPath": "Data/Audio/SE/Sonniss/Mud/SplatHit.wav",

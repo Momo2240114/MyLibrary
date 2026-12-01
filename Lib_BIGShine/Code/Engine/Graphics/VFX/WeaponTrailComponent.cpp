@@ -526,11 +526,11 @@ void WeaponTrailComponent::Gui()
         }
         else if (model_)
         {
-            ImGui::TextDisabled("Target model is loading.");
+            ImGui::TextDisabled(IM_U8("対象モデルを読み込み中です。"));
         }
         else
         {
-            ImGui::TextDisabled("Target has no GLTF model.");
+            ImGui::TextDisabled(IM_U8("対象にglTFモデルがありません。"));
         }
         ImGui::PopID();
         ImGui::EndCombo();
@@ -548,20 +548,20 @@ void WeaponTrailComponent::Gui()
     {
         ImGui::DragFloat(IM_U8("刃のカプセル半径###Blade Capsule Radius"), &bladeGuideRadius, 0.005f, 0.001f, 10.0f);
     }
-    ImGui::TextDisabled("Rotation is in degrees. The base blade axis is local +Z.");
-    ImGui::TextDisabled("Valid Start + End Nodes override offset, length, and rotation.");
-    ImGui::TextDisabled("Without both Nodes, Start + Length + Rotation is used.");
-    if (ImGui::Button("Begin Weapon Trail"))
+    ImGui::TextDisabled(IM_U8("回転は度数で指定します。刃の基準軸はローカルの+Zです。"));
+    ImGui::TextDisabled(IM_U8("始点と終点のノードが有効な場合、位置補正、長さ、回転より優先します。"));
+    ImGui::TextDisabled(IM_U8("両端のノードがそろっていない場合は、始点、長さ、回転を使います。"));
+    if (ImGui::Button(IM_U8("武器の軌跡を開始###Begin Weapon Trail")))
     {
         BeginTrail();
     }
     ImGui::SameLine();
-    if (ImGui::Button("End Weapon Trail"))
+    if (ImGui::Button(IM_U8("武器の軌跡を終了###End Weapon Trail")))
     {
         EndTrail();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Resolve Weapon Again"))
+    if (ImGui::Button(IM_U8("武器を再取得###Resolve Weapon Again")))
     {
         InvalidateTarget();
     }

@@ -105,12 +105,12 @@ void JustDodgeCollider::Gui()
         enabled ? ImVec4(0.2f, 1.0f, 0.3f, 1.0f) : ImVec4(1.0f, 0.3f, 0.2f, 1.0f),
         enabled ? "JustDodgeCollider: ACTIVE" : "JustDodgeCollider: INACTIVE");
 
-    if (ImGui::Button("Activate JustDodgeCollider"))
+    if (ImGui::Button(IM_U8("ジャスト回避判定を有効化###Activate JustDodgeCollider")))
     {
         Activate();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Deactivate JustDodgeCollider"))
+    if (ImGui::Button(IM_U8("ジャスト回避判定を無効化###Deactivate JustDodgeCollider")))
     {
         Deactivate();
     }
@@ -119,7 +119,7 @@ void JustDodgeCollider::Gui()
     ImGui::Checkbox(IM_U8("攻撃の有効化ごとに1回###Once Per Attack Activation"), &oncePerAttackActivation);
     ImGui::DragInt(IM_U8("チームID###Team ID"), &teamId, 1, 0, 999);
 
-    ImGui::SeparatorText("Actions");
+    ImGui::SeparatorText(IM_U8("アクション###Actions"));
 
     char actionPrefixBuffer_[64];
     strncpy_s(actionPrefixBuffer_, actionPrefix.c_str(), sizeof(actionPrefixBuffer_));
@@ -128,10 +128,10 @@ void JustDodgeCollider::Gui()
         actionPrefix = actionPrefixBuffer_;
     }
 
-    ImGui::Text("Activate   : %s", GetActivateActionName().c_str());
-    ImGui::Text("Deactivate : %s", GetDeactivateActionName().c_str());
+    ImGui::Text(IM_U8("有効化 %s"), GetActivateActionName().c_str());
+    ImGui::Text(IM_U8("無効化 %s"), GetDeactivateActionName().c_str());
 
-    if (ImGui::Button("Register Just Dodge Actions"))
+    if (ImGui::Button(IM_U8("ジャスト回避アクションを登録###Register Just Dodge Actions")))
     {
         RegisterActions();
     }

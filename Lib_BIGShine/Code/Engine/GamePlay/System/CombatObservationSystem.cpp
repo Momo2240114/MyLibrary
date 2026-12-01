@@ -347,8 +347,8 @@ bool CombatObservationSystem::GetActorActionObservation(const std::string& name_
 void CombatObservationSystem::Gui()
 {
     BS_PROFILE_SCOPE("CombatObservationSystem::Gui");
-    ImGui::Text("Registered players: %zu / Combat actors: %zu", playerObservations.size(), actors.size());
-    ImGui::Text("Observation time: %.3f", observationClock);
+    ImGui::Text(IM_U8("登録プレイヤー %zu / 戦闘アクター %zu"), playerObservations.size(), actors.size());
+    ImGui::Text(IM_U8("観測時間 %.3f"), observationClock);
     for (const auto& [identity_, cache_] : playerObservations)
     {
         if (const auto object_ = cache_.object.lock(); object_ && ImGui::TreeNode(object_->GetName().c_str()))
@@ -361,7 +361,7 @@ void CombatObservationSystem::Gui()
     {
         if (const auto object_ = actor_.object.lock(); object_ && !actor_.ai.expired())
         {
-            ImGui::Text("AI %s: %s / Dragon action %d / Hits %llu", object_->GetName().c_str(), actor_.value.animationState.c_str(),
+            ImGui::Text(IM_U8("AI %s の状態 %s / ドラゴンのアクション %d / 命中数 %llu"), object_->GetName().c_str(), actor_.value.animationState.c_str(),
                 actor_.value.dragonActionId, static_cast<unsigned long long>(actor_.hits));
         }
     }
@@ -541,7 +541,7 @@ void CombatObservationSystem::DrawPlayerActionObservationDebug(const std::string
     const auto found_ = playerObservations.find(object_.get());
     if (found_ == playerObservations.end())
     {
-        ImGui::TextDisabled("Player observation not published yet.");
+        ImGui::TextDisabled(IM_U8("プレイヤーの観測情報はまだありません。"));
         return;
     }
     auto& cache_ = found_->second;
@@ -556,7 +556,7 @@ void CombatObservationSystem::DrawPlayerActionObservationDebug(const std::string
         return;
     }
     ImGui::InputInt(IM_U8("観測したアクションID###Observed Action ID"), &value_.action);
-    const char* PHASES[] = { "NONE", "STARTUP", "ACTIVE", "RECOVERY" };
+    const char* PHASES[] = { IM_U8("なし"), IM_U8("攻撃前"), IM_U8("攻撃中"), IM_U8("硬直中") };
     int phase_ = static_cast<int>(value_.attackPhase);
     if (ImGui::Combo(IM_U8("観測した攻撃段階###Observed Attack Phase"), &phase_, PHASES, 4))
     {
@@ -577,13 +577,13 @@ void CombatObservationSystem::DrawPlayerActionObservationDebug(const std::string
     ImGui::DragFloat(IM_U8("ガードの維持時間###Guard Hold Time"), &value_.guardHoldTime, 0.05f, 0.0f, 10.0f);
     ImGui::InputInt(IM_U8("同じ行動の回数###Same Action Count"), &value_.sameActionCount);
     ImGui::InputInt(IM_U8("連続回避回数###Consecutive Dodges"), &value_.consecutiveDodges);
-    const char* DIRECTIONS[] = { "NONE", "LEFT", "RIGHT", "BACK", "FORWARD" };
+    const char* DIRECTIONS[] = { IM_U8("なし"), IM_U8("左"), IM_U8("右"), IM_U8("後ろ"), IM_U8("前") };
     int direction_ = static_cast<int>(value_.dodgeDirection);
     if (ImGui::Combo(IM_U8("観測した回避方向###Observed Dodge Direction"), &direction_, DIRECTIONS, 5))
     {
         value_.dodgeDirection = static_cast<ObservedDodgeDirection>(direction_);
     }
-    if (ImGui::Button("Publish next simulated action"))
+    if (ImGui::Button(IM_U8("次のシミュレーション行動を反映###Publish next simulated action")))
     {
         ++value_.serial;
     }

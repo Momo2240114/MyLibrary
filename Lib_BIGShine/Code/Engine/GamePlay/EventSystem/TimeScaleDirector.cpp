@@ -136,7 +136,7 @@ void TimeScaleDirector::RegisterActions()
 
 void TimeScaleDirector::Gui()
 {
-    if (ImGui::Button("Add Time Scale"))
+    if (ImGui::Button(IM_U8("時間倍率の設定を追加###Add Time Scale")))
     {
         // 新規Waypointは標準反応Layerを対象にして、追加直後から安全に試せる状態にする。
         editorWaypoints.emplace_back();
@@ -150,7 +150,7 @@ void TimeScaleDirector::Gui()
 
         TimeScaleWayPoint& wayPoint_ = editorWaypoints[index_];
 
-        if (ImGui::TreeNode(("Time Scale " + std::to_string(index_)).c_str()))
+        if (ImGui::TreeNode(("Time Scale " + std::to_string(index_)).c_str(), IM_U8("時間倍率 %d"), index_))
         {
             // 1つのWaypointで「Scaleへ移動 -> 維持 -> 戻す」までの一連の時間を調整する。
             ImGui::SliderFloat(IM_U8("目標の時間倍率###Target Scale"), &wayPoint_.targetScale, 0.0f, 2.0f);
@@ -162,7 +162,7 @@ void TimeScaleDirector::Gui()
             wayPoint_.layerMask = SanitizeTimeScaleLayerMask(wayPoint_.layerMask);
 
             // Layerはbit maskで保持するため、CheckboxのON/OFFをbit操作へ変換する。
-            ImGui::SeparatorText("Target Layers");
+            ImGui::SeparatorText(IM_U8("対象レイヤー###Target Layers"));
 
             auto LayerCheckBox_ = [&](const char* label_, TarGetLayerType layerType_)
                 {
@@ -195,7 +195,7 @@ void TimeScaleDirector::Gui()
             LayerCheckBox_("Wall", TarGetLayerType::Wall);
             LayerCheckBox_("Item", TarGetLayerType::Item);
 
-            if (ImGui::Button("Use Default Reaction Layers"))
+            if (ImGui::Button(IM_U8("既定の反応対象レイヤーを使用###Use Default Reaction Layers")))
             {
                 // Player以外を止める基本演出へ戻す。
                 wayPoint_.layerMask = GetDefaultTimeScaleLayerMask();
@@ -203,20 +203,20 @@ void TimeScaleDirector::Gui()
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Clear Layers"))
+            if (ImGui::Button(IM_U8("レイヤーをクリア###Clear Layers")))
             {
                 // 完全な空MaskはPlay時に無効になるため、Editor上では標準Layerへ戻す。
                 wayPoint_.layerMask = GetDefaultTimeScaleLayerMask();
             }
 
-            ImGui::Text("Layer Mask: %u", wayPoint_.layerMask);
-            ImGui::TextDisabled("Default and All are blocked in TimeScaleDirector.");
+            ImGui::Text(IM_U8("レイヤーマスク %u"), wayPoint_.layerMask);
+            ImGui::TextDisabled(IM_U8("TimeScaleDirectorではDefaultとAllを選べません。"));
 
             ImGui::Separator();
 
-            ImGui::TextDisabled("Global Action: TimeScale_%d", index_);
+            ImGui::TextDisabled(IM_U8("グローバルアクション　TimeScale_%d"), index_);
 
-            if (ImGui::Button("Play"))
+            if (ImGui::Button(IM_U8("再生###Play")))
             {
                 // Editor上で設定値をその場で確認するための手動再生。
                 Play(static_cast<size_t>(index_));
@@ -224,7 +224,7 @@ void TimeScaleDirector::Gui()
 
             ImGui::SameLine();
 
-            if (ImGui::Button("Remove") && editorWaypoints.size() > 1)
+            if (ImGui::Button(IM_U8("削除###Remove")) && editorWaypoints.size() > 1)
             {
                 // 最低1つは残し、Action登録やEditor表示が空になりすぎないようにする。
                 editorWaypoints.erase(editorWaypoints.begin() + index_--);

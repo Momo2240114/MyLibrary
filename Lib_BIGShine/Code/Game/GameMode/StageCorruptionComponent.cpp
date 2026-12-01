@@ -415,7 +415,7 @@ void StageCorruptionComponent::Gui()
         targetCameraProfile = nlohmann::json{};
         cameraProfileApplied = false;
     }
-    if (ImGui::Button("Apply Second Form Camera"))
+    if (ImGui::Button(IM_U8("第2形態のカメラを適用###Apply Second Form Camera")))
     {
         ApplyCameraProfile();
     }
@@ -424,20 +424,20 @@ void StageCorruptionComponent::Gui()
     ImGui::DragFloat(IM_U8("時間###Duration"), &duration, 0.05f, 0.0f, 60.0f);
     ImGui::ColorEdit4(IM_U8("第2段階の結界色###Second Barrier Color"), &targetColor.x);
     ImGui::ColorEdit4(IM_U8("第2段階の結界の境界色###Second Barrier Edge Color"), &targetEdgeColor.x);
-    if (ImGui::Button("Begin Corruption"))
+    if (ImGui::Button(IM_U8("侵食を開始###Begin Corruption")))
     {
         Begin();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Complete Corruption"))
+    if (ImGui::Button(IM_U8("侵食を完了###Complete Corruption")))
     {
         Complete();
     }
-    if (ImGui::Button("Restore Environment"))
+    if (ImGui::Button(IM_U8("環境を元に戻す###Restore Environment")))
     {
         Restore();
     }
-    if (ImGui::Button("Restore And Reload Settings"))
+    if (ImGui::Button(IM_U8("環境を戻して設定を再読み込み###Restore And Reload Settings")))
     {
         Restore();
         prepared = false;

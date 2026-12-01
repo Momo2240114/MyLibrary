@@ -754,34 +754,34 @@ void TrailMeshComponent::Gui()
     {
         SetSmoothStep(smoothStep_);
     }
-    ImGui::Text("Current Samples: %zu", samples.size());
-    if (ImGui::Button("Clear Trail"))
+    ImGui::Text(IM_U8("現在の記録点数 %zu"), samples.size());
+    if (ImGui::Button(IM_U8("軌跡を消去###Clear Trail")))
     {
         Clear();
     }
 
-    if (ImGui::Button("Register Trail Actions"))
+    if (ImGui::Button(IM_U8("軌跡のアクションを登録###Register Trail Actions")))
     {
         RegisterActions();
     }
 
     MeshVFXAsset& asset_ = GetAsset();
-    if (!asset_.parts.empty() && ImGui::TreeNode("Trail Color Ramp"))
+    if (!asset_.parts.empty() && ImGui::TreeNode(IM_U8("軌跡の色グラデーション###Trail Color Ramp")))
     {
         MeshVFXPart& part_ = asset_.parts.front();
         ImGui::Checkbox(IM_U8("軌跡にグラデーションを使用###Use Trail Color Ramp"), &part_.useTrailColorRamp);
         ImGui::BeginDisabled(!part_.useTrailColorRamp);
-        ImGuiColorEditor::DrawColorEdit4("Old Root Color", &part_.trailOldRootColor.x);
-        ImGuiColorEditor::DrawColorEdit4("Old Tip Color", &part_.trailOldTipColor.x);
-        ImGuiColorEditor::DrawColorEdit4("New Root Color", &part_.trailNewRootColor.x);
-        ImGuiColorEditor::DrawColorEdit4("New Tip Color", &part_.trailNewTipColor.x);
+        ImGuiColorEditor::DrawColorEdit4(IM_U8("古い軌跡の根元の色###Old Root Color"), &part_.trailOldRootColor.x);
+        ImGuiColorEditor::DrawColorEdit4(IM_U8("古い軌跡の先端の色###Old Tip Color"), &part_.trailOldTipColor.x);
+        ImGuiColorEditor::DrawColorEdit4(IM_U8("新しい軌跡の根元の色###New Root Color"), &part_.trailNewRootColor.x);
+        ImGuiColorEditor::DrawColorEdit4(IM_U8("新しい軌跡の先端の色###New Tip Color"), &part_.trailNewTipColor.x);
         ImGui::DragFloat(IM_U8("生成時刻に応じた減衰###Recency Power"), &part_.trailRecencyPower, 0.01f, 0.001f, 16.0f);
         ImGui::DragFloat(IM_U8("先端側の減衰###Tip Power"), &part_.trailTipPower, 0.01f, 0.001f, 16.0f);
         ImGui::SliderFloat(IM_U8("生成時刻による強調の強さ###Recency Intensity"), &part_.trailRecencyIntensity, 0.0f, 1.0f);
         ImGui::SliderFloat(IM_U8("先端の強調の強さ###Tip Intensity"), &part_.trailTipIntensity, 0.0f, 1.0f);
         ImGui::SliderFloat(IM_U8("古い軌跡の不透明度###Old Alpha"), &part_.trailOldAlpha, 0.0f, 1.0f);
         ImGui::SliderFloat(IM_U8("新しい軌跡の不透明度###New Alpha"), &part_.trailNewAlpha, 0.0f, 1.0f);
-        if (ImGui::Button("Warm Slash Preset"))
+        if (ImGui::Button(IM_U8("暖色の斬撃プリセット###Warm Slash Preset")))
         {
             part_.useTrailColorRamp = true;
             part_.trailOldRootColor = { 0.15f, 0.05f, 0.02f, 0.15f };
@@ -790,7 +790,7 @@ void TrailMeshComponent::Gui()
             part_.trailNewTipColor = { 1.0f, 0.8f, 0.25f, 1.0f };
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cool Slash Preset"))
+        if (ImGui::Button(IM_U8("寒色の斬撃プリセット###Cool Slash Preset")))
         {
             part_.useTrailColorRamp = true;
             part_.trailOldRootColor = { 0.02f, 0.08f, 0.18f, 0.12f };
@@ -802,7 +802,7 @@ void TrailMeshComponent::Gui()
         ImGui::TreePop();
     }
 
-    if (ImGui::TreeNode("Trail Particle"))
+    if (ImGui::TreeNode(IM_U8("軌跡のパーティクル###Trail Particle")))
     {
         ImGui::Checkbox(IM_U8("軌跡にパーティクルを放出###Use Trail Particle"), &useTrailParticle);
         ImGui::BeginDisabled(!useTrailParticle);
@@ -813,7 +813,7 @@ void TrailMeshComponent::Gui()
             nullptr,
             "Data/Particle");
         ImGui::InputText(IM_U8("エミッター名###Emitter Name"), &trailParticleEmitterName);
-        const char* modeItems_[] = { "Time Interval", "Distance Interval", "Sample Interval" };
+        const char* modeItems_[] = { IM_U8("時間間隔"), IM_U8("距離間隔"), IM_U8("記録点の間隔") };
         int mode_ = static_cast<int>(trailParticleEmissionMode);
         if (ImGui::Combo(IM_U8("放出方式###Emission Mode"), &mode_, modeItems_, IM_ARRAYSIZE(modeItems_)))
         {
@@ -839,12 +839,12 @@ void TrailMeshComponent::Gui()
         ImGui::DragInt(IM_U8("1フレームの最大放出数###Max Spawn Per Frame"), &trailParticleMaximumSpawnPerFrame, 1.0f, 1, 128);
         ImGui::Checkbox(IM_U8("軌跡停止中も放出###Emit While Stopping"), &trailParticleEmitWhileStopping);
         ImGui::Checkbox(IM_U8("軌跡消去時に放出状態もリセット###Clear State On Trail Clear"), &trailParticleClearOnTrailClear);
-        if (ImGui::Button("Preview Particle") && !samples.empty())
+        if (ImGui::Button(IM_U8("パーティクルをプレビュー###Preview Particle")) && !samples.empty())
         {
             EmitTrailParticlesAtSample(samples.front(), trailParticleSpawnCount);
         }
         ImGui::SameLine();
-        if (ImGui::Button("Reset Particle Timer"))
+        if (ImGui::Button(IM_U8("パーティクルのタイマーをリセット###Reset Particle Timer")))
         {
             ResetParticleEmissionState();
         }

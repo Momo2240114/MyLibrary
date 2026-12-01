@@ -151,9 +151,9 @@ void ParticleComponent::Gui()
     ImGui::InputText(IM_U8("引き寄せ先###Attraction Target Object"), &attractionTargetName);
     ImGui::Checkbox(IM_U8("ディゾルブ境界付近に放出###Emit Near Dissolve Direction Boundary"), &emitDissolveBoundary);
     ImGui::DragFloat(IM_U8("境界からの放出幅###Boundary Band"), &dissolveBoundaryBand, 0.01f, 0.01f, 1.0f);
-    ImGui::SeparatorText("Particle Asset");
+    ImGui::SeparatorText(IM_U8("パーティクルアセット###Particle Asset"));
     ImGui::InputText(IM_U8("アセット名###Asset Name"), assetNameBuffer, IM_ARRAYSIZE(assetNameBuffer));
-    ImGui::Text("Current: %s", assetPath.empty() ? "Unsaved" : assetPath.c_str());
+    ImGui::Text(IM_U8("現在 %s"), assetPath.empty() ? "Unsaved" : assetPath.c_str());
 
     std::string selectedAssetPath_ = assetPath;
     if (AssetSlotGui::Draw(
@@ -169,7 +169,7 @@ void ParticleComponent::Gui()
         }
     }
 
-    if (ImGui::Button("Save Particle JSON..."))
+    if (ImGui::Button(IM_U8("パーティクルJSONを保存...###Save Particle JSON...")))
     {
         const std::string initialPath_ = assetPath.empty()
             ? BuildAssetPathFromName()
@@ -184,24 +184,24 @@ void ParticleComponent::Gui()
         }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload Asset") && !assetPath.empty())
+    if (ImGui::Button(IM_U8("アセットを再読み込み###Reload Asset")) && !assetPath.empty())
     {
         LoadAsset(assetPath);
     }
 
-    ImGui::SeparatorText("Playback");
+    ImGui::SeparatorText(IM_U8("再生###Playback"));
 
-    if (ImGui::Button("Play Effect"))
+    if (ImGui::Button(IM_U8("エフェクトを再生###Play Effect")))
     {
         Play();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop"))
+    if (ImGui::Button(IM_U8("停止###Stop")))
     {
         Stop();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset All"))
+    if (ImGui::Button(IM_U8("すべてリセット###Reset All")))
     {
         for (auto& track : tracks)
         {
@@ -211,7 +211,7 @@ void ParticleComponent::Gui()
 
     ImGui::Separator();
 
-    if (ImGui::Button("Add Emitter"))
+    if (ImGui::Button(IM_U8("エミッターを追加###Add Emitter")))
     {
         // 新規Emitterは、勝手に暴れすぎない安全な初期値から作る。
         EmitterTrack newTrack;
@@ -266,7 +266,7 @@ void ParticleComponent::Gui()
         selectedEmitterIndex = 0;
     }
 
-    ImGui::Text("Emitter List");
+    ImGui::Text(IM_U8("エミッター一覧"));
     ImGui::BeginChild("EmitterList", ImVec2(160, 96), true);
     for (int i = 0; i < static_cast<int>(tracks.size()); ++i)
     {
@@ -282,8 +282,8 @@ void ParticleComponent::Gui()
     ImGui::SameLine();
 
     ImGui::BeginGroup();
-    bool shouldRemove = ImGui::Button("Remove Selected");
-    if (ImGui::Button("Save Emitter JSON..."))
+    bool shouldRemove = ImGui::Button(IM_U8("選択した項目を削除###Remove Selected"));
+    if (ImGui::Button(IM_U8("エミッターJSONを保存...###Save Emitter JSON...")))
     {
         const std::string initialPath_ = emitterAssetPath.empty()
             ? BuildEmitterAssetPathFromName(static_cast<size_t>(selectedEmitterIndex))
@@ -310,7 +310,7 @@ void ParticleComponent::Gui()
             selectedEmitterIndex = static_cast<int>(tracks.size()) - 1;
         }
     }
-    if (ImGui::Button("Refresh Textures"))
+    if (ImGui::Button(IM_U8("テクスチャ一覧を更新###Refresh Textures")))
     {
         RefreshTextureList();
     }
@@ -341,17 +341,17 @@ void ParticleComponent::Gui()
         RegisterActions();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Play Emitter"))
+    if (ImGui::Button(IM_U8("エミッターを再生###Play Emitter")))
     {
         PlayEmitter(track.name);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Stop Emitter"))
+    if (ImGui::Button(IM_U8("エミッターを停止###Stop Emitter")))
     {
         StopEmitter(track.name);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Trigger Emitter"))
+    if (ImGui::Button(IM_U8("エミッターを起動###Trigger Emitter")))
     {
         TriggerEmitter(track.name);
     }
@@ -366,7 +366,7 @@ void ParticleComponent::Gui()
         ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.25f, 1.0f),
             "Emitter names must be unique for individual Actions.");
     }
-    ImGui::TextDisabled("Individual Actions: <Object>_Particle_%s_Play / Stop / Trigger", track.name.c_str());
+    ImGui::TextDisabled(IM_U8("個別アクション　<Object>_Particle_%s_Play / Stop / Trigger"), track.name.c_str());
 
     if (ImGui::BeginTabBar("EmitterParams"))
     {
@@ -382,7 +382,7 @@ void ParticleComponent::Gui()
             ImGui::DragFloat2(IM_U8("寿命の最小・最大###Life Min/Max"), &s.lifespan.x, 0.05f, 0.01f, 60.0f);
             ImGui::DragFloat2(IM_U8("初速の最小・最大###Initial Speed Min/Max"), &s.emissionSpeed.x, 0.05f, 0.0f, 100.0f);
 
-            const char* modes[] = { "Continuous", "Burst" };
+            const char* modes[] = { IM_U8("連続"), IM_U8("一斉放出") };
             ImGui::Combo(IM_U8("方式###Mode"), reinterpret_cast<int*>(&s.emissionMode), modes, IM_ARRAYSIZE(modes));
             if (s.emissionMode == 0)
             {
@@ -391,7 +391,7 @@ void ParticleComponent::Gui()
             else
             {
                 ImGui::DragInt(IM_U8("一度に放出する数###Burst Count"), reinterpret_cast<int*>(&s.burstCount), 1, 0, static_cast<int>(s.maxParticleCount));
-                if (ImGui::Button("Fire Burst"))
+                if (ImGui::Button(IM_U8("一斉放出###Fire Burst")))
                 {
                     s.burstTrigger = 1.0f;
                 }
@@ -410,10 +410,10 @@ void ParticleComponent::Gui()
 
             const char* spawnDirectionModes_[] =
             {
-                "Cone / Up",
-                "From Center Outward",
-                "To Center Inward",
-                "Axis Direction"
+                IM_U8("円すい状・上向き"),
+                IM_U8("中心から外側"),
+                IM_U8("外側から中心"),
+                IM_U8("指定軸方向")
             };
             int spawnDirectionMode_ = static_cast<int>(s.spawnDirectionMode);
             if (ImGui::Combo(IM_U8("初期方向###Initial Direction"), &spawnDirectionMode_, spawnDirectionModes_, IM_ARRAYSIZE(spawnDirectionModes_)))
@@ -425,9 +425,9 @@ void ParticleComponent::Gui()
                 s.spawnDirectionMode != static_cast<uint32_t>(PARTICLE_SPAWN_DIRECTION_MODE::AXIS));
             ImGui::DragFloat3(IM_U8("放出方向の軸###Direction Axis"), &s.emissionAxis.x, 0.01f, -1.0f, 1.0f);
             ImGui::EndDisabled();
-            ImGui::TextDisabled("Axis uses Initial Speed and Cone Angle around Direction Axis.");
+            ImGui::TextDisabled(IM_U8("軸方向モードでは、指定軸を中心とする円すい角と初速を使います。"));
 
-            ImGui::SeparatorText("Target Pull");
+            ImGui::SeparatorText(IM_U8("対象への引き寄せ###Target Pull"));
             bool useTargetAttraction_ = s.useTargetAttraction != 0u;
             if (ImGui::Checkbox(IM_U8("対象に引き寄せる###Use Target Pull"), &useTargetAttraction_))
             {
@@ -440,25 +440,25 @@ void ParticleComponent::Gui()
             ImGui::DragFloat(IM_U8("引き寄せの減衰###Target Falloff"), &s.targetAttractionFalloff, 0.01f, 0.001f, 8.0f);
             ImGui::EndDisabled();
 
-            ImGui::SeparatorText("Turbulence / Noise");
+            ImGui::SeparatorText(IM_U8("乱れ・ノイズ###Turbulence / Noise"));
             ImGui::DragFloat(IM_U8("ノイズの強さ###Noise Strength"), &s.noiseStrength, 0.01f, 0.0f, 100.0f);
             ImGui::DragFloat(IM_U8("ノイズの周波数###Noise Frequency"), &s.noiseFrequency, 0.01f, 0.01f, 20.0f);
             ImGui::DragFloat(IM_U8("ノイズの速度###Noise Speed"), &s.noiseSpeed, 0.01f, -20.0f, 20.0f);
             s.noiseScale = s.noiseStrength;
 
-            ImGui::SeparatorText("Velocity Modules");
+            ImGui::SeparatorText(IM_U8("速度の設定###Velocity Modules"));
             ImGui::DragFloat(IM_U8("放射方向の速度###Radial Velocity"), &s.radialVelocity, 0.01f, -100.0f, 100.0f);
             ImGui::DragFloat(IM_U8("周回方向の速度###Orbit Velocity"), &s.orbitVelocity, 0.01f, -100.0f, 100.0f);
-            ImGui::TextDisabled("Default: Initial Speed 0, Gravity -9.8, Angular Velocity 0, Noise 0.");
+            ImGui::TextDisabled(IM_U8("既定値は初速0、重力-9.8、角速度0、ノイズ0です。"));
             ImGui::EndTabItem();
         }
 
         if (ImGui::BeginTabItem("Shape"))
         {
             // 発生位置の形状を調整する。見た目の広がりはここ、飛ぶ方向はPhysics側で分けて扱う。
-            const char* shapes[] = { "Point", "Box", "Circle", "Sphere", "Line", "Mesh Vertices" };
+            const char* shapes[] = { IM_U8("点"), IM_U8("ボックス"), IM_U8("円"), IM_U8("球"), IM_U8("線"), IM_U8("メッシュ頂点") };
             ImGui::Combo(IM_U8("放出形状###Spawn Shape"), reinterpret_cast<int*>(&s.spawnShape), shapes, IM_ARRAYSIZE(shapes));
-            const char* spawnSpaces_[] = { "Owner Relative", "World" };
+            const char* spawnSpaces_[] = { IM_U8("所有者基準"), IM_U8("ワールド座標") };
             int spawnSpace_ = static_cast<int>(track.spawnSpace);
             if (ImGui::Combo(IM_U8("座標空間###Position Space"), &spawnSpace_, spawnSpaces_, IM_ARRAYSIZE(spawnSpaces_)))
             {
@@ -469,7 +469,7 @@ void ParticleComponent::Gui()
                 &s.emissionPosition.x, 0.05f);
             ImGui::DragFloat3(IM_U8("放出形状の大きさ###Shape Size"), &s.shapeSize.x, 0.05f, 0.0f, 100.0f);
             ImGui::DragFloat(IM_U8("上下の放出範囲###Vertical Spawn Range"), &s.verticalSpawnRange, 0.05f, 0.0f, 100.0f);
-            ImGui::TextDisabled("Adds random Y spread for Point, Circle and Mesh Vertices.");
+            ImGui::TextDisabled(IM_U8("点、円、メッシュ頂点からの放出にY方向のばらつきを加えます。"));
             if (s.spawnShape == 4)
             {
                 ImGui::DragFloat3(IM_U8("線の始点###Line Start"), &s.shapeStart.x, 0.05f);
@@ -516,12 +516,12 @@ void ParticleComponent::Gui()
                 ImGuiColorEditor::DrawColorEdit4(useRandomColor_ ? "Start Color A" : "Start Color", &s.colorStart.x);
                 if (useRandomColor_)
                 {
-                    ImGuiColorEditor::DrawColorEdit4("Start Color B", &s.randomColorStart.x);
+                    ImGuiColorEditor::DrawColorEdit4(IM_U8("開始色B###Start Color B"), &s.randomColorStart.x);
                 }
                 ImGuiColorEditor::DrawColorEdit4(useRandomColor_ ? "End Color A" : "End Color", &s.colorEnd.x);
                 if (useRandomColor_)
                 {
-                    ImGuiColorEditor::DrawColorEdit4("End Color B", &s.randomColorEnd.x);
+                    ImGuiColorEditor::DrawColorEdit4(IM_U8("終了色B###End Color B"), &s.randomColorEnd.x);
                 }
             }
             else
@@ -529,7 +529,7 @@ void ParticleComponent::Gui()
                 ImGuiColorEditor::DrawColorEdit4(useRandomColor_ ? "Color A" : "Color", &s.manualColor.x);
                 if (useRandomColor_)
                 {
-                    ImGuiColorEditor::DrawColorEdit4("Color B", &s.randomColorStart.x);
+                    ImGuiColorEditor::DrawColorEdit4(IM_U8("色B###Color B"), &s.randomColorStart.x);
                 }
             }
             if (useRandomColor_)
@@ -598,7 +598,7 @@ void ParticleComponent::Gui()
                 if (track.materialPaths.size() > 1u)
                 {
                     ImGui::SameLine();
-                    if (ImGui::Button("Remove"))
+                    if (ImGui::Button(IM_U8("削除###Remove")))
                     {
                         removeMaterialIndex_ = materialIndex_;
                     }
@@ -611,12 +611,12 @@ void ParticleComponent::Gui()
                 track.materialPath = track.materialPaths.empty() ? std::string{} : track.materialPaths.front();
                 LoadEmitterMaterial(track, track.materialPath);
             }
-            if (ImGui::Button("Add VFX Material Slot"))
+            if (ImGui::Button(IM_U8("VFXマテリアル枠を追加###Add VFX Material Slot")))
             {
                 track.materialPaths.emplace_back();
             }
             ImGui::SameLine();
-            if (ImGui::Button("Convert To VFX Material"))
+            if (ImGui::Button(IM_U8("VFXマテリアルに変換###Convert To VFX Material")))
             {
                 ConvertEmitterToMaterial(track);
             }
@@ -723,15 +723,15 @@ void ParticleComponent::Gui()
             }
             if (s.useGradientTexture != 0)
             {
-                ImGui::TextDisabled("GradientTexture enabled: Particle RGB color is ignored. Alpha is still used.");
+                ImGui::TextDisabled(IM_U8("グラデーションテクスチャが有効な場合、粒子色からはアルファだけを使います。"));
                 int sampleMode_ = static_cast<int>(s.gradientSampleMode);
-                const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
+                const char* sampleModeNames_[] = { IM_U8("横"), IM_U8("縦") };
                 if (ImGui::Combo(IM_U8("グラデーションのサンプル方式###Gradient Sample Mode"), &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
                 {
                     s.gradientSampleMode = static_cast<uint32_t>(sampleMode_);
                 }
                 int direction_ = static_cast<int>(s.gradientDirection);
-                const char* directionNames_[] = { "Forward", "Reverse" };
+                const char* directionNames_[] = { IM_U8("順方向"), IM_U8("逆方向") };
                 if (ImGui::Combo(IM_U8("グラデーションの方向###Gradient Direction"), &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
                 {
                     s.gradientDirection = static_cast<uint32_t>(direction_);
@@ -747,13 +747,13 @@ void ParticleComponent::Gui()
             if (s.useShadeGradientTexture != 0)
             {
                 int sampleMode_ = static_cast<int>(s.shadeGradientSampleMode);
-                const char* sampleModeNames_[] = { "Horizontal", "Vertical" };
+                const char* sampleModeNames_[] = { IM_U8("横"), IM_U8("縦") };
                 if (ImGui::Combo(IM_U8("陰影グラデーションのサンプル方式###Shade Gradient Sample Mode"), &sampleMode_, sampleModeNames_, IM_ARRAYSIZE(sampleModeNames_)))
                 {
                     s.shadeGradientSampleMode = static_cast<uint32_t>(sampleMode_);
                 }
                 int direction_ = static_cast<int>(s.shadeGradientDirection);
-                const char* directionNames_[] = { "Forward", "Reverse" };
+                const char* directionNames_[] = { IM_U8("順方向"), IM_U8("逆方向") };
                 if (ImGui::Combo(IM_U8("陰影グラデーションの方向###Shade Gradient Direction"), &direction_, directionNames_, IM_ARRAYSIZE(directionNames_)))
                 {
                     s.shadeGradientDirection = static_cast<uint32_t>(direction_);
@@ -763,7 +763,7 @@ void ParticleComponent::Gui()
                 ImGui::SliderFloat(IM_U8("陰影グラデーションの終了UV###Shade Gradient End UV"), &s.shadeGradientEndUv, 0.0f, 1.0f);
             }
 
-            ImGui::SeparatorText("Sprite Sheet");
+            ImGui::SeparatorText(IM_U8("スプライトシート###Sprite Sheet"));
             int splitCount_[2] = { static_cast<int>(s.textureSplitCount.x), static_cast<int>(s.textureSplitCount.y) };
             if (ImGui::InputInt2(IM_U8("列数・行数###Columns / Rows"), splitCount_))
             {
@@ -799,14 +799,14 @@ void ParticleComponent::Gui()
                     s.spriteAnimationLoop = spriteAnimationLoop_ ? 1u : 0u;
                 }
             }
-            ImGui::Text("Selected Linear Index: %u", s.spriteSheetIndex.y * s.textureSplitCount.x + s.spriteSheetIndex.x);
+            ImGui::Text(IM_U8("選択したセルの通し番号 %u"), s.spriteSheetIndex.y * s.textureSplitCount.x + s.spriteSheetIndex.x);
             ImGui::EndTabItem();
         }
 
         if (ImGui::BeginTabItem("Render"))
         {
             // Billboardの種類や合成方法など、描画時の扱いを決める。
-            const char* renderTypes[] = { "Billboard", "Stretched" };
+            const char* renderTypes[] = { IM_U8("ビルボード"), IM_U8("引き伸ばし") };
             ImGui::Combo(IM_U8("描画方式###Render Type"), reinterpret_cast<int*>(&s.type), renderTypes, IM_ARRAYSIZE(renderTypes));
             if (s.type == 1)
             {
@@ -827,7 +827,7 @@ void ParticleComponent::Gui()
                     0.01f, MIN_PARTICLE_TRAIL_WIDTH_SCALE, MAX_PARTICLE_TRAIL_WIDTH_SCALE, "%.2f", ImGuiSliderFlags_AlwaysClamp);
             }
 
-            const char* blendModes_[] = { "Alpha", "Additive" };
+            const char* blendModes_[] = { IM_U8("アルファ合成"), IM_U8("加算合成") };
             int blendMode_ = static_cast<int>(track.blendMode);
             if (ImGui::Combo(IM_U8("ブレンド方式###Blend Mode"), &blendMode_, blendModes_, IM_ARRAYSIZE(blendModes_)))
             {

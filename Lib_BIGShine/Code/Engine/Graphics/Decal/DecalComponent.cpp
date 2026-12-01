@@ -355,7 +355,7 @@ void DecalComponent::Gui()
         if (materialPaths.size() > 1u)
         {
             ImGui::SameLine();
-            if (ImGui::Button("Remove"))
+            if (ImGui::Button(IM_U8("削除###Remove")))
             {
                 removeMaterialIndex_ = materialIndex_;
             }
@@ -367,12 +367,12 @@ void DecalComponent::Gui()
         materialPaths.erase(materialPaths.begin() + removeMaterialIndex_);
         SetMaterials(materialPaths);
     }
-    if (ImGui::Button("Add VFX Material Slot"))
+    if (ImGui::Button(IM_U8("VFXマテリアル枠を追加###Add VFX Material Slot")))
     {
         materialPaths.emplace_back();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Convert To VFX Material"))
+    if (ImGui::Button(IM_U8("VFXマテリアルに変換###Convert To VFX Material")))
     {
         ConvertToMaterial();
     }

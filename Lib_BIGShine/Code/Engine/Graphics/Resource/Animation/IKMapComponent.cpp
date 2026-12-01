@@ -718,55 +718,55 @@ void IKMapComponent::Gui()
     }
     if (!model)
     {
-        ImGui::TextDisabled("Requires GltfModel on the same GameObject.");
+        ImGui::TextDisabled(IM_U8("同じオブジェクトにGltfModelが必要です。"));
         return;
     }
-    ImGui::TextDisabled("IKMap stores Spring, Cloth and Foot IK chain definitions.");
-    if (ImGui::Button("Add Hair Chain"))
+    ImGui::TextDisabled(IM_U8("IKMapでは揺れ、布、足IKのチェーン定義を管理します。"));
+    if (ImGui::Button(IM_U8("髪のチェーンを追加###Add Hair Chain")))
     {
         chains.emplace_back();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Foot L"))
+    if (ImGui::Button(IM_U8("左足を追加###Add Foot L")))
     {
         AddFootChain("FootL");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Foot R"))
+    if (ImGui::Button(IM_U8("右足を追加###Add Foot R")))
     {
         AddFootChain("FootR");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Look Chain"))
+    if (ImGui::Button(IM_U8("注視チェーンを追加###Add Look Chain")))
     {
         AddLookAtChain("LookAt");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Shield Block"))
+    if (ImGui::Button(IM_U8("盾ガードIKを追加###Add Shield Block")))
     {
         AddShieldBlockChain("ShieldBlock");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Upper Body Lean"))
+    if (ImGui::Button(IM_U8("上半身の傾きIKを追加###Add Upper Body Lean")))
     {
         AddUpperBodyLeanChain("UpperBodyLean");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Add Dragon Tail"))
+    if (ImGui::Button(IM_U8("ドラゴンの尻尾IKを追加###Add Dragon Tail")))
     {
         AddDragonTailChain("DragonTail");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset Simulation"))
+    if (ImGui::Button(IM_U8("シミュレーションをリセット###Reset Simulation")))
     {
         ResetSimulation();
     }
 
     const auto& nodes_ = model->GetNodes();
-    ImGui::SeparatorText("Body Collision Spheres");
+    ImGui::SeparatorText(IM_U8("身体の球判定一覧###Body Collision Spheres"));
     // 髪や布を体へめり込ませないための簡易コライダー。連結すると首や胴体のようなカプセル近似にできる。
-    ImGui::TextDisabled("Lightweight approximation used to keep hair outside the body.");
-    if (ImGui::Button("Add Body Collision Sphere"))
+    ImGui::TextDisabled(IM_U8("簡易形状を使って髪が体に入り込むのを防ぎます。"));
+    if (ImGui::Button(IM_U8("身体の球判定を追加###Add Body Collision Sphere")))
     {
         bodyCollisionSpheres.emplace_back();
     }
@@ -775,7 +775,7 @@ void IKMapComponent::Gui()
     {
         auto& sphere_ = bodyCollisionSpheres[sphereIndex_];
         ImGui::PushID(static_cast<int>(sphereIndex_) + 10000);
-        if (ImGui::TreeNode("Body Collision Sphere"))
+        if (ImGui::TreeNode(IM_U8("身体の球判定###Body Collision Sphere")))
         {
             ImGui::Checkbox(IM_U8("有効###Enabled"), &sphere_.enabled);
             char sphereNameBuffer_[64];
@@ -803,9 +803,9 @@ void IKMapComponent::Gui()
             if (sphereIndex_ + 1 < bodyCollisionSpheres.size())
             {
                 ImGui::Checkbox(IM_U8("次の点と接続###Connect To Next"), &sphere_.connectToNext);
-                ImGui::TextDisabled("Fills the gap to the next sphere with a tapered capsule.");
+                ImGui::TextDisabled(IM_U8("次の球までの隙間を、先細りのカプセルで埋めます。"));
             }
-            if (ImGui::Button("Remove Sphere"))
+            if (ImGui::Button(IM_U8("球を削除###Remove Sphere")))
             {
                 removeSphereIndex_ = static_cast<int>(sphereIndex_);
             }
@@ -818,7 +818,7 @@ void IKMapComponent::Gui()
         bodyCollisionSpheres.erase(bodyCollisionSpheres.begin() + removeSphereIndex_);
     }
 
-    ImGui::SeparatorText("IK Chains");
+    ImGui::SeparatorText(IM_U8("IKチェーン###IK Chains"));
     // チェーンごとにroot/tipと用途を持ち、用途別コンポーネントが同じ定義を参照して解く。
     int removeIndex_ = -1;
     for (size_t chainIndex_ = 0; chainIndex_ < chains.size(); ++chainIndex_)
@@ -894,14 +894,14 @@ void IKMapComponent::Gui()
                 typeIndex_ = 7;
             }
             const char* typeNames_[] = {
-                "Spring Bone",
-                "Foot IK",
-                "Cloth Bone",
-                "Look At IK",
-                "Upper Body Lean IK",
-                "Dragon Neck IK",
-                "Dragon Tail IK",
-                "Shield Block IK"
+                IM_U8("揺れボーン"),
+                IM_U8("足IK"),
+                IM_U8("布ボーン"),
+                IM_U8("注視IK"),
+                IM_U8("上半身の傾きIK"),
+                IM_U8("ドラゴン首IK"),
+                IM_U8("ドラゴン尻尾IK"),
+                IM_U8("盾ガードIK")
             };
             if (ImGui::Combo(IM_U8("IKの種類###IK Type"), &typeIndex_, typeNames_, IM_ARRAYSIZE(typeNames_)))
             {
@@ -947,7 +947,7 @@ void IKMapComponent::Gui()
                 }
                 ImGui::SliderFloat(IM_U8("横方向の剛性###Lateral Stiffness"), &chain_.lateralStiffness, 0.0f, 1.0f);
                 ImGui::SliderFloat(IM_U8("斜め方向の剛性###Diagonal Stiffness"), &chain_.diagonalStiffness, 0.0f, 1.0f);
-                ImGui::TextDisabled("Chains in the same group connect in ascending Cloth Order.");
+                ImGui::TextDisabled(IM_U8("同じグループのチェーンを布の並び順の小さい方から接続します。"));
             }
 
             const char* rootPreview_ = chain_.rootNodeName.empty() ? "Select Root" : chain_.rootNodeName.c_str();
@@ -984,7 +984,7 @@ void IKMapComponent::Gui()
             {
                 // 物理系チェーンは揺れや硬さ、体コライダーとの接触をここで調整する。
                 ImGui::DragFloat(IM_U8("重力###Gravity"), &chain_.gravity, 0.1f, 0.0f, 100.0f);
-                if (ImGui::Button("Apply Rope Preset"))
+                if (ImGui::Button(IM_U8("ロープのプリセットを適用###Apply Rope Preset")))
                 {
                     chain_.damping = 0.96f;
                     chain_.stiffness = 0.01f;
@@ -1000,23 +1000,23 @@ void IKMapComponent::Gui()
                 ImGui::SliderFloat(IM_U8("アニメーション姿勢へ戻る強さ###Animation Stiffness"), &chain_.stiffness, 0.0f, 1.0f);
                 ImGui::SliderFloat(IM_U8("曲がりにくさ###Bend Stiffness"), &chain_.bendStiffness, 0.0f, 1.0f);
                 ImGui::SliderFloat(IM_U8("先端の剛性倍率###Tip Stiffness Scale"), &chain_.tipStiffnessScale, 0.0f, 1.0f);
-                ImGui::TextDisabled("Root uses full stiffness; the tip uses this stiffness scale.");
+                ImGui::TextDisabled(IM_U8("根元には剛性をそのまま使い、先端にはこの剛性倍率を掛けます。"));
                 ImGui::SliderFloat(IM_U8("根元の回転への追従###Root Rotation Follow"), &chain_.rootRotationFollow, 0.0f, 1.0f);
-                ImGui::TextDisabled("Lower values preserve more turning inertia.");
+                ImGui::TextDisabled(IM_U8("値を下げると旋回時の慣性が残りやすくなります。"));
                 ImGui::DragInt(IM_U8("計算のサブステップ数###Solver Substeps"), &chain_.solverSubsteps, 0.1f, 1, 8);
                 ImGui::DragInt(IM_U8("計算の反復回数###Solver Iterations"), &chain_.solverIterations, 0.1f, 1, 16);
-                ImGui::TextDisabled("More iterations make the chain behave like a tighter rope.");
+                ImGui::TextDisabled(IM_U8("反復回数を増やすとチェーンの伸びが抑えられます。"));
                 ImGui::Checkbox(IM_U8("身体の球判定と衝突###Collide With Body Spheres"), &chain_.collideWithBodyColliders);
                 if (chain_.collideWithBodyColliders)
                 {
                     ImGui::DragFloat(IM_U8("衝突判定の半径###Collision Radius"), &chain_.collisionRadius, 0.001f, 0.0f, 1.0f);
-                    ImGui::TextDisabled("Keeps spring points outside registered body spheres.");
+                    ImGui::TextDisabled(IM_U8("揺れの計算点が登録済みの身体の球判定に入り込むのを防ぎます。"));
                 }
             }
             else if (chain_.type == IK_TYPE::FOOT)
             {
                 // 足IKは接地判定後に解くため、IKMapでは使用ボーンと補正量だけを定義する。
-                ImGui::TextDisabled("Solved by FootIKComponent after the animation pose is applied.");
+                ImGui::TextDisabled(IM_U8("アニメーションの姿勢を適用した後、FootIKComponentで補正します。"));
                 const char* polePreview_ = chain_.footPoleNodeName.empty()
                     ? "Animation Bend Direction"
                     : chain_.footPoleNodeName.c_str();
@@ -1049,7 +1049,7 @@ void IKMapComponent::Gui()
             else if (chain_.type == IK_TYPE::LOOK_AT)
             {
                 // LookAt系は向く軸、角度上限、ブレンド速度を持ち、頭や上半身の追従幅を制御する。
-                ImGui::TextDisabled("Solved by HumanLookAtIKComponent after the animation pose is applied.");
+                ImGui::TextDisabled(IM_U8("アニメーションの姿勢を適用した後、HumanLookAtIKComponentで補正します。"));
                 ImGui::DragFloat3(IM_U8("ローカル正面軸###Local Forward Axis"), &chain_.lookForwardAxis.x, 0.01f, -1.0f, 1.0f);
                 ImGui::DragFloat(IM_U8("左右角の上限（度）###Max Yaw Degrees"), &chain_.lookMaxYawDegrees, 1.0f, 0.0f, 180.0f);
                 ImGui::DragFloat(IM_U8("上下角の上限（度）###Max Pitch Degrees"), &chain_.lookMaxPitchDegrees, 1.0f, 0.0f, 89.0f);
@@ -1066,7 +1066,7 @@ void IKMapComponent::Gui()
             else if (chain_.type == IK_TYPE::SHIELD_BLOCK)
             {
                 // 盾ガードIKは肘から手首までの比率と探索範囲を持ち、攻撃方向へ盾を向けるために使う。
-                ImGui::TextDisabled("Solved by ShieldBlockIKComponent after the animation pose is applied.");
+                ImGui::TextDisabled(IM_U8("アニメーションの姿勢を適用した後、ShieldBlockIKComponentで補正します。"));
                 ImGui::SliderFloat(IM_U8("肘と手首の補正配分###Elbow Wrist Ratio"), &chain_.shieldElbowWristRatio, 0.0f, 1.0f);
                 ImGui::DragFloat(IM_U8("探索半径###Search Radius"), &chain_.shieldSearchRadius, 0.01f, 0.0f, 100.0f);
                 ImGui::DragFloat(IM_U8("左右角の上限（度）###Max Yaw Degrees"), &chain_.shieldMaxYawDegrees, 1.0f, 0.0f, 180.0f);
@@ -1094,17 +1094,17 @@ void IKMapComponent::Gui()
             }
             else if (chain_.type == IK_TYPE::UPPER_BODY_LEAN)
             {
-                ImGui::TextDisabled("Solved by UpperBodyLeanIKComponent after the animation pose is applied.");
+                ImGui::TextDisabled(IM_U8("アニメーションの姿勢を適用した後、UpperBodyLeanIKComponentで補正します。"));
             }
             else if (chain_.type == IK_TYPE::DRAGON_NECK ||
                 chain_.type == IK_TYPE::DRAGON_TAIL)
             {
                 // ドラゴン専用IKはCommandコンポーネント側で解き、IKMapでは使用ボーン列だけを定義する。
-                ImGui::TextDisabled("Solved by Dragon command IK components after the animation pose is applied.");
+                ImGui::TextDisabled(IM_U8("アニメーションの姿勢を適用した後、ドラゴン用のIKコンポーネントで補正します。"));
             }
             ImGui::SliderFloat(IM_U8("影響度###Influence"), &chain_.influence, 0.0f, 1.0f);
-            ImGui::Text("Resolved Bones: %d", static_cast<int>(chain_.nodeIndices.size()));
-            if (ImGui::Button("Remove Chain"))
+            ImGui::Text(IM_U8("解決済みのボーン数 %d"), static_cast<int>(chain_.nodeIndices.size()));
+            if (ImGui::Button(IM_U8("チェーンを削除###Remove Chain")))
             {
                 removeIndex_ = static_cast<int>(chainIndex_);
             }
