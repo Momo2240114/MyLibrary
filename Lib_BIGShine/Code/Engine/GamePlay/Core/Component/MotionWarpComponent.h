@@ -162,6 +162,7 @@ public:
     void Deserialize(const nlohmann::json& json_) override;
     // 元の移動を保ったまま補正だけを切り替え、比較用の移動量を表示する。
     void DrawComparisonGui();
+    void DrawAnimationPresetPicker(AnimEvent& event_, const std::string& stateName_);
 
     // RootMotionがないモーションでも、明示対象への追加補正を更新する。
     bool RequiresRootMotionUpdate() const
@@ -219,6 +220,8 @@ private:
     bool ResolveRequestTarget(MotionWarpRequest& request_, const MotionWarpPreset& preset_);
     void RegisterActions();
     void UnregisterActions();
+    void RegisterPresetActions(const std::string& presetName_);
+    void UnregisterPresetActions(const std::string& presetName_);
 
     std::vector<MotionWarpPreset> presets;
 

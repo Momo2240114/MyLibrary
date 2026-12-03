@@ -103,6 +103,19 @@
             "TypeName": "UIVisualEffectComponent",
             "UpdateEnabled": true,
             "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "AssetPath": "Data/UI/SkillReady.uiparticle.json",
+                "PlayOnStart": false
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIParticleComponent",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
         }
     ],
     "Layer": 16,

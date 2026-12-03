@@ -1,0 +1,38 @@
+{
+  "AssetType": "MeshVFX",
+  "AssetVersion": 1,
+  "MeshVFX": {
+    "IsPlaying": false,
+    "PlaybackSpeed": 1,
+    "Parts": [
+      {
+        "RenderEnabled": true,
+        "ModelPath": "__InternalMeshSlashRaisedCrescent__",
+        "MeshIndex": 0,
+        "Duration": 7.0,
+        "Loop": false,
+        "BlendMode": 1,
+        "Color": [1.15, 0.48, 1.55, 1.0],
+        "Alpha": 0.95,
+        "EmissiveStrength": 4.5,
+        "Position": [0, 0.13, 0],
+        "UseMaterialBaseTexture": false,
+        "UseMaterialNormalTexture": false,
+        "InternalMeshSettings": {
+          "Segments": 128,
+          "StartAngleDegrees": -180,
+          "EndAngleDegrees": 180,
+          "BaseRadius": 1,
+          "RadiusTaperAmount": 0,
+          "TipRate": 1,
+          "TipWidth": 0.1,
+          "CenterWidth": 0,
+          "InnerWidthScale": 1,
+          "OuterWidthScale": 0,
+          "WallHeight": 0.22,
+          "WallDepth": 0
+        }
+      }
+    ]
+  }
+}

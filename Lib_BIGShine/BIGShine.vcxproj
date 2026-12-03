@@ -519,6 +519,7 @@
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\CascadeShadowMap.cpp" />
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\ImGuiRenderer.cpp" />
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\ModelRenderSystem.cpp" />
+    <ClCompile Include="Code\Engine\Graphics\RenderSystem\FoliageRenderSystem.cpp" />
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\MotionBlurSystem.cpp" />
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\MotionVelocityRenderSystem.cpp" />
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\PostDistortionSystem.cpp" />
@@ -935,6 +936,7 @@
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\BloomSystem.h" />
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\ImGuiRenderer.h" />
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\ModelRenderSystem.h" />
+    <ClInclude Include="Code\Engine\Graphics\RenderSystem\FoliageRenderSystem.h" />
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\ParticleRenderSystem.h" />
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\SpriteRenderSystem.h" />
     <ClInclude Include="Code\Engine\Graphics\Resource\Animation\AnimationDataAsset.h" />
@@ -1088,6 +1090,7 @@
     <None Include="Data\Particle\HumanBossBerserkBarrierBreak.json" />
     <None Include="Data\Animation\StateData\DragonFirstForm_Test\States\DragonGroundStamp.json" />
     <None Include="Shader\Basic.hlsli" />
+    <None Include="Shader\Foliage.hlsli" />
     <None Include="Shader\bidirectional_reflectance_distribution_function.hlsli" />
     <None Include="Shader\color_filter.hlsli" />
     <None Include="Shader\decal_common.hlsli" />
@@ -1106,6 +1109,14 @@
     <None Include="Shader\sprite.hlsli" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\FoliageVS.hlsl">
+      <ShaderType>Vertex</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
+    <FxCompile Include="Shader\FoliagePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\BasicPS.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
@@ -1458,6 +1469,8 @@
     <ClInclude Include="Code\Engine\UI\TextureMaskTransition.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Code\Engine\UI\UIAsset.cpp" />
+    <ClCompile Include="Code\Engine\UI\UIParticleComponent.cpp" />
     <ClCompile Include="Code\Engine\UI\UIPresentationPresets.cpp" />
     <ClCompile Include="Code\Engine\UI\UIMotionComponent.cpp" />
     <ClCompile Include="Code\Engine\UI\UIVisualEffectComponent.cpp" />
@@ -1469,6 +1482,8 @@
     <ClCompile Include="Code\Engine\UI\GlassTransition.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Code\Engine\UI\UIAsset.h" />
+    <ClInclude Include="Code\Engine\UI\UIParticleComponent.h" />
     <ClInclude Include="Code\Engine\UI\UIPresentationPresets.h" />
     <ClInclude Include="Code\Engine\UI\UIMotionComponent.h" />
     <ClInclude Include="Code\Engine\UI\UIVisualEffectComponent.h" />
@@ -1480,6 +1495,10 @@
     <ClInclude Include="Code\Engine\UI\GlassTransition.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\UIParticleGS.hlsl">
+      <ShaderType>Geometry</ShaderType>
+      <ShaderModel>5.0</ShaderModel>
+    </FxCompile>
     <FxCompile Include="Shader\UIVisualEffectPS.hlsl">
       <ShaderType>Pixel</ShaderType>
       <ShaderModel>5.0</ShaderModel>
@@ -1514,8 +1533,15 @@
   <ItemGroup>
     <None Include="Data\UI\SceneTransitions.json" />
     <None Include="Data\UI\UIMotionPresets.json" />
+    <None Include="Data\Scenes\FoliageTest\SceneList.json" />
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewCamera.json" />
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewHitBox.json" />
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewGround.json" />
+    <None Include="Data\UI\BattleDamage.ui.json" />
+    <None Include="Data\UI\DamageStars.uiparticle.json" />
     <None Include="Data\UI\UIVisualEffectPresets.json" />
     <None Include="Data\Sprite\UI\Hud\ActionGuide\ActionGuide_GradientBand.png" />
+    <None Include="Data\Scenes\MainScene\Objects\BossHealthBarrier.json" />
     <None Include="Data\Scenes\MainScene\Objects\HudGuideMenuButton.json" />
     <None Include="Data\Scenes\MainScene\Objects\HudGuideMenuText.json" />
     <None Include="Data\Scenes\MainScene\Objects\HudGuide0Band.json" />
@@ -1591,6 +1617,7 @@
     <None Include="Data\VFX\PhantomRushWindSlashes.json" />
     <None Include="Data\VFX\BreakthroughShieldAura.json" />
     <None Include="Data\VFX\HumanBossBerserkBarrierHit.json" />
+    <None Include="Data\VFX\HumanBossShadowDomainWave.json" />
     <None Include="Data\AttackTemplate\BreakthroughFinisher.json" />
     <None Include="Data\AttackTemplate\RisingJudgmentLanding.json" />
     <None Include="Data\Scenes\MainScene\Objects\RisingJudgmentLandingHit.json" />

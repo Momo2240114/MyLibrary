@@ -1,0 +1,51 @@
+{
+  "AssetType": "UIParticle",
+  "Settings": {
+    "Duration": 0.2,
+    "Loop": false,
+    "MaxParticles": 32,
+    "Rate": 0,
+    "FitToWidget": true,
+    "Rotation": [
+      -45,
+      45
+    ],
+    "AngularSpeed": [
+      -45,
+      45
+    ],
+    "Outward": true,
+    "ScreenSpace": false,
+    "UnscaledTime": true,
+    "Additive": true,
+    "Texture": "Data/Texture/Particle/kenney_particle-pack/PNG (Transparent)/star_09.png",
+    "BurstCount": 21,
+    "Shape": 4,
+    "EdgeOffset": 4,
+    "Lifetime": [
+      0.44,
+      0.84
+    ],
+    "Speed": [
+      44,
+      105
+    ],
+    "Size": [
+      8,
+      17
+    ],
+    "Color": [
+      0.76,
+      0.9,
+      1,
+      0.9
+    ],
+    "Acceleration": [
+      0,
+      -12
+    ],
+    "EndSizeScale": 0.42,
+    "FadeStart": 0.2,
+    "BehindWidget": true
+  }
+}

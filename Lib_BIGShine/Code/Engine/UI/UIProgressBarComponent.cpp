@@ -7,6 +7,7 @@
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Engine/Graphics/Resource/Sprite.h"
 #include "Engine/UI/ImGuiColorEditor.h"
+#include "Engine/UI/UIParticleComponent.h"
 #include "Engine/UI/UIWidgetComponent.h"
 #include "Game/GameMode/GameModeManager.h"
 #include "imgui.h"
@@ -17,6 +18,9 @@
 
 namespace
 {
+    constexpr float DAMAGE_SHAKE_DURATION = 0.24f;
+    constexpr float MAX_DAMAGE_SHAKE_AMPLITUDE = 24.0f;
+
     // Serialize文字列とEditor Combo表示をEnum順に合わせる。
     const char* UI_PROGRESS_SOURCE_NAMES[] =
     {
@@ -118,6 +122,11 @@ void UIProgressBarComponent::Start()
     ApplyEffectVisuals();
 }
 
+void UIProgressBarComponent::OnDestroy()
+{
+    ResetDamageFeedback();
+}
+
 void UIProgressBarComponent::Update(float deltaTime_)
 {
     BS_PROFILE_SCOPE("UIProgressBarComponent::Update");
@@ -140,10 +149,26 @@ void UIProgressBarComponent::Update(float deltaTime_)
     // 目標値が変化した瞬間にFlashを開始し、減少/増加で色を切り替える。
     const float targetDelta_ = targetRate - previousTargetRate_;
     const float safeDeltaTime_ = (std::max)(0.0f, deltaTime_);
-    // 被弾が続いた場合は待機時間を取り直し、最後の被弾から遅延表示を開始する。
+    const bool wasShaking_ = damageShakeTimer > 0.0f;
+    damageShakeTimer = (std::max)(0.0f, damageShakeTimer - safeDeltaTime_);
+
     if (targetDelta_ < -0.0001f)
     {
+        // 連続ヒットでは揺れを加算せず、最後の被弾から取り直す。
         damageDelayTimer = damageDelayDuration;
+        if (damageShakeAmplitude > 0.0f)
+        {
+            damageShakeTimer = DAMAGE_SHAKE_DURATION;
+            damageShakeStrength = std::clamp(-targetDelta_ / 0.15f, 0.45f, 1.0f);
+        }
+        if (const auto particles_ = damageParticles.lock(); particles_ && particles_->IsEnabled())
+        {
+            particles_->Restart();
+        }
+    }
+    if (wasShaking_ || damageShakeTimer > 0.0f)
+    {
+        ApplyDamageShake();
     }
     const float damageFollowTime_ = (std::max)(0.0f, safeDeltaTime_ - damageDelayTimer);
     damageDelayTimer = (std::max)(0.0f, damageDelayTimer - safeDeltaTime_);
@@ -152,8 +177,10 @@ void UIProgressBarComponent::Update(float deltaTime_)
         flashTimer = (std::max)(0.0f, flashDuration);
         activeFlashColor = targetDelta_ < 0.0f ? damageFlashColor : healFlashColor;
     }
-
-    flashTimer = (std::max)(0.0f, flashTimer - deltaTime_);
+    else
+    {
+        flashTimer = (std::max)(0.0f, flashTimer - safeDeltaTime_);
+    }
 
     if (targetRate < currentRate)
     {
@@ -205,6 +232,8 @@ void UIProgressBarComponent::Gui()
     }
     ImGui::DragFloat(IM_U8("減少時の遅延ゲージの追従速度###Decrease Delay Speed"), &decreaseDelaySpeed, 0.01f, 0.01f, 10.0f);
     ImGui::DragFloat(IM_U8("被弾時の遅延ゲージの待ち時間###Damage Delay Duration"), &damageDelayDuration, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat(IM_U8("被弾時の揺れ幅###Damage Shake Amplitude"), &damageShakeAmplitude, 0.1f, 0.0f, MAX_DAMAGE_SHAKE_AMPLITUDE,
+        "%.1f", ImGuiSliderFlags_AlwaysClamp);
     ImGui::Checkbox(IM_U8("ゲージのUVを残量に合わせて切り取る###Crop Fill UV"), &cropFillUV);
     ImGui::DragFloat(IM_U8("増加時の遅延ゲージの追従速度###Increase Delay Speed"), &increaseDelaySpeed, 0.01f, 0.01f, 10.0f);
     ImGui::DragFloat(IM_U8("フラッシュの時間###Flash Duration"), &flashDuration, 0.01f, 0.0f, 3.0f);
@@ -239,6 +268,7 @@ void UIProgressBarComponent::Serialize(nlohmann::json& json_) const
     json_["HealDelayRate"] = healDelayRate;
     json_["DecreaseDelaySpeed"] = decreaseDelaySpeed;
     json_["DamageDelayDuration"] = damageDelayDuration;
+    json_["DamageShakeAmplitude"] = damageShakeAmplitude;
     json_["CropFillUV"] = cropFillUV;
     json_["IncreaseDelaySpeed"] = increaseDelaySpeed;
     json_["FlashDuration"] = flashDuration;
@@ -267,6 +297,7 @@ void UIProgressBarComponent::Deserialize(const nlohmann::json& json_)
     healDelayRate = ClampRate(json_.value("HealDelayRate", currentRate));
     decreaseDelaySpeed = (std::max)(0.01f, json_.value("DecreaseDelaySpeed", decreaseDelaySpeed));
     damageDelayDuration = (std::max)(0.0f, json_.value("DamageDelayDuration", damageDelayDuration));
+    damageShakeAmplitude = std::clamp(json_.value("DamageShakeAmplitude", 0.0f), 0.0f, MAX_DAMAGE_SHAKE_AMPLITUDE);
     cropFillUV = json_.value("CropFillUV", cropFillUV);
     increaseDelaySpeed = (std::max)(0.01f, json_.value("IncreaseDelaySpeed", increaseDelaySpeed));
     flashDuration = (std::max)(0.0f, json_.value("FlashDuration", flashDuration));
@@ -299,6 +330,7 @@ void UIProgressBarComponent::ResetDisplayedRate(float rate_)
     observedTargetRate = targetRate;
     damageDelayTimer = 0.0f;
     flashTimer = 0.0f;
+    ResetDamageFeedback();
     ApplyLayoutRates();
     ApplyEffectVisuals();
 }
@@ -314,6 +346,7 @@ void UIProgressBarComponent::ResolveWidgets()
     flashWidget.reset();
     edgeHighlightWidget.reset();
     flashSprite.reset();
+    damageParticles.reset();
     edgeHighlightSprite.reset();
 
     // GameObjectManager内を走査し、設定IDに一致するUIWidgetを各役割へ割り当てる。
@@ -351,6 +384,7 @@ void UIProgressBarComponent::ResolveWidgets()
         {
             flashWidget = widget_;
             flashSprite = object_->GetComponent<SpriteRenderer>();
+            damageParticles = object_->GetComponent<UIParticleComponent>();
         }
         else if (!edgeHighlightWidgetId.empty() && widgetId_ == edgeHighlightWidgetId)
         {
@@ -488,6 +522,32 @@ void UIProgressBarComponent::ApplyEffectVisuals()
     {
         const float alpha_ = std::clamp(edgeHighlightBaseAlpha + easedFlashRate_ * 0.35f, 0.0f, 1.0f);
         sprite_->SetRuntimeColor(WithAlpha(edgeHighlightColor, edgeHighlightColor.w * alpha_));
+    }
+}
+
+void UIProgressBarComponent::ApplyDamageShake()
+{
+    const auto owner_ = GetGameObject();
+    if (const auto widget_ = owner_ ? owner_->GetComponent<UIWidgetComponent>() : nullptr)
+    {
+        // 親Widgetの描画補正でゲージと子要素を一緒に動かし、保存する配置には書き込まない。
+        const float remaining_ = damageShakeTimer / DAMAGE_SHAKE_DURATION;
+        const float wave_ = std::cos((1.0f - remaining_) * DirectX::XM_2PI * 1.65f);
+        const float offset_ = damageShakeAmplitude * damageShakeStrength * remaining_ * remaining_ * wave_;
+        widget_->SetRuntimeVisualTransform({offset_, -0.32f * offset_}, 1.0f);
+    }
+}
+
+void UIProgressBarComponent::ResetDamageFeedback()
+{
+    if (damageShakeTimer > 0.0f)
+    {
+        damageShakeTimer = 0.0f;
+        ApplyDamageShake();
+    }
+    if (const auto particles_ = damageParticles.lock())
+    {
+        particles_->Stop();
     }
 }
 

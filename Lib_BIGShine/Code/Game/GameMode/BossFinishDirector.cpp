@@ -19,6 +19,8 @@
 #include "Engine/Graphics/VFX/MeshVFXComponent.h"
 #include "Engine/Graphics/VFX/MaterialOverlayComponent.h"
 #include "Engine/UI/UITextComponent.h"
+#include "Engine/UI/UIParticleComponent.h"
+#include "Engine/UI/UIWidgetComponent.h"
 #include "Engine/UI/UIVisualEffectComponent.h"
 #include "Engine/UI/GlassTransition.h"
 #include "Engine/Audio/AudioManager.h"
@@ -39,6 +41,9 @@ namespace
     constexpr float FIXED_STEP = 1.0f / 60.0f;
     constexpr float RESULT_RANK_DELAY = 0.44f;
     constexpr float RESULT_RANK_REVEAL = 0.52f;
+    constexpr float RESULT_TITLE_PARTICLE_START = 0.14f;
+    constexpr float RESULT_RANK_PARTICLE_START = RESULT_RANK_DELAY + 0.10f;
+    constexpr float RESULT_PARTICLE_TRIGGER_WINDOW = 0.2f;
     constexpr char RESULT_GRADES[] = {'S', 'A', 'B', 'C'};
     constexpr DirectX::XMFLOAT4 RESULT_CLEAR_TEXT_COLOR{0.9f, 1.0f, 0.94f, 1.0f};
     constexpr DirectX::XMFLOAT4 RESULT_FAILURE_TEXT_COLOR{1.0f, 0.72f, 0.74f, 1.0f};
@@ -2794,6 +2799,21 @@ void BossFinishDirector::PrepareSprites(const GameModeManager::BattleResult* pre
     resultRanksSprite = makeSprite_("ResultRanks");
     overallLabelSprite = makeSprite_("ResultOverallLabel");
     overallRankSprite = makeSprite_("ResultOverallRank");
+    const auto prepareParticles_ = [](const std::shared_ptr<GameObject>& object_, const char* path_)
+    {
+        const auto particles_ = object_->AddComponent<UIParticleComponent>(false);
+        if (!particles_->LoadAsset(path_))
+        {
+            particles_->SetEnabled(false);
+            return;
+        }
+        const auto widget_ = object_->AddComponent<UIWidgetComponent>();
+        auto& rect_ = widget_->GetRectTransform();
+        rect_.anchorMin = rect_.anchorMax = {0.0f, 0.0f};
+    };
+    prepareParticles_(clearSprite, "Data/UI/ResultTitle.uiparticle.json");
+    prepareParticles_(overallRankSprite, "Data/UI/ResultRank.uiparticle.json");
+    resultParticleTime = -1.0f;
     rankBurstSprite.reset();
     overallRank = '\0';
     const auto& titleColor_ = IsBadEnding() ? RESULT_FAILURE_TEXT_COLOR : RESULT_CLEAR_TEXT_COLOR;
@@ -3130,20 +3150,62 @@ void BossFinishDirector::RenderResult(SpriteRenderSystem& sprites_, float left_,
     const float reveal_ = ShotProgress(held_, hold_, hold_ + 0.55f);
     const float rows_ = ShotProgress(held_, hold_ + 0.2f, hold_ + 0.65f);
     const float uiScale_ = (std::min)(width_ / 1600.0f, height_ / 900.0f);
+    const float resultTime_ = held_ - hold_;
+    const float previousParticleTime_ = resultParticleTime;
+    resultParticleTime = resultTime_;
+    const bool rewound_ = resultTime_ < previousParticleTime_;
     const auto drawText_ = [&](const std::shared_ptr<GameObject>& object_, float x_, float y_, float pivot_,
-        const DirectX::XMFLOAT4& color_, float zoom_ = 1.0f)
+        const DirectX::XMFLOAT4& color_, float zoom_ = 1.0f, float particleStart_ = -1.0f)
     {
         const auto size_ = object_->GetComponent<SpriteRenderer>()->GetTextureSize();
         const float scale_ = uiScale_ * zoom_;
-        DrawSprite(sprites_, object_, left_ + width_ * x_ - size_.x * scale_ * pivot_,
-            top_ + height_ * y_ - size_.y * scale_ * 0.5f, size_.x * scale_, size_.y * scale_, color_);
+        const DirectX::XMFLOAT2 drawSize_{size_.x * scale_, size_.y * scale_};
+        const DirectX::XMFLOAT2 position_{
+            left_ + width_ * x_ - drawSize_.x * pivot_, top_ + height_ * y_ - drawSize_.y * 0.5f};
+        if (particleStart_ >= 0.0f)
+        {
+            if (const auto particles_ = object_->GetComponent<UIParticleComponent>(); particles_ && particles_->IsEnabled())
+            {
+                if (rewound_)
+                {
+                    particles_->Stop();
+                }
+                const float age_ = resultTime_ - particleStart_;
+                // プレビューで時刻を飛ばした場合、すでに終わった出現演出は再生しない。
+                if (!rewound_ && age_ >= 0.0f && age_ < RESULT_PARTICLE_TRIGGER_WINDOW && previousParticleTime_ < particleStart_)
+                {
+                    particles_->Restart();
+                }
+                else if (age_ >= 0.0f && !rewound_)
+                {
+                    particles_->UpdateUnscaled(resultTime_ - previousParticleTime_);
+                }
+
+                if (age_ >= 0.0f && color_.w > 0.001f)
+                {
+                    const auto widget_ = object_->GetComponent<UIWidgetComponent>();
+                    auto& rect_ = widget_->GetRectTransform();
+                    rect_.anchoredPosition = {position_.x + drawSize_.x * 0.5f, position_.y + drawSize_.y * 0.5f};
+                    rect_.sizeDelta = drawSize_;
+                    widget_->MarkLayoutDirty();
+                    SpriteRenderSystem::SpriteRenderCommand command_;
+                    command_.particle = particles_;
+                    command_.widget = widget_.get();
+                    command_.widgetZOrder = particles_->IsBehindWidget() ? -1 : 1;
+                    command_.particleOpacity = color_.w;
+                    command_.particleScale = uiScale_;
+                    sprites_.Submit(command_);
+                }
+            }
+        }
+        DrawSprite(sprites_, object_, position_.x, position_.y, drawSize_.x, drawSize_.y, color_);
     };
     const bool badEnding_ = IsBadEnding();
     DrawSprite(sprites_, solidSprite, left_ + width_ * 0.12f, top_ + height_ * 0.155f,
         width_ * 0.76f, height_ * 0.67f, {0.018f, 0.014f, 0.025f, 0.88f * reveal_});
     const auto& titlePosition_ = settings["ClearPosition"];
     drawText_(clearSprite, titlePosition_[0].get<float>(), std::lerp(titlePosition_[1].get<float>(), 0.265f, reveal_),
-        0.5f, {1, 1, 1, reveal_});
+        0.5f, {1, 1, 1, reveal_}, 1.0f, RESULT_TITLE_PARTICLE_START);
     const DirectX::XMFLOAT4 ruleColor_ = badEnding_
         ? DirectX::XMFLOAT4{0.67f, 0.22f, 0.26f, 0.64f * rows_} : DirectX::XMFLOAT4{0.70f, 0.63f, 0.42f, 0.64f * rows_};
     DrawSprite(sprites_, solidSprite, left_ + width_ * 0.165f, top_ + height_ * 0.364f,
@@ -3198,7 +3260,8 @@ void BossFinishDirector::RenderResult(SpriteRenderSystem& sprites_, float left_,
                 {rankColor_.y, rankColor_.z, rankColor_.x, 0.23f * rankReveal_ + 0.22f * flare_});
         }
         const float rankZoom_ = isS_ ? std::lerp(1.24f, 1.0f, rankReveal_) : 1.0f;
-        drawText_(overallRankSprite, RANK_X, RANK_Y, 0.5f, rankColor_, rankZoom_);
+        drawText_(overallRankSprite, RANK_X, RANK_Y, 0.5f, rankColor_, rankZoom_,
+            !badEnding_ && overallRank ? RESULT_RANK_PARTICLE_START : -1.0f);
         drawText_(overallLabelSprite, RANK_X, 0.718f, 0.5f, {1, 1, 1, rankReveal_});
     }
     if (held_ >= settings["PromptDelay"].get<float>())

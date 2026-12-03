@@ -159,6 +159,7 @@ public:
     void SetEffectType(ATTACK_EFFECT_TYPE effectType_);
     void SetLifeTime(float lifeTime_);
     void SetDestroyOnLifeEnd(bool destroyOnLifeEnd_);
+    void SetExpandingRing(bool enabled_) { expandingRing = enabled_; }
     void SetMovement(const DirectX::XMFLOAT3& direction_, float speed_);
 
     // 実行時に生成するHitBox形状リストを差し替える。
@@ -259,6 +260,7 @@ private:
     bool playing = false;
     bool playbackStarted = false;
     bool destroyOnLifeEnd = true;
+    bool expandingRing = false;
     bool canHitOwner = false;
     bool canBeGuarded = true;
     bool guardBreak = false;

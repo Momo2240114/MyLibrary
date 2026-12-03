@@ -17,6 +17,7 @@
 #include "Engine/Graphics/Resource/Animation/AnimationControllerComponent.h"
 #include "Engine/Graphics/Resource/Animation/PoseLibraryResourceManager.h"
 #include "Engine/GamePlay/Serialize/ActionRegistry.h"
+#include "Engine/GamePlay/Core/Component/MotionWarpComponent.h"
 #include "Engine/GamePlay/Combat/AttackTemplateManager.h"
 #include "Engine/GamePlay/Combat/AttackTelegraphRuntime.h"
 #include "Engine/Math/Curve/CurveComponent.h"
@@ -577,6 +578,17 @@ bool AnimationEditorWindow::CopySceneObjectToPreview(
     for (const auto& hierarchyObject_ : sourceObjects_)
     {
         nlohmann::json objectJson_ = hierarchyObject_->Save();
+        // 登場演出で非表示から始まる本体や装備も、編集用コピーでは表示して読み込む。
+        if (const auto components_ = objectJson_.find("Components"); components_ != objectJson_.end())
+        {
+            for (auto& component_ : *components_)
+            {
+                if (component_.value("TypeName", std::string{}) == "ModelDissolveComponent")
+                {
+                    component_["Data"]["StartVisible"] = true;
+                }
+            }
+        }
         if (hierarchyObject_ == sourceObject_)
         {
             objectJson_["ParentName"] = "";
@@ -594,9 +606,23 @@ bool AnimationEditorWindow::CopySceneObjectToPreview(
 
     CreatePreviewFloor();
     previewGameObjectManager->ResolveHierarchy();
-    auto previewRootObject_ = previewGameObjectManager->Find(sourceObject_->GetName());
+    const auto previewRootObject_ = previewGameObjectManager->Find(sourceObject_->GetName());
+    if (!previewRootObject_)
+    {
+        return false;
+    }
     previewGameObjectManager->SetSelectedObject(previewRootObject_);
     previewGameObjectManager->Update(0.0f);
+
+    editorCamera.ResetPreviewCamera(previewCamera);
+    if (keepSceneTransformOnCopy)
+    {
+        const auto position_ = previewRootObject_->transform->GetWorldPosition();
+        editorCamera.previewCameraPosition.x += position_.x;
+        editorCamera.previewCameraPosition.y += position_.y;
+        editorCamera.previewCameraPosition.z += position_.z;
+        editorCamera.ApplyToCamera(previewCamera);
+    }
 
     selectedPose = -1;
     selectedCustom = -1;
@@ -606,7 +632,7 @@ bool AnimationEditorWindow::CopySceneObjectToPreview(
     customPreviewEnabled = false;
     poseEditEnabled = false;
     editorPlaybackEnabled = false;
-    return previewRootObject_ != nullptr;
+    return true;
 }
 
 void AnimationEditorWindow::CreatePreviewFloor()
@@ -3181,6 +3207,10 @@ void AnimationEditorWindow::DrawEventSequencer(
     {
         ImGui::SeparatorText("Actions");
 
+        if (const auto warp_ = selectedObject_ ? selectedObject_->GetComponent<MotionWarpComponent>() : nullptr)
+        {
+            warp_->DrawAnimationPresetPicker(ev_, targetState_->name);
+        }
         actionField_("Start Action", ev_.startAction);
         actionField_("Update Action", ev_.updateAction);
         actionField_("End Action", ev_.endAction);

@@ -1,0 +1,47 @@
+{
+  "AssetType": "UIParticle",
+  "Settings": {
+    "Duration": 1.2,
+    "Loop": true,
+    "MaxParticles": 32,
+    "Rate": 0,
+    "FitToWidget": true,
+    "Rotation": [
+      -45,
+      45
+    ],
+    "AngularSpeed": [
+      -45,
+      45
+    ],
+    "Outward": true,
+    "ScreenSpace": false,
+    "UnscaledTime": true,
+    "Additive": true,
+    "Texture": "Data/Texture/Particle/kenney_particle-pack/PNG (Transparent)/light_01.png",
+    "BurstCount": 12,
+    "Shape": 2,
+    "EdgeOffset": 1,
+    "Lifetime": [
+      0.31,
+      0.55
+    ],
+    "Speed": [
+      12,
+      33
+    ],
+    "Size": [
+      10,
+      19
+    ],
+    "Color": [
+      1,
+      0.12,
+      0.06,
+      0.75
+    ],
+    "EndSizeScale": 0.48,
+    "FadeStart": 0.12,
+    "BehindWidget": false
+  }
+}

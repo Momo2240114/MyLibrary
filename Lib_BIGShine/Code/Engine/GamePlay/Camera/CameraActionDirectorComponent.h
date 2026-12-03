@@ -119,6 +119,8 @@ struct CameraActionPreset
     // 同時に要求された演出の勝ち負けを決める。高い値ほど優先。
     int priority = 0;
 
+    bool keepGameplayViewWhenUnlocked = false;
+
     // 通常カメラ側の制御をどこまで止めるか。演出の破綻を防ぐため Preset ごとに選ぶ。
     bool suppressThirdPersonControl = true;
     bool suppressLockOnControl = true;
@@ -246,6 +248,7 @@ private:
     std::vector<CameraActionPreset> presets;
     CameraActionPreset activePreset;
     CAMERA_ACTION_PHASE phase = CAMERA_ACTION_PHASE::IDLE;
+    bool keepingGameplayView = false;
 
     // ENTER 開始時のカメラ状態と、Preset から計算した演出中のカメラ状態。
     DirectX::XMFLOAT3 startCameraPosition{ 0.0f, 0.0f, 0.0f };
@@ -259,6 +262,7 @@ private:
     // RETURN 開始時の状態。HOLD 中に通常側が動いても、戻りの始点を安定させる。
     DirectX::XMFLOAT3 returnStartCameraPosition{ 0.0f, 0.0f, 0.0f };
     DirectX::XMFLOAT3 returnStartFocusPosition{ 0.0f, 0.0f, 0.0f };
+    float gameplayFov = 60.0f;
     float startFov = 60.0f;
     float activeFov = 60.0f;
     float returnStartFov = 60.0f;

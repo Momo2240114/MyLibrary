@@ -5,8 +5,10 @@
 #include <vector>
 #include <unordered_map>
 #include "InputIconAtlas.h"
+#include "UIAsset.h"
 
 class UIWidgetComponent;
+class UIParticleComponent;
 class SpriteRenderer;
 class UITextComponent;
 class PlayerControllerComponent;
@@ -30,6 +32,7 @@ public:
     void Start() override;
     // 全ComponentのUpdate後にHP・入力・演出状態を反映する。
     void LateUpdate(float deltaTime_) override;
+    void Update(float deltaTime_) override;
     void UpdateUnscaled(float deltaTime_) override;
     void SubmitDamagePopups(SpriteRenderSystem& sprites_, const CameraComponent& camera_);
     bool UpdatesPlayerHealthBar(const UIProgressBarComponent* bar_) const;
@@ -52,7 +55,8 @@ private:
     {
         std::shared_ptr<GameObject> label;
         std::shared_ptr<GameObject> barrierLabel;
-        std::array<std::shared_ptr<GameObject>, 4> sparks;
+        std::shared_ptr<UIParticleComponent> particles;
+        DirectX::XMFLOAT4 color{1.0f, 0.91f, 0.54f, 1.0f};
         DirectX::XMFLOAT3 worldPosition{};
         float elapsed = 1.0f;
         float offsetX = 0.0f;
@@ -91,6 +95,7 @@ private:
         float buttonFlash = 0.0f;
         float hintFlash = 0.0f;
         float readyPulse = 0.0f;
+        bool readyParticlesPending = false;
         bool comboOpen = false;
         bool normalInitialized = false;
         bool skillInitialized = false;
@@ -104,11 +109,11 @@ private:
     // 所属グループの表示倍率を、既存Anchorに対するOffsetとSizeへ反映する。
     void ApplyElement(HudElement& element_, float alpha_, float brightness_ = 1.0f);
     // 装備と実入力バインドを読み、通常表示からスキル表示へ補間する。
-    void UpdateGuide(const std::shared_ptr<PlayerControllerComponent>& player_, float deltaTime_);
+    void UpdateGuide(const std::shared_ptr<PlayerControllerComponent>& player_, float deltaTime_, bool visible_);
     // 確定済みのHP・戦闘状態から、優先順位と保持時間を考慮して表情を選ぶ。
     void UpdatePortrait(const std::shared_ptr<PlayerControllerComponent>& player_, float deltaTime_);
     // HPを安全に取得し、形態が変わった時は遅延ゲージも初期化する。
-    void UpdateHealth(float deltaTime_);
+    void UpdateHealth(float deltaTime_, bool visible_);
     // キャッシュ済みのTextを、内容が変化した時だけ更新する。
     void SetText(const std::string& name_, const std::string& text_);
     // 表示要素の透明度を指定し、完全に透明な要素は描画対象から外す。
@@ -152,6 +157,7 @@ private:
 
     // 通常、被弾、瀕死・被ジャストガード、回復・成功、スキル・反撃の順にセルを指定する。
     std::array<int, 5> portraitColumns{ 0,1,2,3,4 };
+    bool playerHealthDanger = false;
     float portraitLowHealthRate = 0.25f;
     float portraitHoldDuration = 0.8f;
     float portraitHoldTime = 0.0f;
@@ -175,7 +181,12 @@ private:
     std::array<bool, 2> healthTextInitialized{ false,false };
     std::array<DamagePopup, 16> damagePopups;
     std::size_t nextDamagePopup = 0;
-    std::shared_ptr<SpriteRenderer> damageSparkSource;
+    static constexpr const char* DEFAULT_DAMAGE_UI_ASSET = "Data/UI/BattleDamage.ui.json";
+    static constexpr const char* DEFAULT_DAMAGE_PARTICLE_ASSET = "Data/UI/DamageStars.uiparticle.json";
+    std::string damageUIAssetPath = DEFAULT_DAMAGE_UI_ASSET;
+    std::string damageParticleAssetPath = DEFAULT_DAMAGE_PARTICLE_ASSET;
+    UIAsset damageUIAsset;
+    UIAsset damageParticleAsset;
     std::shared_ptr<SpriteRenderer> barrierPopupSource;
     // 診断専用。描画を維持したまま情報取得を止める。Sceneには保存しない。
     bool freezeHudInformation = false;
@@ -203,6 +214,7 @@ private:
     int bossStyle = -1;
     // HP値が不変でも無敵の開始・終了で表示を更新する。
     bool bossInvulnerable = false;
+    bool bossBarrierEffectsVisible = false;
     std::array<std::string, 4> iconPaths;
     std::array<std::string, 4> buttonPaths;
     std::array<std::string, 4> hintPaths;

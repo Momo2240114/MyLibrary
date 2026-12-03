@@ -3,6 +3,7 @@
 
 #include "UIAsset.h"
 #include "Editor/AssetSlotGui.h"
+#include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Engine/Graphics/Core/CPUResourceLoader.h"
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Platform/WindowsDialogHelper.h"
@@ -19,15 +20,16 @@ const std::string& UIParticleComponent::GetName() const
 
 void UIParticleComponent::Start()
 {
-    if (playOnStart)
+    if (playOnStart && GetManager().GetEditorPlayMode() != EditorPlayMode::EDITOR)
     {
         Restart();
     }
 }
 
-void UIParticleComponent::Restart()
+void UIParticleComponent::Restart(bool preview_)
 {
     Stop();
+    preview = preview_;
     playing = true;
     pendingSpawn = (std::min)(burstCount, maxParticles);
 }
@@ -83,7 +85,7 @@ void UIParticleComponent::Advance(float deltaTime_)
     {
         return;
     }
-    const float emissionTime_ = loop ? deltaTime_ : (std::min)(deltaTime_, duration - elapsed);
+    const float emissionTime_ = loop ? deltaTime_ : (std::min)(deltaTime_, (std::max)(0.0f, duration - elapsed));
     const float emitted_ = emissionFraction + rate * emissionTime_;
     emissionFraction = emitted_ - std::floor(emitted_);
     pendingSpawn = (std::min)(maxParticles,
@@ -147,13 +149,21 @@ void UIParticleComponent::Spawn(const EmitterFrame& frame_)
             // 外周上の距離を一様に選び、辺の長さに比例する密度にする。
             const float distance_ = sample_(0.0f, 4.0f * (x_ + y_));
             if (distance_ < 2.0f * x_)
+            {
                 position_ = {distance_ - x_, -y_};
+            }
             else if (distance_ < 2.0f * (x_ + y_))
+            {
                 position_ = {x_, distance_ - 2.0f * x_ - y_};
+            }
             else if (distance_ < 4.0f * x_ + 2.0f * y_)
+            {
                 position_ = {3.0f * x_ + 2.0f * y_ - distance_, y_};
+            }
             else
+            {
                 position_ = {-x_, 4.0f * x_ + 3.0f * y_ - distance_};
+            }
             break;
         }
         case Shape::CIRCLE:
@@ -324,7 +334,7 @@ bool UIParticleComponent::LoadAsset(const std::string& path_)
 
 bool UIParticleComponent::SaveAsset(const std::string& path_)
 {
-    std::ofstream file_(WindowsDialogHelper::Utf8ToPath(path_), std::ios::binary);
+    std::ofstream file_(WindowsDialogHelper::Utf8ToPath(path_));
     const nlohmann::json json_{{"AssetType", "UIParticle"}, {"Settings", WriteSettings()}};
     file_ << json_.dump(4) << '\n';
     file_.close();
@@ -412,12 +422,12 @@ void UIParticleComponent::Gui()
     ImGui::SameLine();
     if (ImGui::Button("Pause")) { paused = true; }
     ImGui::SameLine();
-    if (ImGui::Button("Restart")) { Restart(); preview = true; }
+    if (ImGui::Button("Restart")) { Restart(true); }
     ImGui::SameLine();
     if (ImGui::Button("Stop")) { Stop(); }
     ImGui::Checkbox("Play On Start", &playOnStart);
 
-    bool changed_ = AssetSlotGui::Draw("Texture", AssetSlotType::TEXTURE, texturePath, nullptr, "Data/Texture/Particle");
+    bool changed_ = AssetSlotGui::Draw("Texture", AssetSlotType::TEXTURE, texturePath, texture.Get(), "Data/Texture/Particle");
     changed_ |= ImGui::DragFloat("Duration", &duration, 0.01f, 0.01f, 120.0f);
     changed_ |= ImGui::Checkbox("Loop", &loop);
     changed_ |= ImGui::SliderInt("Max Particles", &maxParticles, 1, MAX_PARTICLES);
@@ -458,8 +468,7 @@ void UIParticleComponent::Gui()
         ReadSettings(WriteSettings());
         if (wasPlaying_)
         {
-            Restart();
-            preview = wasPreview_;
+            Restart(wasPreview_);
         }
     }
 }

@@ -1,6 +1,9 @@
 #include "PrecompiledHeader.h"
 #include "BattleHudComponent.h"
 #include "UIWidgetComponent.h"
+#include "UIParticleComponent.h"
+#include "UIPresentationPresets.h"
+#include "Editor/AssetSlotGui.h"
 #include "UIProgressBarComponent.h"
 #include "UIVisualEffectComponent.h"
 #include "GameMenuComponent.h"
@@ -38,6 +41,8 @@ namespace
     constexpr float SKILL_FLASH_DURATION = 0.42f;
     constexpr float BUTTON_FLASH_DURATION = 0.15f;
     constexpr float SKILL_READY_PULSE_DURATION = 0.32f;
+    constexpr float HEALTH_DANGER_RECOVERY_MARGIN = 0.03f;
+    constexpr float HEALTH_DANGER_PULSE_PERIOD = 1.2f;
     // 装備の分類に対応した素材を選び、登録されていないスキルは空欄へ戻す。
     const char* SkillIcon(const PlayerSkillDefinition* definition_)
     {
@@ -79,6 +84,14 @@ void BattleHudComponent::Start()
 {
     BS_PROFILE_SCOPE("BattleHudComponent::Start");
     inputAtlas.Initialize();
+    if (!damageUIAsset.Load(damageUIAssetPath, "UIAsset"))
+    {
+        damageUIAsset.Load(DEFAULT_DAMAGE_UI_ASSET, "UIAsset");
+    }
+    if (!damageParticleAsset.Load(damageParticleAssetPath, "UIParticle"))
+    {
+        damageParticleAsset.Load(DEFAULT_DAMAGE_PARTICLE_ASSET, "UIParticle");
+    }
     ResolveElements();
     hudAlpha = 0.0f;
     paletteAlpha = 0.0f;
@@ -124,9 +137,9 @@ void BattleHudComponent::ResolveElements()
     healthSources = {};
     healthBars = {};
     healthTextInitialized = {};
+    playerHealthDanger = false;
     damagePopups = {};
     nextDamagePopup = 0;
-    damageSparkSource.reset();
     barrierPopupSource.reset();
     elements.reserve(112);
     elementIndices.reserve(112);
@@ -303,7 +316,7 @@ void BattleHudComponent::SetAlpha(const std::string& name_, float alpha_, float 
     }
 }
 
-void BattleHudComponent::UpdateHealth(float deltaTime_)
+void BattleHudComponent::UpdateHealth(float deltaTime_, bool visible_)
 {
     BS_PROFILE_SCOPE("BattleHudComponent::UpdateHealth");
     auto& manager_ = GetManager();
@@ -374,6 +387,62 @@ void BattleHudComponent::UpdateHealth(float deltaTime_)
             }
         }
     }
+
+    if (const auto frame_ = FindElement("PlayerHpFrame"))
+    {
+        const auto health_ = actors_[1] ? healthSources[1].lock() : nullptr;
+        const float rate_ = HealthRate(health_);
+        // 表情と同じ低HPのしきい値を使い、回復時は余裕を持たせて警告の連続切替を防ぐ。
+        const float threshold_ = portraitLowHealthRate + (playerHealthDanger ? HEALTH_DANGER_RECOVERY_MARGIN : 0.0f);
+        const bool danger_ = visible_ && hudAlpha > 0.05f && rate_ > 0.0f && rate_ <= threshold_;
+        if (danger_ != playerHealthDanger)
+        {
+            if (const auto object_ = frame_->object.lock())
+            {
+                if (const auto particles_ = object_->GetComponent<UIParticleComponent>())
+                {
+                    if (danger_)
+                    {
+                        particles_->Restart();
+                    }
+                    else
+                    {
+                        particles_->Stop();
+                    }
+                }
+            }
+            playerHealthDanger = danger_;
+        }
+        if (danger_)
+        {
+            const float pulse_ = 0.5f + 0.5f * std::cos(pulseTime * DirectX::XM_2PI / HEALTH_DANGER_PULSE_PERIOD);
+            if (const auto sprite_ = frame_->sprite.lock())
+            {
+                auto color_ = sprite_->GetColor();
+                color_.y *= std::lerp(0.66f, 0.29f, pulse_);
+                color_.z *= std::lerp(0.58f, 0.24f, pulse_);
+                sprite_->SetRuntimeColor(color_);
+            }
+            if (const auto fill_ = FindElement("PlayerHpCurrent"))
+            {
+                if (const auto sprite_ = fill_->sprite.lock())
+                {
+                    auto color_ = sprite_->GetColor();
+                    // ピンチ中も残量を読めるよう、点滅の谷でゲージを消さない。
+                    color_.x *= std::lerp(0.82f, 1.45f, pulse_);
+                    color_.y *= std::lerp(0.70f, 0.48f, pulse_);
+                    color_.z *= std::lerp(0.66f, 0.44f, pulse_);
+                    color_.w *= std::lerp(0.72f, 1.0f, pulse_);
+                    sprite_->SetRuntimeColor(color_);
+                }
+            }
+        }
+    }
+    else
+    {
+        playerHealthDanger = false;
+    }
+
     const int style_ = human_ ? 1 : 0;
     if (bossStyle != style_)
     {
@@ -408,6 +477,39 @@ void BattleHudComponent::UpdateHealth(float deltaTime_)
     SetAlpha("BossHealthDecoration",0.0f);
     SetAlpha("BossHealthAwakened", invulnerable_ ? hudAlpha * (0.8f + 0.15f*std::sin(pulseTime*6.0f)) :
         human_ && phase_ >= 3 && boss_ ? hudAlpha * (0.55f + 0.12f*std::sin(pulseTime*2.0f)) : 0.0f);
+    const float barrierAlpha_ = invulnerable_ ? hudAlpha : 0.0f;
+    SetAlpha("BossHealthBarrier", barrierAlpha_);
+    const bool showBarrier_ = barrierAlpha_ > 0.001f;
+    if (showBarrier_ != bossBarrierEffectsVisible)
+    {
+        const auto element_ = FindElement("BossHealthBarrier");
+        if (const auto barrier_ = element_ ? element_->object.lock() : nullptr)
+        {
+            if (const auto effect_ = barrier_->GetComponent<UIVisualEffectComponent>())
+            {
+                if (showBarrier_)
+                {
+                    effect_->Play();
+                }
+                else
+                {
+                    effect_->Stop();
+                }
+            }
+            if (const auto particles_ = barrier_->GetComponent<UIParticleComponent>())
+            {
+                if (showBarrier_)
+                {
+                    particles_->Restart();
+                }
+                else
+                {
+                    particles_->Stop();
+                }
+            }
+            bossBarrierEffectsVisible = showBarrier_;
+        }
+    }
     if (invulnerable_)
     {
         // Frameも着色するため、HP5％の短い残量でも無敵状態を読み取れる。
@@ -538,7 +640,7 @@ const std::string& BattleHudComponent::PresentBinding(const std::string& prefix_
     return visual_.fallback;
 }
 
-void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerComponent>& player_, float deltaTime_)
+void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerComponent>& player_, float deltaTime_, bool visible_)
 {
     BS_PROFILE_SCOPE("BattleHudComponent::UpdateGuide");
     const auto& keys_ = KeyConfig::Instance();
@@ -579,7 +681,8 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
     const bool keyboard_ = guideDevice == InputDisplayDevice::KEYBOARD_MOUSE;
     skillFlashRemaining = (std::max)(0.0f, skillFlashRemaining - deltaTime_);
     const auto skillStartCount_ = player_ ? player_->GetSkillStartCount() : 0;
-    if (skillFlashPlayer.lock() != player_ || !player_)
+    const bool skillPlayerChanged_ = skillFlashPlayer.lock() != player_;
+    if (skillPlayerChanged_ || !player_)
     {
         skillFlashPlayer = player_;
         observedSkillStartCount = skillStartCount_;
@@ -773,9 +876,10 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
         const auto& skillFallback_ = PresentBinding(names_.skillButton,skillCombo_,skillAlpha_,skillButtonPosition_,
             keyboard_ || expanded_ ? 34.0f : 26.0f,true);
         const std::string_view skillName_ = definition_ ? std::string_view(definition_->name) : "未設定";
-        if (!cache_.skillInitialized || cache_.skillName != skillName_ || cache_.skillBinding != bindingKey_)
+        const bool skillChanged_ = cache_.skillName != skillName_;
+        if (!cache_.skillInitialized || skillChanged_ || cache_.skillBinding != bindingKey_)
         {
-            if (cache_.skillName != skillName_)
+            if (skillChanged_)
             {
                 cache_.cooldownTenths = -1.0f;
                 cache_.readyPulse = 0.0f;
@@ -811,7 +915,8 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
         const bool activeSkill_ = definition_ && currentAction_ == skillAction_;
         const float tenths_ = cooling_ ? std::ceil(remaining_ * 10.0f) : 0.0f;
         const int state_ = !definition_ ? 0 : cooling_ ? 1 : usable_ ? 2 : 3;
-        cache_.readyPulse = cache_.cooldownTenths > 0.0f && !cooling_ ? SKILL_READY_PULSE_DURATION :
+        const bool cooldownCompleted_ = definition_ && cache_.cooldownTenths > 0.0f && std::isfinite(remaining_) && !cooling_;
+        cache_.readyPulse = cooldownCompleted_ ? SKILL_READY_PULSE_DURATION :
             (std::max)(0.0f,cache_.readyPulse - deltaTime_);
         if (cache_.cooldownTenths != tenths_ || cache_.skillState != state_)
         {
@@ -863,6 +968,24 @@ void BattleHudComponent::UpdateGuide(const std::shared_ptr<PlayerControllerCompo
                 if (const auto effect_ = object_->GetComponent<UIVisualEffectComponent>())
                 {
                     effect_->SetRuntimeStrength(0.26f + 0.68f * pulse_);
+                }
+                if (const auto particles_ = object_->GetComponent<UIParticleComponent>())
+                {
+                    if (!visible_ || controlLocked_ || dead_ || skillChanged_ || skillPlayerChanged_ || cooling_ || skillCombo_.empty())
+                    {
+                        cache_.readyParticlesPending = false;
+                        particles_->Stop();
+                    }
+                    else
+                    {
+                        // クールダウンが先に終わった場合は、スキルを入力できる状態まで通知を待つ。
+                        cache_.readyParticlesPending |= cooldownCompleted_;
+                        if (cache_.readyParticlesPending && usable_ && skillAlpha_ > 0.05f)
+                        {
+                            cache_.readyParticlesPending = false;
+                            particles_->Restart();
+                        }
+                    }
                 }
             }
             const float frameAlpha_ = (std::max)(pulse_,usable_ ? 0.62f : 0.0f);
@@ -1171,10 +1294,10 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
     const bool visible_ = requestedVisible && sourceVisible_ && !battleFinished_ &&
         !(hideDuringPresentation && mode_ && mode_->IsPresentationPlaying());
     hudAlpha = Approach(hudAlpha,visible_ ? 1.0f : 0.0f,deltaTime_,fadeDuration);
-    UpdateHealth(deltaTime_);
+    UpdateHealth(deltaTime_,visible_);
     const auto playerObject_ = GetManager().Find("PlayerModel");
     const auto player_ = playerObject_ && !playerObject_->IsPendingDestroy() ? playerObject_->GetComponent<PlayerControllerComponent>() : nullptr;
-    UpdateGuide(player_,std::exchange(guideDeltaTime,0.0f));
+    UpdateGuide(player_,std::exchange(guideDeltaTime,0.0f),visible_);
     UpdatePortrait(player_,deltaTime_);
 
     if (!visible_)
@@ -1237,6 +1360,21 @@ void BattleHudComponent::LateUpdate(float deltaTime_)
     }
 }
 
+void BattleHudComponent::Update(float deltaTime_)
+{
+    if (freezeHudInformation)
+    {
+        return;
+    }
+    for (auto& popup_ : damagePopups)
+    {
+        if (popup_.particles && popup_.elapsed < DAMAGE_POPUP_LIFETIME)
+        {
+            popup_.particles->Update(deltaTime_);
+        }
+    }
+}
+
 void BattleHudComponent::UpdateUnscaled(float deltaTime_)
 {
     if (freezeHudInformation)
@@ -1246,7 +1384,11 @@ void BattleHudComponent::UpdateUnscaled(float deltaTime_)
     guideDeltaTime = (std::max)(0.0f,deltaTime_);
     for (auto& popup_ : damagePopups)
     {
-        popup_.elapsed = (std::min)(DAMAGE_POPUP_LIFETIME, popup_.elapsed + (std::max)(0.0f, deltaTime_));
+        popup_.elapsed = (std::min)(DAMAGE_POPUP_LIFETIME, popup_.elapsed + guideDeltaTime);
+        if (popup_.particles && popup_.elapsed < DAMAGE_POPUP_LIFETIME)
+        {
+            popup_.particles->UpdateUnscaled(guideDeltaTime);
+        }
     }
 }
 
@@ -1270,7 +1412,10 @@ void BattleHudComponent::AddDamagePopup(DirectX::XMFLOAT3 position_, float damag
     popup_.offsetX = (static_cast<float>(nextDamagePopup++ % 5) - 2.0f) * 13.0f;
     popup_.elapsed = 0.0f;
     const bool styleChanged_ = !popup_.label || popup_.style != style_;
-    const bool emphasized_ = style_ == DamagePopupStyle::EMPHASIZED;
+    if (popup_.particles && style_ != DamagePopupStyle::EMPHASIZED)
+    {
+        popup_.particles->Stop();
+    }
     const bool barrier_ = style_ == DamagePopupStyle::BARRIER;
     popup_.style = style_;
     popup_.worldPosition = position_;
@@ -1289,7 +1434,8 @@ void BattleHudComponent::AddDamagePopup(DirectX::XMFLOAT3 position_, float damag
                 sprite_->SetTextureResource(barrierPopupSource->GetTexture(), barrierPopupSource->GetTexture2dDesc());
                 popup_.barrierLabel = object_;
             }
-            else if (sprite_->LoadTexture(GraphicsDeviceManager::Instance().GetDevice(), "Data/Texture/BarrierDamageDigits.png"))
+            else if (sprite_->LoadTexture(GraphicsDeviceManager::Instance().GetDevice(),
+                UIPresentationPresets::String(damageUIAsset.GetSettings(), "BarrierTexture", "Data/Texture/BarrierDamageDigits.png")))
             {
                 barrierPopupSource = sprite_;
                 popup_.barrierLabel = object_;
@@ -1305,40 +1451,40 @@ void BattleHudComponent::AddDamagePopup(DirectX::XMFLOAT3 position_, float damag
         }
     }
 
+    const auto& asset_ = damageUIAsset.GetSettings();
     if (!popup_.label)
     {
         popup_.label = CreateDamageSprite("DamagePopup");
-        popup_.label->AddComponent<UITextComponent>(false)->Deserialize(
-            {{"FontSize", 24.0f}, {"FontStrokeWidth", 0.8f}, {"Padding", 7.0f}, {"AutoSizeWidget", false}});
-        // 表示専用なので、共通のUIEffect Actionは登録せず、HUDの時計で更新する。
-        popup_.label->AddComponent<UIVisualEffectComponent>(false);
+        const auto text_ = popup_.label->AddComponent<UITextComponent>(false);
+        try
+        {
+            const auto entry_ = asset_.find("Text");
+            if (entry_ != asset_.end() && entry_->is_object())
+            {
+                text_->Deserialize(*entry_);
+            }
+        }
+        catch (const nlohmann::json::exception&)
+        {
+            text_->Deserialize({{"FontPath", "Data/Font/NotoSansJP-Regular.otf"}, {"FontSize", 24.0f},
+                {"FontStrokeWidth", 0.8f}, {"Padding", 7.0f}, {"Color", {1.0f, 1.0f, 1.0f, 1.0f}},
+                {"MaxWidth", 0.0f}, {"AutoSizeWidget", false}});
+        }
+        // HUDの時計で直接サンプルし、共通のUIEffect Actionは登録しない。
+        popup_.label->AddComponent<UIVisualEffectComponent>(false)->SetStarted(true);
     }
 
     const auto effect_ = popup_.label->GetComponent<UIVisualEffectComponent>();
     if (styleChanged_)
     {
-        const bool received_ = style_ == DamagePopupStyle::RECEIVED;
-        DirectX::XMFLOAT4 outline_{1.0f, 0.97f, 0.85f, 1.0f};
-        if (received_)
-        {
-            outline_ = {0.48f, 0.015f, 0.02f, 1.0f};
-        }
-        else if (emphasized_)
-        {
-            outline_ = {0.87f, 0.055f, 0.025f, 1.0f};
-        }
-        effect_->Deserialize({{"Settings", {
-            {"OutlineColor", {outline_.x, outline_.y, outline_.z, outline_.w}},
-            {"OutlineWidth", emphasized_ ? 1.9f : 1.3f},
-            {"ShadowColor", {0.12f, 0.05f, 0.015f, 1.0f}},
-            {"ShadowOffset", {0.8f, 1.4f}},
-            {"ShadowOpacity", 0.75f},
-            {"ShadowSoftness", 1.0f},
-            {"GlowColor", {1.0f, received_ ? 0.08f : 0.58f, received_ ? 0.06f : 0.14f, 1.0f}},
-            {"GlowIntensity", emphasized_ ? 0.32f : 0.10f},
-            {"GlowRadius", 2.5f},
-        }}});
-        effect_->SetStarted(true);
+        constexpr std::array<const char*, 4> STYLE_NAMES{"Normal", "Emphasized", "Received", "Barrier"};
+        const auto styles_ = asset_.find("DamageStyles");
+        const auto styleName_ = STYLE_NAMES[static_cast<std::size_t>(style_)];
+        const auto styleSettings_ = styles_ != asset_.end() && styles_->is_object()
+            ? styles_->value(styleName_, nlohmann::json{}) : nlohmann::json{};
+        popup_.color = UIPresentationPresets::Color(styleSettings_, "Color", {1.0f, 0.91f, 0.54f, 1.0f});
+        effect_->Deserialize(styleSettings_.is_object()
+            ? styleSettings_.value("Effect", nlohmann::json::object()) : nlohmann::json::object());
     }
     effect_->Play();
 
@@ -1348,34 +1494,14 @@ void BattleHudComponent::AddDamagePopup(DirectX::XMFLOAT3 position_, float damag
     text_->SetText(damageText_);
     text_->Update(0.0f);
 
-    if (emphasized_)
+    if (style_ == DamagePopupStyle::EMPHASIZED && !damageParticleAsset.GetSettings().empty())
     {
-        for (auto& spark_ : popup_.sparks)
+        if (!popup_.particles)
         {
-            if (spark_)
-            {
-                continue;
-            }
-            const auto object_ = CreateDamageSprite("DamagePopupSpark");
-            const auto sprite_ = object_->GetComponent<SpriteRenderer>();
-            if (!damageSparkSource)
-            {
-                constexpr const char* SPARK_TEXTURE =
-                    "Data/Texture/Particle/kenney_particle-pack/PNG (Transparent)/star_09.png";
-                if (!sprite_->LoadTexture(GraphicsDeviceManager::Instance().GetDevice(), SPARK_TEXTURE))
-                {
-                    break;
-                }
-                damageSparkSource = sprite_;
-            }
-            else
-            {
-                sprite_->SetTextureResource(damageSparkSource->GetTexture(), damageSparkSource->GetTexture2dDesc());
-            }
-            const auto textureSize_ = sprite_->GetTextureSize();
-            sprite_->SetUVRect(0.0f, 0.0f, textureSize_.x, textureSize_.y);
-            spark_ = object_;
+            popup_.particles = popup_.label->AddComponent<UIParticleComponent>(false);
+            popup_.particles->Deserialize({{"Settings", damageParticleAsset.GetSettings()}});
         }
+        popup_.particles->Restart();
     }
 }
 
@@ -1401,9 +1527,6 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
 
     const auto viewProjection_ = camera_.GetViewProjection();
     const float screenScale_ = (std::min)(viewport_.Width / 1280.0f, viewport_.Height / 720.0f);
-    constexpr std::array<DirectX::XMFLOAT2, 4> SPARK_DIRECTIONS{{
-        {-0.90f, -0.44f}, {0.45f, -0.89f}, {0.89f, 0.45f}, {-0.41f, 0.91f}
-    }};
     const auto submit_ = [&](GameObject& object_, DirectX::XMFLOAT2 position_, DirectX::XMFLOAT2 size_,
         const DirectX::XMFLOAT4& color_, int zOrder_)
     {
@@ -1467,41 +1590,19 @@ void BattleHudComponent::SubmitDamagePopups(SpriteRenderSystem& sprites_, const 
         }
 
         label_->GetComponent<UIVisualEffectComponent>()->SetSampleTime(popup_.elapsed);
-        DirectX::XMFLOAT4 fill_{1.0f, 0.91f, 0.54f, alpha_};
-        if (popup_.style == DamagePopupStyle::RECEIVED)
-        {
-            fill_ = {1.0f, 0.025f, 0.025f, alpha_};
-        }
-        else if (emphasized_)
-        {
-            fill_ = {1.0f, 0.88f, 0.23f, alpha_};
-        }
-        else if (barrier_)
-        {
-            fill_ = {0.72f, 0.80f, 1.0f, alpha_};
-        }
+        auto fill_ = popup_.color;
+        fill_.w *= alpha_;
         submit_(*label_, position_, labelSize_, fill_, 62);
-
-        if (emphasized_ && damageSparkSource && progress_ < 0.78f)
+        if (emphasized_ && popup_.particles)
         {
-            const float sparkAlpha_ = alpha_ * std::clamp((0.78f - progress_) / 0.56f, 0.0f, 1.0f);
-            for (std::size_t index_ = 0; index_ < popup_.sparks.size(); ++index_)
-            {
-                const auto& spark_ = popup_.sparks[index_];
-                if (!spark_)
-                {
-                    continue;
-                }
-                const auto& direction_ = SPARK_DIRECTIONS[index_];
-                const float spread_ = (4.0f + 24.0f * progress_) * screenScale_;
-                const float size_ = (12.0f - 4.0f * progress_) * screenScale_;
-                const DirectX::XMFLOAT2 sparkPosition_{
-                    position_.x + direction_.x * (labelSize_.x * 0.43f + spread_),
-                    position_.y + direction_.y * (labelSize_.y * 0.40f + spread_)
-                        + 9.0f * progress_ * progress_ * screenScale_
-                };
-                submit_(*spark_, sparkPosition_, {size_, size_}, {1.0f, 0.86f, 0.28f, sparkAlpha_}, 63);
-            }
+            SpriteRenderSystem::SpriteRenderCommand command_;
+            command_.particle = popup_.particles;
+            command_.widget = label_->GetComponent<UIWidgetComponent>().get();
+            command_.boardLayer = 10;
+            command_.widgetZOrder = popup_.particles->IsBehindWidget() ? 61 : 63;
+            command_.particleScale = screenScale_;
+            command_.particleOpacity = alpha_;
+            sprites_.Submit(command_);
         }
     }
 }
@@ -1549,6 +1650,33 @@ void BattleHudComponent::Gui()
     ImGui::DragFloat(IM_U8("ガイドラベルの拡大率###Guide Label Scale"),&labelScale,0.01f,0.5f,1.0f,"%.2f",ImGuiSliderFlags_AlwaysClamp);
     ImGui::DragFloat(IM_U8("HUDのフェード時間###HUD Fade Duration"),&fadeDuration,0.01f,0.01f,2.0f);
     ImGui::DragFloat(IM_U8("パレットのフェード時間###Palette Fade Duration"),&paletteFadeDuration,0.01f,0.01f,0.5f);
+    auto uiAssetPath_ = damageUIAssetPath;
+    if (AssetSlotGui::Draw("Damage UI Asset", AssetSlotType::JSON, uiAssetPath_, nullptr, "Data/UI"))
+    {
+        if (uiAssetPath_.empty())
+        {
+            uiAssetPath_ = DEFAULT_DAMAGE_UI_ASSET;
+        }
+        if (damageUIAsset.Load(uiAssetPath_, "UIAsset"))
+        {
+            damageUIAssetPath = uiAssetPath_;
+            damagePopups = {};
+            barrierPopupSource.reset();
+        }
+    }
+    auto particlePath_ = damageParticleAssetPath;
+    if (AssetSlotGui::Draw("Damage UI Particle Asset", AssetSlotType::JSON, particlePath_, nullptr, "Data/UI"))
+    {
+        if (particlePath_.empty())
+        {
+            particlePath_ = DEFAULT_DAMAGE_PARTICLE_ASSET;
+        }
+        if (damageParticleAsset.Load(particlePath_, "UIParticle"))
+        {
+            damageParticleAssetPath = particlePath_;
+            damagePopups = {};
+        }
+    }
 }
 
 void BattleHudComponent::Serialize(nlohmann::json& json_) const
@@ -1559,6 +1687,8 @@ void BattleHudComponent::Serialize(nlohmann::json& json_) const
         {"BossScale",bossScale}, {"PlayerScale",playerScale}, {"GuideScale",guideScale}, {"GuideOpacity",guideOpacity},
         {"IconScale",iconScale}, {"CooldownTextScale",cooldownTextScale}, {"LabelScale",labelScale},
         {"ControllerIconType",controllerIconType}, {"FadeDuration",fadeDuration}, {"PaletteFadeDuration",paletteFadeDuration}, {"HideDuringPresentation",hideDuringPresentation} };
+    json_["DamageUIAsset"] = damageUIAssetPath;
+    json_["DamageParticleAsset"] = damageParticleAssetPath;
     json_["PortraitColumns"] = portraitColumns;
     json_["PortraitLowHealthRate"] = portraitLowHealthRate;
     json_["PortraitHoldDuration"] = portraitHoldDuration;
@@ -1583,6 +1713,8 @@ void BattleHudComponent::Deserialize(const nlohmann::json& json_)
             position_ = { json_[key_][0].get<float>(),json_[key_][1].get<float>() };
         }
     };
+    damageUIAssetPath = UIPresentationPresets::String(json_, "DamageUIAsset", DEFAULT_DAMAGE_UI_ASSET);
+    damageParticleAssetPath = UIPresentationPresets::String(json_, "DamageParticleAsset", DEFAULT_DAMAGE_PARTICLE_ASSET);
     readPosition_("BossPosition",bossPosition);
     readPosition_("PlayerPosition",playerPosition);
     readPosition_("GuidePosition",guidePosition);

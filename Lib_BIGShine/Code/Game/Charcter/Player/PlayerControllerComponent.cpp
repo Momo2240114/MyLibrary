@@ -461,7 +461,18 @@ bool PlayerControllerComponent::IsAnimationStateForAction(
     case PLAYER_ACTION::AIR_DODGE:
         return stateName_ == "AirDodge_Blend";
     case PLAYER_ACTION::COUNTER_ATTACK:
-        return stateName_ == "Run_Attack_01_Seq";
+        return stateName_ == PlayerAnimationStateName::COUNTER_ATTACK ||
+            stateName_ == PlayerAnimationStateName::LEGACY_COUNTER_ATTACK;
+    case PLAYER_ACTION::HIT:
+    {
+        const auto* hit_ = stateMachine.GetCurrentStateAs<PlayerHitState>();
+        if (hit_ && hit_->IsAirHitReaction())
+        {
+            return stateName_ == (hit_->IsAirHitKnockdown() ? "SS_HitAir_Large_End" : "SS_HitAir_Medium");
+        }
+        return stateName_ == "SS_HitGround_Medium" || stateName_ == "SS_HitGround_Large" ||
+            stateName_ == "SS_HitReaction";
+    }
     case PLAYER_ACTION::JUST_DODGE_RUSH:
         return stateName_ == "Combo_Attack_03_0" + std::to_string(comboIndex + 1) + "_Seq" ||
             (comboIndex == 0 && (stateName_ == "Charge_Air_Attack_Start_Seq" || stateName_ == "Charge_Air_Attack_Loop_Seq"));
@@ -485,8 +496,22 @@ void PlayerControllerComponent::UpdateTimelineActionSafety(float deltaTime_)
         return;
     }
 
+    const auto* hit_ = stateMachine.GetCurrentStateAs<PlayerHitState>();
+    if (hit_ && hit_->IsAirHitKnockdown() && !IsGrounded())
+    {
+        // 空中ダウンは落下にかかった時間を硬直の保険時間へ含めない。
+        timelineActionSafetyTimer = 0.0f;
+        return;
+    }
+
     // Timeline終了イベントが来ない場合でも、アニメーション終了やfallback時間で行動を閉じる保険。
     timelineActionSafetyTimer += (std::max)(deltaTime_, 0.0f);
+    if (hit_ && hit_->IsAirHitKnockdown() && timelineActionFallbackDuration > 0.0f &&
+        timelineActionSafetyTimer >= timelineActionFallbackDuration)
+    {
+        NotifyActionEnd();
+        return;
+    }
 
     const auto owner_ = GetGameObject();
     const auto animationController_ = owner_ ? owner_->GetComponent<AnimationControllerComponent>() : nullptr;
@@ -508,12 +533,6 @@ void PlayerControllerComponent::UpdateTimelineActionSafety(float deltaTime_)
         {
             NotifyActionEnd();
         }
-        return;
-    }
-
-    if (currentAction_ == PLAYER_ACTION::HIT &&
-        currentState_->name == "SS_HitAir_Large_Loop")
-    {
         return;
     }
 
@@ -1502,6 +1521,12 @@ void PlayerControllerComponent::NotifyActionEnd()
         return;
     }
 
+    const auto* hit_ = stateMachine.GetCurrentStateAs<PlayerHitState>();
+    if (hit_ && hit_->IsAirHitKnockdown() && !IsGrounded())
+    {
+        return;
+    }
+
     if (IsPlayerActionTimelineDriven(currentAction_) && !(skillState_ && skillState_->IsFinishing()))
     {
         // 遷移前の再生から届いた終了通知で、新しい行動まで終了しないよう対応名を確認する。
@@ -1545,6 +1570,18 @@ void PlayerControllerComponent::NotifyActionEnd()
     }
     if (ConsumeBufferedAction())
     {
+        return;
+    }
+
+    if (currentAction_ == PLAYER_ACTION::HIT && !IsGrounded())
+    {
+        // 空中ひるみが終わったら、踏み切りを発生させず空中移動と落下アニメーションへ戻す。
+        jumpLoopResumeRequested = true;
+        stateMachine.ChangeState(PLAYER_ACTION::JUMP);
+        if (blackboard)
+        {
+            blackboard->SetTrigger(PlayerBlackboardCategory::ANIM, PlayerBlackboardKey::AIR_HIT_RECOVERED);
+        }
         return;
     }
 
@@ -1962,6 +1999,10 @@ void PlayerControllerComponent::EnterAction(PLAYER_ACTION action_)
     timelineActionSafetyTimer = 0.0f;
 
     SendActionToBlackboard(action_);
+    if (blackboard)
+    {
+        blackboard->ResetTrigger(PlayerBlackboardCategory::ANIM, PlayerBlackboardKey::AIR_HIT_RECOVERED);
+    }
     if (action_ != PLAYER_ACTION::GUARD && blackboard)
     {
         blackboard->SetBool("Guard", "Active", false);
@@ -3240,6 +3281,18 @@ void PlayerControllerComponent::GrantJustGuardCounterTag()
     SyncCounterTagsToBlackboard();
 }
 
+void PlayerControllerComponent::SetCounterAttackTarget(const std::weak_ptr<GameObject>& target_)
+{
+    counterAttackTarget = target_;
+}
+
+std::shared_ptr<GameObject> PlayerControllerComponent::TakeCounterAttackTarget()
+{
+    auto target_ = counterAttackTarget.lock();
+    counterAttackTarget.reset();
+    return target_;
+}
+
 PLAYER_ACTION PlayerControllerComponent::ResolveCounterAttack(bool weakAttack_) const
 {
     if (justGuardCounterTagTimer > 0.0f)
@@ -3298,6 +3351,13 @@ void PlayerControllerComponent::UpdateCounterTags(float deltaTime_)
     if (justGuardCounterTagTimer > 0.0f)
     {
         justGuardCounterTagTimer = (std::max)(justGuardCounterTagTimer - elapsedTime_, 0.0f);
+    }
+
+    if (justDodgeCounterTagTimer <= 0.0f && justGuardCounterTagTimer <= 0.0f &&
+        actionRuntime.bufferedAction != PLAYER_ACTION::COUNTER_ATTACK &&
+        actionRuntime.bufferedAction != PLAYER_ACTION::JUST_DODGE_RUSH)
+    {
+        counterAttackTarget.reset();
     }
 
     if ((previousJustDodgeTimer_ > 0.0f) != (justDodgeCounterTagTimer > 0.0f) ||

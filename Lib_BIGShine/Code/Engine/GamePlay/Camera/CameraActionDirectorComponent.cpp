@@ -350,6 +350,7 @@ void CameraActionDirectorComponent::Start()
         justGuard_.targetFov = 42.0f;
         justGuard_.shakeStrength = 0.035f;
         justGuard_.priority = 20;
+        justGuard_.keepGameplayViewWhenUnlocked = true;
         justGuard_.blackboardCategory = "Guard";
         justGuard_.focusPositionKey = "Position";
         justGuard_.attackDirectionKey = "Normal";
@@ -394,14 +395,14 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
     }
 
     // 演出中も同じ対象の現在姿勢から復元し、移動や旋回で構図が取り残されるのを防ぐ。
-    if (activePreset.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE &&
+    if (!keepingGameplayView && activePreset.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE &&
         phase != CAMERA_ACTION_PHASE::RETURN &&
         !ResolveFollowPose(activePreset, activeFollowTarget.lock(), actionCameraPosition, actionFocusPosition, actionCameraUp))
     {
         StopAction(false);
         return;
     }
-    if (phase != CAMERA_ACTION_PHASE::RETURN && !activePreset.autoFrameTargets &&
+    if (!keepingGameplayView && phase != CAMERA_ACTION_PHASE::RETURN && !activePreset.autoFrameTargets &&
         (activePreset.targetMode == CAMERA_ACTION_TARGET_MODE::GAME_OBJECT ||
          activePreset.targetMode == CAMERA_ACTION_TARGET_MODE::GAME_OBJECT_OFFSET))
     {
@@ -410,7 +411,7 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
             actionFocusPosition = AddFloat3(target_->transform->GetWorldPosition(), activePreset.focusOffset);
         }
     }
-    if (activePreset.autoFrameTargets && phase != CAMERA_ACTION_PHASE::RETURN)
+    if (!keepingGameplayView && activePreset.autoFrameTargets && phase != CAMERA_ACTION_PHASE::RETURN)
     {
         UpdateFraming(activePreset);
     }
@@ -462,7 +463,7 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
     {
         const DirectX::XMFLOAT3 normalCamera_ = camera_->GetEye();
         const DirectX::XMFLOAT3 normalFocus_ = camera_->GetFocus();
-        const float normalFov_ = camera_->GetFovY();
+        const float normalFov_ = keepingGameplayView ? gameplayFov : camera_->GetFovY();
         cameraPosition_ = LerpFloat3(returnStartCameraPosition, normalCamera_, rate_);
         if (useOrbit_)
         {
@@ -476,7 +477,7 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
         }
     }
 
-    if (phase == CAMERA_ACTION_PHASE::HOLD && activePreset.holdMoveDuration > 0.0f)
+    if (!keepingGameplayView && phase == CAMERA_ACTION_PHASE::HOLD && activePreset.holdMoveDuration > 0.0f)
     {
         // 注視点を中心に回り、寄り引きしても被写体を横切らない軌道を保つ。
         const float move_ = SmoothStep(phaseTimer / activePreset.holdMoveDuration);
@@ -498,7 +499,7 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
         }
     }
 
-    if (activePreset.shakeStrength > 0.0001f)
+    if (!keepingGameplayView && activePreset.shakeStrength > 0.0001f)
     {
         const float shake_ =
             std::sin(phaseTimer * activePreset.shakeFrequency * 6.2831853f) *
@@ -508,7 +509,15 @@ void CameraActionDirectorComponent::LateUpdate(float deltaTime_)
         focusPosition_.y += shake_ * 0.35f;
     }
 
-    ApplyCameraPose(cameraPosition_, focusPosition_, fov_, up_);
+    if (keepingGameplayView)
+    {
+        // 通常追従と地形衝突が確定した視点を使い、演出からは画角だけを変更する。
+        camera_->SetFov(ClampFov(fov_));
+    }
+    else
+    {
+        ApplyCameraPose(cameraPosition_, focusPosition_, fov_, up_);
+    }
 
     if (phaseTimer < duration_)
     {
@@ -612,7 +621,14 @@ void CameraActionDirectorComponent::StopAction(bool immediate_)
 {
     if (immediate_)
     {
-        if (phase != CAMERA_ACTION_PHASE::IDLE && phase != CAMERA_ACTION_PHASE::RETURN)
+        if (phase != CAMERA_ACTION_PHASE::IDLE && keepingGameplayView)
+        {
+            if (const auto camera_ = camera.lock())
+            {
+                camera_->SetFov(gameplayFov);
+            }
+        }
+        else if (phase != CAMERA_ACTION_PHASE::IDLE && phase != CAMERA_ACTION_PHASE::RETURN)
         {
             // 中断時だけ開始姿勢へ戻す。RETURN完了時はTPSが更新した現在姿勢を保持する。
             returnStartCameraPosition = startCameraPosition;
@@ -622,6 +638,7 @@ void CameraActionDirectorComponent::StopAction(bool immediate_)
         phase = CAMERA_ACTION_PHASE::IDLE;
         phaseTimer = 0.0f;
         activePriority = -1;
+        keepingGameplayView = false;
         activeFollowTarget.reset();
         ReleaseSuppression();
         return;
@@ -729,10 +746,14 @@ void CameraActionDirectorComponent::BeginAction(
         return;
     }
 
+    const auto lockOn_ = lockOnCamera.lock();
+    const bool keepGameplayView_ = preset_.keepGameplayViewWhenUnlocked &&
+        (!lockOn_ || !lockOn_->IsEnabled() || !lockOn_->IsLockOnEnabled() || !lockOn_->GetLockOnTarget());
+
     // 追従対象が取得できない場合は、再生中の演出や通常カメラを変更しない。
     std::shared_ptr<GameObject> followTarget_;
-    DirectX::XMFLOAT3 relativeEye_, relativeFocus_, relativeUp_;
-    if (preset_.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE)
+    DirectX::XMFLOAT3 relativeEye_{}, relativeFocus_{}, relativeUp_{};
+    if (!keepGameplayView_ && preset_.positionMode == CAMERA_ACTION_POSITION_MODE::TPS_TARGET_RELATIVE)
     {
         const auto thirdPerson_ = thirdPersonCamera.lock();
         followTarget_ = thirdPerson_ ? thirdPerson_->GetFollowTarget() : nullptr;
@@ -744,8 +765,18 @@ void CameraActionDirectorComponent::BeginAction(
 
     if (phase != CAMERA_ACTION_PHASE::IDLE)
     {
+        if (keepingGameplayView && !keepGameplayView_)
+        {
+            camera_->SetFov(gameplayFov);
+        }
         ReleaseSuppression();
     }
+    // 連続成功時も、直前の演出で変化した画角を通常の復帰先にしない。
+    if (keepGameplayView_ && (phase == CAMERA_ACTION_PHASE::IDLE || !keepingGameplayView))
+    {
+        gameplayFov = camera_->GetFovY();
+    }
+    keepingGameplayView = keepGameplayView_;
 
     activePreset = preset_;
     activeTarget = target_;
@@ -755,12 +786,16 @@ void CameraActionDirectorComponent::BeginAction(
     startFocusPosition = camera_->GetFocus();
     startFov = camera_->GetFovY();
     startCameraUp = camera_->GetUp();
-    actionFocusPosition = AddFloat3(focusPosition_, preset_.focusOffset);
-    actionCameraPosition = CalculateCameraPosition(
-        preset_,
-        actionFocusPosition,
-        attackDirection_);
     activeFov = ClampFov(preset_.targetFov);
+    phase = CAMERA_ACTION_PHASE::ENTER;
+    phaseTimer = 0.0f;
+    if (keepingGameplayView)
+    {
+        return;
+    }
+
+    actionFocusPosition = AddFloat3(focusPosition_, preset_.focusOffset);
+    actionCameraPosition = CalculateCameraPosition(preset_, actionFocusPosition, attackDirection_);
     framingEnvelope = 0.0f;
     if (preset_.autoFrameTargets)
     {
@@ -803,9 +838,6 @@ void CameraActionDirectorComponent::BeginAction(
             ownsCollisionSuppression = true;
         }
     }
-
-    phase = CAMERA_ACTION_PHASE::ENTER;
-    phaseTimer = 0.0f;
 }
 
 bool CameraActionDirectorComponent::ResolvePresetFocus(
@@ -1235,6 +1267,7 @@ void CameraActionDirectorComponent::Gui()
             ImGui::DragFloat(IM_U8("揺れの強さ###Shake Strength"), &preset_.shakeStrength, 0.005f, 0.0f, 2.0f);
             ImGui::DragFloat(IM_U8("揺れの周波数###Shake Frequency"), &preset_.shakeFrequency, 0.1f, 0.0f, 120.0f);
             ImGui::DragInt(IM_U8("優先度###Priority"), &preset_.priority);
+            ImGui::Checkbox(IM_U8("非ロックオン時は画角だけを変更###Keep Gameplay View When Unlocked"), &preset_.keepGameplayViewWhenUnlocked);
             ImGui::Checkbox(IM_U8("通常の三人称カメラ制御を抑制###Suppress TPS"), &preset_.suppressThirdPersonControl);
             ImGui::Checkbox(IM_U8("ロックオンカメラ制御を抑制###Suppress LockOn"), &preset_.suppressLockOnControl);
             ImGui::Checkbox(IM_U8("衝突補正を抑制###Suppress Collision"), &preset_.suppressCameraCollision);
@@ -1332,6 +1365,7 @@ void CameraActionDirectorComponent::Serialize(nlohmann::json& json_) const
         presetJson_["shakeStrength"] = preset_.shakeStrength;
         presetJson_["shakeFrequency"] = preset_.shakeFrequency;
         presetJson_["priority"] = preset_.priority;
+        presetJson_["keepGameplayViewWhenUnlocked"] = preset_.keepGameplayViewWhenUnlocked;
         presetJson_["suppressThirdPersonControl"] =
             preset_.suppressThirdPersonControl;
         presetJson_["suppressLockOnControl"] =
@@ -1392,6 +1426,8 @@ void CameraActionDirectorComponent::Deserialize(const nlohmann::json& json_)
             preset_.shakeStrength = presetJson_.value("shakeStrength", 0.0f);
             preset_.shakeFrequency = presetJson_.value("shakeFrequency", 20.0f);
             preset_.priority = presetJson_.value("priority", 0);
+            preset_.keepGameplayViewWhenUnlocked = presetJson_.value("keepGameplayViewWhenUnlocked",
+                preset_.actionName == "Camera_JustGuard" || preset_.actionName == "JustGuard");
             preset_.suppressThirdPersonControl =
                 presetJson_.value("suppressThirdPersonControl", true);
             preset_.suppressLockOnControl =

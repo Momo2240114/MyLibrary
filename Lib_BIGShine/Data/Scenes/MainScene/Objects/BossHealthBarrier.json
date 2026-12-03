@@ -1,0 +1,208 @@
+{
+    "CollisionMask": 0,
+    "Components": [
+        {
+            "Data": {
+                "InputEnabled": false,
+                "ParentWidgetId": "BossHealthBar",
+                "RaycastTarget": false,
+                "RectTransform": {
+                    "AnchorMax": [
+                        1,
+                        1
+                    ],
+                    "AnchorMin": [
+                        0,
+                        0
+                    ],
+                    "AnchoredPosition": [
+                        0.0,
+                        0.0
+                    ],
+                    "LocalRotation": 0.0,
+                    "LocalScale": [
+                        1.0,
+                        1.0
+                    ],
+                    "Pivot": [
+                        0.5,
+                        0.5
+                    ],
+                    "SizeDelta": [
+                        0,
+                        4
+                    ]
+                },
+                "Version": 1,
+                "Visible": true,
+                "WidgetId": "BossHealthBarrier",
+                "ZOrder": 38
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIWidgetComponent",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "CatPos": [
+                    0.0,
+                    0.0
+                ],
+                "CatSize": [
+                    256,
+                    16
+                ],
+                "Color": [
+                    0.62,
+                    0.72,
+                    1.0,
+                    0.36
+                ],
+                "LinearSampling": true,
+                "LocalSize": [
+                    850,
+                    16
+                ],
+                "SdrTexture": true,
+                "ShaderID": 0,
+                "TexturePath": "./Data/Sprite/UI/Hud/Boss/BossBar_Fill.png",
+                "Visible": false,
+                "pivotType": 0
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "SpriteRenderer",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "PlayOnStart": false,
+                "Settings": {
+                    "Loop": true,
+                    "Duration": 1.8,
+                    "GradientStrength": 1,
+                    "GradientTop": [
+                        0.38,
+                        0.29,
+                        0.93,
+                        1
+                    ],
+                    "GradientBottom": [
+                        0.11,
+                        0.56,
+                        0.95,
+                        0.8
+                    ],
+                    "GlowColor": [
+                        0.36,
+                        0.6,
+                        1,
+                        0.9
+                    ],
+                    "GlowIntensity": 0.85,
+                    "GlowRadius": 4,
+                    "SweepColor": [
+                        0.72,
+                        0.88,
+                        1,
+                        1
+                    ],
+                    "SweepIntensity": 1.0,
+                    "SweepWidth": 0.19,
+                    "SweepSpeed": 0.52,
+                    "SweepAngle": -24,
+                    "PulseAmount": 0.16,
+                    "PulseSpeed": 4.0
+                }
+            },
+            "TypeName": "UIVisualEffectComponent",
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "PlayOnStart": false,
+                "Settings": {
+                    "Texture": "Data/Texture/VFX/T_Free_Magic_Lightning.PNG",
+                    "Shape": 2,
+                    "FitToWidget": true,
+                    "EdgeOffset": 3,
+                    "MaxParticles": 64,
+                    "Rate": 112,
+                    "BurstCount": 16,
+                    "Loop": true,
+                    "Lifetime": [
+                        0.1,
+                        0.27
+                    ],
+                    "Speed": [
+                        14,
+                        46
+                    ],
+                    "Size": [
+                        20,
+                        39
+                    ],
+                    "Rotation": [
+                        0,
+                        360
+                    ],
+                    "AngularSpeed": [
+                        -480,
+                        480
+                    ],
+                    "Color": [
+                        0.85,
+                        0.24,
+                        1.18,
+                        0.95
+                    ],
+                    "EndSizeScale": 0.48,
+                    "FadeStart": 0.26,
+                    "Additive": true,
+                    "BehindWidget": false,
+                    "UnscaledTime": true
+                }
+            },
+            "TypeName": "UIParticleComponent",
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        }
+    ],
+    "Layer": 16,
+    "Name": "BossHealthBarrier",
+    "ParentName": "BossHealthBar",
+    "RequiredForSceneStart": false,
+    "Transform": {
+        "Pos": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "Rot": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "Scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    }
+}

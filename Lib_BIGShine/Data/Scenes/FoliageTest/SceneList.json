@@ -1,0 +1,11 @@
+{
+    "SceneName": "FoliageTest",
+    "ObjectList": ["PreviewCamera", "PreviewGround", "PreviewHitBox"],
+    "GraphicsSettings": {
+        "Bloom": {
+            "enabled": false,
+            "toneMappingEnabled": true,
+            "exposure": 1.0
+        }
+    }
+}

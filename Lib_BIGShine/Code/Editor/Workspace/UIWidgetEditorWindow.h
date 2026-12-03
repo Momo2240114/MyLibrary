@@ -1,6 +1,8 @@
 #pragma once
 
 #include "EditorWorkspaceWindow.h"
+#include "EditorRenderTarget.h"
+#include "Engine/Graphics/RenderSystem/SpriteRenderSystem.h"
 
 #include <memory>
 #include <vector>
@@ -20,11 +22,8 @@ public:
     // UI専用Workspace全体を描画する。
     void Draw() override;
 
-    // Pause中でもUI Previewを見たいのでScene描画を許可する。
-    bool ShouldRenderSceneWhenPaused() const override
-    {
-        return true;
-    }
+    bool ShouldPauseScene() const override;
+    void OnVisibilityChanged(bool visible_) override;
 
 private:
     struct WidgetEntry
@@ -45,7 +44,12 @@ private:
     // Board/Widgetの階層一覧を描画する。
     void DrawHierarchyPanel();
     // Canvas PreviewとWidget矩形を描画する。
-    void DrawPreviewPanel(const ImVec2& previewSize_);
+    DirectX::XMFLOAT2 DrawPreviewPanel(const ImVec2& previewSize_);
+    void DrawSelectedPreviewWindow(const DirectX::XMFLOAT2& designSize_);
+    void DrawEffectsPreviewControls(GameObject& object_, bool editing_);
+    ID3D11ShaderResourceView* RenderPreview(EditorRenderTarget& target_, const DirectX::XMFLOAT2& designSize_,
+        const GameObject* onlyObject_ = nullptr, const DirectX::XMFLOAT2& screenOffset_ = {});
+    void StopEffectsPreview();
     // 選択ObjectのComponent Inspectorを描画する。
     void DrawInspectorPanel();
     // UIAnimationPlayerの編集領域を描画する。
@@ -65,6 +69,10 @@ private:
     std::vector<WidgetEntry> widgets;
     std::vector<std::shared_ptr<GameObject>> boardObjects;
     std::weak_ptr<GameObject> selectedObject;
+    EditorRenderTarget previewTarget;
+    EditorRenderTarget selectedPreviewTarget;
+    SpriteRenderSystem previewSprites;
+    bool previewSpritesInitialized = false;
     // 3ペインLayoutの可変Size。
     float hierarchyWidth = 280.0f;
     float inspectorWidth = 360.0f;
@@ -73,6 +81,8 @@ private:
     ImVec2 previewPan = ImVec2(0.0f, 0.0f);
     // trueならPreviewをCanvas全体が収まるZoom/Panに自動調整する。
     bool previewAutoFit = true;
+    bool showLayoutGuides = true;
+    bool showSelectedPreview = false;
     // trueなら毎Frame Scene状態をCacheへ反映する。
     bool autoRefresh = true;
 };

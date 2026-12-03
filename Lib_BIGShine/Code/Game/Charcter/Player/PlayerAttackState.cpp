@@ -20,6 +20,7 @@
 #include "Engine/Math/Curve/CurveComponent.h"
 #include "Engine/GamePlay/Combat/AttackTemplateRuntime.h"
 #include "PlayerControllerComponent.h"
+#include "Game/AI/Human/HumanBossAIComponent.h"
 
 
 
@@ -704,7 +705,27 @@ void PlayerAttackState::ResolveAttackAssistTarget()
             target_ = previousTarget_;
         }
     }
-    if (!target_ && !isRush_ && settings_.preserveTargetAcrossCombo &&
+    const bool isCounter_ = action == PLAYER_ACTION::COUNTER_ATTACK;
+    if (!attackAssistTargetResolved && (isCounter_ || rushOpening_))
+    {
+        // 防御成功と同時に先行入力が消費されても、その攻撃元を反撃先に使う。
+        const auto attacker_ = ResolveAttackCombatOwner(player_->TakeCounterAttackTarget());
+        if (IsRushTargetValid(attacker_))
+        {
+            target_ = attacker_;
+        }
+    }
+    if (isCounter_ && !target_)
+    {
+        const auto warp_ = owner_->GetComponent<MotionWarpComponent>();
+        const auto preset_ = warp_ ? warp_->GetPreset("CounterAttackWarp") : nullptr;
+        const auto counterTarget_ = player_->ResolveSkillMotionWarpTarget(preset_ ? preset_->maximumWarpTargetDistance : 16.0f);
+        if (IsRushTargetValid(counterTarget_))
+        {
+            target_ = counterTarget_;
+        }
+    }
+    if (!target_ && !isRush_ && !isCounter_ && settings_.preserveTargetAcrossCombo &&
         (action != PLAYER_ACTION::WEAK_ATTACK || isWeakComboContinuation_))
     {
         const std::shared_ptr<GameObject> preservedTarget_ =
@@ -718,11 +739,11 @@ void PlayerAttackState::ResolveAttackAssistTarget()
         }
     }
 
-    if ((settings_.lockTargetOnAttackEnter || isRush_) && !target_)
+    if ((settings_.lockTargetOnAttackEnter || isRush_ || isCounter_) && !target_)
     {
         target_ = FindAssistTarget();
     }
-    if (isRush_ || action == PLAYER_ACTION::WEAK_ATTACK)
+    if (isRush_ || isCounter_ || action == PLAYER_ACTION::WEAK_ATTACK)
     {
         target_ = ResolveAttackCombatOwner(target_);
     }
@@ -772,7 +793,8 @@ void PlayerAttackState::ApplyAttackAssist(float elapsedTime_)
         return;
     }
 
-    if (!attackAssistTargetResolved || (action != PLAYER_ACTION::WEAK_ATTACK && settings_.allowRetargetDuringAttack))
+    if (!attackAssistTargetResolved || (action != PLAYER_ACTION::WEAK_ATTACK &&
+        action != PLAYER_ACTION::COUNTER_ATTACK && settings_.allowRetargetDuringAttack))
     {
         ResolveAttackAssistTarget();
     }
@@ -802,8 +824,12 @@ void PlayerAttackState::ApplyAttackAssist(float elapsedTime_)
         }
         return;
     }
-    ApplyAttackFacingAssist(target_, elapsedTime_);
-    ApplyAttackPositionAssist(target_, elapsedTime_);
+    // ボスへのカウンターでは、経路確認済みの踏み込みに速度補正を重ねない。
+    if (!counterMotionWarpActive || !target_->GetComponent<HumanBossAIComponent>())
+    {
+        ApplyAttackFacingAssist(target_, elapsedTime_);
+        ApplyAttackPositionAssist(target_, elapsedTime_);
+    }
 }
 
 
@@ -1486,22 +1512,92 @@ void PlayerAttackState::StartWeakComboMotionWarp()
 // 反撃だけに使う広い補正Presetを開始し、このStateが停止すべきWarpとして記録する。
 void PlayerAttackState::StartCounterMotionWarp()
 {
-    const std::shared_ptr<GameObject> owner_ = GetOwner();
+    const auto owner_ = GetOwner();
+    const auto target_ = attackAssistTarget.lock();
     if (!owner_)
     {
         return;
     }
-
-    // 反撃は成功後のご褒美攻撃なので、通常攻撃より広い補正Presetを明示して再生する。
-    const std::shared_ptr<MotionWarpComponent> motionWarp_ =
-        owner_->GetOrAddComponent<MotionWarpComponent>();
-    if (!motionWarp_)
+    const auto warp_ = owner_->GetOrAddComponent<MotionWarpComponent>();
+    if (!warp_)
     {
         return;
     }
+    const auto preset_ = warp_->GetPreset("CounterAttackWarp");
+    if (!preset_ || !IsRushTargetValid(target_) || !target_->GetComponent<HumanBossAIComponent>())
+    {
+        warp_->Play("CounterAttackWarp");
+        counterMotionWarpActive = true;
+        return;
+    }
 
-    motionWarp_->Play("CounterAttackWarp");
-    counterMotionWarpActive = true;
+    // 横や背後へ移動したボスにも初段の判定が出る前に向き直り、体格に応じた距離で止まる。
+    owner_->transform->SetForwardYawOnly(lockedAssistDirection, 1.0f, 1.0f);
+    auto counterPreset_ = *preset_;
+    constexpr float COUNTER_APPROACH_END = 0.22f;
+    if (counterPreset_.startNormalizedTime < COUNTER_APPROACH_END)
+    {
+        counterPreset_.endNormalizedTime = (std::min)(preset_->endNormalizedTime, COUNTER_APPROACH_END);
+    }
+    counterPreset_.lockTargetOnStart = false;
+    counterPreset_.maximumTargetTravelDistance = (std::max)(preset_->maximumTargetTravelDistance, 2.0f);
+    counterPreset_.maximumTotalPositionCorrection = (std::max)(preset_->maximumTotalPositionCorrection, 8.0f);
+    counterPreset_.maximumPositionCorrectionPerFrame = (std::max)(preset_->maximumPositionCorrectionPerFrame, 2.5f);
+    counterPreset_.maximumPositionCorrectionPerSecond = (std::max)(preset_->maximumPositionCorrectionPerSecond, 64.0f);
+
+    DirectX::XMFLOAT3 localMotion_{};
+    float playbackDuration_ = 0.0f;
+    if (const auto animation_ = owner_->GetComponent<AnimationControllerComponent>())
+    {
+        const auto& states_ = animation_->GetStates();
+        auto state_ = states_.find(PlayerAnimationStateName::COUNTER_ATTACK);
+        if (state_ == states_.end())
+        {
+            state_ = states_.find(PlayerAnimationStateName::LEGACY_COUNTER_ATTACK);
+        }
+        if (state_ != states_.end() && state_->second)
+        {
+            const auto model_ = owner_->GetComponent<GltfModelCommponennt>();
+            const int animationIndex_ = state_->second->animationIndex;
+            const float duration_ = model_ && state_->second->type == AnimStateType::Single && animationIndex_ >= 0 &&
+                static_cast<std::size_t>(animationIndex_) < model_->GetAnimations().size()
+                ? model_->GetAnimationDuration(animationIndex_) : 0.0f;
+            if (duration_ > 0.0f)
+            {
+                // シーケンサーで初段を前に動かしても、踏み込みの終点を斬撃に合わせる。
+                float firstHit_ = duration_;
+                for (const auto& event_ : state_->second->events)
+                {
+                    if (event_.eventTemplateType == ANIMATION_EVENT_TEMPLATE_TYPE::ATTACK_TEMPLATE &&
+                        event_.attackTemplateId == "CounterAttack")
+                    {
+                        firstHit_ = (std::min)(firstHit_, event_.startTime);
+                    }
+                }
+                const float hitTime_ = firstHit_ / duration_;
+                if (hitTime_ > counterPreset_.startNormalizedTime)
+                {
+                    counterPreset_.endNormalizedTime = (std::min)(counterPreset_.endNormalizedTime, hitTime_);
+                }
+            }
+            animation_->EstimateRootMotion(state_->first, counterPreset_.startNormalizedTime,
+                counterPreset_.endNormalizedTime, localMotion_, playbackDuration_);
+        }
+    }
+    counterPreset_.lockTargetNormalizedTime = counterPreset_.endNormalizedTime;
+    const DirectX::XMFLOAT3 plannedMotion_{
+        localMotion_.x * lockedAssistDirection.z + localMotion_.z * lockedAssistDirection.x, 0.0f,
+        localMotion_.z * lockedAssistDirection.z - localMotion_.x * lockedAssistDirection.x };
+    const std::weak_ptr<GameObject> weakOwner_ = owner_;
+    const std::weak_ptr<GameObject> weakTarget_ = target_;
+    counterMotionWarpActive = warp_->PlayForTarget(counterPreset_.presetName, target_, plannedMotion_, GetRushStopDistance(target_),
+        counterPreset_.startNormalizedTime, counterPreset_.endNormalizedTime, nullptr,
+        [weakOwner_, weakTarget_](const DirectX::XMFLOAT3& start_, const DirectX::XMFLOAT3& end_)
+        {
+            const auto owner_ = weakOwner_.lock();
+            const auto target_ = weakTarget_.lock();
+            return target_ && !target_->IsPendingDestroy() && IsAttackPathClear(owner_, target_, start_, end_);
+        }, 0.0f, nullptr, &counterPreset_);
 }
 
 // このStateが開始した反撃用Presetだけを停止し、終了・中断後の補正残りを防ぐ。

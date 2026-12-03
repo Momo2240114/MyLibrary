@@ -222,7 +222,8 @@ void AudioManager::ApplyUserVolumes()
     }
     if (seGroup)
     {
-        seGroup->setVolume(preferences_.seVolume);
+        constexpr float SE_MIX_GAIN = 1.5f;
+        seGroup->setVolume(preferences_.seVolume * SE_MIX_GAIN);
     }
 }
 

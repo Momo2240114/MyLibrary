@@ -29,6 +29,7 @@ public:
     void UpdateLoadState() override;
     bool IsLoadReady() const override;
     bool HasRuntimeFailure() const override;
+    std::string GetLoadError() const;
     // 設定済みの生成・戦闘引渡しActionを公開する。
     void Start() override;
     void RegisterActions() override;

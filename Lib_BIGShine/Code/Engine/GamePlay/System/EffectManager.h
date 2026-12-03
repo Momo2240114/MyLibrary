@@ -219,6 +219,7 @@ public:
     std::shared_ptr<GameObject> SpawnEffectWithHitBox(
         const AttackEffectSpawnRequest& request_);
     void SpawnForHit(const AttackHitEvent& event_);
+    void SpawnImpactRipple(const DirectX::XMFLOAT3& position_, float scale_, bool defense_);
     void StopEffect(const std::shared_ptr<GameObject>& object_, const Component* lifetimeOwner_ = nullptr);
     // Poolで再利用されたObjectを、古い所有側が別の演出として操作しないよう確認する。
     bool IsEffectOwnedBy(const std::shared_ptr<GameObject>& object_, const Component* lifetimeOwner_) const;

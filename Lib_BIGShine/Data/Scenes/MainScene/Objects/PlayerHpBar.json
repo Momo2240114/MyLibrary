@@ -54,6 +54,7 @@
                 "CurrentWidgetId": "PlayerHpCurrent",
                 "DamageDelayDuration": 0.45,
                 "DamageDelayRate": 1.0,
+                "DamageShakeAmplitude": 8.0,
                 "DamageDelayWidgetId": "PlayerHpDamageDelay",
                 "DamageFlashColor": [
                     1.0,

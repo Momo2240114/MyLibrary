@@ -156,7 +156,7 @@ bool HitBox::IsWithinAttackSector(GameObject* target_) const
     {
         return false;
     }
-    if (distance_ < 0.0001f)
+    if (sectorAngle >= 360.0f || distance_ < 0.0001f)
     {
         return true;
     }

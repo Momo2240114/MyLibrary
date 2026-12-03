@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "Game/Charcter/Player/PlayerControllerComponent.h"
 
 #include "JustDodgeSystem.h"
 
@@ -349,6 +350,10 @@ void JustDodgeSystem::PublishJustDodgeToBlackboard(
                 LOG_CATEGORY::GAME,
                 "[JustDodge] Calling OnJustDodge on "
                 + actionReceiver_->GetName());
+            if (const auto player_ = actionReceiver_->GetComponent<PlayerControllerComponent>())
+            {
+                player_->SetCounterAttackTarget(event_.attacker);
+            }
             actionReceiver_->ExecuteAction("OnJustDodge");
             onJustDodgeCalled_ = true;
             break;

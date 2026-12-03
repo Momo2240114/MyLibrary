@@ -4,6 +4,7 @@
 
 #include "Engine/GamePlay/Core/Component/BlackboardComponent.h"
 #include "Engine/GamePlay/Core/Component/CharacterMovementComponent.h"
+#include "Engine/GamePlay/Core/Component/MotionWarpComponent.h"
 #include "PlayerControllerComponent.h"
 
 #include <algorithm>
@@ -23,12 +24,24 @@ void PlayerHitState::Enter()
     }
 
     player_->EnterAction(PLAYER_ACTION::HIT);
+    airHitReaction = !player_->IsGrounded();
 
     const std::shared_ptr<CharacterMovementComponent> movement_ =
         GetComponent<CharacterMovementComponent>();
     if (movement_)
     {
         movement_->StopHorizontalMovementImmediately();
+        if (airHitReaction)
+        {
+            movement_->ClearRootMotionDelta();
+        }
+    }
+    if (airHitReaction)
+    {
+        if (const auto warp_ = GetComponent<MotionWarpComponent>())
+        {
+            warp_->Stop();
+        }
     }
 
     const std::shared_ptr<BlackboardComponent> blackboard_ =
@@ -49,8 +62,6 @@ void PlayerHitState::Enter()
     armor_ = (std::max)(armor_, 0.0f);
 
     // 接地状態と衝撃値から、軽/中/重/空中ノックダウンを判定する。
-    airHitReaction = !player_->IsGrounded();
-
     int hitReactionLevel_ = 0;
     if (impactPower_ >= player_->hitHeavyImpactThreshold)
     {
@@ -82,10 +93,7 @@ void PlayerHitState::Enter()
 
     for (const char* category_ : categories_)
     {
-        blackboard_->SetBool(
-            category_,
-            PlayerBlackboardKey::HIT_TRIGGER,
-            true);
+        blackboard_->SetTrigger(category_, PlayerBlackboardKey::HIT_TRIGGER);
 
         blackboard_->SetVector2(
             category_,
@@ -150,19 +158,8 @@ void PlayerHitState::Execute(float elapsedTime_)
         return;
     }
 
-    if (airHitKnockdown && !player_->IsGrounded())
-    {
-        // 空中ノックダウンは接地するまで終了させない。
-        return;
-    }
-
-    if (airHitKnockdown)
-    {
-        // 接地後もAnimation側の終了通知を優先するため、自動終了しない。
-        return;
-    }
-
-    if (elapsedTime < fallbackDuration)
+    // ノックダウンは着地後の終了通知を待つ。通知欠落時はController側が着地から計時する。
+    if (airHitKnockdown || elapsedTime < fallbackDuration)
     {
         return;
     }

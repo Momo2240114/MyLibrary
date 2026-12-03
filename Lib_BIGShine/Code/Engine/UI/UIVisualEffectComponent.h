@@ -51,6 +51,7 @@ public:
     void Deserialize(const nlohmann::json& json_) override;
     void Play(bool preview_ = false);
     void Stop();
+    void StopPreview();
     void SetProgress(float progress_);
     // 描画専用Spriteで、演出時計からシェーダーの時刻を指定する。
     void SetSampleTime(float time_);

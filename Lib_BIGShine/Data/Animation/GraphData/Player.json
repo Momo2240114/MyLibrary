@@ -4959,7 +4959,7 @@
                     "enable": true,
                     "sourceNodeName": ""
                 },
-                "rootMotionScale": 0.05000000074505806,
+                "rootMotionScale": 0.02500000037252903,
                 "rootMotionScaleCurveName": "",
                 "sampleWeaponHitBoxes": false,
                 "sequenceClips": [],
@@ -7821,7 +7821,7 @@
                     "enable": true,
                     "sourceNodeName": "pelvis"
                 },
-                "rootMotionScale": 0.02500000037252903,
+                "rootMotionScale": 0.012500000186264515,
                 "rootMotionScaleCurveName": "",
                 "sampleWeaponHitBoxes": false,
                 "sequenceClips": [],
@@ -8904,364 +8904,6 @@
                 "speed": 1.0,
                 "speedCurveName": "",
                 "type": 3
-            },
-            {
-                "animIndexA": -1,
-                "animIndexB": -1,
-                "animationIndex": 220,
-                "blend2DBackwardAnimationIndex": -1,
-                "blend2DBackwardLeft90AnimationIndex": -1,
-                "blend2DBackwardLeft90PhaseOffset": 0.0,
-                "blend2DBackwardLeftAnimationIndex": -1,
-                "blend2DBackwardLeftPhaseOffset": 0.0,
-                "blend2DBackwardPhaseOffset": 0.0,
-                "blend2DBackwardRight90AnimationIndex": -1,
-                "blend2DBackwardRight90PhaseOffset": 0.0,
-                "blend2DBackwardRightAnimationIndex": -1,
-                "blend2DBackwardRightPhaseOffset": 0.0,
-                "blend2DDefaultInput": [
-                    0.0,
-                    1.0
-                ],
-                "blend2DForwardAnimationIndex": -1,
-                "blend2DForwardLeft90AnimationIndex": -1,
-                "blend2DForwardLeft90PhaseOffset": 0.0,
-                "blend2DForwardLeftAnimationIndex": -1,
-                "blend2DForwardLeftPhaseOffset": 0.0,
-                "blend2DForwardPhaseOffset": 0.0,
-                "blend2DForwardRight90AnimationIndex": -1,
-                "blend2DForwardRight90PhaseOffset": 0.0,
-                "blend2DForwardRightAnimationIndex": -1,
-                "blend2DForwardRightPhaseOffset": 0.0,
-                "blend2DIdleAnimationIndex": -1,
-                "blend2DIdlePhaseOffset": 0.0,
-                "blend2DIdleThreshold": 0.05000000074505806,
-                "blend2DLeftAnimationIndex": -1,
-                "blend2DLeftPhaseOffset": 0.0,
-                "blend2DParamName": "MoveInput",
-                "blend2DRightAnimationIndex": -1,
-                "blend2DRightPhaseOffset": 0.0,
-                "blend2DSyncNormalizedTime": true,
-                "blend2DUseEightDirections": false,
-                "blend2DUseForwardBackwardLateral": false,
-                "blend2DUseIdleStop": false,
-                "blendDefaultWeight": 0.5,
-                "blendMaskRootNodes": [],
-                "blendParamName": "BlendAlpha",
-                "blendParameterMax": 1.0,
-                "blendParameterMin": 0.0,
-                "blendPhaseOffsetA": 0.0,
-                "blendPhaseOffsetB": 0.0,
-                "blendSyncNormalizedTime": true,
-                "blendUseMask": false,
-                "customAnimIndex": -1,
-                "events": [
-                    {
-                        "actionEnd": "",
-                        "actionStart": "InputBufferOn",
-                        "actionUpdate": "",
-                        "attachNodeName": "",
-                        "attachToOwner": false,
-                        "attackTemplateId": "",
-                        "blackboardWrites": [],
-                        "callEndOnStateExit": false,
-                        "endTime": 0.75,
-                        "eventTemplateType": "NONE",
-                        "label": "InputBufferOn",
-                        "localPosition": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localRotation": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localScale": [
-                            1.0,
-                            1.0,
-                            1.0
-                        ],
-                        "meshVFXAssetPath": "",
-                        "meshVFXLifeTime": 1.0,
-                        "meshVFXPlaybackSpeed": 1.0,
-                        "mirrorMeshVFX": false,
-                        "overridePlaybackSpeed": false,
-                        "ownerTarget": "Self",
-                        "playbackSpeed": 1.0,
-                        "startTime": 0.0,
-                        "telegraph": {
-                            "attachNodeName": "",
-                            "berserkLeadFrames": 9.0,
-                            "enabled": true,
-                            "fallbackOffset": [
-                                0.0,
-                                2.0,
-                                0.0
-                            ],
-                            "leadFrames": 12.0,
-                            "lifeTime": 0.15000000596046448,
-                            "localOffset": [
-                                0.0,
-                                0.30000001192092896,
-                                0.0
-                            ],
-                            "particleName": "EnemyAttackWarning",
-                            "particleScale": 1.0
-                        },
-                        "telegraphHitStart": false
-                    },
-                    {
-                        "actionEnd": "Trail_Stop",
-                        "actionStart": "Trail_Start",
-                        "actionUpdate": "",
-                        "attachNodeName": "",
-                        "attachToOwner": false,
-                        "attackTemplateId": "",
-                        "blackboardWrites": [],
-                        "callEndOnStateExit": true,
-                        "endTime": 0.6499999761581421,
-                        "eventTemplateType": "NONE",
-                        "label": "Weapon_Trail",
-                        "localPosition": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localRotation": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localScale": [
-                            1.0,
-                            1.0,
-                            1.0
-                        ],
-                        "meshVFXAssetPath": "",
-                        "meshVFXLifeTime": 1.0,
-                        "meshVFXPlaybackSpeed": 1.0,
-                        "mirrorMeshVFX": false,
-                        "overridePlaybackSpeed": false,
-                        "ownerTarget": "Self",
-                        "playbackSpeed": 1.0,
-                        "startTime": 0.11666666716337204,
-                        "telegraph": {
-                            "attachNodeName": "",
-                            "berserkLeadFrames": 9.0,
-                            "enabled": true,
-                            "fallbackOffset": [
-                                0.0,
-                                2.0,
-                                0.0
-                            ],
-                            "leadFrames": 12.0,
-                            "lifeTime": 0.15000000596046448,
-                            "localOffset": [
-                                0.0,
-                                0.30000001192092896,
-                                0.0
-                            ],
-                            "particleName": "EnemyAttackWarning",
-                            "particleScale": 1.0
-                        },
-                        "telegraphHitStart": false
-                    },
-                    {
-                        "actionEnd": "",
-                        "actionStart": "",
-                        "actionUpdate": "",
-                        "attachNodeName": "",
-                        "attachToOwner": false,
-                        "attackTemplateId": "CounterAttack",
-                        "blackboardWrites": [],
-                        "callEndOnStateExit": true,
-                        "endTime": 0.550000011920929,
-                        "eventTemplateType": "ATTACK_TEMPLATE",
-                        "label": "CounterAttack",
-                        "localPosition": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localRotation": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localScale": [
-                            1.0,
-                            1.0,
-                            1.0
-                        ],
-                        "meshVFXAssetPath": "",
-                        "meshVFXLifeTime": 1.0,
-                        "meshVFXPlaybackSpeed": 1.0,
-                        "mirrorMeshVFX": false,
-                        "overridePlaybackSpeed": false,
-                        "ownerTarget": "Self",
-                        "playbackSpeed": 1.0,
-                        "startTime": 0.25,
-                        "telegraph": {
-                            "attachNodeName": "",
-                            "berserkLeadFrames": 9.0,
-                            "enabled": true,
-                            "fallbackOffset": [
-                                0.0,
-                                2.0,
-                                0.0
-                            ],
-                            "leadFrames": 12.0,
-                            "lifeTime": 0.15000000596046448,
-                            "localOffset": [
-                                0.0,
-                                0.30000001192092896,
-                                0.0
-                            ],
-                            "particleName": "EnemyAttackWarning",
-                            "particleScale": 1.0
-                        },
-                        "telegraphHitStart": false
-                    },
-                    {
-                        "actionEnd": "",
-                        "actionStart": "CanCancelOn",
-                        "actionUpdate": "",
-                        "attachNodeName": "",
-                        "attachToOwner": false,
-                        "attackTemplateId": "",
-                        "blackboardWrites": [],
-                        "callEndOnStateExit": true,
-                        "endTime": 0.8999999761581421,
-                        "eventTemplateType": "NONE",
-                        "label": "CanCancelOn",
-                        "localPosition": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localRotation": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localScale": [
-                            1.0,
-                            1.0,
-                            1.0
-                        ],
-                        "meshVFXAssetPath": "",
-                        "meshVFXLifeTime": 1.0,
-                        "meshVFXPlaybackSpeed": 1.0,
-                        "mirrorMeshVFX": false,
-                        "overridePlaybackSpeed": false,
-                        "ownerTarget": "Self",
-                        "playbackSpeed": 1.0,
-                        "startTime": 0.5666666626930237,
-                        "telegraph": {
-                            "attachNodeName": "",
-                            "berserkLeadFrames": 9.0,
-                            "enabled": true,
-                            "fallbackOffset": [
-                                0.0,
-                                2.0,
-                                0.0
-                            ],
-                            "leadFrames": 12.0,
-                            "lifeTime": 0.15000000596046448,
-                            "localOffset": [
-                                0.0,
-                                0.30000001192092896,
-                                0.0
-                            ],
-                            "particleName": "EnemyAttackWarning",
-                            "particleScale": 1.0
-                        },
-                        "telegraphHitStart": false
-                    },
-                    {
-                        "actionEnd": "",
-                        "actionStart": "ActionEnd",
-                        "actionUpdate": "",
-                        "attachNodeName": "",
-                        "attachToOwner": false,
-                        "attackTemplateId": "",
-                        "blackboardWrites": [],
-                        "callEndOnStateExit": false,
-                        "endTime": 1.4833333492279053,
-                        "eventTemplateType": "NONE",
-                        "label": "ActionEnd",
-                        "localPosition": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localRotation": [
-                            0.0,
-                            0.0,
-                            0.0
-                        ],
-                        "localScale": [
-                            1.0,
-                            1.0,
-                            1.0
-                        ],
-                        "meshVFXAssetPath": "",
-                        "meshVFXLifeTime": 1.0,
-                        "meshVFXPlaybackSpeed": 1.0,
-                        "mirrorMeshVFX": false,
-                        "overridePlaybackSpeed": false,
-                        "ownerTarget": "Self",
-                        "playbackSpeed": 1.0,
-                        "startTime": 1.0666667222976685,
-                        "telegraph": {
-                            "attachNodeName": "",
-                            "berserkLeadFrames": 9.0,
-                            "enabled": true,
-                            "fallbackOffset": [
-                                0.0,
-                                2.0,
-                                0.0
-                            ],
-                            "leadFrames": 12.0,
-                            "lifeTime": 0.15000000596046448,
-                            "localOffset": [
-                                0.0,
-                                0.30000001192092896,
-                                0.0
-                            ],
-                            "particleName": "EnemyAttackWarning",
-                            "particleScale": 1.0
-                        },
-                        "telegraphHitStart": false
-                    }
-                ],
-                "loop": true,
-                "name": "Run_Attack_01_Seq",
-                "playbackSpeedParamName": "",
-                "rootMotion": {
-                    "applyPositionX": true,
-                    "applyPositionY": false,
-                    "applyPositionZ": true,
-                    "applyRotationX": false,
-                    "applyRotationY": false,
-                    "applyRotationZ": false,
-                    "cutVisualPositionX": true,
-                    "cutVisualPositionY": true,
-                    "cutVisualPositionZ": true,
-                    "cutVisualWhenDisabled": false,
-                    "enable": true,
-                    "sourceNodeName": "pelvis"
-                },
-                "rootMotionScale": 0.05999999865889549,
-                "rootMotionScaleCurveName": "",
-                "sampleWeaponHitBoxes": false,
-                "sequenceClips": [],
-                "sequencer": "",
-                "speed": 1.0,
-                "speedCurveName": "",
-                "type": 0
             },
             {
                 "animIndexA": -1,
@@ -15942,7 +15584,7 @@
                         "attackTemplateId": "RisingJudgmentLanding",
                         "blackboardWrites": [],
                         "callEndOnStateExit": true,
-                        "endTime": 0.41999998688697815,
+                        "endTime": 0.4166666567325592,
                         "eventTemplateType": "ATTACK_TEMPLATE",
                         "label": "着地攻撃と衝撃波",
                         "localPosition": [
@@ -15967,7 +15609,7 @@
                         "overridePlaybackSpeed": false,
                         "ownerTarget": "Self",
                         "playbackSpeed": 1.0,
-                        "startTime": 0.07999999821186066,
+                        "startTime": 0.06666667014360428,
                         "telegraph": {
                             "attachNodeName": "",
                             "berserkLeadFrames": 9.0,
@@ -15998,7 +15640,7 @@
                         "attackTemplateId": "",
                         "blackboardWrites": [],
                         "callEndOnStateExit": true,
-                        "endTime": 0.4399999976158142,
+                        "endTime": 0.4333333373069763,
                         "eventTemplateType": "TRAIL_TEMPLATE",
                         "label": "Trailと既存WindParticle",
                         "localPosition": [
@@ -16023,7 +15665,7 @@
                         "overridePlaybackSpeed": false,
                         "ownerTarget": "Self",
                         "playbackSpeed": 1.0,
-                        "startTime": 0.07999999821186066,
+                        "startTime": 0.06666667014360428,
                         "telegraph": {
                             "attachNodeName": "",
                             "berserkLeadFrames": 9.0,
@@ -16054,7 +15696,7 @@
                         "attackTemplateId": "",
                         "blackboardWrites": [],
                         "callEndOnStateExit": false,
-                        "endTime": 0.12999999523162842,
+                        "endTime": 0.11666666716337204,
                         "eventTemplateType": "SOUND_TEMPLATE",
                         "label": "仮Sound：攻撃音Actionを設定",
                         "localPosition": [
@@ -16079,7 +15721,7 @@
                         "overridePlaybackSpeed": false,
                         "ownerTarget": "Self",
                         "playbackSpeed": 1.0,
-                        "startTime": 0.11999999731779099,
+                        "startTime": 0.11666666716337204,
                         "telegraph": {
                             "attachNodeName": "",
                             "berserkLeadFrames": 9.0,
@@ -16110,7 +15752,7 @@
                         "attackTemplateId": "",
                         "blackboardWrites": [],
                         "callEndOnStateExit": false,
-                        "endTime": 0.9100000262260437,
+                        "endTime": 0.8999999761581421,
                         "eventTemplateType": "NONE",
                         "label": "次段へ接続",
                         "localPosition": [
@@ -16136,6 +15778,62 @@
                         "ownerTarget": "Self",
                         "playbackSpeed": 1.0,
                         "startTime": 0.8999999761581421,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "",
+                        "actionStart": "",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": true,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": false,
+                        "endTime": 0.3333333432674408,
+                        "eventTemplateType": "VFX_TEMPLATE",
+                        "label": "MeshVFX",
+                        "localPosition": [
+                            0.0,
+                            0.49000000953674316,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            94.0
+                        ],
+                        "localScale": [
+                            2.000999927520752,
+                            2.5,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "PlayerRushSwordArc_Strong_Green",
+                        "meshVFXLifeTime": 0.19999998807907104,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.13333334028720856,
                         "telegraph": {
                             "attachNodeName": "",
                             "berserkLeadFrames": 9.0,
@@ -18984,6 +18682,420 @@
                 "speed": 1.0,
                 "speedCurveName": "",
                 "type": 0
+            },
+            {
+                "animIndexA": -1,
+                "animIndexB": -1,
+                "animationIndex": 220,
+                "blend2DBackwardAnimationIndex": -1,
+                "blend2DBackwardLeft90AnimationIndex": -1,
+                "blend2DBackwardLeft90PhaseOffset": 0.0,
+                "blend2DBackwardLeftAnimationIndex": -1,
+                "blend2DBackwardLeftPhaseOffset": 0.0,
+                "blend2DBackwardPhaseOffset": 0.0,
+                "blend2DBackwardRight90AnimationIndex": -1,
+                "blend2DBackwardRight90PhaseOffset": 0.0,
+                "blend2DBackwardRightAnimationIndex": -1,
+                "blend2DBackwardRightPhaseOffset": 0.0,
+                "blend2DDefaultInput": [
+                    0.0,
+                    1.0
+                ],
+                "blend2DForwardAnimationIndex": -1,
+                "blend2DForwardLeft90AnimationIndex": -1,
+                "blend2DForwardLeft90PhaseOffset": 0.0,
+                "blend2DForwardLeftAnimationIndex": -1,
+                "blend2DForwardLeftPhaseOffset": 0.0,
+                "blend2DForwardPhaseOffset": 0.0,
+                "blend2DForwardRight90AnimationIndex": -1,
+                "blend2DForwardRight90PhaseOffset": 0.0,
+                "blend2DForwardRightAnimationIndex": -1,
+                "blend2DForwardRightPhaseOffset": 0.0,
+                "blend2DIdleAnimationIndex": -1,
+                "blend2DIdlePhaseOffset": 0.0,
+                "blend2DIdleThreshold": 0.05000000074505806,
+                "blend2DLeftAnimationIndex": -1,
+                "blend2DLeftPhaseOffset": 0.0,
+                "blend2DParamName": "MoveInput",
+                "blend2DRightAnimationIndex": -1,
+                "blend2DRightPhaseOffset": 0.0,
+                "blend2DSyncNormalizedTime": true,
+                "blend2DUseEightDirections": false,
+                "blend2DUseForwardBackwardLateral": false,
+                "blend2DUseIdleStop": false,
+                "blendDefaultWeight": 0.5,
+                "blendMaskRootNodes": [],
+                "blendParamName": "BlendAlpha",
+                "blendParameterMax": 1.0,
+                "blendParameterMin": 0.0,
+                "blendPhaseOffsetA": 0.0,
+                "blendPhaseOffsetB": 0.0,
+                "blendSyncNormalizedTime": true,
+                "blendUseMask": false,
+                "customAnimIndex": -1,
+                "events": [
+                    {
+                        "actionEnd": "",
+                        "actionStart": "InputBufferOn",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": false,
+                        "endTime": 0.75,
+                        "eventTemplateType": "NONE",
+                        "label": "InputBufferOn",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.0,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "Trail_Stop",
+                        "actionStart": "Trail_Start",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": true,
+                        "endTime": 0.6499999761581421,
+                        "eventTemplateType": "NONE",
+                        "label": "Weapon_Trail",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.11666666716337204,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "",
+                        "actionStart": "",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "CounterAttack",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": true,
+                        "endTime": 0.75,
+                        "eventTemplateType": "ATTACK_TEMPLATE",
+                        "label": "CounterAttack",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.11666666716337204,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "",
+                        "actionStart": "CanCancelOn",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": true,
+                        "endTime": 0.8999999761581421,
+                        "eventTemplateType": "NONE",
+                        "label": "CanCancelOn",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.5666666626930237,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "",
+                        "actionStart": "ActionEnd",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": false,
+                        "endTime": 1.4833333492279053,
+                        "eventTemplateType": "NONE",
+                        "label": "ActionEnd",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 1.0666667222976685,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    },
+                    {
+                        "actionEnd": "MotionWarp.Stop.CounterAttackWarp",
+                        "actionStart": "MotionWarp.Play.CounterAttackWarp",
+                        "actionUpdate": "",
+                        "attachNodeName": "",
+                        "attachToOwner": false,
+                        "attackTemplateId": "",
+                        "blackboardWrites": [],
+                        "callEndOnStateExit": true,
+                        "endTime": 0.7833333611488342,
+                        "eventTemplateType": "NONE",
+                        "label": "Action",
+                        "localPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "localScale": [
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "meshVFXAssetPath": "",
+                        "meshVFXLifeTime": 1.0,
+                        "meshVFXPlaybackSpeed": 1.0,
+                        "mirrorMeshVFX": false,
+                        "overridePlaybackSpeed": false,
+                        "ownerTarget": "Self",
+                        "playbackSpeed": 1.0,
+                        "startTime": 0.0,
+                        "telegraph": {
+                            "attachNodeName": "",
+                            "berserkLeadFrames": 9.0,
+                            "enabled": true,
+                            "fallbackOffset": [
+                                0.0,
+                                2.0,
+                                0.0
+                            ],
+                            "leadFrames": 12.0,
+                            "lifeTime": 0.15000000596046448,
+                            "localOffset": [
+                                0.0,
+                                0.30000001192092896,
+                                0.0
+                            ],
+                            "particleName": "EnemyAttackWarning",
+                            "particleScale": 1.0
+                        },
+                        "telegraphHitStart": false
+                    }
+                ],
+                "loop": true,
+                "name": "Counter_Attack",
+                "playbackSpeedParamName": "",
+                "rootMotion": {
+                    "applyPositionX": true,
+                    "applyPositionY": false,
+                    "applyPositionZ": true,
+                    "applyRotationX": false,
+                    "applyRotationY": false,
+                    "applyRotationZ": false,
+                    "cutVisualPositionX": true,
+                    "cutVisualPositionY": true,
+                    "cutVisualPositionZ": true,
+                    "cutVisualWhenDisabled": false,
+                    "enable": true,
+                    "sourceNodeName": "pelvis"
+                },
+                "rootMotionScale": 0.05999999865889549,
+                "rootMotionScaleCurveName": "",
+                "sampleWeaponHitBoxes": false,
+                "sequenceClips": [],
+                "sequencer": "",
+                "speed": 1.0,
+                "speedCurveName": "",
+                "type": 0
             }
         ]
     },
@@ -19175,7 +19287,7 @@
             "posX": 92.0,
             "posY": 32.0,
             "scopeId": "SubGraph_1",
-            "stateName": "Run_Attack_01_Seq"
+            "stateName": "Counter_Attack"
         },
         {
             "childScopeId": "SubGraph_2",
@@ -19968,7 +20080,7 @@
             "id": 9004,
             "logic": 0,
             "scopeId": "SubGraph_1",
-            "to": "Run_Attack_01_Seq"
+            "to": "Counter_Attack"
         },
         {
             "BlackboardRequestRoute": false,
@@ -19987,7 +20099,7 @@
                 }
             ],
             "duration": 0.10000000149011612,
-            "from": "Run_Attack_01_Seq",
+            "from": "Counter_Attack",
             "id": 9005,
             "logic": 0,
             "scopeId": "SubGraph_1",
@@ -21615,7 +21727,7 @@
                     "op": 0,
                     "param": "HitTrigger",
                     "threshold": 1.0,
-                    "type": 0
+                    "type": 2
                 },
                 {
                     "op": 0,
@@ -21630,6 +21742,35 @@
             "logic": 0,
             "scopeId": "Root",
             "to": "Hit_Reaction_State"
+        },
+        {
+            "BlackboardRequestRoute": false,
+            "conditions": [
+                {
+                    "op": 0,
+                    "param": "DeathSequenceActive",
+                    "threshold": 0.0,
+                    "type": 0
+                },
+                {
+                    "op": 0,
+                    "param": "EnemyExecutionActive",
+                    "threshold": 0.0,
+                    "type": 0
+                },
+                {
+                    "op": 0,
+                    "param": "AirHitRecovered",
+                    "threshold": 1.0,
+                    "type": 2
+                }
+            ],
+            "duration": 0.10000000149011612,
+            "from": "__Any__",
+            "id": 9098,
+            "logic": 0,
+            "scopeId": "Root",
+            "to": "Jump_Combat_Loop_0_Seq_0"
         },
         {
             "BlackboardRequestRoute": false,
@@ -23355,6 +23496,7 @@
         "Combo_Attack_Air_02_Seq": "Data\\Animation\\StateData\\Player\\States\\Combo_Attack_Air_02_Seq.json",
         "Combo_Attack_Air_03_Seq": "Data\\Animation\\StateData\\Player\\States\\Combo_Attack_Air_03_Seq.json",
         "Combo_Attack_Air_04_Seq": "Data\\Animation\\StateData\\Player\\States\\Combo_Attack_Air_04_Seq.json",
+        "Counter_Attack": "Data\\Animation\\StateData\\Player\\States\\Run_Attack_01_Seq.json",
         "Dash_Air_Attack_Seq": "Data\\Animation\\StateData\\Player\\States\\Dash_Air_Attack_Seq.json",
         "Double_Jump_Combat_0_Seq_0": "Data\\Animation\\StateData\\Player\\States\\Double_Jump_Combat_0_Seq_0.json",
         "Execution_Target_03_Seq": "Data\\Animation\\StateData\\Player\\States\\Execution_Target_03_Seq.json",
@@ -23386,7 +23528,6 @@
         "RisingJudgment_8段目": "Data\\Animation\\StateData\\Player\\States\\RisingJudgment_08.json",
         "RisingJudgment_9段目": "Data\\Animation\\StateData\\Player\\States\\RisingJudgment_09.json",
         "Roll_Combat_F": "Data\\Animation\\StateData\\Player\\States\\Roll_Combat_F.json",
-        "Run_Attack_01_Seq": "Data\\Animation\\StateData\\Player\\States\\Run_Attack_01_Seq.json",
         "Run_Fast_Combat_IP_Loop_Seq": "Data\\Animation\\StateData\\Player\\States\\Run_Fast_Combat_IP_Loop_Seq.json",
         "Run_Fast_Combat_IP_Start_Seq": "Data\\Animation\\StateData\\Player\\States\\Run_Fast_Combat_IP_Start_Seq.json",
         "Run_Fast_Combat_IP_Stop_Seq": "Data\\Animation\\StateData\\Player\\States\\Run_Fast_Combat_IP_Stop_Seq.json",

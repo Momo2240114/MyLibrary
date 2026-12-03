@@ -25,7 +25,7 @@
             "effectType": 0,
             "enabled": true,
             "followNode": false,
-            "followOwner": false,
+            "followOwner": true,
             "hitShapes": [],
             "lifeTime": 0.25,
             "localDirection": [
@@ -58,7 +58,7 @@
             "effectType": 0,
             "enabled": true,
             "followNode": false,
-            "followOwner": false,
+            "followOwner": true,
             "hitShapes": [],
             "lifeTime": 0.27000001072883606,
             "localDirection": [
@@ -95,7 +95,7 @@
             "hitGroupId": 1,
             "hitShapes": [
                 {
-                    "activeEndTime": 0.16,
+                    "activeEndTime": 0.22,
                     "activeStartTime": 0.0,
                     "allowMultiHit": false,
                     "destroyOnHit": false,
@@ -122,7 +122,7 @@
                     "shape": 3
                 }
             ],
-            "lifeTime": 0.18,
+            "lifeTime": 0.25,
             "localDirection": [
                 0.0,
                 0.0,
@@ -157,7 +157,7 @@
             "hitGroupId": 2,
             "hitShapes": [
                 {
-                    "activeEndTime": 0.2,
+                    "activeEndTime": 0.24,
                     "activeStartTime": 0.0,
                     "allowMultiHit": false,
                     "destroyOnHit": false,
@@ -184,7 +184,7 @@
                     "shape": 3
                 }
             ],
-            "lifeTime": 0.22,
+            "lifeTime": 0.27000001072883606,
             "localDirection": [
                 0.0,
                 0.0,

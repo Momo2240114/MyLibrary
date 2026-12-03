@@ -53,7 +53,7 @@ void PrefabSpawnActionComponent::PreparePrefabCache()
                 cache_.definition = {{"RootName",objectName_},{"ObjectList",nlohmann::json::array({objectName_})},
                     {"Objects",{{objectName_,objectDefinition_}}}};
             }
-            const auto& definition_ = cache_.definition;
+            auto& definition_ = cache_.definition;
             if (!definition_.contains("Objects") || !definition_.contains("ObjectList") ||
                 !definition_["Objects"].is_object() || !definition_["ObjectList"].is_array())
             {
@@ -61,9 +61,17 @@ void PrefabSpawnActionComponent::PreparePrefabCache()
                 break;
             }
             const std::string rootName_ = definition_.value("RootName", entry_.prefabName);
-            if (!definition_["Objects"].contains(rootName_) || (!entry_.actorName.empty() && entry_.actorName != rootName_))
+            auto& objects_ = definition_["Objects"];
+            const auto instancePrefix_ = entry_.prefabName + "_";
+            const bool wasInstanceName_ = rootName_ == entry_.prefabName ||
+                (rootName_.starts_with(instancePrefix_) && rootName_.size() > instancePrefix_.size() &&
+                    rootName_.find_first_not_of("0123456789", instancePrefix_.size()) == std::string::npos);
+            const bool restoreActorName_ = !entry_.actorName.empty() && entry_.actorName != rootName_;
+            if (!objects_.contains(rootName_) ||
+                (restoreActorName_ && (!wasInstanceName_ || objects_.contains(entry_.actorName))))
             {
-                cacheError = "Prefab root name mismatch: " + path_;
+                cacheError = "Prefab root name mismatch: " + path_ +
+                    " / expected " + entry_.actorName + ", found " + rootName_;
                 break;
             }
             std::set<std::string> names_;
@@ -124,6 +132,26 @@ void PrefabSpawnActionComponent::PreparePrefabCache()
             if (!cacheError.empty())
             {
                 break;
+            }
+            if (restoreActorName_)
+            {
+                // 旧Editorがインスタンス名で上書きしたPrefabも、Actionが使う名前で生成する。
+                auto root_ = std::move(objects_[rootName_]);
+                objects_.erase(rootName_);
+                root_["Name"] = entry_.actorName;
+                objects_[entry_.actorName] = std::move(root_);
+                definition_["RootName"] = entry_.actorName;
+                for (auto& name_ : definition_["ObjectList"])
+                {
+                    if (name_ == rootName_)
+                    {
+                        name_ = entry_.actorName;
+                    }
+                    else if (auto& object_ = objects_[name_.get<std::string>()]; object_.value("ParentName", std::string{}) == rootName_)
+                    {
+                        object_["ParentName"] = entry_.actorName;
+                    }
+                }
             }
             if (!preloadModels)
             {
@@ -217,6 +245,25 @@ bool PrefabSpawnActionComponent::HasRuntimeFailure() const
         }
     }
     return false;
+}
+
+std::string PrefabSpawnActionComponent::GetLoadError() const
+{
+    if (!cacheError.empty())
+    {
+        return cacheError;
+    }
+    for (std::size_t index_ = 0; index_ < cachedPrefabs.size(); ++index_)
+    {
+        for (const auto& handle_ : cachedPrefabs[index_].modelHandles)
+        {
+            if (!handle_.IsValid() || handle_.IsFailed())
+            {
+                return "Prefab model load failed: " + entries[index_].prefabName + " / " + handle_.GetErrorMessage();
+            }
+        }
+    }
+    return {};
 }
 
 void PrefabSpawnActionComponent::Start()

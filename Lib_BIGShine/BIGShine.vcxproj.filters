@@ -871,6 +871,9 @@
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\ModelRenderSystem.cpp">
       <Filter>Code\Engine\Graphics\RenderSystem\Model</Filter>
     </ClCompile>
+    <ClCompile Include="Code\Engine\Graphics\RenderSystem\FoliageRenderSystem.cpp">
+      <Filter>Code\Engine\Graphics\RenderSystem\Model</Filter>
+    </ClCompile>
     <ClCompile Include="Code\Engine\Graphics\RenderSystem\SpriteRenderSystem.cpp">
       <Filter>Code\Engine\Graphics\RenderSystem\Sprite</Filter>
     </ClCompile>
@@ -1845,6 +1848,9 @@
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\ModelRenderSystem.h">
       <Filter>Code\Engine\Graphics\RenderSystem\Model</Filter>
     </ClInclude>
+    <ClInclude Include="Code\Engine\Graphics\RenderSystem\FoliageRenderSystem.h">
+      <Filter>Code\Engine\Graphics\RenderSystem\Model</Filter>
+    </ClInclude>
     <ClInclude Include="Code\Engine\Graphics\RenderSystem\SpriteRenderSystem.h">
       <Filter>Code\Engine\Graphics\RenderSystem\Sprite</Filter>
     </ClInclude>
@@ -2217,6 +2223,9 @@
     <None Include="Shader\Basic.hlsli">
       <Filter>Shaders\Basic</Filter>
     </None>
+    <None Include="Shader\Foliage.hlsli">
+      <Filter>Shaders</Filter>
+    </None>
     <None Include="Shader\color_filter.hlsli">
       <Filter>Shaders\PostEffect</Filter>
     </None>
@@ -2290,6 +2299,12 @@
     </FxCompile>
     <FxCompile Include="Shader\FullScreenVS.hlsl">
       <Filter>Shaders\PostEffect</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FoliageVS.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\FoliagePS.hlsl">
+      <Filter>Shaders</Filter>
     </FxCompile>
     <FxCompile Include="Shader\GBufferPS.hlsl">
       <Filter>Shaders\Lighting</Filter>
@@ -2690,6 +2705,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Code\Engine\UI\UIAsset.cpp">
+      <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Code\Engine\UI\UIParticleComponent.cpp">
+      <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
+    </ClCompile>
     <ClCompile Include="Code\Engine\UI\UIPresentationPresets.cpp">
       <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
     </ClCompile>
@@ -2719,6 +2740,12 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Code\Engine\UI\UIAsset.h">
+      <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
+    </ClInclude>
+    <ClInclude Include="Code\Engine\UI\UIParticleComponent.h">
+      <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
+    </ClInclude>
     <ClInclude Include="Code\Engine\UI\UIPresentationPresets.h">
       <Filter>Code\Engine\GamePlay\UI\Effects</Filter>
     </ClInclude>
@@ -2748,6 +2775,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\UIParticleGS.hlsl">
+      <Filter>Shaders\Sprite</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\UIVisualEffectPS.hlsl">
       <Filter>Shaders\Sprite</Filter>
     </FxCompile>
@@ -2813,10 +2843,31 @@
     <None Include="Data\UI\UIMotionPresets.json">
       <Filter>Data\UI\Presets</Filter>
     </None>
+    <None Include="Data\Scenes\FoliageTest\SceneList.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewCamera.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewHitBox.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\Scenes\FoliageTest\Objects\PreviewGround.json">
+      <Filter>Data</Filter>
+    </None>
+    <None Include="Data\UI\BattleDamage.ui.json">
+      <Filter>Data\UI\Presets</Filter>
+    </None>
+    <None Include="Data\UI\DamageStars.uiparticle.json">
+      <Filter>Data\UI\Presets</Filter>
+    </None>
     <None Include="Data\UI\UIVisualEffectPresets.json">
       <Filter>Data\UI\Presets</Filter>
     </None>
     <None Include="Data\Sprite\UI\Hud\ActionGuide\ActionGuide_GradientBand.png">
+      <Filter>Data\UI</Filter>
+    </None>
+    <None Include="Data\Scenes\MainScene\Objects\BossHealthBarrier.json">
       <Filter>Data\UI</Filter>
     </None>
     <None Include="Data\Scenes\MainScene\Objects\HudGuideMenuButton.json">
@@ -3039,6 +3090,9 @@
       <Filter>Data\VFX</Filter>
     </None>
     <None Include="Data\VFX\BreakthroughShieldAura.json">
+      <Filter>Data\VFX</Filter>
+    </None>
+    <None Include="Data\VFX\HumanBossShadowDomainWave.json">
       <Filter>Data\VFX</Filter>
     </None>
     <None Include="Data\VFX\HumanBossBerserkBarrierHit.json">

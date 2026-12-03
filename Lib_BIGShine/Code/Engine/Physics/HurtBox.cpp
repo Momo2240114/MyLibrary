@@ -48,7 +48,7 @@ void HurtBox::Update(float deltaTime_)
         grantedInvincibilityTimer - (std::max)(deltaTime_, 0.0f), 0.0f);
 }
 
-bool HurtBox::CanReceiveHit(const HitBox& hitBox_) const
+bool HurtBox::CanReceiveHit(const HitBox& hitBox_, bool ignoreHitCooldown_, bool allowSameAttackFollowUp_) const
 {
     // 明示無敵、同じHitBox activationの重複Hit、被弾直後の短い無敵をここでまとめて拒否する。
     // AttackSystem側はこの結果を見て、HitEventを作るかどうかを決める。
@@ -64,7 +64,8 @@ bool HurtBox::CanReceiveHit(const HitBox& hitBox_) const
     {
         return false;
     }
-    return invincibilityTimer <= 0.0f;
+    return ignoreHitCooldown_ || invincibilityTimer <= 0.0f ||
+        (allowSameAttackFollowUp_ && hitBox_.attackInstanceId != 0 && hitBox_.attackInstanceId == lastHitAttackInstanceId);
 }
 
 void HurtBox::SetInvincible(bool invincible_)
@@ -84,12 +85,15 @@ void HurtBox::AddInvincibilityTime(float duration_)
     grantedInvincibilityTimer = (std::max)(grantedInvincibilityTimer, (std::max)(duration_, 0.0f));
 }
 
-void HurtBox::RecordHit(const HitBox& hitBox_)
+void HurtBox::RecordHit(const HitBox& hitBox_, bool applyHitCooldown_)
 {
-    // Hit成立後に呼ばれ、同じHitBoxの同じactivationで再度当たらないよう履歴を残す。
-    // あわせて短い無敵Timerを張り、多段判定が1Frameごとに入り続けるのを防ぐ。
+    // 同じHitBoxの同じactivationで再度当たらないよう履歴を残す。
     receivedActivationIds[&hitBox_] = hitBox_.GetActivationId();
-    invincibilityTimer = invincibilityDuration;
+    if (applyHitCooldown_)
+    {
+        invincibilityTimer = invincibilityDuration;
+        lastHitAttackInstanceId = hitBox_.attackInstanceId;
+    }
 }
 
 void HurtBox::ResetHitHistory()
@@ -97,6 +101,7 @@ void HurtBox::ResetHitHistory()
     // DebugやAction切り替え、Deserialize時に、過去のHit履歴とTimerを初期化する。
     receivedActivationIds.clear();
     invincibilityTimer = 0.0f;
+    lastHitAttackInstanceId = 0;
     grantedInvincibilityTimer = 0.0f;
 }
 

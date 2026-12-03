@@ -80,6 +80,19 @@
             "TypeName": "SpriteRenderer",
             "UpdateEnabled": true,
             "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "AssetPath": "Data/UI/PlayerHealthDanger.uiparticle.json",
+                "PlayOnStart": false
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIParticleComponent",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
         }
     ],
     "Layer": 16,

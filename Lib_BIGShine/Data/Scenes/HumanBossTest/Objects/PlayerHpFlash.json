@@ -53,8 +53,8 @@
                     0.0
                 ],
                 "CatSize": [
-                    1.0,
-                    1.0
+                    512.0,
+                    512.0
                 ],
                 "Color": [
                     1.0,
@@ -62,14 +62,14 @@
                     0.07999999821186066,
                     0.0
                 ],
-                "LinearSampling": false,
+                "LinearSampling": true,
                 "LocalSize": [
                     240.0,
                     16.0
                 ],
-                "SdrTexture": false,
+                "SdrTexture": true,
                 "ShaderID": 0,
-                "TexturePath": "",
+                "TexturePath": "./Data/Texture/Particle/kenney_particle-pack/PNG (Transparent)/light_01.png",
                 "Visible": true,
                 "pivotType": 0
             },
@@ -78,6 +78,19 @@
             "LateUpdatePriority": 0,
             "RequiredForSceneStart": false,
             "TypeName": "SpriteRenderer",
+            "UpdateEnabled": true,
+            "UpdatePriority": 0
+        },
+        {
+            "Data": {
+                "AssetPath": "Data/UI/HealthDamageSparks.uiparticle.json",
+                "PlayOnStart": false
+            },
+            "Enabled": true,
+            "LateUpdateEnabled": true,
+            "LateUpdatePriority": 0,
+            "RequiredForSceneStart": false,
+            "TypeName": "UIParticleComponent",
             "UpdateEnabled": true,
             "UpdatePriority": 0
         }

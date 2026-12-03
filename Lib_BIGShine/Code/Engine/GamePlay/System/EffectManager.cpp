@@ -3,6 +3,8 @@
 
 #include "EffectManager.h"
 
+#include "Engine/GamePlay/Camera/CameraComponent.h"
+#include "Engine/GamePlay/Camera/CameraManager.h"
 #include "Engine/GamePlay/Core/Object/GameObject.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Engine/GamePlay/Combat/AttackEffectHitComponent.h"
@@ -69,6 +71,10 @@ namespace
 
     constexpr size_t EFFECT_PREWARM_COUNT = 4u;
     constexpr size_t EFFECT_DYNAMIC_POOL_MAX_COUNT = 64u;
+    constexpr const char* IMPACT_RIPPLE_ASSET = "ImpactRipple";
+    constexpr float IMPACT_RIPPLE_POOL_LIFETIME = 0.46f;
+    constexpr int IMPACT_RIPPLE_HIT_LIMIT = 4;
+    constexpr int IMPACT_RIPPLE_DEFENSE_LIMIT = 6;
 
     float Clamp01(float value_)
     {
@@ -1333,6 +1339,51 @@ std::shared_ptr<GameObject> EffectManager::SpawnMeshVFX(
     return object_;
 }
 
+void EffectManager::SpawnImpactRipple(const DirectX::XMFLOAT3& position_, float scale_, bool defense_)
+{
+    const auto cameraManager_ = gameObjectManager ? gameObjectManager->GetCameraManager() : nullptr;
+    const auto camera_ = cameraManager_ ? cameraManager_->GetActiveCamera() : nullptr;
+    if (!camera_ || !std::isfinite(position_.x) || !std::isfinite(position_.y) || !std::isfinite(position_.z))
+    {
+        return;
+    }
+
+    const auto path_ = ResolveMeshVFXPath(IMPACT_RIPPLE_ASSET);
+    if (path_.empty())
+    {
+        return;
+    }
+    // 連続命中で描画を埋め尽くさず、ジャストアクション用に枠を残す。
+    const auto count_ = std::count_if(managedEffects.begin(), managedEffects.end(), [&path_](const auto& effect_)
+    {
+        return effect_.assetPath == path_ && effect_.lifeTimer > 0.0f && !effect_.object.expired();
+    });
+    if (count_ >= (defense_ ? IMPACT_RIPPLE_DEFENSE_LIMIT : IMPACT_RIPPLE_HIT_LIMIT))
+    {
+        return;
+    }
+
+    MeshVFXSpawnRequest request_;
+    request_.assetPath = path_;
+    request_.position = position_;
+    request_.scale = { scale_, scale_, scale_ };
+    request_.lifeTime = IMPACT_RIPPLE_POOL_LIFETIME;
+    if (const auto object_ = SpawnMeshVFX(request_))
+    {
+        // XZ平面のUVを画面の右と下へ揃え、波紋を命中点の少し手前に立てる。
+        const auto& view_ = camera_->GetView();
+        constexpr float CAMERA_BIAS = 0.09f;
+        object_->transform->localPosition = {};
+        object_->transform->SetParentOverride(true, DirectX::XMMatrixSet(
+            view_._11, view_._21, view_._31, 0.0f,
+            view_._13, view_._23, view_._33, 0.0f,
+            -view_._12, -view_._22, -view_._32, 0.0f,
+            position_.x - view_._13 * CAMERA_BIAS, position_.y - view_._23 * CAMERA_BIAS,
+            position_.z - view_._33 * CAMERA_BIAS, 1.0f));
+        object_->UpdateTransform();
+    }
+}
+
 void EffectManager::SpawnForHit(const AttackHitEvent& event_)
 {
     if (!event_.hasHitContact)
@@ -1428,6 +1479,15 @@ void EffectManager::SpawnForHit(const AttackHitEvent& event_)
     {
         // 複数のParticle/Mesh/DecalをまとめたImpactEffectを、Hit位置と法線に合わせて再生する。
         SpawnImpactEffectAsset(event_.hitImpactEffectAssetPath, event_.hitPosition, event_.hitNormal, event_.attacker.lock());
+    }
+
+    if (event_.damage > 0.0f || event_.barrierRemainingRate >= 0.0f)
+    {
+        const auto target_ = event_.target.lock();
+        const bool playerHit_ = target_ && target_->GetLayer() == LayerType::Player;
+        const float rippleScale_ = event_.emphasizeDamagePopup || event_.barrierRemainingRate >= 0.0f ? 1.15f :
+            playerHit_ ? 0.95f : 0.72f;
+        SpawnImpactRipple(event_.hitPosition, rippleScale_, false);
     }
 }
 

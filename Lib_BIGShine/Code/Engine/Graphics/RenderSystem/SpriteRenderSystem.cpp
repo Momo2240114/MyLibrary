@@ -160,14 +160,18 @@ void SpriteRenderSystem::Initialize(ID3D11Device* device_, ID3D11DeviceContext* 
     initData_.pSysMem = indices_;
     device_->CreateBuffer(&bufferDesc_, &initData_, indexBuffer.GetAddressOf());
 
-    if (SUCCEEDED(CPUResourceLoader::LoadGeometryShader(device_, "Data/Shader/UIParticleGS.cso",
-        uiParticleShader.GetAddressOf())))
+    std::ifstream particleFile_("Data/Shader/UIParticleGS.cso", std::ios::binary);
+    const std::vector<char> particleBytes_{std::istreambuf_iterator<char>(particleFile_), std::istreambuf_iterator<char>()};
+    if (!particleBytes_.empty() && SUCCEEDED(device_->CreateGeometryShader(
+        particleBytes_.data(), particleBytes_.size(), nullptr, uiParticleShader.GetAddressOf())))
     {
         bufferDesc_.ByteWidth = sizeof(SpriteVertex) * UIParticleComponent::MAX_PARTICLES;
         bufferDesc_.BindFlags = D3D11_BIND_VERTEX_BUFFER;
         device_->CreateBuffer(&bufferDesc_, nullptr, uiParticleBuffer.GetAddressOf());
-        CPUResourceLoader::CreateConstantBuffer(device_, sizeof(DirectX::XMFLOAT4),
-            uiParticleViewportBuffer.GetAddressOf());
+        D3D11_BUFFER_DESC viewportDesc_{};
+        viewportDesc_.ByteWidth = sizeof(DirectX::XMFLOAT4);
+        viewportDesc_.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        device_->CreateBuffer(&viewportDesc_, nullptr, uiParticleViewportBuffer.GetAddressOf());
     }
 }
 
@@ -260,7 +264,8 @@ void SpriteRenderSystem::RenderParticles(
     DirectX::XMFLOAT2 scale_ = board_ ? board_->CalculateBoardScale(screenSize_) : DirectX::XMFLOAT2{1.0f, 1.0f};
     scale_.x *= command_.particleScale * widget_->GetRectTransform().localScale.x * widget_->GetRuntimeVisualScale();
     scale_.y *= command_.particleScale * widget_->GetRectTransform().localScale.y * widget_->GetRuntimeVisualScale();
-    for (auto* current_ = widget_; current_; current_ = current_->GetParentWidget())
+    auto* current_ = widget_;
+    for (int depth_ = 0; current_ && depth_ <= 32; ++depth_, current_ = current_->GetParentWidget())
     {
         if (!current_->IsVisible() || !current_->IsEnabled())
         {
@@ -339,16 +344,19 @@ void SpriteRenderSystem::RenderParticles(
 
         const float x_ = particle_.position.x * scale_.x;
         const float y_ = particle_.position.y * scale_.y;
+        auto& vertex_ = *vertices_++;
         if (emitter_.screenSpace)
         {
-            *vertices_++ = {{particle_.position.x * screenSize_.x, particle_.position.y * screenSize_.y, particle_.rotation},
+            vertex_ = {{particle_.position.x * screenSize_.x, particle_.position.y * screenSize_.y, particle_.rotation},
                 color_, {halfSize_ * particle_.scale.x * screenSize_.x, halfSize_ * particle_.scale.y * screenSize_.y}};
         }
         else
         {
-            *vertices_++ = {{center_.x + cosine_ * x_ - sine_ * y_, center_.y + sine_ * x_ + cosine_ * y_,
+            vertex_ = {{center_.x + cosine_ * x_ - sine_ * y_, center_.y + sine_ * x_ + cosine_ * y_,
                 particle_.rotation + rotation_}, color_, {halfSize_ * scale_.x, halfSize_ * scale_.y}};
         }
+        vertex_.pos.x += command_.screenOffset.x;
+        vertex_.pos.y += command_.screenOffset.y;
     }
     context_->Unmap(uiParticleBuffer.Get(), 0);
 
@@ -713,7 +721,21 @@ void SpriteRenderSystem::RenderSprite(
         {
             return;
         }
-        std::memcpy(mapped_.pData,quad_.data(),sizeof(SpriteVertex)*quad_.size());
+        const auto& offset_ = renderCommand_.screenOffset;
+        if (offset_.x != 0.0f || offset_.y != 0.0f)
+        {
+            auto positionedQuad_ = quad_;
+            for (auto& vertex_ : positionedQuad_)
+            {
+                vertex_.pos.x += 2.0f * offset_.x / screenSize_.x;
+                vertex_.pos.y -= 2.0f * offset_.y / screenSize_.y;
+            }
+            std::memcpy(mapped_.pData, positionedQuad_.data(), sizeof(SpriteVertex) * positionedQuad_.size());
+        }
+        else
+        {
+            std::memcpy(mapped_.pData, quad_.data(), sizeof(SpriteVertex) * quad_.size());
+        }
         context_->Unmap(vertexBuffer.Get(),0);
         context_->PSSetShaderResources(0,1,&texture_);
         context_->PSSetShader(pixelShader_,nullptr,0);

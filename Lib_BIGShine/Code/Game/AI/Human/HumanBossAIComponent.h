@@ -96,9 +96,8 @@ public:
         return berserkStage >= 0 && !berserkStunned && !finishRequested;
     }
 
-    // Owner階層を持たない独立範囲攻撃のジャストガードも同じ受付へ接続する。
-    float NotifyBerserkJustGuard();
-    float HandleBerserkBarrierHit(float barrierDamage_);
+    float NotifyBerserkJustDefense(bool justGuard_);
+    float NotifyBerserkBarrierContact(bool followUp_);
 
     void NotifyReflectedOrb()
     {
@@ -138,6 +137,7 @@ private:
     void FinishBerserkAttack();
     void EnterBerserkStun();
     void OnBerserkJustGuarded();
+    float HandleBerserkBarrierHit(float barrierDamage_);
     // 攻撃単位の終了処理と分離して、連撃全体のオーラを管理する。
     void StartBerserkAura();
     void StopBerserkAura();
@@ -162,6 +162,7 @@ private:
     std::array<bool, 3> berserkUsed{};
     int berserkStage = -1;
     float berserkBarrier = 0.0f;
+    int berserkFollowUpHitsRemaining = 0;
     int berserkStartedCount = 0;
     bool berserkAttackInFlight = false;
     bool berserkStunned = false;
@@ -174,6 +175,8 @@ private:
     float berserkMinimumTell = 0.18f;
     std::weak_ptr<GameObject> berserkStunEffect;
     std::weak_ptr<GameObject> berserkAuraEffect;
+    std::array<std::weak_ptr<GameObject>, 4> berserkShields;
+    float berserkShieldAngle = 0.0f;
     std::weak_ptr<GameObject> berserkEntranceEffect;
     RadialBlurSystem::Parameters berserkPreviousBlur;
     // 色相・彩度・色バランスを含めて保存し、白黒演出の終了後に元の配色へ戻す。

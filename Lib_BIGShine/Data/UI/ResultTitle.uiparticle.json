@@ -1,0 +1,51 @@
+{
+  "AssetType": "UIParticle",
+  "Settings": {
+    "Duration": 0.2,
+    "Loop": false,
+    "MaxParticles": 32,
+    "Rate": 0,
+    "FitToWidget": true,
+    "Rotation": [
+      -45,
+      45
+    ],
+    "AngularSpeed": [
+      -45,
+      45
+    ],
+    "Outward": true,
+    "ScreenSpace": false,
+    "UnscaledTime": true,
+    "Additive": true,
+    "Texture": "Data/Texture/Particle/kenney_particle-pack/PNG (Transparent)/spark_01.png",
+    "BurstCount": 17,
+    "Shape": 2,
+    "EdgeOffset": 2,
+    "Lifetime": [
+      0.43,
+      0.74
+    ],
+    "Speed": [
+      21,
+      56
+    ],
+    "Size": [
+      7,
+      15
+    ],
+    "Color": [
+      1,
+      0.88,
+      0.69,
+      0.72
+    ],
+    "Acceleration": [
+      0,
+      -10
+    ],
+    "EndSizeScale": 0.38,
+    "FadeStart": 0.22,
+    "BehindWidget": true
+  }
+}

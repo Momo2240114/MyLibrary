@@ -793,7 +793,7 @@ void ModelRenderSystem::PushSubmit(ModelShaderID shaderId_, std::shared_ptr<Gltf
 // 登録されたモデルを全て描画する（不透明 → 半透明の順に描画）
 // rc 描画コンテキスト（カメラ, ライト, ステートを含む）
 //---
-void ModelRenderSystem::RenderAll(const RenderContext& rc)
+void ModelRenderSystem::RenderAll(const RenderContext& rc, std::span<FoliageComponent* const> foliage_)
 {
 	BS_PROFILE_SCOPE("Render::Model");
 	ID3D11DeviceContext* dc = rc.deviceContext;
@@ -1753,6 +1753,8 @@ void ModelRenderSystem::RenderAll(const RenderContext& rc)
 	// RenderDecals 内では copyDepthStencilSRV (コピーされた方) を使うこと！
 	if (!depthOnlyMainPass_)
 	{
+		// 草の抜き形状を深度へ書き、デカールと半透明モデルから遮蔽できるようにする。
+		foliageRenderSystem.Render(foliage_, rc);
 		RenderDecals(rc);
 	}
 

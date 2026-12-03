@@ -21,8 +21,15 @@ public:
 
     bool LoadAsset(const std::string& path_);
     bool SaveAsset(const std::string& path_);
-    void Restart();
+    void Restart(bool preview_ = false);
     void Stop();
+    void StopPreview()
+    {
+        if (preview)
+        {
+            Stop();
+        }
+    }
 
     bool IsBehindWidget() const { return behindWidget; }
 

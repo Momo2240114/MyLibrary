@@ -23,6 +23,9 @@ namespace
     constexpr float MINIMUM_HORIZONTAL_LENGTH_SQUARED = 0.000001f;
     constexpr float DEGREES_TO_RADIANS = DirectX::XM_PI / 180.0f;
     constexpr float RADIANS_TO_DEGREES = 180.0f / DirectX::XM_PI;
+    constexpr char PRESET_ACTION_CATEGORY[] = "Motion Warp Presets";
+    constexpr char PLAY_PRESET_ACTION_PREFIX[] = "MotionWarp.Play.";
+    constexpr char STOP_PRESET_ACTION_PREFIX[] = "MotionWarp.Stop.";
 
     bool NormalizeHorizontal(DirectX::XMFLOAT3& direction_)
     {
@@ -177,6 +180,10 @@ namespace
 MotionWarpComponent::~MotionWarpComponent()
 {
     UnregisterActions();
+    for (const auto& preset_ : presets)
+    {
+        UnregisterPresetActions(preset_.presetName);
+    }
 }
 
 void MotionWarpComponent::Start()
@@ -188,6 +195,7 @@ void MotionWarpComponent::Start()
 
 void MotionWarpComponent::EnsureDefaultPresets()
 {
+    const auto previousCount_ = presets.size();
     auto hasPreset_ = [this](const std::string& presetName_)
     {
         return std::any_of(
@@ -284,6 +292,11 @@ void MotionWarpComponent::EnsureDefaultPresets()
         counter_.maximumWarpTargetDistance = 16.0f;
         presets.push_back(counter_);
     }
+
+    for (std::size_t index_ = previousCount_; index_ < presets.size(); ++index_)
+    {
+        RegisterPresetActions(presets[index_].presetName);
+    }
 }
 
 MotionWarpPreset* MotionWarpComponent::FindPreset(const std::string& presetName_)
@@ -363,6 +376,7 @@ void MotionWarpComponent::AddPresetIfMissing(const MotionWarpPreset& preset_)
     if (!FindPreset(preset_.presetName))
     {
         presets.push_back(preset_);
+        RegisterPresetActions(preset_.presetName);
     }
 }
 
@@ -1080,6 +1094,88 @@ void MotionWarpComponent::UnregisterActions()
     actionsRegistered = false;
 }
 
+void MotionWarpComponent::RegisterPresetActions(const std::string& presetName_)
+{
+    const auto owner_ = GetGameObject();
+    if (!owner_ || presetName_.empty())
+    {
+        return;
+    }
+
+    // 同名のプリセットを持つ別キャラクターへ、シーケンサーのActionが飛ばないようにする。
+    const std::weak_ptr<MotionWarpComponent> weak_ = owner_->GetComponent<MotionWarpComponent>();
+    auto& registry_ = owner_->GetLocalRegistry();
+    registry_.RegisterAction(PRESET_ACTION_CATEGORY, PLAY_PRESET_ACTION_PREFIX + presetName_, [weak_, presetName_]()
+    {
+        if (const auto warp_ = weak_.lock(); warp_ && warp_->IsEnabled())
+        {
+            // カウンターなどが対象と経路を確定済みなら、同じプリセットのActionで通常ワープへ置き換えない。
+            const auto& request_ = warp_->request;
+            if (request_.explicitTarget && request_.maintainStopDistance && request_.requestName == presetName_)
+            {
+                return;
+            }
+            warp_->Play(presetName_);
+        }
+    });
+    registry_.RegisterAction(PRESET_ACTION_CATEGORY, STOP_PRESET_ACTION_PREFIX + presetName_, [weak_, presetName_]()
+    {
+        if (const auto warp_ = weak_.lock())
+        {
+            warp_->Stop(presetName_);
+        }
+    });
+}
+
+void MotionWarpComponent::UnregisterPresetActions(const std::string& presetName_)
+{
+    if (const auto owner_ = GetGameObject(); owner_ && !presetName_.empty())
+    {
+        auto& registry_ = owner_->GetLocalRegistry();
+        registry_.RemoveAction(PRESET_ACTION_CATEGORY, PLAY_PRESET_ACTION_PREFIX + presetName_);
+        registry_.RemoveAction(PRESET_ACTION_CATEGORY, STOP_PRESET_ACTION_PREFIX + presetName_);
+    }
+}
+
+void MotionWarpComponent::DrawAnimationPresetPicker(AnimEvent& event_, const std::string& stateName_)
+{
+    EnsureDefaultPresets();
+    if (stateName_ == PlayerAnimationStateName::COUNTER_ATTACK ||
+        stateName_ == PlayerAnimationStateName::LEGACY_COUNTER_ATTACK)
+    {
+        const auto owner_ = GetGameObject();
+        if (owner_ && owner_->GetComponent<PlayerControllerComponent>())
+        {
+            ImGui::TextDisabled(IM_U8("通常のカウンターは CounterAttackWarp を自動で開始します。"));
+        }
+    }
+
+    const auto& startAction_ = event_.startAction;
+    const char* selected_ = startAction_.starts_with(PLAY_PRESET_ACTION_PREFIX)
+        ? startAction_.c_str() + (sizeof(PLAY_PRESET_ACTION_PREFIX) - 1) : IM_U8("開始・終了に設定するプリセットを選択");
+    ImGui::SetNextItemWidth(260.0f);
+    if (!ImGui::BeginCombo("Motion Warp", selected_))
+    {
+        return;
+    }
+
+    for (const auto& preset_ : presets)
+    {
+        if (preset_.presetName.empty())
+        {
+            continue;
+        }
+        const auto playAction_ = PLAY_PRESET_ACTION_PREFIX + preset_.presetName;
+        if (ImGui::Selectable(preset_.presetName.c_str(), startAction_ == playAction_))
+        {
+            event_.startAction = playAction_;
+            event_.endAction = STOP_PRESET_ACTION_PREFIX + preset_.presetName;
+            event_.callEndOnStateExit = true;
+        }
+    }
+    ImGui::EndCombo();
+}
+
 void MotionWarpComponent::DrawComparisonGui()
 {
     ImGui::PushID(this);
@@ -1120,7 +1216,20 @@ void MotionWarpComponent::Gui()
         {
             continue;
         }
-        ImGui::InputText(IM_U8("プリセット名###Preset Name"), &preset_.presetName);
+        std::string presetName_ = preset_.presetName;
+        if (ImGui::InputText(IM_U8("プリセット名###Preset Name"), &presetName_, ImGuiInputTextFlags_EnterReturnsTrue) &&
+            !presetName_.empty() && !FindPreset(presetName_))
+        {
+            UnregisterPresetActions(preset_.presetName);
+            if (defaultPresetName == preset_.presetName)
+            {
+                defaultPresetName = presetName_;
+            }
+            preset_.presetName = presetName_;
+            RegisterPresetActions(preset_.presetName);
+        }
+        ImGui::TextDisabled("%s%s / %s%s", PLAY_PRESET_ACTION_PREFIX, preset_.presetName.c_str(),
+            STOP_PRESET_ACTION_PREFIX, preset_.presetName.c_str());
         ImGui::Text(IM_U8("対象の指定方式 %s"), ToString(preset_.targetMode));
         ImGui::Text(IM_U8("位置補正の方式 %s"), ToString(preset_.positionMode));
         ImGui::Text(IM_U8("回転補正の方式 %s"), ToString(preset_.rotationMode));
@@ -1213,7 +1322,11 @@ void MotionWarpComponent::Deserialize(const nlohmann::json& json_)
     defaultPresetName = json_.value("DefaultPresetName", defaultPresetName);
     warpEnabled = json_.value("WarpEnabled", true);
     registerGlobalActions = json_.value("RegisterGlobalActions", true);
-    // 保存済みプリセットを読み直し、不正値は範囲内へ丸めてRootMotion補正の暴走を防ぐ。
+    // 保存済みプリセットを読み直す前に、旧プリセット名のActionを取り除く。
+    for (const auto& preset_ : presets)
+    {
+        UnregisterPresetActions(preset_.presetName);
+    }
     presets.clear();
     if (json_.contains("Presets") && json_["Presets"].is_array())
     {
@@ -1258,6 +1371,7 @@ void MotionWarpComponent::Deserialize(const nlohmann::json& json_)
             preset_.rotationEndNormalizedTime = std::clamp(presetJson_.value("RotationEndNormalizedTime", 0.4f), 0.0f, 1.0f);
             preset_.positionCorrectionCurveName = presetJson_.value("PositionCorrectionCurveName", std::string());
             presets.push_back(preset_);
+            RegisterPresetActions(preset_.presetName);
         }
     }
     EnsureDefaultPresets();

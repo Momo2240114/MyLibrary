@@ -685,6 +685,13 @@ private:
     std::unordered_set<std::string> runtimeDeletedSceneObjects;
     bool showRuntimeObjects = false; // 一時VFXを含む、非保存ObjectもHierarchyで調査する。
     std::unordered_map<StringId, std::vector<std::weak_ptr<GameObject>>> objectNameIndex;
+    struct PrefabObjectName
+    {
+        std::string prefabName;
+        std::string objectName;
+        bool isRoot;
+    };
+    std::unordered_map<const GameObject*, PrefabObjectName> prefabObjectNames;
     // 更新ループ中の追加・削除を安全に反映するための待機リスト。
     std::vector<std::shared_ptr<GameObject>> pendingStarts;
     std::vector<std::shared_ptr<GameObject>> pendingDestroys;

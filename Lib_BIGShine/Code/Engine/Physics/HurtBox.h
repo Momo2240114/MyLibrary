@@ -53,8 +53,8 @@ public:
         return invincible || temporaryInvincible || grantedInvincibilityTimer > 0.0f;
     }
 
-    bool CanReceiveHit(const HitBox& hitBox_) const;
-    void RecordHit(const HitBox& hitBox_);
+    bool CanReceiveHit(const HitBox& hitBox_, bool ignoreHitCooldown_ = false, bool allowSameAttackFollowUp_ = false) const;
+    void RecordHit(const HitBox& hitBox_, bool applyHitCooldown_ = true);
     void ResetHitHistory();
     void Gui() override;
     void Serialize(nlohmann::json& j_) const override;
@@ -72,6 +72,7 @@ private:
 private:
     float invincibilityDuration = 0.08f; // Hit後に自動で付く短い無敵時間。
     float invincibilityTimer = 0.0f; // 残り無敵時間。
+    uint32_t lastHitAttackInstanceId = 0; // 短い被弾無敵を開始した攻撃。
     float grantedInvincibilityTimer = 0.0f; // 成功報酬の無敵。AnimationのON/OFFから独立して保持する。
     bool temporaryInvincible = false; // 行動終了時に解除し、保存データへ持ち越さない。
     bool invincible = false; // 現在無敵かどうか。

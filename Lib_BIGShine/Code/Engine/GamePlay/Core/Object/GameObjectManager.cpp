@@ -7,6 +7,7 @@
 #include "Game/Charcter/Player/PlayerControllerComponent.h"
 #include "Engine/UI/BattleHudComponent.h"
 #include "Engine/GamePlay/System/CombatObservationSystem.h"
+#include "Engine/GamePlay/EventSystem/PrefabSpawnActionComponent.h"
 
 #include "GameObjectManager.h"
 #include "Engine/Audio/AudioManager.h"
@@ -38,6 +39,8 @@
 
 #include <algorithm>
 #include <fstream>
+#include <stdexcept>
+#include <system_error>
 #include <unordered_map>
 #include <unordered_set>
 #include"Engine/GamePlay/EventSystem/EventManager.h"
@@ -979,6 +982,20 @@ void GameObjectManager::UpdateRunningRuntime(float elapsedTime_)
 
     if (!cinematicPreviewActive)
     {
+        auto foliage_ = FindComponents<FoliageComponent>();
+        std::erase_if(foliage_, [](const auto& component_) { return !component_->ReactsToHitBoxes(); });
+        if (!foliage_.empty())
+        {
+            std::vector<Capsule> capsules_;
+            for (const auto& hitBox_ : collisionStepSystem->CollectActiveHitBoxes())
+            {
+                capsules_.push_back(hitBox_->GetCapsuleData());
+            }
+            for (const auto& component_ : foliage_)
+            {
+                component_->ApplyHitBoxes(capsules_, worldDeltaTime_);
+            }
+        }
         BS_PROFILE_SCOPE("CollisionStepSystem::Step");
         // Game側で決まった速度やCollider状態を元に、Collision/Attack/Guard判定を進める。
         collisionStepSystem->Step(worldDeltaTime_);
@@ -1663,6 +1680,7 @@ void GameObjectManager::Clear(bool rebuildEffectPools_)
     sceneObjectSaveOrder.clear();
     runtimeDeletedSceneObjects.clear();
     objectNameIndex.clear();
+    prefabObjectNames.clear();
     pendingStarts.clear();
     pendingDestroys.clear();
     particleComponents.clear();
@@ -2460,9 +2478,10 @@ void GameObjectManager::RenderAll(
     }
 
 
+    std::vector<FoliageComponent*> foliageComponents_;
     for (auto& object_ : objects)
     {
-        if (finishActive_ && !bossFinishDirector->ShouldRenderActor(object_))
+        if (!object_ || object_->IsPendingDestroy() || (finishActive_ && !bossFinishDirector->ShouldRenderActor(object_)))
         {
             continue;
         }
@@ -2470,6 +2489,10 @@ void GameObjectManager::RenderAll(
         if (modelComponent_)
         {
             modelSystem_.PushSubmit(modelComponent_->GetShaderID(), modelComponent_);
+        }
+        if (const auto foliage_ = object_->GetComponent<FoliageComponent>(); foliage_ && foliage_->IsEnabled())
+        {
+            foliageComponents_.push_back(foliage_.get());
         }
     }
     RenderContext renderContext_;
@@ -2506,7 +2529,7 @@ void GameObjectManager::RenderAll(
     {
         BS_PROFILE_GPU_SCOPE(tracyGpuContext_, "GPU::Main Model Pass");
         graphicsDeviceManager_.SetSceneRenderTarget();
-        modelSystem_.RenderAll(renderContext_);
+        modelSystem_.RenderAll(renderContext_, foliageComponents_);
     }
 
 
@@ -3437,7 +3460,7 @@ void GameObjectManager::UpdateEditorScene(float deltaTime_)
         sceneLoadOperation = "Prepare editor visual resources";
     }
     bool ready_ = true;
-    bool failed_ = false;
+    std::string loadError_;
     // AIや戦闘のStartは呼ばず、編集表示と明示的なUI試写に必要なComponentだけを準備する。
     for (const auto& object_ : objects)
     {
@@ -3447,7 +3470,15 @@ void GameObjectManager::UpdateEditorScene(float deltaTime_)
         }
         object_->UpdateTransform();
         ready_ &= object_->IsReadyToStart();
-        failed_ |= object_->HasRuntimeFailure();
+        if (loadError_.empty() && object_->HasRuntimeFailure())
+        {
+            loadError_ = "Editor scene asset failed to load: " + object_->GetName();
+            if (const auto spawner_ = object_->GetComponent<PrefabSpawnActionComponent>();
+                spawner_ && spawner_->IsEnabled() && spawner_->HasRuntimeFailure())
+            {
+                loadError_ += " / " + spawner_->GetLoadError();
+            }
+        }
         const auto components_ = object_->components;
         for (const auto& component_ : components_)
         {
@@ -3475,6 +3506,10 @@ void GameObjectManager::UpdateEditorScene(float deltaTime_)
         {
             model_->UpdateLoadState();
             model_->UpdateTransform();
+        }
+        if (const auto foliage_ = object_->GetComponent<FoliageComponent>(); foliage_ && foliage_->IsEnabled() && foliage_->ShouldUpdate())
+        {
+            foliage_->Update(deltaTime_);
         }
         if (const auto camera_ = object_->GetComponent<CameraComponent>())
         {
@@ -3523,9 +3558,9 @@ void GameObjectManager::UpdateEditorScene(float deltaTime_)
     {
         ApplyDestroys(object_);
     }
-    if (failed_)
+    if (!loadError_.empty())
     {
-        FailSceneRuntime("Editor scene asset failed to load.");
+        FailSceneRuntime(loadError_);
         return;
     }
     if (stagedSceneLoad)
@@ -3629,7 +3664,7 @@ void GameObjectManager::RefreshPrefabList()
     for (const auto& entry : std::filesystem::directory_iterator(prefabDirectory)) {
         if (entry.path().extension() == ".json") {
             // ファイル名（拡張子なし）をリストに追加
-            prefabFiles.push_back(entry.path().stem().string());
+            prefabFiles.push_back(WindowsDialogHelper::PathToUtf8(entry.path().stem()));
         }
     }
 
@@ -3704,6 +3739,7 @@ void GameObjectManager::ApplyDestroys(std::shared_ptr<GameObject> object_)
     }
     object_->transform->parent.reset();
     object_->transform->children.clear();
+    prefabObjectNames.erase(object_.get());
 
     // 3. マネージャーのメインリストから自分を削除
     auto it = std::remove(objects.begin(), objects.end(), object_);
@@ -3722,14 +3758,24 @@ void GameObjectManager::SaveAsPrefab(std::shared_ptr<GameObject> object_, const 
         BS_LOG_WARNING(LOG_CATEGORY::CORE, "Stop Play Mode before saving a scene object as a prefab.");
         return;
     }
-    // 指定Object単体をPrefab JSONとして保存する。
     if (!object_)
     {
         return;
     }
 
-    std::filesystem::create_directories(prefabDirectory);
-    std::string filePath = prefabDirectory + prefabName_ + ".json";
+    // 同じPrefabへの上書きでは、装備を選択していても階層全体を保存する。
+    auto source_ = prefabObjectNames.find(object_.get());
+    while (source_ != prefabObjectNames.end() && source_->second.prefabName == prefabName_ && !source_->second.isRoot)
+    {
+        const auto parent_ = object_->transform->parent.lock();
+        object_ = parent_ ? parent_->gameObject.lock() : nullptr;
+        source_ = prefabObjectNames.find(object_.get());
+        if (source_ == prefabObjectNames.end() || source_->second.prefabName != prefabName_)
+        {
+            BS_LOG_ERROR(LOG_CATEGORY::CORE, "Prefab save failed: " + prefabName_ + " / original root is missing");
+            return;
+        }
+    }
 
     std::vector<std::shared_ptr<GameObject>> prefabObjects_;
     CollectPrefabObjects(object_, prefabObjects_);
@@ -3738,36 +3784,76 @@ void GameObjectManager::SaveAsPrefab(std::shared_ptr<GameObject> object_, const 
         return;
     }
 
-    // Rootと子階層を1つのPrefab Assetとして保存する。
-    nlohmann::json j;
-    j["AssetType"] = "Prefab";
-    j["Version"] = 2;
-    j["RootName"] = object_->GetName();
-    j["ObjectList"] = nlohmann::json::array();
-    j["Objects"] = nlohmann::json::object();
-
-    for (const std::shared_ptr<GameObject>& prefabObject_ : prefabObjects_)
+    std::filesystem::path temporaryPath_;
+    try
     {
-        if (!prefabObject_)
+        // 元のPrefabへ保存するときは、シーン内で衝突回避のために付けた名前を持ち込まない。
+        std::unordered_map<const GameObject*, std::string> savedNames_;
+        std::unordered_set<std::string> uniqueNames_;
+        for (const auto& prefabObject_ : prefabObjects_)
         {
-            continue;
+            const auto original_ = prefabObjectNames.find(prefabObject_.get());
+            const auto& name_ = original_ != prefabObjectNames.end() && original_->second.prefabName == prefabName_
+                ? original_->second.objectName : prefabObject_->GetName();
+            if (name_.empty() || !uniqueNames_.insert(name_).second)
+            {
+                throw std::runtime_error("Empty or duplicate prefab object name: " + name_);
+            }
+            savedNames_.emplace(prefabObject_.get(), name_);
         }
 
-        const std::string& objectName_ = prefabObject_->GetName();
-        nlohmann::json objectJson_ = prefabObject_->Save();
-        if (prefabObject_ == object_)
+        nlohmann::json json_ = {
+            {"AssetType", "Prefab"}, {"Version", 2}, {"RootName", savedNames_.at(object_.get())},
+            {"ObjectList", nlohmann::json::array()}, {"Objects", nlohmann::json::object()}
+        };
+        for (const auto& prefabObject_ : prefabObjects_)
         {
-            objectJson_["ParentName"] = "";
+            const auto& name_ = savedNames_.at(prefabObject_.get());
+            auto objectJson_ = prefabObject_->Save();
+            objectJson_["Name"] = name_;
+            if (prefabObject_ == object_)
+            {
+                objectJson_["ParentName"] = "";
+            }
+            else
+            {
+                const auto parent_ = prefabObject_->transform->parent.lock();
+                const auto parentObject_ = parent_ ? parent_->gameObject.lock() : nullptr;
+                objectJson_["ParentName"] = savedNames_.at(parentObject_.get());
+            }
+            json_["ObjectList"].push_back(name_);
+            json_["Objects"][name_] = std::move(objectJson_);
         }
 
-        j["ObjectList"].push_back(objectName_);
-        j["Objects"][objectName_] = objectJson_;
+        // 変換や書き込みに失敗しても、エラーのある内容で元のPrefabを上書きしない。
+        const auto text_ = json_.dump(4);
+        const auto filePath_ = WindowsDialogHelper::Utf8ToPath(prefabDirectory + prefabName_ + ".json");
+        std::filesystem::create_directories(filePath_.parent_path());
+        temporaryPath_ = filePath_;
+        temporaryPath_ += L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+        std::ofstream file_(temporaryPath_, std::ios::trunc);
+        file_ << text_;
+        file_.close();
+        if (!file_)
+        {
+            throw std::runtime_error("Prefab write failed.");
+        }
+        if (!MoveFileExW(temporaryPath_.c_str(), filePath_.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        {
+            throw std::runtime_error("Prefab replacement failed. Windows error: " + std::to_string(GetLastError()));
+        }
     }
-    std::ofstream file(filePath);
-    if (file.is_open()) {
-        file << j.dump(4);
-        RefreshPrefabList(); // リストを更新
+    catch (const std::exception& exception_)
+    {
+        if (!temporaryPath_.empty())
+        {
+            std::error_code error_;
+            std::filesystem::remove(temporaryPath_, error_);
+        }
+        BS_LOG_ERROR(LOG_CATEGORY::CORE, "Prefab save failed: " + prefabName_ + " / " + exception_.what());
+        return;
     }
+    RefreshPrefabList();
 }
 
 
@@ -3814,15 +3900,20 @@ CameraManager* GameObjectManager::GetCameraManager()
 std::shared_ptr<GameObject> GameObjectManager::Instantiate(const std::string& prefabName_, bool preserveNames_)
 {
     // Prefab JSONを読み込み、Scene内で重複しない名前を付けてObject化する。
-    std::string filePath = prefabDirectory + prefabName_ + ".json";
-    std::ifstream file(filePath);
+    const auto filePath_ = WindowsDialogHelper::Utf8ToPath(prefabDirectory + prefabName_ + ".json");
+    std::ifstream file(filePath_);
     if (!file.is_open()) {
         printf("Error: Prefab '%s' not found!\n", prefabName_.c_str());
         return nullptr;
     }
 
-    nlohmann::json prefabJson;
-    file >> prefabJson;
+    const auto prefabJson = nlohmann::json::parse(file, nullptr, false);
+    if (!prefabJson.is_object())
+    {
+        BS_LOG_ERROR(LOG_CATEGORY::CORE, "Invalid prefab JSON: " + prefabName_);
+        return nullptr;
+    }
+    const bool trackPrefabNames_ = preserveNames_ || GetEditorPlayMode() == EditorPlayMode::EDITOR;
 
     if (prefabJson.contains("Objects"))
     {
@@ -3874,6 +3965,10 @@ std::shared_ptr<GameObject> GameObjectManager::Instantiate(const std::string& pr
 
             std::shared_ptr<GameObject> newObject_ = Create(nameMap_[objectName_]);
             newObject_->Load(objectJson_);
+            if (trackPrefabNames_)
+            {
+                prefabObjectNames.emplace(newObject_.get(), PrefabObjectName{ prefabName_, objectName_, objectName_ == rootName_ });
+            }
             if (objectName_ == rootName_)
             {
                 rootObject_ = newObject_;
@@ -3893,7 +3988,8 @@ std::shared_ptr<GameObject> GameObjectManager::Instantiate(const std::string& pr
     }
 
     // 1. 重複しないユニークな名前を生成する
-    std::string uniqueName = MakeUniqueName(prefabName_);
+    const auto objectName_ = prefabJson.value("Name", prefabName_);
+    std::string uniqueName = MakeUniqueName(preserveNames_ ? objectName_ : prefabName_);
 
     // 2. その名前でオブジェクトを作成
     // ※Create内部でも重複チェックがあるかもしれませんが、
@@ -3906,27 +4002,46 @@ std::shared_ptr<GameObject> GameObjectManager::Instantiate(const std::string& pr
     // 4. LoadするとJson内の"Name"で上書きされてしまうため、
     //    確定したユニーク名に再度設定し直す
     newObj->SetName(uniqueName.c_str());
+    if (trackPrefabNames_)
+    {
+        prefabObjectNames.emplace(newObj.get(), PrefabObjectName{ prefabName_, objectName_, true });
+    }
     printf("Instantiated: %s\n", uniqueName.c_str());
     return newObj;
 }
 
 void GameObjectManager::RegisterAttackCallbacks()
 {
-    const auto recordDefense_ = [this](const std::weak_ptr<GameObject>& actor_, bool justDodge_)
+    const auto recordDefense_ = [this](const std::weak_ptr<GameObject>& actor_, bool justDodge_,
+        const DirectX::XMFLOAT3& contactPosition_, bool hasContact_)
     {
         const auto player_ = actor_.lock();
-        if (gameModeManager && player_ && player_->GetComponent<PlayerControllerComponent>())
+        if (!player_ || !player_->GetComponent<PlayerControllerComponent>())
+        {
+            return;
+        }
+        if (gameModeManager)
         {
             gameModeManager->RecordPlayerDefense(justDodge_);
+        }
+        if (effectManager && (hasContact_ || player_->transform))
+        {
+            auto position_ = contactPosition_;
+            if (!hasContact_)
+            {
+                position_ = player_->transform->GetWorldPosition();
+                position_.y += 0.95f;
+            }
+            effectManager->SpawnImpactRipple(position_, justDodge_ ? 1.20f : 1.40f, true);
         }
     };
     justDodgeSystem->AddJustDodgeCallback([recordDefense_](const JustDodgeEvent& event_)
     {
-        recordDefense_(event_.dodger, true);
+        recordDefense_(event_.dodger, true, event_.dodgePosition, event_.hasContact);
     });
     justGuardSystem->AddJustGuardCallback([recordDefense_](const JustGuardEvent& event_)
     {
-        recordDefense_(event_.defender, false);
+        recordDefense_(event_.defender, false, event_.guardPosition, event_.hasContact);
     });
     // AttackSystemのHit結果を、HitStop、Effect、SE再生へ橋渡しする。
     attackSystem->AddHitCallback(

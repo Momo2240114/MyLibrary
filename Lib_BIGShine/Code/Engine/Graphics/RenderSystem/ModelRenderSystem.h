@@ -16,6 +16,7 @@
 #include "Engine/Graphics/Shader/DecalShader.h"
 #include "Engine/Graphics/Shader/LightingShader.h"
 #include "Engine/Graphics/Core/RenderContext.h"
+#include "FoliageRenderSystem.h"
 #include <nlohmann/json_fwd.hpp>
 
 class DecalComponent;
@@ -40,7 +41,7 @@ public:
 		const DirectX::XMFLOAT4X4* previousWorld_ = nullptr);
 
 	/// 登録済みモデルを描画パスごとに処理し、完了後に描画キューを破棄する。
-	void RenderAll(const RenderContext& rc);
+	void RenderAll(const RenderContext& rc, std::span<FoliageComponent* const> foliage_ = {});
 	void RenderDecals(const RenderContext& rc);
 	void RenderLayerDepthMask(const RenderContext& rc_);
 
@@ -322,6 +323,7 @@ private:
 
 	std::shared_ptr<ModelShader>			shaders[static_cast<int>(ModelShaderID::EnumCount)];
 	std::vector<DrawInfo>					drawInfos;
+	FoliageRenderSystem foliageRenderSystem;
 	std::vector<TransparencyDrawInfo>		transparencyDrawInfos;
 	RenderProfileFrame renderProfileFrame;
 

@@ -272,13 +272,21 @@ void AttackSystem::HandleHit(
     {
         return;
     }
-    if (!hurtBox_.CanReceiveHit(hitBox_))
+    const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>();
+    const bool barrierHit_ = bossAI_ && bossAI_->IsBerserkInvulnerable();
+    const auto player_ = attacker_->GetLayer() == LayerType::Player
+        ? attacker_->GetComponent<PlayerControllerComponent>() : nullptr;
+    const auto action_ = player_ ? player_->GetCurrentAction() : PLAYER_ACTION::NONE;
+    const bool counterAttack_ = action_ == PLAYER_ACTION::COUNTER_ATTACK || action_ == PLAYER_ACTION::JUST_DODGE_RUSH;
+    const bool barrierFollowUp_ = barrierHit_ && counterAttack_ && hitBox_.attackSourceType == ATTACK_SOURCE_TYPE::MELEE;
+    // 人型ボスへのカウンターは、同じ攻撃の初段が作ったクールダウンで次段を弾かない。
+    const bool allowSameAttackFollowUp_ = bossAI_ && action_ == PLAYER_ACTION::COUNTER_ATTACK &&
+        hitBox_.attackSourceType == ATTACK_SOURCE_TYPE::MELEE;
+    if (!hurtBox_.CanReceiveHit(hitBox_, barrierFollowUp_, allowSameAttackFollowUp_))
     {
         return;
     }
-    const auto bossAI_ = target_->GetComponent<HumanBossAIComponent>();
     float attackerAttackPower_ = 0.0f;
-    const bool barrierHit_ = bossAI_ && bossAI_->IsBerserkInvulnerable();
     const float bossDamage_ = bossAI_ && !barrierHit_ ? CalculateDamage(attacker_, hitBox_, hurtBox_, attackerAttackPower_) : 0.0f;
     if (bossDamage_ > 0.0f && bossAI_->TryBeginFinalFinish(attacker_))
     {
@@ -295,7 +303,7 @@ void AttackSystem::HandleHit(
 
     // ここから先は「ヒット成立」。反応ComponentやVFXが使う情報をAttackHitEventへ詰める。
     hitBox_.RegisterHit(target_.get());
-    hurtBox_.RecordHit(hitBox_);
+    hurtBox_.RecordHit(hitBox_, !barrierFollowUp_);
 
     AttackHitEvent event_;
     event_.attacker = attacker_;
@@ -323,24 +331,14 @@ void AttackSystem::HandleHit(
     event_.teamId = hitBox_.teamId;
     event_.attackTag = hitBox_.attackTag;
     event_.hurtTag = hurtBox_.hurtTag;
-    bool barrierFollowUp_ = false;
-    if (attacker_->GetLayer() == LayerType::Player)
+    if (player_)
     {
-        if (const auto player_ = attacker_->GetComponent<PlayerControllerComponent>())
-        {
-            const auto action_ = player_->GetCurrentAction();
-            const auto skill_ = player_->GetSkillDefinition(action_);
-            event_.emphasizeDamagePopup = skill_ != nullptr ||
-                action_ == PLAYER_ACTION::JUST_DODGE_RUSH || action_ == PLAYER_ACTION::COUNTER_ATTACK;
-            barrierFollowUp_ = barrierHit_ && hitBox_.attackSourceType == ATTACK_SOURCE_TYPE::MELEE &&
-                (action_ == PLAYER_ACTION::COUNTER_ATTACK || action_ == PLAYER_ACTION::JUST_DODGE_RUSH);
-        }
+        event_.emphasizeDamagePopup = player_->GetSkillDefinition(action_) != nullptr || counterAttack_;
     }
 
     if (barrierHit_)
     {
-        constexpr float FOLLOW_UP_BARRIER_DAMAGE = 12.5f;
-        event_.barrierRemainingRate = bossAI_->HandleBerserkBarrierHit(barrierFollowUp_ ? FOLLOW_UP_BARRIER_DAMAGE : 0.0f);
+        event_.barrierRemainingRate = bossAI_->NotifyBerserkBarrierContact(barrierFollowUp_);
         if (!barrierFollowUp_)
         {
             frameHitEvents.push_back(std::move(event_));

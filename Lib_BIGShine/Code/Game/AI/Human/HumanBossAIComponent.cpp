@@ -28,7 +28,6 @@
 namespace
 {
     constexpr float OBSERVATION_COOLDOWN = 15.0f;
-    constexpr float PLAYER_COUNTER_PROTECTION_DURATION = 3.0f;
     constexpr const char* STATE_NAMES[] = { "NEUTRAL", "REACTION", "OFFENSE", "REPOSITION", "SHADOW", "DRAGON_SHADOW", "SPECIAL" };
     constexpr const char* ACTION_NAMES[] =
     {
@@ -548,7 +547,8 @@ void HumanBossAIComponent::Start()
             return;
         }
         const auto skill_ = player_->GetSkillDefinition(player_->GetCurrentAction());
-        if (skill_ && skill_->name == "PhantomRush")
+        if (skill_ && (skill_->name == "PhantomRush" || skill_->category == SkillCategory::RUSH ||
+            skill_->category == SkillCategory::LAUNCHER))
         {
             self_->comboBindTimer = self_->comboBindDuration;
         }
@@ -578,10 +578,14 @@ void HumanBossAIComponent::Start()
             return;
         }
         const bool berserk_ = self_->IsBerserkActive();
-        self_->playerCounterProtectionTimer = berserk_ ? player_->counterTagDuration : PLAYER_COUNTER_PROTECTION_DURATION;
+        self_->playerCounterProtectionTimer = player_->counterTagDuration;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = false;
-        if (!berserk_)
+        if (berserk_)
+        {
+            self_->NotifyBerserkJustDefense(false);
+        }
+        else
         {
             self_->BeginObservationAfterPlayerDefense();
         }
@@ -606,7 +610,7 @@ void HumanBossAIComponent::Start()
             return;
         }
         const bool berserk_ = self_->IsBerserkActive();
-        self_->playerCounterProtectionTimer = berserk_ ? player_->counterTagDuration : PLAYER_COUNTER_PROTECTION_DURATION;
+        self_->playerCounterProtectionTimer = player_->counterTagDuration;
         self_->playerCounterStarted = false;
         self_->playerCounterFromGuard = true;
         if (!berserk_)
@@ -1280,28 +1284,23 @@ void HumanBossAIComponent::Update(float deltaTime_)
     reflectedOrbTimer = (std::max)(0.0f, reflectedOrbTimer - delta_);
     if (playerCounterProtectionTimer > 0.0f)
     {
-        const bool berserk_ = IsBerserkActive();
-        if (!berserk_)
+        const auto isCounter_ = [this](PLAYER_ACTION action_)
         {
-            playerCounterProtectionTimer = (std::max)(0.0f, playerCounterProtectionTimer - delta_);
-        }
-        const PLAYER_ACTION expected_ = playerCounterFromGuard ? PLAYER_ACTION::COUNTER_ATTACK : PLAYER_ACTION::JUST_DODGE_RUSH;
-        const auto action_ = player_ ? player_->GetCurrentAction() : PLAYER_ACTION::NONE;
-        const auto buffered_ = player_ && berserk_ ? player_->GetBufferedAction() : PLAYER_ACTION::NONE;
-        if (action_ == expected_ || (berserk_ && (action_ == PLAYER_ACTION::COUNTER_ATTACK ||
-            buffered_ == expected_ || buffered_ == PLAYER_ACTION::COUNTER_ATTACK)))
+            return action_ == PLAYER_ACTION::COUNTER_ATTACK ||
+                (!playerCounterFromGuard && action_ == PLAYER_ACTION::JUST_DODGE_RUSH);
+        };
+        if (player_ && isCounter_(player_->GetCurrentAction()))
         {
             playerCounterStarted = true;
-            playerCounterProtectionTimer = (std::max)(playerCounterProtectionTimer, 0.5f);
         }
-        else if (playerCounterStarted)
+        else if (playerCounterStarted || !player_)
         {
             playerCounterProtectionTimer = 0.0f;
         }
-        else if (berserk_)
+        else if (!isCounter_(player_->GetBufferedAction()))
         {
-            // ボスの加速やジャスト成功時のスローに関わらず、入力猶予はPlayer側のTagに合わせる。
-            playerCounterProtectionTimer = player_ ? player_->GetCounterTagTimeRemaining(playerCounterFromGuard) : 0.0f;
+            // 先行入力でTagを消費した場合も、反撃の開始と終了まで離脱を待つ。
+            playerCounterProtectionTimer = player_->GetCounterTagTimeRemaining(playerCounterFromGuard);
         }
     }
     if ((health_ && health_->IsDead()) || (playerHealth_ && playerHealth_->IsDead()) || !player_)
@@ -1313,6 +1312,11 @@ void HumanBossAIComponent::Update(float deltaTime_)
     if (playerCounterProtectionTimer > 0.0f && currentAction >= 0 && !IsBerserkActive())
     {
         Stop();
+        if (const auto movement_ = owner_->GetComponent<CharacterMovementComponent>())
+        {
+            movement_->ClearRootMotionDelta();
+            movement_->StopHorizontalMovementImmediately();
+        }
     }
     bool locked_ = false;
     if (owner_->manager)

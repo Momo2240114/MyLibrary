@@ -54,6 +54,7 @@
                 "CurrentWidgetId": "BossHealthCurrent",
                 "DamageDelayDuration": 0.45,
                 "DamageDelayRate": 0.0,
+                "DamageShakeAmplitude": 10.0,
                 "DamageDelayWidgetId": "BossHealthDamageDelay",
                 "DamageFlashColor": [
                     1.0,

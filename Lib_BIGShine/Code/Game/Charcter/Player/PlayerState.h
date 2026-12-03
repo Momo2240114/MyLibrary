@@ -82,6 +82,12 @@ enum class PLAYER_LOCOMOTION_PHASE
     JUMP_DOUBLE
 };
 
+namespace PlayerAnimationStateName
+{
+    inline constexpr const char* COUNTER_ATTACK = "Counter_Attack";
+    inline constexpr const char* LEGACY_COUNTER_ATTACK = "Run_Attack_01_Seq";
+}
+
 namespace PlayerBlackboardCategory
 {
     // Player状態や入力値を保存するカテゴリ。
@@ -146,6 +152,7 @@ namespace PlayerBlackboardKey
     inline constexpr const char* ATTACK_ENTER = "AttackEnter";
 
     inline constexpr const char* HIT_TRIGGER = "HitTrigger";
+    inline constexpr const char* AIR_HIT_RECOVERED = "AirHitRecovered";
     inline constexpr const char* HIT_DIRECTION = "HitDirection";
     inline constexpr const char* HIT_IMPACT_POWER = "HitImpactPower";
     inline constexpr const char* HIT_ARMOR = "HitArmor";

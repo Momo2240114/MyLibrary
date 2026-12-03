@@ -1,6 +1,7 @@
 #include "PrecompiledHeader.h"
 
 #include "EditorWindowManager.h"
+#include "Engine/Graphics/RenderSystem/FoliageRenderSystem.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "Game/GameMode/BossFinishDirector.h"
 #include "Engine/Graphics/Core/GraphicsDeviceManager.h"
@@ -225,6 +226,30 @@ void EditorWindowManager::DrawSceneView()
                             sceneEditorCameraCaptured = true;
                         }
                         sceneEditorCameraData.UpdatePreviewFreeCamera(*camera_, ImGui::GetIO().DeltaTime, ImGui::IsItemHovered());
+                        const auto selected_ = gameObjectManager->GetSelectedObject();
+                        const auto foliage_ = selected_ ? selected_->GetComponent<FoliageComponent>() : nullptr;
+                        if (foliage_ && foliage_->IsEnabled() && foliage_->IsPaintingSurface() &&
+                            ImGui::IsItemHovered() && !ImGui::IsMouseDown(ImGuiMouseButton_Right))
+                        {
+                            const auto imageMin_ = ImGui::GetItemRectMin();
+                            const auto imageMax_ = ImGui::GetItemRectMax();
+                            const auto clickedAt_ = ImGui::GetIO().MouseClickedPos[ImGuiMouseButton_Left];
+                            const bool strokeStartedHere_ =
+                                clickedAt_.x >= imageMin_.x && clickedAt_.x < imageMax_.x &&
+                                clickedAt_.y >= imageMin_.y && clickedAt_.y < imageMax_.y;
+                            const bool erase_ = ImGui::GetIO().KeyShift;
+                            const auto mouse_ = ImGui::GetMousePos();
+                            ImGui::GetWindowDrawList()->AddCircle(mouse_, 7.0f,
+                                erase_ ? IM_COL32(255, 110, 99, 255) : IM_COL32(145, 220, 135, 255), 0, 2.0f);
+                            if (strokeStartedHere_ && ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+                                (ImGui::IsMouseClicked(ImGuiMouseButton_Left) || ImGui::GetTime() >= nextFoliageDabTime))
+                            {
+                                const float x_ = 2.0f * (mouse_.x - imageMin_.x) / imageSize_.x - 1.0f;
+                                const float y_ = 1.0f - 2.0f * (mouse_.y - imageMin_.y) / imageSize_.y;
+                                foliage_->PaintSurface(*camera_, x_, y_, erase_);
+                                nextFoliageDabTime = ImGui::GetTime() + 0.07;
+                            }
+                        }
                     }
                 }
                 else

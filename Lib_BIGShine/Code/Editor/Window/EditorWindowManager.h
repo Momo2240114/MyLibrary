@@ -62,6 +62,7 @@ private:
     void DrawPlayModeToolbar();
     EditorCameraData sceneEditorCameraData;
     bool sceneEditorCameraCaptured = false;
+    double nextFoliageDabTime = 0.0;
 
     ImGuiID sceneDockId = 0;
     ImGuiID leftDockId = 0;

@@ -668,7 +668,6 @@ void HumanBossActionComponent::BeginAttackAssist(const SkillPhase& phase_)
 HumanBossActionComponent::~HumanBossActionComponent()
 {
     // Componentだけを削除した場合も、残った部位の一時無敵と非表示を解除する。
-    SetShadowInvulnerable(false);
     SetShadowVisible(true);
 }
 
@@ -1257,16 +1256,48 @@ void HumanBossActionComponent::StrikeShadowArea()
     {
         danger_->StopAll();
     }
-    const auto instance_ = owner_->GetManager().GetAttackSystem().CreateAttackInstance();
-    // 複数の範囲判定を生成しても、接地した中心から発動音を一度だけ鳴らす。
+    auto& effects_ = owner_->GetManager().GetEffectManager();
+    auto& attackSystem_ = owner_->GetManager().GetAttackSystem();
+    const auto instance_ = attackSystem_.CreateAttackInstance();
+    // 接地した中心から発動音を一度だけ鳴らす。
     const auto& feedback_ = shadowAttackSnapshot->feedback;
     AudioManager::Instance().PlaySpatialAttackSound(feedback_.startSoundPath, shadowLandingPosition,
         feedback_.volume, feedback_.minDistance, feedback_.maxDistance);
-    if (shadowAreaTemplate != "HumanBossShadowDomain")
+    if (shadowAreaTemplate == "HumanBossShadowDomain")
     {
-        const float radius_ = shadowAttackSnapshot->attackEffects.front().hitShapes.front().radius;
-        owner_->GetManager().GetEffectManager().SpawnGroundMark(GroundMarkShape::IMPACT, ground_, radius_, radius_);
+        constexpr int WAVE_COUNT = 3;
+        constexpr float WAVE_INTERVAL = 1.55f;
+        const auto& waveTemplate_ = shadowAttackSnapshot->attackEffects.front();
+        for (int index_ = 0; index_ < WAVE_COUNT; ++index_)
+        {
+            auto wave_ = waveTemplate_;
+            const float delay_ = index_ * WAVE_INTERVAL;
+            for (auto& shape_ : wave_.hitShapes)
+            {
+                shape_.activeStartTime += delay_;
+                shape_.activeEndTime += delay_;
+            }
+            // 一度の発動で同じ相手へダメージが重複しないよう、3波で命中履歴を共有する。
+            const auto object_ = effects_.SpawnAttackEffect(wave_, *shadowAttackSnapshot, owner_.get(), instance_);
+            if (!object_)
+            {
+                continue;
+            }
+            object_->transform->ApplyWorldMatrix(DirectX::XMMatrixTranslation(ground_.x, ground_.y, ground_.z));
+            object_->UpdateTransform();
+            if (const auto hit_ = object_->GetComponent<AttackEffectHitComponent>())
+            {
+                hit_->SetExpandingRing(true);
+            }
+            if (const auto mesh_ = object_->GetComponent<MeshVFXComponent>())
+            {
+                mesh_->SetEnabled(false);
+            }
+        }
+        return;
     }
+    const float groundMarkRadius_ = shadowAttackSnapshot->attackEffects.front().hitShapes.front().radius;
+    effects_.SpawnGroundMark(GroundMarkShape::IMPACT, ground_, groundMarkRadius_, groundMarkRadius_);
     for (const auto& effect_ : shadowAttackSnapshot->attackEffects)
     {
         const auto object_ = owner_->GetManager().GetEffectManager().SpawnAttackEffect(effect_, *shadowAttackSnapshot, owner_.get(), instance_);
@@ -1398,6 +1429,7 @@ void HumanBossActionComponent::SetShadowVisible(bool visible_)
 {
     if (visible_)
     {
+        SetShadowInvulnerable(false);
         for (const auto& entry_ : hiddenShadowModels)
         {
             if (const auto model_ = entry_.first.lock())
@@ -1441,7 +1473,7 @@ void HumanBossActionComponent::SetShadowVisible(bool visible_)
         }
     };
     hide_(GetGameObject());
-    shadowModelsHidden = true;
+    shadowModelsHidden = !hiddenShadowModels.empty();
 }
 
 void HumanBossActionComponent::ClearShadowArea()
@@ -1832,6 +1864,28 @@ bool HumanBossActionComponent::BeginShadowShift(const SkillDefinition& skill_, H
     {
         return false;
     }
+    if (skill_.name == "SHADOW_DOMAIN")
+    {
+        const auto attack_ = AttackTemplateManager::Instance().FindTemplate("HumanBossShadowDomain");
+        const float rate_ = GetGameObject()->GetRuntimePlaybackRate();
+        for (auto& phase_ : plannedSkill_.phases)
+        {
+            if (phase_.sequence == "HumanBoss_SHADOW_DOMAIN_Sequence")
+            {
+                phase_.duration = (std::max)(phase_.duration, 1.35f * rate_);
+            }
+            else if (phase_.enterAction == "HumanBoss_ShadowClear" && attack_ && !attack_->attackEffects.empty())
+            {
+                // 波はボスの加速前の時間で広がるため、全段が消えるまで待機を取る。
+                phase_.duration = (std::max)(phase_.duration, (attack_->attackEffects.front().lifeTime + 0.15f) * rate_);
+            }
+            else
+            {
+                continue;
+            }
+            phase_.maximumDuration = (std::max)(phase_.maximumDuration, phase_.duration);
+        }
+    }
     if (!Begin(plannedSkill_, HumanBossDefense::NONE, {}, target_))
     {
         return false;
@@ -1856,7 +1910,6 @@ bool HumanBossActionComponent::BeginShadowShift(const SkillDefinition& skill_, H
     shadowHasEffectPosition = false;
     shadowArrived = false;
     shadowShiftActive = true;
-    SetShadowInvulnerable(true);
     return true;
 }
 
@@ -1899,7 +1952,6 @@ void HumanBossActionComponent::UpdateShadowShift(float deltaTime_)
         return;
     }
     shadowElapsed += (std::max)(0.0f, deltaTime_);
-    SetShadowVisible(shadowElapsed < shadowMoveStartTime || shadowArrived || shadowPathBlocked);
     movement_->StopHorizontalMovement();
     const auto blackboard_ = owner_->GetComponent<BlackboardComponent>();
     if (blackboard_)
@@ -1943,8 +1995,13 @@ void HumanBossActionComponent::UpdateShadowShift(float deltaTime_)
     const auto destination_ = SampleShadowTrajectory((std::max)(shadowTravelDistance, nextDistance_));
     const float dx_ = destination_.x - position_.x, dz_ = destination_.z - position_.z;
     const float remaining_ = std::sqrt(dx_ * dx_ + dz_ * dz_);
-    if (remaining_ < 0.0001f || deltaTime_ <= 0.0001f)
+    if (deltaTime_ <= 0.0001f)
     {
+        return;
+    }
+    if (remaining_ < 0.0001f)
+    {
+        SetShadowVisible(true);
         return;
     }
     const float step_ = (std::min)(remaining_, shadowMoveSpeed * deltaTime_);
@@ -1958,6 +2015,9 @@ void HumanBossActionComponent::UpdateShadowShift(float deltaTime_)
         SpawnShadowEffect();
         return;
     }
+    // 姿を消して移動する間だけ無敵にし、見えている予備動作と再出現時は攻撃を受け付ける。
+    SetShadowVisible(false);
+    SetShadowInvulnerable(shadowModelsHidden);
     shadowPendingMove = true;
     shadowPendingPosition = next_;
     shadowPendingDistance = step_ >= remaining_ - 0.0001f ? nextDistance_ : shadowTravelDistance;
@@ -2580,7 +2640,6 @@ void HumanBossActionComponent::CloseDefense()
     }
     ClearRangedArea();
     rangedSkill.clear();
-    SetShadowInvulnerable(false);
     // 派生の判定と予約を閉じても、先に確定した周回弾は発射と寿命を継続する。
     if (shadowChain)
     {

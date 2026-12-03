@@ -91,7 +91,7 @@
                     },
                     {
                         "Action": "GoSceneTutorial",
-                        "Enabled": false,
+                        "Enabled": true,
                         "GlowObject": "TitleMenu_tutorialGlow",
                         "HighlightObject": "TitleMenu_tutorialHighlight",
                         "LabelObject": "TitleMenu_tutorialLabel",

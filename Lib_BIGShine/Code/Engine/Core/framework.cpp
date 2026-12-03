@@ -36,6 +36,12 @@
 
 #include "Engine/Debug/TracyProfiler.h"
 
+#if BS_ENABLE_EDITOR
+#include <shellapi.h>
+#include <string_view>
+#pragma comment(lib, "Shell32.lib")
+#endif
+
 #include <imnodes.h>
 #include <imnodes_internal.h>
 
@@ -92,11 +98,35 @@ bool framework::initialize()
 	//Guiでココンポーネントを追加できるようにレジスターにコンポーネントを登録する関数
 	RegisterAllComponents();
 
-	//シーン作成
-	m_pSceneStartUp = std::make_unique<SceneStartUp>();
-
     ScreenTransitionManager::Instance().Initialize();
-	SceneManager::Initialize(std::move(m_pSceneStartUp));
+#if BS_ENABLE_EDITOR
+    bool startFoliageTest_ = false;
+    if (!GameRuntimeSettings::IsGameOnly())
+    {
+        int argumentCount_ = 0;
+        if (auto* arguments_ = CommandLineToArgvW(GetCommandLineW(), &argumentCount_))
+        {
+            for (int index_ = 1; index_ < argumentCount_; ++index_)
+            {
+                if (std::wstring_view(arguments_[index_]) == L"--foliage-test")
+                {
+                    startFoliageTest_ = true;
+                    break;
+                }
+            }
+            LocalFree(arguments_);
+        }
+    }
+    if (startFoliageTest_)
+    {
+        SceneManager::Initialize(std::make_unique<SceneGame>(false, "FoliageTest"));
+    }
+    else
+#endif
+    {
+        m_pSceneStartUp = std::make_unique<SceneStartUp>();
+        SceneManager::Initialize(std::move(m_pSceneStartUp));
+    }
 
 	spriteRenderSystem.Initialize(
 		GraphicsDeviceManager::Instance().GetDevice(),

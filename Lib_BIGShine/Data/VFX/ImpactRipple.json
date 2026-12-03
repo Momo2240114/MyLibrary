@@ -1,0 +1,94 @@
+{
+    "AssetType": "MeshVFX",
+    "AssetVersion": 1,
+    "MeshVFX": {
+        "IsPlaying": false,
+        "PlaybackSpeed": 1.0,
+        "Parts": [
+            {
+                "RenderEnabled": true,
+                "ModelPath": "__InternalMeshDangerArea__",
+                "MeshIndex": 0,
+                "InternalMeshCylinderRadius": 1.0,
+                "InternalMeshSettings": {
+                    "CapsuleLength": 0.0
+                },
+                "Duration": 0.42,
+                "Loop": false,
+                "AnimateScale": true,
+                "ScaleStart": [
+                    0.28,
+                    1.0,
+                    0.28
+                ],
+                "ScaleEnd": [
+                    2.3,
+                    1.0,
+                    2.3
+                ],
+                "Alpha": 0.96,
+                "AnimateAlpha": true,
+                "AlphaStart": 1.0,
+                "AlphaEnd": 0.0,
+                "BlendMode": 0,
+                "Color": [
+                    0.93,
+                    0.97,
+                    1.0,
+                    0.92
+                ],
+                "EmissiveStrength": 0.14,
+                "BaseTexturePath": "Data/Texture/VFX/ImpactRippleSurface.png",
+                "UseMaterialBaseTexture": false,
+                "UseMaterialNormalTexture": false,
+                "UseMask": false,
+                "UseMaskDistortion": false,
+                "BaseSamplerMode": 1
+            },
+            {
+                "RenderEnabled": true,
+                "ModelPath": "__InternalMeshDangerArea__",
+                "MeshIndex": 0,
+                "InternalMeshCylinderRadius": 1.0,
+                "InternalMeshSettings": {
+                    "CapsuleLength": 0.0
+                },
+                "Duration": 0.42,
+                "Loop": false,
+                "AnimateScale": true,
+                "ScaleStart": [
+                    0.28,
+                    1.0,
+                    0.28
+                ],
+                "ScaleEnd": [
+                    2.3,
+                    1.0,
+                    2.3
+                ],
+                "Alpha": 1.0,
+                "AnimateAlpha": true,
+                "AlphaStart": 1.0,
+                "AlphaEnd": 0.0,
+                "BlendMode": 0,
+                "Color": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "EmissiveStrength": 0.0,
+                "BaseTexturePath": "Data/Texture/VFX/ImpactRippleField.dds",
+                "UseMaterialBaseTexture": false,
+                "UseMaterialNormalTexture": false,
+                "UseMask": false,
+                "UseMaskDistortion": true,
+                "DistortionNoiseTexturePath": "Data/Texture/VFX/ImpactRippleField.dds",
+                "MaskDistortionStrength": 18.0,
+                "MaskDistortionOpacity": 0.9,
+                "BaseSamplerMode": 1,
+                "DistortionSamplerMode": 1
+            }
+        ]
+    }
+}

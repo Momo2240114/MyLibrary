@@ -5,6 +5,7 @@
 #include "AnimationControllerComponent.h"
 #include "AnimSequenceAdapter.h"
 #include "Engine/GamePlay/Core/Object/GameObject.h"
+#include "Engine/GamePlay/Core/Component/MotionWarpComponent.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
 #include "AnimationDataAsset.h"
 #include "PoseLibraryResourceManager.h"
@@ -1736,6 +1737,13 @@ void AnimationControllerComponent::ShowSequencerEditor()
                 ImGui::TextDisabled("(Name on timeline)");
 
                 ImGui::Separator();
+                if (const auto owner_ = GetGameObject())
+                {
+                    if (const auto warp_ = owner_->GetComponent<MotionWarpComponent>())
+                    {
+                        warp_->DrawAnimationPresetPicker(ev, sequenceAdapter.targetState->name);
+                    }
+                }
                 RefreshActionCategoryCache();
                 if (ImGui::SmallButton(IM_U8("アクション一覧を更新###Refresh Actions")))
                 {

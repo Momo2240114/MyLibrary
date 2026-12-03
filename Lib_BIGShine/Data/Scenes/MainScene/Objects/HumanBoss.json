@@ -2857,44 +2857,7 @@
                             "blendSyncNormalizedTime": true,
                             "blendUseMask": false,
                             "customAnimIndex": -1,
-                            "events": [
-                                {
-                                    "actionEnd": "HurtBoxInvincibleOff",
-                                    "actionStart": "HurtBoxInvincibleOn",
-                                    "actionUpdate": "",
-                                    "attachNodeName": "",
-                                    "attachToOwner": false,
-                                    "attackTemplateId": "",
-                                    "blackboardWrites": [],
-                                    "callEndOnStateExit": true,
-                                    "endTime": 0.3333333432674408,
-                                    "eventTemplateType": "NONE",
-                                    "label": "Invincible",
-                                    "localPosition": [
-                                        0.0,
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "localRotation": [
-                                        0.0,
-                                        0.0,
-                                        0.0
-                                    ],
-                                    "localScale": [
-                                        1.0,
-                                        1.0,
-                                        1.0
-                                    ],
-                                    "meshVFXAssetPath": "",
-                                    "meshVFXLifeTime": 1.0,
-                                    "meshVFXPlaybackSpeed": 1.0,
-                                    "mirrorMeshVFX": false,
-                                    "overridePlaybackSpeed": false,
-                                    "ownerTarget": "Self",
-                                    "playbackSpeed": 1.0,
-                                    "startTime": 0.03333333507180214
-                                }
-                            ],
+                            "events": [],
                             "loop": false,
                             "name": "SS_Dodge",
                             "rootMotion": {
@@ -6300,8 +6263,8 @@
         },
         {
             "Data": {
-                "CurrentHealth": 12000.0,
-                "MaxHealth": 12000.0
+                "CurrentHealth": 7000.0,
+                "MaxHealth": 7000.0
             },
             "Enabled": true,
             "LateUpdateEnabled": true,

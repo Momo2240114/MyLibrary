@@ -20,6 +20,9 @@ public:
     // 被弾用のTriggerと反応フラグを両Blackboardカテゴリから解除する。
     void Exit() override;
 
+    bool IsAirHitReaction() const { return airHitReaction; }
+    bool IsAirHitKnockdown() const { return airHitKnockdown; }
+
 private:
     // HitStateに入ってからの経過時間。
     float elapsedTime = 0.0f;

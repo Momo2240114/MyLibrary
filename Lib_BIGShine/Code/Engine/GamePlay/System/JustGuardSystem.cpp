@@ -1,4 +1,5 @@
 #include "PrecompiledHeader.h"
+#include "Game/Charcter/Player/PlayerControllerComponent.h"
 #include "Engine/Audio/AudioManager.h"
 #include "Game/AI/Human/HumanBossAIComponent.h"
 
@@ -372,6 +373,10 @@ void JustGuardSystem::PublishJustGuardToBlackboard(
                 LOG_CATEGORY::GAME,
                 "[JustGuard] Calling OnJustGuard on "
                 + actionReceiver_->GetName());
+            if (const auto player_ = actionReceiver_->GetComponent<PlayerControllerComponent>())
+            {
+                player_->SetCounterAttackTarget(event_.attacker);
+            }
             actionReceiver_->ExecuteAction("OnJustGuard");
             onJustGuardCalled_ = true;
             break;
@@ -435,7 +440,7 @@ void JustGuardSystem::PublishJustGuardToAttackHitBox(JustGuardEvent& event_)
     {
         if (const auto bossAI_ = attacker_->GetComponent<HumanBossAIComponent>(); bossAI_ && bossAI_->IsBerserkActive())
         {
-            event_.barrierRemainingRate = bossAI_->NotifyBerserkJustGuard();
+            event_.barrierRemainingRate = bossAI_->NotifyBerserkJustDefense(true);
             return;
         }
     }

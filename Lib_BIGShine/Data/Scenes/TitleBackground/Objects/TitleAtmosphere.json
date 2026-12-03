@@ -92,6 +92,7 @@
                             1.0,
                             1.0
                         ],
+                        "RandomizeBurstRotation": 0,
                         "RenderType": 0,
                         "RotationSpeed": [
                             0.0,
@@ -124,6 +125,7 @@
                             1.0,
                             1.0
                         ],
+                        "SizeTransitionDuration": 0.0,
                         "SpawnDirectionMode": 0,
                         "SpawnShape": 2,
                         "SpawnSpace": 0,
@@ -156,6 +158,8 @@
                             1,
                             1
                         ],
+                        "TrailDuration": 0.20000000298023224,
+                        "TrailWidthScale": 0.5,
                         "UseColorOverLife": 1,
                         "UseFresnel": 0,
                         "UseGradient": 0,
@@ -164,6 +168,7 @@
                         "UseRandomSize": 0,
                         "UseSpriteAnimation": 0,
                         "UseTargetAttraction": 0,
+                        "UseTrail": false,
                         "VerticalSpawnRange": 0.0,
                         "Wind": [
                             0.0,
@@ -271,6 +276,7 @@
                             1.0,
                             1.0
                         ],
+                        "RandomizeBurstRotation": 0,
                         "RenderType": 0,
                         "RotationSpeed": [
                             0.0,
@@ -303,6 +309,7 @@
                             1.0,
                             1.0
                         ],
+                        "SizeTransitionDuration": 0.0,
                         "SpawnDirectionMode": 0,
                         "SpawnShape": 2,
                         "SpawnSpace": 0,
@@ -335,6 +342,8 @@
                             1,
                             1
                         ],
+                        "TrailDuration": 0.20000000298023224,
+                        "TrailWidthScale": 0.5,
                         "UseColorOverLife": 1,
                         "UseFresnel": 0,
                         "UseGradient": 0,
@@ -343,6 +352,7 @@
                         "UseRandomSize": 0,
                         "UseSpriteAnimation": 0,
                         "UseTargetAttraction": 0,
+                        "UseTrail": false,
                         "VerticalSpawnRange": 0.0,
                         "Wind": [
                             0.0,

@@ -244,6 +244,7 @@ private:
     std::shared_ptr<GameObject> rankBurstSprite;
     char overallRank = '\0';
     GameModeManager::BattleResult resultPreviewValues;
+    float resultParticleTime = -1.0f;
     float resultPreviewAge = 0.0f;
     bool resultPreviewReady = false;
     Microsoft::WRL::ComPtr<ID3D11Texture2D> capturedTexture;

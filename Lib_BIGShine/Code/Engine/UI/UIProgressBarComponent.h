@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 
+class UIParticleComponent;
 class UIWidgetComponent;
 class SpriteRenderer;
 
@@ -21,6 +22,7 @@ class UIProgressBarComponent : public Component
 {
 public:
     void Start() override;
+    void OnDestroy() override;
     void Update(float deltaTime_) override;
     void Gui() override;
     void Serialize(nlohmann::json& json_) const override;
@@ -49,6 +51,8 @@ private:
     void ApplyFlashLayout();
     void ApplyEdgeHighlightLayout();
     void ApplyEffectVisuals();
+    void ApplyDamageShake();
+    void ResetDamageFeedback();
     // Source設定から現在目標値を取得する。
     float ResolveTargetRate();
     // currentRateをtargetRateへ一定速度で近づける。
@@ -75,6 +79,9 @@ private:
     // 既存JSONの動作を維持し、指定されたHUDだけ遅延開始とUV切り詰めを使う。
     float damageDelayDuration = 0.0f;
     float damageDelayTimer = 0.0f;
+    float damageShakeAmplitude = 0.0f;
+    float damageShakeTimer = 0.0f;
+    float damageShakeStrength = 0.0f;
     bool cropFillUV = false;
     float increaseDelaySpeed = 0.65f;
     float flashDuration = 0.28f;
@@ -95,5 +102,6 @@ private:
     std::weak_ptr<UIWidgetComponent> flashWidget;
     std::weak_ptr<UIWidgetComponent> edgeHighlightWidget;
     std::weak_ptr<SpriteRenderer> flashSprite;
+    std::weak_ptr<UIParticleComponent> damageParticles;
     std::weak_ptr<SpriteRenderer> edgeHighlightSprite;
 };

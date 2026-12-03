@@ -2,13 +2,15 @@
 
 
 #include"SceneBase.h"
+#include <utility>
 
 
 class SceneGame :public SceneBase
 {
 public:
 	// 直接生成は従来の編集起動、Scene Action経由は即時プレイとして扱う。
-	SceneGame(bool startImmediately_ = false) : startImmediately(startImmediately_)
+	SceneGame(bool startImmediately_ = false, std::string sceneAssetName_ = {})
+        : startImmediately(startImmediately_), sceneAssetName(std::move(sceneAssetName_))
 	{
 		std::string name = "GameScene";
 		sceneName = name;
@@ -34,5 +36,6 @@ public:
 
 private:
     bool startImmediately = false;
+    std::string sceneAssetName;
 
 };

@@ -5,13 +5,20 @@
 #include "Engine/Debug/TracyProfiler.h"
 #include "Engine/GamePlay/Core/Object/GameObject.h"
 #include "Engine/GamePlay/Core/Object/GameObjectManager.h"
+#include "Engine/Graphics/Core/GraphicsDeviceManager.h"
 #include "Engine/Graphics/Resource/Sprite.h"
+#include "Engine/UI/ScreenFadeComponent.h"
 #include "Engine/UI/UIAnimationPlayerComponent.h"
+#include "Engine/UI/UIMotionComponent.h"
+#include "Engine/UI/UIParticleComponent.h"
+#include "Engine/UI/UITextComponent.h"
+#include "Engine/UI/UIVisualEffectComponent.h"
 #include "Engine/UI/UIVertexModifierComponent.h"
 #include "Engine/UI/UIWidgetComponent.h"
 #include "Engine/UI/WidgetBoardComponent.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -92,9 +99,36 @@ UIWidgetEditorWindow::UIWidgetEditorWindow(GameObjectManager* manager_)
     style.titleBarColor = ImVec4(0.13f, 0.22f, 0.25f, 1.0f);
 }
 
+bool UIWidgetEditorWindow::ShouldPauseScene() const
+{
+    // 編集モードでは同じUIをScene側でも描画すると、Viewportの切替で残像が消えてしまう。
+    return gameObjectManager && gameObjectManager->SupportsEditorPlayMode() &&
+        gameObjectManager->GetEditorPlayMode() == EditorPlayMode::EDITOR;
+}
+
+void UIWidgetEditorWindow::OnVisibilityChanged(bool visible_)
+{
+    if (!visible_)
+    {
+        StopEffectsPreview();
+        selectedPreviewTarget = {};
+        return;
+    }
+    if (const auto object_ = gameObjectManager ? gameObjectManager->GetSelectedObject() : nullptr;
+        object_ && (object_->GetComponent<UIWidgetComponent>() || object_->GetComponent<WidgetBoardComponent>()))
+    {
+        SelectObject(object_);
+    }
+}
+
 void UIWidgetEditorWindow::Draw()
 {
     BS_PROFILE_SCOPE("UIWidgetEditorWindow::Draw");
+
+    if (!ShouldPauseScene())
+    {
+        StopEffectsPreview();
+    }
 
     // Scene上のUI構成が変わってもPreview/Hierarchyへ追従できるよう、自動更新する。
     if (autoRefresh)
@@ -102,7 +136,8 @@ void UIWidgetEditorWindow::Draw()
         RefreshCache();
     }
 
-    if (!BeginWorkspaceWindow(ImGuiWindowFlags_MenuBar))
+    // Inspectorへフォーカスを戻しても、独立したプレビューを作業画面の手前に残す。
+    if (!BeginWorkspaceWindow(ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoBringToFrontOnFocus))
     {
         EndEditorWindow();
         return;
@@ -135,7 +170,7 @@ void UIWidgetEditorWindow::Draw()
     ImGui::BeginChild("UIWidgetCenter", ImVec2(centerWidth_, available_.y), false);
     ImGui::BeginChild("UIWidgetPreview", ImVec2(centerWidth_, previewHeight_), true,
         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-    DrawPreviewPanel(ImGui::GetContentRegionAvail());
+    const auto designSize_ = DrawPreviewPanel(ImGui::GetContentRegionAvail());
     ImGui::EndChild();
 
     DrawHorizontalSplitter("##UIWidgetAnimationSplitter", centerWidth_, animationHeight, -1.0f);
@@ -154,6 +189,15 @@ void UIWidgetEditorWindow::Draw()
     ImGui::EndChild();
 
     EndEditorWindow();
+
+    if (showSelectedPreview)
+    {
+        DrawSelectedPreviewWindow(designSize_);
+        if (!showSelectedPreview)
+        {
+            selectedPreviewTarget = {};
+        }
+    }
 }
 
 void UIWidgetEditorWindow::RefreshCache()
@@ -167,10 +211,17 @@ void UIWidgetEditorWindow::RefreshCache()
         return;
     }
 
-    // Scene内Objectを走査し、BoardとWidgetの両方をEditor用Cacheへ集める。
-    for (const std::shared_ptr<GameObject>& object_ : gameObjectManager->GetObjects())
+    const auto& objects_ = gameObjectManager->GetObjects();
+    if (const auto current_ = selectedObject.lock();
+        current_ && (current_->IsPendingDestroy() || std::find(objects_.begin(), objects_.end(), current_) == objects_.end()))
     {
-        if (!object_)
+        SelectObject(nullptr);
+    }
+
+    // Scene内Objectを走査し、BoardとWidgetの両方をEditor用Cacheへ集める。
+    for (const auto& object_ : objects_)
+    {
+        if (!object_ || object_->IsPendingDestroy())
         {
             continue;
         }
@@ -282,15 +333,67 @@ void UIWidgetEditorWindow::DrawHierarchyPanel()
     }
 }
 
-void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
+void UIWidgetEditorWindow::DrawEffectsPreviewControls(GameObject& object_, bool editing_)
+{
+    const auto motion_ = object_.GetComponent<UIMotionComponent>();
+    const auto effect_ = object_.GetComponent<UIVisualEffectComponent>();
+    const auto particles_ = object_.GetComponent<UIParticleComponent>();
+    const bool playMotion_ = motion_ && motion_->IsEnabled() && motion_->IsStarted();
+    const bool playEffect_ = effect_ && effect_->IsEnabled() && effect_->IsStarted();
+    const bool playParticles_ = particles_ && particles_->IsEnabled() && particles_->IsStarted();
+    ImGui::BeginDisabled(!editing_ || !(playMotion_ || playEffect_ || playParticles_));
+    if (ImGui::SmallButton(IM_U8("演出を試写###Preview Effects")))
+    {
+        if (playMotion_)
+        {
+            motion_->Play(true);
+        }
+        if (playEffect_)
+        {
+            effect_->Play(true);
+        }
+        if (playParticles_)
+        {
+            particles_->Restart(true);
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::SmallButton(IM_U8("停止###Stop Effects")))
+    {
+        StopEffectsPreview();
+    }
+    ImGui::EndDisabled();
+}
+
+DirectX::XMFLOAT2 UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
 {
     BS_PROFILE_SCOPE("UIWidgetEditorWindow::DrawPreviewPanel");
 
+    const auto selected_ = selectedObject.lock();
+    const bool editing_ = ShouldPauseScene();
+    bool focusSelected_ = false;
+    if (selected_ && !selected_->IsPendingDestroy() && selected_->GetComponent<UIWidgetComponent>())
+    {
+        DrawEffectsPreviewControls(*selected_, editing_);
+        ImGui::SameLine();
+        focusSelected_ = ImGui::SmallButton(IM_U8("選択UIを拡大###Focus Selected"));
+        ImGui::SameLine();
+    }
+    ImGui::Checkbox(IM_U8("配置ガイド###Layout Guides"), &showLayoutGuides);
+    if (ImGui::SmallButton(IM_U8("選択UIを別ウィンドウで表示###Open Selected Preview")))
+    {
+        if (showSelectedPreview)
+        {
+            ImGui::SetWindowFocus(IM_U8("選択UIプレビュー###Selected UI Preview"));
+        }
+        showSelectedPreview = true;
+    }
+
     DirectX::XMFLOAT2 designSize_ = { 1920.0f, 1080.0f };
-    if (std::shared_ptr<GameObject> selectedObject_ = selectedObject.lock())
+    if (selected_ && !selected_->IsPendingDestroy())
     {
         // 選択中Widgetが所属するBoardの基準解像度をPreview Canvasとして使う。
-        if (std::shared_ptr<WidgetBoardComponent> board_ = ResolveBoard(selectedObject_))
+        if (std::shared_ptr<WidgetBoardComponent> board_ = ResolveBoard(selected_))
         {
             designSize_ = board_->GetReferenceResolution();
         }
@@ -302,8 +405,9 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
             designSize_ = board_->GetReferenceResolution();
         }
     }
-    designSize_.x = (std::max)(1.0f, designSize_.x);
-    designSize_.y = (std::max)(1.0f, designSize_.y);
+    constexpr float MAX_CANVAS_SIZE = 4096.0f;
+    designSize_.x = std::isfinite(designSize_.x) ? std::ceil(std::clamp(designSize_.x, 1.0f, MAX_CANVAS_SIZE)) : 1920.0f;
+    designSize_.y = std::isfinite(designSize_.y) ? std::ceil(std::clamp(designSize_.y, 1.0f, MAX_CANVAS_SIZE)) : 1080.0f;
 
     ImGui::Text(IM_U8("キャンバス %.0f × %.0f"), designSize_.x, designSize_.y);
     ImGui::SameLine();
@@ -339,7 +443,8 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
         (std::max)(1.0f, remainingSize_.y));
     const ImVec2 canvasEnd_ = ImVec2(origin_.x + canvasSize_.x, origin_.y + canvasSize_.y);
 
-    ImGui::InvisibleButton("##UIWidgetPreviewCanvas", canvasSize_);
+    // 背景の入力領域がWidgetのドラッグ操作を奪わないよう、配置領域だけを確保する。
+    ImGui::Dummy(canvasSize_);
     const bool canvasHovered_ = ImGui::IsItemHovered();
     const ImVec2 afterCanvasCursor_ = ImGui::GetCursorScreenPos();
     drawList_->AddRectFilled(origin_, canvasEnd_, IM_COL32(18, 21, 23, 255));
@@ -382,17 +487,50 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
         previewAutoFit = false;
     }
 
+    if (focusSelected_)
+    {
+        for (const auto& entry_ : widgets)
+        {
+            if (entry_.object->IsPendingDestroy())
+            {
+                continue;
+            }
+            entry_.widget->CalculateLayout(entry_.board.get(), ResolveParentWidget(entry_.widget.get()), designSize_);
+            if (entry_.object == selected_)
+            {
+                const auto& rect_ = entry_.widget->GetScreenRect();
+                const auto size_ = rect_.GetSize();
+                const float zoom_ = (std::min)(canvasSize_.x / (std::max)(size_.x, 1.0f),
+                    canvasSize_.y / (std::max)(size_.y, 1.0f));
+                previewZoom = std::clamp(zoom_ * 0.55f, 0.05f, 4.0f);
+                previewPan = {
+                    canvasSize_.x * 0.5f - (rect_.min.x + size_.x * 0.5f) * previewZoom,
+                    canvasSize_.y * 0.5f - (rect_.min.y + size_.y * 0.5f) * previewZoom};
+                previewAutoFit = false;
+                break;
+            }
+        }
+    }
+
     const ImVec2 designOrigin_ = ImVec2(origin_.x + previewPan.x, origin_.y + previewPan.y);
     const ImVec2 designEnd_ = ImVec2(
         designOrigin_.x + designSize_.x * previewZoom,
         designOrigin_.y + designSize_.y * previewZoom);
     drawList_->PushClipRect(origin_, canvasEnd_, true);
-    drawList_->AddRectFilled(designOrigin_, designEnd_, IM_COL32(28, 32, 35, 255));
+    auto* previewTexture_ = editing_ ? RenderPreview(previewTarget, designSize_) : nullptr;
+    if (previewTexture_)
+    {
+        drawList_->AddImage(reinterpret_cast<ImTextureID>(previewTexture_), designOrigin_, designEnd_);
+    }
+    else
+    {
+        drawList_->AddRectFilled(designOrigin_, designEnd_, IM_COL32(28, 32, 35, 255));
+    }
     drawList_->AddRect(designOrigin_, designEnd_, IM_COL32(120, 135, 140, 255));
 
     for (WidgetEntry& entry_ : widgets)
     {
-        if (!entry_.widget || !entry_.object)
+        if (entry_.object->IsPendingDestroy())
         {
             continue;
         }
@@ -408,9 +546,9 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
         ImVec2 max_ = ImVec2(
             designOrigin_.x + rect_.max.x * previewZoom,
             designOrigin_.y + rect_.max.y * previewZoom);
-        const bool selected_ = selectedObject.lock() == entry_.object;
-        const ImU32 color_ = selected_ ? IM_COL32(70, 180, 210, 230) : IM_COL32(130, 150, 155, 170);
-        if (entry_.sprite && entry_.sprite->IsVisible())
+        const bool isSelected_ = selected_ == entry_.object;
+        const ImU32 color_ = isSelected_ ? IM_COL32(70, 180, 210, 230) : IM_COL32(130, 150, 155, 170);
+        if (!previewTexture_ && entry_.sprite && entry_.sprite->IsVisible())
         {
             // SpriteRendererがTextureを持つ場合はUV範囲込みでPreviewへ描画する。
             const DirectX::XMFLOAT4 spriteColor_ = entry_.sprite->GetColor();
@@ -442,7 +580,11 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
                 drawList_->AddRectFilled(min_, max_, ToImColor(spriteColor_));
             }
         }
-        drawList_->AddRect(min_, max_, color_, 0.0f, 0, selected_ ? 3.0f : 1.5f);
+        if (!showLayoutGuides)
+        {
+            continue;
+        }
+        drawList_->AddRect(min_, max_, color_, 0.0f, 0, isSelected_ ? 3.0f : 1.5f);
         drawList_->AddText(ImVec2(min_.x + 4.0f, min_.y + 4.0f), color_, entry_.widget->GetWidgetId().c_str());
 
         const ImVec2 center_ = ImVec2((min_.x + max_.x) * 0.5f, (min_.y + max_.y) * 0.5f);
@@ -467,10 +609,177 @@ void UIWidgetEditorWindow::DrawPreviewPanel(const ImVec2& previewSize_)
         }
         ImGui::PopID();
     }
+    if (editing_ && !previewTexture_)
+    {
+        drawList_->AddText(ImVec2(origin_.x + 8.0f, origin_.y + 8.0f), IM_COL32(255, 200, 120, 255),
+            IM_U8("演出プレビューの描画先を作成できませんでした。"));
+    }
     drawList_->PopClipRect();
 
     ImGui::SetCursorScreenPos(afterCanvasCursor_);
     ImGui::Dummy(ImVec2(0.0f, 0.0f));
+    return designSize_;
+}
+
+void UIWidgetEditorWindow::DrawSelectedPreviewWindow(const DirectX::XMFLOAT2& designSize_)
+{
+    ImGui::SetNextWindowSize(ImVec2(440.0f, 340.0f), ImGuiCond_FirstUseEver);
+    const auto* viewport_ = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(ImVec2(viewport_->WorkPos.x + viewport_->WorkSize.x * 0.5f,
+        viewport_->WorkPos.y + viewport_->WorkSize.y * 0.45f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+    const auto selected_ = selectedObject.lock();
+    if (ImGui::Begin(IM_U8("選択UIプレビュー###Selected UI Preview"), &showSelectedPreview, ImGuiWindowFlags_NoDocking) &&
+        showSelectedPreview)
+    {
+        const auto entry_ = std::find_if(widgets.begin(), widgets.end(), [&](const WidgetEntry& widget_)
+        {
+            return widget_.object == selected_ && !widget_.object->IsPendingDestroy();
+        });
+        if (!ShouldPauseScene())
+        {
+            ImGui::TextUnformatted(IM_U8("編集モードでプレビューできます。"));
+        }
+        else if (entry_ == widgets.end())
+        {
+            ImGui::TextUnformatted(IM_U8("ウィジェット一覧からUIを選択してください。"));
+        }
+        else if (!entry_->sprite && !entry_->object->GetComponent<UIParticleComponent>())
+        {
+            ImGui::TextUnformatted(IM_U8("スプライトかUIパーティクルを持つウィジェットを選択してください。"));
+        }
+        else
+        {
+            ImGui::TextUnformatted(selected_->GetName().c_str());
+            DrawEffectsPreviewControls(*selected_, true);
+            if (!entry_->widget->IsVisible() || (entry_->board && !entry_->board->IsVisible()) ||
+                (entry_->sprite && !entry_->sprite->IsVisible()))
+            {
+                ImGui::TextUnformatted(IM_U8("対象のUIが非表示になっています。"));
+            }
+
+            // 基準のRectだけで中央を決め、再生中の位置・拡縮モーションを打ち消さない。
+            UIWidgetComponent baseWidget_;
+            baseWidget_.GetRectTransform() = entry_->widget->GetRectTransform();
+            baseWidget_.CalculateLayout(entry_->board.get(), ResolveParentWidget(entry_->widget.get()), designSize_);
+            const auto& baseRect_ = baseWidget_.GetScreenRect();
+            const auto size_ = baseRect_.GetSize();
+            const DirectX::XMFLOAT2 screenOffset_{
+                (designSize_.x - size_.x) * 0.5f - baseRect_.min.x,
+                (designSize_.y - size_.y) * 0.5f - baseRect_.min.y};
+            if (auto* texture_ = RenderPreview(selectedPreviewTarget, designSize_, selected_.get(), screenOffset_))
+            {
+                const float padding_ = (std::max)(48.0f, (std::max)(size_.x, size_.y) * 0.15f);
+                const DirectX::XMFLOAT2 cropSize_{(std::min)(designSize_.x, size_.x + 2.0f * padding_),
+                    (std::min)(designSize_.y, size_.y + 2.0f * padding_)};
+                const ImVec2 available_ = ImGui::GetContentRegionAvail();
+                const float fit_ = (std::min)((std::max)(1.0f, available_.x) / cropSize_.x,
+                    (std::max)(1.0f, available_.y) / cropSize_.y);
+                const ImVec2 imageSize_(cropSize_.x * fit_, cropSize_.y * fit_);
+                const ImVec2 uvMin_(0.5f - 0.5f * cropSize_.x / designSize_.x, 0.5f - 0.5f * cropSize_.y / designSize_.y);
+                const ImVec2 uvMax_(1.0f - uvMin_.x, 1.0f - uvMin_.y);
+                ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (std::max)(0.0f, (available_.x - imageSize_.x) * 0.5f));
+                ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (std::max)(0.0f, (available_.y - imageSize_.y) * 0.5f));
+                ImGui::Image(reinterpret_cast<ImTextureID>(texture_), imageSize_, uvMin_, uvMax_);
+            }
+            else
+            {
+                ImGui::TextUnformatted(IM_U8("演出プレビューの描画先を作成できませんでした。"));
+            }
+        }
+    }
+    ImGui::End();
+}
+
+ID3D11ShaderResourceView* UIWidgetEditorWindow::RenderPreview(EditorRenderTarget& target_,
+    const DirectX::XMFLOAT2& designSize_, const GameObject* onlyObject_, const DirectX::XMFLOAT2& screenOffset_)
+{
+    BS_PROFILE_SCOPE("UIWidgetEditorWindow::RenderPreview");
+    auto& graphics_ = GraphicsDeviceManager::Instance();
+    auto* device_ = graphics_.GetDevice();
+    auto* context_ = graphics_.GetContext();
+    if (!device_ || !context_ ||
+        !target_.Resize(device_, static_cast<int>(designSize_.x), static_cast<int>(designSize_.y)))
+    {
+        return nullptr;
+    }
+    if (!previewSpritesInitialized)
+    {
+        previewSprites.Initialize(device_, context_);
+        previewSpritesInitialized = true;
+    }
+
+    for (const auto& entry_ : widgets)
+    {
+        if ((onlyObject_ && entry_.object.get() != onlyObject_) || entry_.object->IsPendingDestroy() ||
+            entry_.object->GetComponent<ScreenFadeComponent>())
+        {
+            continue;
+        }
+        const auto particles_ = entry_.object->GetComponent<UIParticleComponent>();
+        const bool drawParticles_ = particles_ && particles_->IsEnabled() && particles_->IsStarted();
+        const bool drawSprite_ = entry_.sprite && entry_.sprite->IsEnabled();
+        if (!drawParticles_ && !drawSprite_)
+        {
+            continue;
+        }
+
+        SpriteRenderSystem::SpriteRenderCommand command_;
+        command_.sprite = entry_.sprite;
+        command_.widget = entry_.widget.get();
+        command_.widgetBoard = entry_.board.get();
+        command_.vertexModifier = entry_.vertexModifier.get();
+        command_.boardLayer = entry_.board ? entry_.board->GetBoardLayer() : 0;
+        command_.boardZOrder = entry_.board ? entry_.board->GetZOrder() : 0;
+        command_.widgetZOrder = entry_.widget->GetZOrder();
+        command_.hierarchyOrder = CalculateTransformDepth(entry_.object);
+        command_.screenOffset = screenOffset_;
+        if (drawParticles_ && particles_->IsBehindWidget())
+        {
+            command_.particle = particles_;
+            previewSprites.Submit(command_);
+            command_.particle.reset();
+        }
+        if (drawSprite_)
+        {
+            command_.shaderID = entry_.sprite->GetSpriteShaderID();
+            previewSprites.Submit(command_);
+        }
+        if (drawParticles_ && !particles_->IsBehindWidget())
+        {
+            command_.particle = particles_;
+            previewSprites.Submit(command_);
+        }
+    }
+
+    const float background_[4] = {0.11f, 0.125f, 0.14f, 1.0f};
+    target_.Begin(context_, background_);
+    target_.ResetRenderTarget(context_);
+    const auto* states_ = graphics_.GetRenderState();
+    context_->OMSetBlendState(states_->GetBlendState(BlendState::TransparencyKeepAlpha), nullptr, 0xffffffff);
+    context_->OMSetDepthStencilState(states_->GetDepthStencilState(DepthState::NoTestNoWrite), 0);
+    context_->RSSetState(states_->GetRasterizerState(RasterizerState::SolidCullNone));
+    previewSprites.RenderAll(context_);
+    graphics_.SetBackBufferRenderTarget();
+    return target_.GetShaderResourceView();
+}
+
+void UIWidgetEditorWindow::StopEffectsPreview()
+{
+    if (const auto object_ = selectedObject.lock())
+    {
+        if (const auto motion_ = object_->GetComponent<UIMotionComponent>())
+        {
+            motion_->StopPreview();
+        }
+        if (const auto effect_ = object_->GetComponent<UIVisualEffectComponent>())
+        {
+            effect_->StopPreview();
+        }
+        if (const auto particles_ = object_->GetComponent<UIParticleComponent>())
+        {
+            particles_->StopPreview();
+        }
+    }
 }
 
 void UIWidgetEditorWindow::DrawInspectorPanel()
@@ -478,7 +787,7 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
     BS_PROFILE_SCOPE("UIWidgetEditorWindow::DrawInspectorPanel");
 
     std::shared_ptr<GameObject> selectedObject_ = selectedObject.lock();
-    if (!selectedObject_)
+    if (!selectedObject_ || selectedObject_->IsPendingDestroy())
     {
         ImGui::TextUnformatted(IM_U8("UIオブジェクトが選択されていません"));
         return;
@@ -516,6 +825,70 @@ void UIWidgetEditorWindow::DrawInspectorPanel()
         }
     }
 
+    if (const auto text_ = selectedObject_->GetComponent<UITextComponent>())
+    {
+        if (ImGui::CollapsingHeader(IM_U8("テキスト###UI Text")))
+        {
+            text_->DrawGuiProfiled();
+        }
+    }
+
+    if (selectedObject_->GetComponent<UIWidgetComponent>())
+    {
+        ImGui::Separator();
+        const auto motion_ = selectedObject_->GetComponent<UIMotionComponent>();
+        const auto effect_ = selectedObject_->GetComponent<UIVisualEffectComponent>();
+        const auto particles_ = selectedObject_->GetComponent<UIParticleComponent>();
+        if (!ShouldPauseScene())
+        {
+            ImGui::TextUnformatted(IM_U8("編集モードで演出を試写できます。"));
+        }
+        else
+        {
+            if (!motion_ || !effect_ || !particles_)
+            {
+                if (ImGui::Button(IM_U8("演出を追加###Add UI Effect")))
+                {
+                    ImGui::OpenPopup("##Add UI Effect");
+                }
+                if (ImGui::BeginPopup("##Add UI Effect"))
+                {
+                    if (!motion_ && ImGui::MenuItem(IM_U8("モーション###Add Motion")))
+                    {
+                        selectedObject_->AddComponent<UIMotionComponent>();
+                    }
+                    if (!effect_ && ImGui::MenuItem(IM_U8("画像・文字エフェクト###Add Visual Effect")))
+                    {
+                        selectedObject_->AddComponent<UIVisualEffectComponent>();
+                    }
+                    if (!particles_ && ImGui::MenuItem(IM_U8("UIパーティクル###Add Particles")))
+                    {
+                        selectedObject_->AddComponent<UIParticleComponent>();
+                    }
+                    ImGui::EndPopup();
+                }
+            }
+            if (motion_ && ImGui::CollapsingHeader(IM_U8("モーション###UI Motion")))
+            {
+                ImGui::PushID("UI Motion");
+                motion_->DrawGuiProfiled();
+                ImGui::PopID();
+            }
+            if (effect_ && ImGui::CollapsingHeader(IM_U8("画像・文字エフェクト###UI Visual Effect")))
+            {
+                ImGui::PushID("UI Visual Effect");
+                effect_->DrawGuiProfiled();
+                ImGui::PopID();
+            }
+            if (particles_ && ImGui::CollapsingHeader(IM_U8("UIパーティクル###UI Particles")))
+            {
+                ImGui::PushID("UI Particles");
+                particles_->DrawGuiProfiled();
+                ImGui::PopID();
+            }
+        }
+    }
+
     if (std::shared_ptr<UIVertexModifierComponent> vertexModifier_ = selectedObject_->GetComponent<UIVertexModifierComponent>())
     {
         if (ImGui::CollapsingHeader(IM_U8("頂点補正設定###Vertex Modifier"), ImGuiTreeNodeFlags_DefaultOpen))
@@ -538,7 +911,7 @@ void UIWidgetEditorWindow::DrawAnimationPanel()
     BS_PROFILE_SCOPE("UIWidgetEditorWindow::DrawAnimationPanel");
 
     std::shared_ptr<GameObject> selectedObject_ = selectedObject.lock();
-    if (!selectedObject_)
+    if (!selectedObject_ || selectedObject_->IsPendingDestroy())
     {
         ImGui::TextUnformatted(IM_U8("アニメーション再生を編集するウィジェットを選択してください。"));
         return;
@@ -590,6 +963,10 @@ void UIWidgetEditorWindow::DrawSelectedObjectTools()
 void UIWidgetEditorWindow::SelectObject(const std::shared_ptr<GameObject>& object_)
 {
     // Workspace内選択とGameObjectManagerのScene選択を同期する。
+    if (selectedObject.lock() != object_)
+    {
+        StopEffectsPreview();
+    }
     selectedObject = object_;
     if (gameObjectManager && object_)
     {

@@ -122,6 +122,16 @@ void UIVisualEffectComponent::Stop()
     ClearTrails(); 
 }
 
+void UIVisualEffectComponent::StopPreview()
+{
+    if (preview)
+    {
+        Stop();
+        // 静止状態のエフェクト設定は試写を終了してもキャンバスに残す。
+        restored = false;
+    }
+}
+
 void UIVisualEffectComponent::SetProgress(float progress_)
 { 
     restored = false; 

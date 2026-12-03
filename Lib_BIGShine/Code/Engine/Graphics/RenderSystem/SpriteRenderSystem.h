@@ -39,6 +39,8 @@ public:
         std::shared_ptr<UIParticleComponent> particle;
         float particleScale = 1.0f;
         float particleOpacity = 1.0f;
+        // レイアウトや残像履歴は元の座標のまま、出力位置だけをピクセル単位で移す。
+        DirectX::XMFLOAT2 screenOffset{};
     };
 
     struct ConstantBuffer

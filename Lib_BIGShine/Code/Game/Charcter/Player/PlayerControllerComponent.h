@@ -310,6 +310,8 @@ public:
     void NotifyJustDodge(); // ジャスト回避成功を現在のDodgeStateへ通知する。
     void GrantJustDodgeCounterTag(); // ジャスト回避成功後の反撃Tagを一定時間付与する。
     void GrantJustGuardCounterTag(); // ジャストガード成功後の反撃Tagと派生用Tagを一定時間付与する。
+    void SetCounterAttackTarget(const std::weak_ptr<GameObject>& target_);
+    std::shared_ptr<GameObject> TakeCounterAttackTarget();
     float GetCounterTagTimeRemaining(bool fromJustGuard_) const
     {
         return fromJustGuard_ ? justGuardCounterTagTimer : justDodgeCounterTagTimer;
@@ -546,6 +548,7 @@ private:
     // 地上回避は終了後の待ち時間、反撃Tagは成功通知後の受付時間を保持する。
     float groundDodgeCooldownTimer = 0.0f;
     int groundDodgeChainCount = 0;
+    std::weak_ptr<GameObject> counterAttackTarget;
     float justDodgeCounterTagTimer = 0.0f;
     float justGuardCounterTagTimer = 0.0f;
     float runtimeArmor = 5.0f;

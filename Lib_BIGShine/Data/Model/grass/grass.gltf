@@ -1,0 +1,244 @@
+{
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1406,
+      "max": [
+        48.055267333984375,
+        34.66122817993164,
+        52.081298828125
+      ],
+      "min": [
+        -48.055267333984375,
+        -4.35588264465332,
+        -52.081298828125
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1406,
+      "max": [
+        0.9999995231628418,
+        0.9984694719314575,
+        0.999993085861206
+      ],
+      "min": [
+        -0.9999942779541016,
+        -0.9809260368347168,
+        -0.999993085861206
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1406,
+      "max": [
+        0.9999992251396179,
+        0.9362040758132935,
+        1.0,
+        1.0
+      ],
+      "min": [
+        -0.9999945163726807,
+        -0.3637649118900299,
+        -1.0,
+        -1.0
+      ],
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 1406,
+      "max": [
+        0.9789634943008423,
+        1.000689148902893
+      ],
+      "min": [
+        0.016782762482762337,
+        0.033185482025146484
+      ],
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5125,
+      "count": 3408,
+      "max": [
+        1405
+      ],
+      "min": [
+        0
+      ],
+      "type": "SCALAR"
+    }
+  ],
+  "asset": {
+    "version": "2.0"
+  },
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 16872,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16872,
+      "byteOffset": 16872,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 22496,
+      "byteOffset": 33744,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11248,
+      "byteOffset": 56240,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13632,
+      "byteOffset": 67488,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 81120,
+      "uri": "grass.bin"
+    }
+  ],
+  "images": [
+    {
+      "uri": "Grass_A_Base.png"
+    }
+  ],
+  "materials": [
+    {
+      "alphaMode": "BLEND",
+      "emissiveFactor": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "name": "Grass_A",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.0
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "NORMAL": 1,
+            "POSITION": 0,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "material": 0,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "children": [
+        1
+      ],
+      "name": "RootNode",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "children": [
+        2
+      ],
+      "mesh": 0,
+      "name": "Grass_B",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Meadow_Grass_C_Detail_Anchor",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "translation": [
+        0.0,
+        12.5,
+        0.0
+      ]
+    }
+  ],
+  "samplers": [
+    {
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    }
+  ]
+}

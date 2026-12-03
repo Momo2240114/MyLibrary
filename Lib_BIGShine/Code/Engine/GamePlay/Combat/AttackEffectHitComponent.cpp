@@ -7,6 +7,7 @@
 #include "Engine/GamePlay/Serialize/ComponentRegistry.h"
 #include "Engine/Debug/TracyProfiler.h"
 #include "Engine/Physics/HitBox.h"
+#include "Engine/Graphics/VFX/MeshVFXComponent.h"
 
 #include <algorithm>
 #include <cmath>
@@ -131,8 +132,39 @@ void AttackEffectHitComponent::Update(float deltaTime_)
             continue;
         }
         const AttackEffectHitShapeTemplate& shape_ = hitShapes[runtime_.templateIndex];
-        const bool active_ = shape_.enabled &&
+        bool active_ = shape_.enabled &&
             elapsedTime >= shape_.activeStartTime && elapsedTime <= shape_.activeEndTime;
+        if (expandingRing && shape_.shape == ATTACK_HIT_SHAPE::FAN)
+        {
+            constexpr float START_RADIUS = 0.65f;
+            const float duration_ = shape_.activeEndTime - shape_.activeStartTime;
+            const float previousTime_ = elapsedTime - safeDeltaTime_;
+            const auto mesh_ = object_ ? object_->GetComponent<MeshVFXComponent>() : nullptr;
+            active_ = shape_.enabled && duration_ > 0.0f &&
+                elapsedTime >= shape_.activeStartTime && previousTime_ < shape_.activeEndTime;
+            if (mesh_)
+            {
+                mesh_->SetEnabled(active_);
+            }
+            if (active_)
+            {
+                const float progress_ = std::clamp((elapsedTime - shape_.activeStartTime) / duration_, 0.0f, 1.0f);
+                const float previousProgress_ = std::clamp((previousTime_ - shape_.activeStartTime) / duration_, 0.0f, 1.0f);
+                const float outer_ = std::lerp(START_RADIUS, shape_.range, progress_);
+                const float previousRadius_ = std::lerp(START_RADIUS, shape_.range, previousProgress_);
+                // フレーム間に輪が通過した範囲も判定する。狭い半径では判定の幅を少し広げる。
+                const float inner_ = (std::max)(0.0f, previousRadius_ * 0.90f - 0.35f);
+                runtime_.hitBox->SetAttackSector(outer_, shape_.angle, shape_.halfHeight, inner_);
+                if (mesh_)
+                {
+                    for (auto& part_ : mesh_->GetAsset().parts)
+                    {
+                        part_.scale.x = outer_;
+                        part_.scale.z = outer_;
+                    }
+                }
+            }
+        }
         if (active_ && !runtime_.hitBox->IsEnabled())
         {
             runtime_.hitBox->Activate();

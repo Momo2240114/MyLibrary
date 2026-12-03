@@ -29,6 +29,13 @@ public:
     // 明示的な試写はEditorでも生時間で進める。
     void Play(bool preview_ = false);
     void Stop(bool restore_ = true);
+    void StopPreview()
+    {
+        if (preview)
+        {
+            Stop();
+        }
+    }
 
     void Pause()
     {

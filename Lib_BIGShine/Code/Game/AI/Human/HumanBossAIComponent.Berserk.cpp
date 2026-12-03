@@ -27,8 +27,10 @@
 namespace
 {
     constexpr std::array<float, 3> BERSERK_HP_THRESHOLDS{0.25f, 0.15f, 0.05f};
-    constexpr std::array<float, 3> BERSERK_BARRIER_VALUES{120.0f, 300.0f, 600.0f};
-    constexpr float JUST_GUARD_BARRIER_DAMAGE = 50.0f;
+    constexpr std::array<float, 3> BERSERK_BARRIER_VALUES{50.0f, 125.0f, 200.0f};
+    constexpr float JUST_DEFENSE_BARRIER_DAMAGE = 50.0f;
+    constexpr float FOLLOW_UP_BARRIER_DAMAGE = 12.5f;
+    constexpr int MAX_BARRIER_FOLLOW_UP_HITS = 2;
 
     // 武器Trailと子HitBoxも本体の時計へ合わせ、姿勢だけ高速になるずれを防ぐ。
     void SetHierarchyPlaybackRate(const std::shared_ptr<GameObject>& object_, float rate_)
@@ -392,6 +394,28 @@ void HumanBossAIComponent::StartBerserkAura()
     {
         BS_LOG_INFO(LOG_CATEGORY::GAME, "Berserk aura unavailable: " + request_.assetPath);
     }
+
+    berserkShieldAngle = DirectX::XM_PIDIV4;
+    for (auto& shieldRef_ : berserkShields)
+    {
+        const auto shield_ = owner_->GetManager().Create("BerserkBarrierShield");
+        shield_->SetNoSaveObject();
+        shield_->SetLayer(owner_->GetLayer());
+        shield_->transform->localScale = { 0.032f, 0.032f, 0.032f };
+        shield_->transform->localPosition = request_.position;
+        shield_->transform->MarkDirty();
+        shield_->UpdateTransform();
+        const auto model_ = shield_->AddComponent<GltfModelCommponennt>();
+        model_->Deserialize({
+            {"ModelName", "./Data/Model/SwordPlayer/Weapon/Sword_ShiledModel.gltf"},
+            {"ShaderID", 1},
+            {"MaterialOverrides", nlohmann::json::array({
+                {{"id", 0}, {"shaderId", 3}, {"alphaMode", 2}, {"disableOutline", true},
+                    {"baseColor", {0.65f, 0.55f, 1.0f, 0.72f}}, {"emissiveColor", {0.48f, 0.22f, 1.0f}}}
+            })}
+        });
+        shieldRef_ = shield_;
+    }
 }
 
 void HumanBossAIComponent::StopBerserkAura()
@@ -403,28 +427,55 @@ void HumanBossAIComponent::StopBerserkAura()
         owner_->GetManager().GetEffectManager().StopEffect(effect_);
     }
     berserkAuraEffect.reset();
+    for (auto& shieldRef_ : berserkShields)
+    {
+        if (const auto shield_ = shieldRef_.lock(); shield_ && owner_ && owner_->manager)
+        {
+            owner_->GetManager().Destroy(shield_);
+        }
+        shieldRef_.reset();
+    }
 }
 
 void HumanBossAIComponent::LateUpdate(float deltaTime_)
 {
     BS_PROFILE_SCOPE("HumanBossAIComponent::LateUpdate");
-    (void)deltaTime_;
     UpdateSpecialIntro();
     // 観察対象を一時的に見失ってAIのUpdateが早期終了しても、ブラーの復元時計は止めない。
     UpdateBerserkEntrance();
     const auto owner_ = GetGameObject();
-    const auto effect_ = berserkAuraEffect.lock();
-    if (!owner_ || !effect_ || !IsBerserkInvulnerable())
+    if (!owner_ || !IsBerserkInvulnerable())
     {
         return;
     }
-    // 独立したプールObjectの発生源だけを追従させ、放出済みの煙は短い残像として残す。
-    auto position_ = owner_->transform->GetWorldPosition();
-    position_.y += 1.4f;
-    // プールから生成したObjectは親を持たないため、localPositionがワールド位置に一致する。
-    effect_->transform->localPosition = position_;
-    effect_->transform->MarkDirty();
-    effect_->UpdateTransform();
+    const auto position_ = owner_->transform->GetWorldPosition();
+    if (const auto effect_ = berserkAuraEffect.lock())
+    {
+        // 発生源だけを追従させ、放出済みの煙は短い残像として残す。
+        effect_->transform->localPosition = { position_.x, position_.y + 1.4f, position_.z };
+        effect_->transform->MarkDirty();
+        effect_->UpdateTransform();
+    }
+
+    constexpr float SHIELD_ORBIT_RADIUS = 2.35f;
+    berserkShieldAngle = std::fmod(berserkShieldAngle + 0.85f * deltaTime_, DirectX::XM_2PI);
+    for (size_t index_ = 0; index_ < berserkShields.size(); ++index_)
+    {
+        const auto shield_ = berserkShields[index_].lock();
+        if (!shield_)
+        {
+            continue;
+        }
+        const float angle_ = berserkShieldAngle + DirectX::XM_PIDIV2 * static_cast<float>(index_);
+        shield_->transform->localPosition = {
+            position_.x + std::sin(angle_) * SHIELD_ORBIT_RADIUS,
+            position_.y + 1.2f + std::sin(angle_ * 2.0f) * 0.13f,
+            position_.z + std::cos(angle_) * SHIELD_ORBIT_RADIUS
+        };
+        shield_->transform->localRotation = { 0.0f, DirectX::XMConvertToDegrees(angle_ + DirectX::XM_PI), 0.0f };
+        shield_->transform->MarkDirty();
+        shield_->UpdateTransform();
+    }
 }
 
 void HumanBossAIComponent::OnDestroy()
@@ -472,6 +523,7 @@ void HumanBossAIComponent::ResetBerserk()
     berserkUsed.fill(false);
     berserkStage = -1;
     berserkBarrier = 0.0f;
+    berserkFollowUpHitsRemaining = 0;
     berserkStartedCount = 0;
     berserkAttackInFlight = false;
     berserkStunned = false;
@@ -618,6 +670,7 @@ bool HumanBossAIComponent::TryStartBerserk()
     hitTimer = 0.0f;
     berserkStage = next_;
     berserkBarrier = BERSERK_BARRIER_VALUES[next_];
+    berserkFollowUpHitsRemaining = 0;
     berserkUsed[next_] = true;
     berserkPending[next_] = false;
     berserkStartedCount = 0;
@@ -820,11 +873,31 @@ void HumanBossAIComponent::FinishBerserkAttack()
         ? 0.0f : berserkActionGap * berserkSpeeds[berserkStage];
 }
 
-float HumanBossAIComponent::NotifyBerserkJustGuard()
+float HumanBossAIComponent::NotifyBerserkJustDefense(bool justGuard_)
 {
-    const float remainingRate_ = HandleBerserkBarrierHit(JUST_GUARD_BARRIER_DAMAGE);
-    OnBerserkJustGuarded();
+    if (!IsBerserkInvulnerable())
+    {
+        return -1.0f;
+    }
+
+    berserkFollowUpHitsRemaining = MAX_BARRIER_FOLLOW_UP_HITS;
+    const float remainingRate_ = HandleBerserkBarrierHit(JUST_DEFENSE_BARRIER_DAMAGE);
+    if (justGuard_)
+    {
+        OnBerserkJustGuarded();
+    }
     return remainingRate_;
+}
+
+float HumanBossAIComponent::NotifyBerserkBarrierContact(bool followUp_)
+{
+    // ラッシュの段数で、同じジャスト防御から削れる量が大きく変わらないようにする。
+    if (followUp_ && berserkFollowUpHitsRemaining > 0)
+    {
+        --berserkFollowUpHitsRemaining;
+        return HandleBerserkBarrierHit(FOLLOW_UP_BARRIER_DAMAGE);
+    }
+    return HandleBerserkBarrierHit(0.0f);
 }
 
 float HumanBossAIComponent::HandleBerserkBarrierHit(float barrierDamage_)
@@ -874,6 +947,11 @@ void HumanBossAIComponent::OnBerserkJustGuarded()
     berserkTimer = berserkParryDelay*berserkSpeeds[berserkStage];
     if (const auto owner_ = GetGameObject())
     {
+        if (const auto movement_ = owner_->GetComponent<CharacterMovementComponent>())
+        {
+            movement_->ClearRootMotionDelta();
+            movement_->StopHorizontalMovementImmediately();
+        }
         if (const auto animation_ = AnimationGraphBridgeComponent::Acquire(owner_))
         {
             animation_->RequestStateTransition("Block_Hit_Break_Seq",0.03f);
